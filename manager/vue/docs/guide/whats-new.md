@@ -1,4 +1,4 @@
-# Formivue v3
+# Formivue 3.1
 
 ## Platform and packaging
 
@@ -29,3 +29,7 @@ for declarative bindings and trusted JavaScript.
 - `zodValidator` from `@formivue/validator/zod` adapts Zod rules to a field.
   See [validation](./validation.md) and
   [ecosystem bridges](./ecosystem-bridges.md).
+
+## Explore Formivue 3.1
+
+[Run the seven demos](./demos.md), [test a project template](./designer.md) or [choose a profile](./extensions.md).

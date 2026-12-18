@@ -6,10 +6,8 @@ naturally (and stops early when `validateFirst` is set).
 
 ```ts
 field.setValidator([
-  { required: true, message: 'This field is required' },
-  { format: 'email', message: 'Invalid email address' },
-  { maximum: 2000, message: 'Above the legal cap' },
-  'customRuleName',
+  { required: true, message: 'Required' },
+  { maximum: 2000, message: 'Amount exceeds 2000' },
   async (value) => (value > 0 ? null : 'Must be positive'),
 ])
 ```
@@ -33,7 +31,7 @@ A custom validator may return `null` (no error), a `string` (message), a
 
 ## Locales & messages
 
-Four built-in locales: **`en`, `zh`, `fr`, `ja`**.
+Four built-in locales: **`en`, `en-US`, `fr`, `es`**.
 
 ```ts
 import {
@@ -76,8 +74,7 @@ validator source into normalized rule objects.
 
 ## zod bridge — `zodValidator`
 
-> Ecosystem bridge, new in v3: **the same zod schema file feeds vee-validate
-> and formivue — zero rewrite.** Subpath: `@formivue/validator/zod`.
+Use `@formivue/validator/zod` to adapt a Zod field rule.
 
 ```ts
 import { z } from 'zod'
@@ -97,10 +94,7 @@ const field = form.createField({
 })
 ```
 
-- Any `ZodType` works (`safeParse` under the hood; first issue wins).
-- Zod issue messages (incl. i18n keys) are transported **as-is**.
-- Zod success ⇒ `null` (formivue convention: no error).
-- The validator is async; formivue composes it with the other rules.
+The adapter calls synchronous `safeParse` and returns a promise with `null` on success or the first issue and its original message. Zod Mini works with the same adapter. For remote checks, write a custom async validator.
 
 Runnable proof: `examples/vite-usage/src/zod-bridge.spec.ts` and
 `m3-vee-validate-bridge.spec.ts`.

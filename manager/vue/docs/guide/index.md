@@ -26,7 +26,7 @@ npm install @formivue/core @formivue/vue vue
 
 ## Guides
 
-Reference documentation:
+### API reference
 
 - [Core engine](./core.md) — `createForm`, Form/Field/ArrayField API, `Query`
 - [Effects & lifecycle hooks](./effects.md) — every `onForm*` / `onField*` hook
@@ -45,3 +45,7 @@ Reference documentation:
 Run `pnpm demo:playground` from the repository root. The Vite playground
 includes markup fields, validation bridges and a **Designer form** rendered
 with the standard runtime registry.
+
+## Explore Formivue 3.1
+
+[Run the seven demos](./demos.md), [test a project template](./designer.md) or [choose a profile](./extensions.md).

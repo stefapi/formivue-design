@@ -1,9 +1,6 @@
 # @formivue/core — the headless form engine
 
-`@formivue/core` is the framework-agnostic heart of formivue. It manages the
-form graph (Form → Fields), validation, values, lifecycle events and
-reactions — with **no UI and no Vue dependency**. It runs in the browser,
-in Node (server-side validation, migration scripts) and in workers.
+`@formivue/core` manages values, fields, validation and lifecycle events independently of the rendering framework.
 
 ```ts
 import { createForm } from '@formivue/core'

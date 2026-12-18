@@ -1,13 +1,10 @@
 # Ecosystem bridges — zod, vee-validate, vue-i18n
 
-> Goal of this fork: **coexistence** with the existing stack (previimmo:
-> vee-validate + zod), not forced replacement. The same zod schema
-> file feeds both engines.
+Share Zod field rules between vee-validate and Formivue during a gradual migration.
 
 ## zod → field validator: `zodValidator`
 
-`@formivue/validator/zod` exposes `zodValidator(schema)` which turns
-any `ZodType` into a formivue field validator:
+Import `zodValidator` from `@formivue/validator/zod`. It accepts a synchronous `safeParse` schema, including Zod Mini.
 
 ```ts
 import { z } from 'zod'
@@ -37,8 +34,12 @@ export const bailSchema = z.object({
   charges: z.number().min(0, 'Charges must be positive'),
 })
 
-// on the vee-validate side (unchanged):
-useForm({ validationSchema: toTypedSchema(bailSchema) })
+// vee-validate 4 accepts a validation function for Zod 4
+import { validate } from 'vee-validate'
+await validate({ loyer: 850, charges: 40 }, (value) => {
+  const result = bailSchema.safeParse(value)
+  return result.success || result.error.issues[0].message
+})
 
 // on the formivue side (new) — sub-schema per field, zero rewriting:
 form.createField({

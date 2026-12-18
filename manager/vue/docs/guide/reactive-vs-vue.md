@@ -1,14 +1,14 @@
 # @formivue/reactive vs Vue reactivity — when to use what
 
-> A recurring question about this fork: **why two reactivity systems, and how do you avoid mixing them?**
+Which system should track a value when rendering a form?
 
 ## Simple rule
 
-| Need                                                | Use                                                                                                      |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Local UI state, derived props, component refs       | **Vue**: `ref`, `computed`, `watch`, `watchEffect`                                                       |
-| The form/field/heart graph of `@formivue/core`      | **@formivue/reactive** (`observable`, `observable.deep`, `batch`, `autorun`)                             |
-| Wiring a Vue component to a formivue reactive model | **@formivue/reactive-vue**: `observer()`, `useObserver()`, `useReactive()` — **the only allowed bridge** |
+| Need                                                | Use                                                                          |
+| --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Local UI state, derived props, component refs       | **Vue**: `ref`, `computed`, `watch`, `watchEffect`                           |
+| The form/field/heart graph of `@formivue/core`      | **@formivue/reactive** (`observable`, `observable.deep`, `batch`, `autorun`) |
+| Wiring a Vue component to a formivue reactive model | **@formivue/reactive-vue**: `observer()`, `useObserver()`                    |
 
 ## Why formivue does not use Vue reactivity in its core
 

@@ -1,0 +1,29 @@
+# Démos et playgrounds
+
+À la racine du dépôt, utilisez Node 24 et pnpm 10.15.1. Installez les dépendances une fois, puis choisissez une commande.
+
+```bash
+pnpm install --frozen-lockfile
+```
+
+| Commande                             | Port par défaut | À essayer                                                    |
+| ------------------------------------ | --------------- | ------------------------------------------------------------ |
+| `pnpm demo:playground`               | 5174            | Changer de modèle dans le formulaire du designer             |
+| `pnpm start:playground`              | 3004            | Modifier un [projet](./designer.md) et exporter son schéma   |
+| `pnpm start:charts`                  | 3005            | Filtrer les 20 graphiques par famille et rechercher un titre |
+| `pnpm start:basic`                   | 3000            | Modifier un champ et consulter le JSON                       |
+| `pnpm start:multi-workspace`         | 3001            | Passer d’un formulaire à l’autre                             |
+| `pnpm start:sandbox`                 | 3002            | Tester le canevas dans une iframe                            |
+| `pnpm start:sandbox-multi-workspace` | 3003            | Enregistrer les deux espaces et recharger la page            |
+
+Ouvrez l’adresse locale indiquée par la commande, par exemple `http://127.0.0.1:3004/`.
+
+## Quelles données sont conservées ?
+
+Dans les quatre petits designers, modifiez le titre d’un champ, enregistrez puis rechargez dans le même navigateur à la même adresse. L’export JSON contient les arbres des espaces de travail. Utilisez le designer principal pour exporter un document `{ form, schema }` prêt au rendu.
+
+Dans la démo moteur, changez le montant des frais puis passez à un autre modèle. La note de frais conserve ses valeurs tant que le composant reste monté. Dans la galerie en français, recherchez `boite a moustaches` pour tester la recherche sans accents.
+
+## VitePress
+
+`pnpm demo:docs` sert les guides sur le port 5175. `pnpm demo:all` lance les guides et la démo moteur. Changez les ports avec `FORMIVUE_DEMO_PORT` et `FORMIVUE_DOCS_PORT`. Réservez `FORMIVUE_NO_BUILD=1` aux paquets déjà compilés et à jour.

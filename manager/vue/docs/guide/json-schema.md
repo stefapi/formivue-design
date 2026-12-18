@@ -77,7 +77,7 @@ theme tokens.
 @import '@formivue-design/formivue-runtime/styles.css';
 ```
 
-Run `pnpm demo:playground` and open **Designer form** for a runnable example.
+Run `pnpm demo:playground` and open **Designer form** to try the layout and three [project templates](./demos.md).
 
 | Component                                 | Settings carried by the schema                                                                                                                                                                                                                                                                              |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

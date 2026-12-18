@@ -34,7 +34,7 @@ A `Tracker` class gives manual dependency tracking (`track()`/`dispose()`).
 Read the full rationale (why two reactivity systems and how **not** to mix
 them) in the [reactive vs Vue guide](./reactive-vs-vue.md).
 
-## `@formivue/reactive-vue` — the only sanctioned bridge
+## Connecting Vue with `@formivue/reactive-vue`
 
 Two exports: `observer(component)` and `useObserver(options?)`.
 

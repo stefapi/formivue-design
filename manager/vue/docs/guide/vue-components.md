@@ -1,8 +1,6 @@
 # @formivue/vue — components & hooks
 
-`@formivue/vue` is the Vue 3 binding layer: it binds `@formivue/core` models to
-components. It is **headless** — it ships no UI library of its own (wire
-reka-ui / Tailwind as shown in `examples/vite-usage`).
+`@formivue/vue` binds `@formivue/core` models to Vue 3 components. Choose your own controls or use the [standard registry](./json-schema.md#render-a-designer-export).
 
 ```bash
 $ npm install --save @formivue/core @formivue/vue

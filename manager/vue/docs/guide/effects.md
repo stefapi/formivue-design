@@ -1,8 +1,6 @@
 # Effects & lifecycle hooks
 
-All effect hooks are registered inside `createForm({ effects })` (or via
-`form.addEffects(id, effects)`). Form-level hooks wrap the whole effect in a
-`batch`, so N mutations produce one notification.
+Register effects in `createForm({ effects })` or with `form.addEffects(id, effects)`. Subscribe to the entire form or select fields by path pattern.
 
 ## Form hooks
 

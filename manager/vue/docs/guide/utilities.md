@@ -2,13 +2,12 @@
 
 ## `@formivue/shared`
 
-Common engine utilities. The package re-exports path handling from
-`@formivue/path`.
+Shared engine utilities include the path helpers re-exported from `@formivue/path`. See [field effects](./effects.md) for path patterns in subscriptions.
 
 - **Arrays** — `toArr`, `each`, `map`, `reduce`, `every`, `some`, `find`,
   `findIndex`, `includes`, `move`.
 - **Case** — `lowerCase`, `upperCase`, `camelCase`, `pascalCase`,
-  `paramCase` (MIT helpers inlined in this fork — no dependency).
+  `paramCase`.
 - **Checkers** — `isArr`, `isFn`, `isStr`, `isBool`, `isNum`, `isObj`,
   `isPlainObj`, `isMap`, `isSet`, `isWeakMap`, `isWeakSet`,
   `isNumberLike`, `isRegExp`, `isHTMLElement`, `getType`.

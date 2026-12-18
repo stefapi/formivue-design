@@ -2,28 +2,30 @@
 layout: home
 hero:
   name: Formivue
-  tagline: Form state, Vue bindings and schema-driven rendering
+  tagline: Build Vue forms in code or with the visual designer
   actions:
     - theme: brand
-      text: Guide
+      text: Get started
       link: /guide/
+    - theme: alt
+      text: Try the demos
+      link: /guide/demos
 features:
-  - title: Form state and validation
-    details: Reactive values, field state, lifecycle hooks and validators
-  - title: Vue bindings
-    details: Bind your own Vue components to fields or use the standard runtime registry
-  - title: Form documents
-    details: Render trusted schema exports or compile separate UI, schema and data documents
+  - title: Form engine
+    details: Manage values, validation and field lifecycles with or without Vue.
+    link: /guide/core
+  - title: Visual designer
+    details: Start from a project template, test its rules and export a schema.
+    link: /guide/designer
+  - title: Optional extensions
+    details: Choose a profile or add individual controls, charts and workflow tools.
+    link: /guide/extensions
 ---
 
-## Install
+## Installation
 
 ```bash
-npm install @formivue/core @formivue/vue vue
+npm install @formivue/core @formivue/vue vue@^3.5.0
 ```
 
-## Guides
-
-- [reactive vs Vue](/guide/reactive-vs-vue)
-- [Render a designer export](/guide/json-schema#render-a-designer-export)
-- [Ecosystem bridges (zod, vee-validate, i18n)](/guide/ecosystem-bridges)
+[Render a designer export](/guide/json-schema#render-a-designer-export) · [Vue components](/guide/vue-components) · [Formivue 3.1](/guide/whats-new)

@@ -6,7 +6,21 @@ const resolve = (dir: string) => fileURLToPath(new URL(dir, import.meta.url))
 
 export default defineConfig({
   title: 'Formivue',
-  description: 'Vue binding for @formivue/core',
+  locales: {
+    root: {
+      label: 'English',
+      lang: 'en-US',
+      description: 'Build Vue forms with Formivue and the visual designer',
+      themeConfig: navigation(false),
+    },
+    fr: {
+      label: 'Français',
+      lang: 'fr-FR',
+      description:
+        'Créer des formulaires Vue avec Formivue et le designer visuel',
+      themeConfig: navigation(true),
+    },
+  },
   head: [
     [
       'link',
@@ -32,49 +46,93 @@ export default defineConfig({
   },
   themeConfig: {
     logo: '/formivue-mark.svg',
-    nav: [
-      {
-        text: 'Guide',
-        link: '/guide/',
-      },
-      {
-        text: 'GitHub',
-        link: 'https://github.com/stefapi/formivue-design',
-      },
-    ],
-    sidebar: {
-      '/guide/': [
-        {
-          text: 'Guide',
-          items: [
-            { text: 'Introduction', link: '/guide/' },
-            { text: 'Formivue v3', link: '/guide/whats-new' },
-          ],
+    search: {
+      provider: 'local',
+      options: {
+        locales: {
+          fr: {
+            translations: {
+              button: {
+                buttonText: 'Rechercher',
+                buttonAriaLabel: 'Rechercher',
+              },
+              modal: {
+                noResultsText: 'Aucun résultat pour',
+                resetButtonTitle: 'Effacer',
+                displayDetails: 'Afficher les détails',
+                backButtonTitle: 'Retour',
+                footer: {
+                  selectText: 'Sélectionner',
+                  navigateText: 'Naviguer',
+                  closeText: 'Fermer',
+                },
+              },
+            },
+          },
         },
-        {
-          text: 'Reference',
-          items: [
-            { text: 'Core engine (@formivue/core)', link: '/guide/core' },
-            { text: 'Effects & lifecycle hooks', link: '/guide/effects' },
-            {
-              text: 'Vue components & hooks (@formivue/vue)',
-              link: '/guide/vue-components',
-            },
-            { text: 'JSON Schema', link: '/guide/json-schema' },
-            { text: 'Validation', link: '/guide/validation' },
-            { text: 'Reactivity', link: '/guide/reactive' },
-            {
-              text: 'Utilities (shared, path, grid)',
-              link: '/guide/utilities',
-            },
-            { text: 'reactive vs Vue', link: '/guide/reactive-vs-vue' },
-            {
-              text: 'Ecosystem bridges (zod, i18n)',
-              link: '/guide/ecosystem-bridges',
-            },
-          ],
-        },
-      ],
+      },
     },
   },
 })
+
+function navigation(fr: boolean) {
+  const home = fr ? '/fr/' : '/'
+  const page = (slug: string, english: string, french: string) => ({
+    text: fr ? french : english,
+    link: home + 'guide/' + slug,
+  })
+  return {
+    ...(fr && {
+      docFooter: { prev: 'Page précédente', next: 'Page suivante' },
+      outline: { label: 'Sur cette page' },
+      sidebarMenuLabel: 'Menu',
+      returnToTopLabel: 'Retour en haut',
+      langMenuLabel: 'Changer de langue',
+      darkModeSwitchLabel: 'Apparence',
+      skipToContentLabel: 'Aller au contenu',
+    }),
+    nav: [
+      page('', 'Guide', 'Guide'),
+      page('demos', 'Demos', 'Démos'),
+      { text: 'GitHub', link: 'https://github.com/stefapi/formivue-design' },
+    ],
+    sidebar: [
+      {
+        text: fr ? 'Prise en main' : 'Getting started',
+        items: [
+          page('', 'Introduction', 'Introduction'),
+          page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
+          page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
+          page('designer', 'Designer and templates', 'Designer et modèles'),
+          page(
+            'extensions',
+            'Profiles and extensions',
+            'Profils et extensions',
+          ),
+        ],
+      },
+      {
+        text: fr ? 'Référence' : 'Reference',
+        items: [
+          page('core', 'Core engine', 'Moteur de formulaires'),
+          page('effects', 'Effects and lifecycle', 'Effets et cycle de vie'),
+          page(
+            'vue-components',
+            'Vue components and hooks',
+            'Composants et fonctions Vue',
+          ),
+          page('json-schema', 'JSON Schema', 'Schéma JSON'),
+          page('validation', 'Validation', 'Validation'),
+          page('reactive', 'Reactivity', 'Réactivité'),
+          page('utilities', 'Utilities', 'Utilitaires'),
+          page(
+            'reactive-vs-vue',
+            'Formivue and Vue reactivity',
+            'Réactivité de Formivue et de Vue',
+          ),
+          page('ecosystem-bridges', 'Ecosystem integrations', 'Intégrations'),
+        ],
+      },
+    ],
+  }
+}
