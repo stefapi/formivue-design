@@ -11,7 +11,19 @@
       "import": "./dist/index.mjs"
     },
     "./styles.css": "./styles.css",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./editor": {
+      "types": "./dist/editor.d.mts",
+      "import": "./dist/editor.mjs"
+    },
+    "./graph": {
+      "types": "./dist/graph.d.mts",
+      "import": "./dist/graph.mjs"
+    },
+    "./simulation": {
+      "types": "./dist/simulation.d.mts",
+      "import": "./dist/simulation.mjs"
+    }
   },
   "sideEffects": [
     "./styles.css"

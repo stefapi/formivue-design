@@ -1,148 +1,25 @@
-import { createRuleRegistry, isRulePath, type Literal } from '@formivue/rules'
-
-const { operators } = createRuleRegistry()
-export const workflowOperators = [
-  'eq',
-  'neq',
-  'gt',
-  'gte',
-  'lt',
-  'lte',
-  'contains',
-  'empty',
-] as const
-export interface WorkflowCondition {
-  field: string
-  operator: (typeof workflowOperators)[number]
-  value: Literal
-}
-export interface ApprovalStep {
-  id: string
-  name: string
-  role: string
-  when?: WorkflowCondition
-}
-export interface WorkflowDocument {
-  version: '1.0'
-  name: string
-  steps: ApprovalStep[]
-}
-export interface WorkflowActor {
-  id: string
-  roles: readonly string[]
-}
-export type WorkflowDecision = 'approve' | 'reject' | 'return'
-export type WorkflowStatus =
-  'draft' | 'pending' | 'returned' | 'approved' | 'rejected'
-export interface WorkflowEvent {
-  action: 'submit' | WorkflowDecision
-  actor: string
-  stepId?: string
-  comment?: string
-}
-export interface WorkflowState {
-  status: WorkflowStatus
-  current?: ApprovalStep
-  route: string[]
-  history: WorkflowEvent[]
-}
-
-function record(
-  value: unknown,
-  keys: string[],
-): value is Record<string, unknown> {
-  return (
-    !!value &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
-    Object.keys(value).every((key) => keys.includes(key))
-  )
-}
-function text(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-function scalar(value: unknown): value is Literal {
-  return (
-    value === null ||
-    typeof value === 'boolean' ||
-    typeof value === 'string' ||
-    Number.isFinite(value)
-  )
-}
-function validCondition(value: unknown) {
-  if (
-    !record(value, ['field', 'operator', 'value']) ||
-    !isRulePath(value.field) ||
-    value.field.includes('*') ||
-    !workflowOperators.some((op) => op === value.operator) ||
-    !scalar(value.value)
-  )
-    return false
-  const kind = operators.get(String(value.operator)).kind
-  return (
-    kind === 'literal' ||
-    (kind === 'none' ? value.value === null : typeof value.value === kind)
-  )
-}
-
-export function validateWorkflowDocument(
-  input: unknown,
-): asserts input is WorkflowDocument {
-  if (
-    !record(input, ['version', 'name', 'steps']) ||
-    input.version !== '1.0' ||
-    !text(input.name) ||
-    !Array.isArray(input.steps)
-  )
-    throw new Error('Invalid workflow definition')
-  const ids = new Set<string>()
-  let required = false
-  for (const step of input.steps) {
-    if (
-      !record(step, ['id', 'name', 'role', 'when']) ||
-      !text(step.id) ||
-      ids.has(step.id) ||
-      !text(step.name) ||
-      !text(step.role) ||
-      ('when' in step && !validCondition(step.when))
-    )
-      throw new Error('Invalid approval step ' + (ids.size + 1))
-    ids.add(step.id)
-    if (!('when' in step)) required = true
-  }
-  if (!required)
-    throw new Error('At least one unconditional approval is required')
-}
-
-function applies(condition: WorkflowCondition, values: object) {
-  let actual: unknown = values
-  for (const segment of condition.field.split('.')) {
-    if (
-      !actual ||
-      typeof actual !== 'object' ||
-      !Object.prototype.hasOwnProperty.call(actual, segment)
-    ) {
-      actual = undefined
-      break
-    }
-    actual = actual[segment]
-  }
-  const op = operators.get(condition.operator)
-  // Missing or malformed data must not silently skip a required review.
-  if (
-    op.kind !== 'none' &&
-    (!scalar(actual) || (op.kind !== 'literal' && typeof actual !== op.kind))
-  )
-    throw new Error('Invalid workflow input: ' + condition.field)
-  return op.test(actual, condition.value)
-}
-
+import {
+  record,
+  text,
+  applies,
+  type WorkflowActor,
+  type WorkflowDecision,
+  type WorkflowStatus,
+  type WorkflowState,
+  type WorkflowEvent,
+  type WorkflowDocument,
+} from './definition'
+import { automaticRunner } from './automatic'
+import type { WorkflowStep, AutomaticOutcome } from './definition'
+export type { AutomaticOptions } from './automatic'
+import { validateWorkflowDocument, graphRouter } from './graph'
+export * from './document'
 export interface WorkflowSnapshot {
-  version: '1.0'
+  version: '1.0' | '2.0'
+  matches?: boolean[][]
   document: WorkflowDocument
   state: WorkflowState
-  /** One frozen route per submission, including earlier correction cycles. */
+  /** Planned steps in v1, visited steps in v2, grouped by submission. */
   routes: string[][]
 }
 
@@ -179,10 +56,18 @@ export function restoreWorkflow(
   expectedDocument?: WorkflowDocument,
 ) {
   checkSnapshot(
-    record(input, ['version', 'document', 'state', 'routes']) &&
-      input.version === '1.0',
+    record(input, ['version', 'document', 'state', 'routes', 'matches']) &&
+      (input.version === '1.0' || input.version === '2.0'),
   )
   validateWorkflowDocument(input.document)
+  checkSnapshot(
+    input.version === input.document.version &&
+      (input.version === '2.0'
+        ? Array.isArray(input.matches) &&
+          Array.isArray(input.routes) &&
+          input.matches.length === input.routes.length
+        : !('matches' in input)),
+  )
   if (expectedDocument !== undefined && !same(input.document, expectedDocument))
     throw new Error('Workflow definition mismatch')
   checkSnapshot(
@@ -190,7 +75,11 @@ export function restoreWorkflow(
       record(input.state, ['status', 'current', 'route', 'history']) &&
       Array.isArray(input.state.history),
   )
-  return instance(input.document, { state: input.state, routes: input.routes })
+  return instance(input.document, {
+    state: input.state,
+    routes: input.routes,
+    matches: input.matches as unknown[],
+  })
 }
 
 export function validateWorkflowSnapshot(
@@ -201,24 +90,33 @@ export function validateWorkflowSnapshot(
 
 function instance(
   document: WorkflowDocument,
-  saved?: { state: Record<string, unknown>; routes: unknown[] },
+  saved?: {
+    state: Record<string, unknown>
+    routes: unknown[]
+    matches?: unknown[]
+  },
 ) {
   const definition: WorkflowDocument = JSON.parse(JSON.stringify(document))
   const { steps } = definition
+  const graph =
+    definition.version === '2.0' ? graphRouter(definition) : undefined
   const routes: string[][] = []
   let status: WorkflowStatus = 'draft'
-  let route: ApprovalStep[] = []
+  let route: WorkflowStep[] = []
   let index = 0
   let requester: string
   const history: WorkflowEvent[] = []
   function state(): WorkflowState {
     return {
       status,
-      ...(status === 'pending'
+      ...(status === 'pending' || status === 'automatic' || status === 'failed'
         ? { current: JSON.parse(JSON.stringify(route[index])) }
         : {}),
       route: route.map((step) => step.id),
-      history: history.map((event) => ({ ...event })),
+      history: history.map((event) => ({
+        ...event,
+        ...(event.matches ? { matches: event.matches.slice() } : {}),
+      })),
     }
   }
   function checkSubmit(actor: string) {
@@ -229,19 +127,21 @@ function instance(
     )
       throw new Error('Submission not allowed')
   }
-  function begin(actor: string, next: ApprovalStep[]) {
+  function begin(actor: string, next: WorkflowStep[]) {
     routes.push(next.map((step) => step.id))
     route = next
     index = 0
     requester = actor
-    status = 'pending'
+    status = next[0].kind ? 'automatic' : 'pending'
     history.push({ action: 'submit', actor })
   }
   function submit(actor: string, values: object = {}) {
     checkSubmit(actor)
     begin(
       actor,
-      steps.filter((step) => !step.when || applies(step.when, values)),
+      graph
+        ? [graph.start(graph.evaluate(values))]
+        : steps.filter((step) => !step.when || applies(step.when, values)),
     )
     return state()
   }
@@ -280,24 +180,71 @@ function instance(
       stepId,
       ...(comment.trim() ? { comment: comment.trim() } : {}),
     })
-    if (decision === 'reject') status = 'rejected'
+    follow(stepId, decision)
+  }
+  function follow(
+    stepId: string,
+    decision: WorkflowDecision | AutomaticOutcome,
+  ) {
+    const next = graph?.next(stepId, decision)
+    if (next) {
+      route.push(next)
+      routes[routes.length - 1].push(next.id)
+      index++
+      status = next.kind ? 'automatic' : 'pending'
+    } else if (decision === 'failure') status = 'failed'
+    else if (decision === 'reject') status = 'rejected'
     else if (decision === 'return') status = 'returned'
     else if (++index === route.length) status = 'approved'
   }
 
+  function automaticStep() {
+    const step = route[index]
+    return (status === 'automatic' || status === 'failed') && step?.kind
+      ? step
+      : undefined
+  }
+  function complete(
+    step: WorkflowStep,
+    outcome: AutomaticOutcome,
+    matches: boolean[],
+  ) {
+    graph.activate(matches)
+    history.push({
+      stepId: step.id,
+      action: outcome,
+      actor: 'system',
+      matches: matches.slice(),
+    })
+    follow(step.id, outcome)
+    return state()
+  }
+  const runAutomatic = automaticRunner(automaticStep, graph?.evaluate, complete)
   // Reconstruct private cursors from the recorded transitions. Never evaluate
   // conditions against today's data or trust a supplied status/current step.
   function hydrate(events: unknown[], savedRoutes: unknown[]) {
     for (const event of events) {
       checkSnapshot(
-        record(event, ['action', 'actor', 'stepId', 'comment']) &&
+        record(event, ['action', 'actor', 'stepId', 'comment', 'matches']) &&
           text(event.actor),
       )
+      if (event.action === 'success' || event.action === 'failure') {
+        const step = automaticStep()
+        checkSnapshot(
+          step && step.id === event.stepId && Array.isArray(event.matches),
+        )
+        complete(step, event.action, event.matches)
+        continue
+      }
       if (event.action === 'submit') {
         checkSubmit(event.actor)
+        if (graph) {
+          begin(event.actor, [graph.start(saved.matches[routes.length])])
+          continue
+        }
         const ids = savedRoutes[routes.length]
         checkSnapshot(Array.isArray(ids))
-        const next: ApprovalStep[] = []
+        const next: WorkflowStep[] = []
         for (const step of steps) {
           if (ids[next.length] === step.id) next.push(step)
           else checkSnapshot(step.when)
@@ -323,7 +270,7 @@ function instance(
         )
       }
     }
-    checkSnapshot(routes.length === savedRoutes.length)
+    checkSnapshot(same(routes, savedRoutes))
   }
   if (saved) {
     checkSnapshot(Array.isArray(saved.state.history))
@@ -333,7 +280,8 @@ function instance(
   return {
     snapshot(): WorkflowSnapshot {
       return {
-        version: '1.0',
+        version: definition.version,
+        ...(graph ? { matches: graph.matches.map((row) => row.slice()) } : {}),
         document: JSON.parse(JSON.stringify(definition)),
         state: state(),
         routes: routes.map((ids) => ids.slice()),
@@ -344,5 +292,6 @@ function instance(
     },
     submit,
     decide,
+    runAutomatic,
   }
 }

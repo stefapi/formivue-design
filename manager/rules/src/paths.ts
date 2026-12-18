@@ -1,3 +1,5 @@
+import { isRulePath } from './conditions'
+export { isRulePath } from './conditions'
 import type { Formula, Operand } from './formulas'
 import type { Condition, RuleAction, RuleDocument } from './index'
 
@@ -94,17 +96,4 @@ function mapReferences(
     ...(rule.else ? { else: rule.else.map(action) } : {}),
   }))
   return changed ? { ...document, rules } : document
-}
-
-export function isRulePath(path: unknown): path is string {
-  if (typeof path !== 'string') return false
-  const parts = path.split('.')
-  return parts.every((part, i) => {
-    if (part === '*')
-      return i > 0 && i < parts.length - 1 && parts[i - 1] !== '*'
-    return (
-      /^[\p{L}\p{N}_-]+$/u.test(part) &&
-      !['constructor', 'prototype', '__proto__'].includes(part)
-    )
-  })
 }

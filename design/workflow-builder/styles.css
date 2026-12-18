@@ -95,3 +95,69 @@
 .fv-wf-saves p {
   font-size: 0.82rem;
 }
+
+.fv-wf-editor,
+.fv-wf-inspector,
+.fv-wf-link {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.fv-wf-graph {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  border: 1px solid var(--wf-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.fv-wf-map,
+.fv-wf-inspector {
+  max-height: 55vh;
+  overflow: auto;
+}
+.fv-wf-map {
+  background: radial-gradient(var(--wf-line) 0.8px, transparent 1px) 0 0 / 16px
+    16px;
+  padding: 0.65rem;
+}
+.fv-workflow .fv-wf-node {
+  position: absolute;
+  width: 176px;
+  height: 58px;
+  display: grid;
+  align-content: center;
+  border-radius: 0.65rem;
+  box-shadow: 0 2px 6px #0001;
+}
+.fv-wf-node :is(strong, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fv-workflow .fv-wf-node[aria-pressed='true'] {
+  background: #11665f;
+  color: white;
+}
+.fv-wf-inspector {
+  align-content: start;
+  padding: 1rem;
+  background: color-mix(in srgb, #218477 5%, transparent);
+}
+.fv-wf-inspector p {
+  font-size: 0.82rem;
+}
+.fv-wf-link {
+  border: 1px solid var(--wf-line);
+  border-radius: 0.55rem;
+  padding: 0.7rem;
+}
+.fv-wf-link legend {
+  font-weight: 600;
+}
+.fv-wf-editor textarea {
+  width: 100%;
+  font-family: monospace;
+}
+.fv-wf-editor summary {
+  cursor: pointer;
+}

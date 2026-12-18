@@ -21,7 +21,11 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./conditions": {
+      "types": "./dist/conditions.d.mts",
+      "import": "./dist/conditions.mjs"
+    }
   },
   "sideEffects": false,
   "files": [

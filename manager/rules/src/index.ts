@@ -75,7 +75,13 @@ import {
   type GeneralField,
 } from '@formivue/core'
 
-export type Literal = string | number | boolean | null
+import {
+  createConditionOperators,
+  type Definition,
+  type Literal,
+  type Operator,
+} from './conditions'
+export type { Literal, Operator } from './conditions'
 export type FooterValue = AggregateValue & {
   aggregate: 'footerTotal' | 'footerSubtotal'
 }
@@ -118,41 +124,12 @@ export interface RuleDocument {
   rules: Rule[]
 }
 
-type Kind = 'boolean' | 'number' | 'string' | 'literal' | 'none'
-interface Definition {
-  label?: string
-  kind: Kind
-}
-export interface Operator extends Definition {
-  test(actual: unknown, expected: Literal): boolean
-}
 export interface Action extends Definition {
   apply(field: GeneralField, value: Literal): void
 }
 export interface RuleExtension {
   operators?: Record<string, Operator>
   actions?: Record<string, Action>
-}
-const numeric = (compare: (a: number, b: number) => boolean): Operator => ({
-  kind: 'number',
-  test: (a, b) =>
-    typeof a === 'number' && typeof b === 'number' && compare(a, b),
-})
-const operators: Record<string, Operator> = {
-  eq: { kind: 'literal', test: (a, b) => a === b },
-  neq: { kind: 'literal', test: (a, b) => a !== b },
-  gt: numeric((a, b) => a > b),
-  gte: numeric((a, b) => a >= b),
-  lt: numeric((a, b) => a < b),
-  lte: numeric((a, b) => a <= b),
-  contains: {
-    kind: 'string',
-    test: (a, b) => typeof a === 'string' && a.includes(String(b)),
-  },
-  empty: {
-    kind: 'none',
-    test: (a) => a == null || a === '' || (Array.isArray(a) && !a.length),
-  },
 }
 const actions: Record<string, Action> = {
   setVisible: {
@@ -183,7 +160,7 @@ const actions: Record<string, Action> = {
 
 export function createRuleRegistry(extensions: RuleExtension[] = []) {
   const registry = {
-    operators: new Map(Object.entries(operators)),
+    operators: createConditionOperators(),
     actions: new Map(Object.entries(actions)),
   }
   function register<T>(map: Map<string, T>, entries: Record<string, T> = {}) {
@@ -199,7 +176,7 @@ export function createRuleRegistry(extensions: RuleExtension[] = []) {
   return registry
 }
 type Registry = ReturnType<typeof createRuleRegistry>
-function valid(value: unknown, kind: Kind) {
+function valid(value: unknown, kind: Definition['kind']) {
   if (kind === 'none') return value === null
   if (typeof value === 'number' && !Number.isFinite(value)) return false
   return kind === 'literal'

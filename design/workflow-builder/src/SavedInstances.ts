@@ -19,6 +19,7 @@ interface SavedSimulation {
 }
 export const SavedInstances = defineComponent({
   props: {
+    resumeOnly: Boolean,
     store: {
       type: Object as PropType<WorkflowSimulationStore>,
       required: true,
@@ -40,12 +41,12 @@ export const SavedInstances = defineComponent({
     },
     locale: String,
   },
-  setup(props) {
+  setup(props, { expose }) {
     const names = ref<string[]>([])
     const name = ref(''),
       selected = ref('')
     const error = ref<'storageError' | 'invalidSave' | 'conflict'>()
-    const notice = ref<'saved' | 'resumed' | 'deleted'>()
+    const notice = ref<'saved' | 'autosaved' | 'resumed' | 'deleted'>()
     let active: { name: string; source: string } | undefined
     function refresh() {
       names.value = props.store.list().sort()
@@ -68,8 +69,16 @@ export const SavedInstances = defineComponent({
       },
       { immediate: true, deep: true },
     )
-    function save() {
-      const key = name.value.trim()
+    function automaticName() {
+      const base = props.document.name + ' · ' + new Date().toISOString()
+      const existing = new Set(props.store.list())
+      let key = base
+      for (let n = 2; existing.has(key); n++) key = base + ' (' + n + ')'
+      return key
+    }
+    function save(automatic = false) {
+      // Editing the name for a copy does not switch the active instance.
+      const key = automatic && active ? active.name : name.value.trim()
       if (!key) return
       const previous = props.store.read(key)
       const original = active?.name === key ? active.source : null
@@ -81,10 +90,19 @@ export const SavedInstances = defineComponent({
       const source = JSON.stringify(props.capture())
       props.store.write(key, source)
       active = { name: key, source }
-      selected.value = name.value = key
+      selected.value = key
+      if (!automatic || !name.value.trim()) name.value = key
       refresh()
-      notice.value = 'saved'
+      notice.value = automatic ? 'autosaved' : 'saved'
     }
+    expose({
+      autosave() {
+        attempt(() => {
+          if (!active && !name.value.trim()) name.value = automaticName()
+          save(true)
+        })
+      },
+    })
     function resume() {
       const key = selected.value
       const source = props.store.read(key)
@@ -104,30 +122,38 @@ export const SavedInstances = defineComponent({
     }
     return () => {
       const t = translate(props.locale)
+      if (
+        props.resumeOnly &&
+        !names.value.length &&
+        !error.value &&
+        !notice.value
+      )
+        return null
       return h('fieldset', { class: 'fv-wf-saves' }, [
         h('legend', t('instances')),
         h('p', t('storageHint')),
-        h('div', { class: 'fv-wf-row' }, [
-          h('label', [
-            t('instanceName'),
-            h('input', {
-              value: name.value,
-              onInput: (event: Event) => {
-                name.value = (event.target as HTMLInputElement).value
-                notice.value = undefined
+        !props.resumeOnly &&
+          h('div', { class: 'fv-wf-row' }, [
+            h('label', [
+              t('instanceName'),
+              h('input', {
+                value: name.value,
+                onInput: (event: Event) => {
+                  name.value = (event.target as HTMLInputElement).value
+                  notice.value = undefined
+                },
+              }),
+            ]),
+            h(
+              'button',
+              {
+                type: 'button',
+                disabled: !name.value.trim(),
+                onClick: () => attempt(save),
               },
-            }),
+              t('save'),
+            ),
           ]),
-          h(
-            'button',
-            {
-              type: 'button',
-              disabled: !name.value.trim(),
-              onClick: () => attempt(save),
-            },
-            t('save'),
-          ),
-        ]),
         names.value.length > 0 &&
           h('div', { class: 'fv-wf-row' }, [
             h('label', [
@@ -176,7 +202,14 @@ export const SavedInstances = defineComponent({
             ),
           ]),
         error.value && h('p', { role: 'alert' }, t(error.value)),
-        notice.value && h('p', { 'aria-live': 'polite' }, t(notice.value)),
+        notice.value &&
+          h(
+            'p',
+            { 'aria-live': 'polite' },
+            notice.value === 'autosaved'
+              ? t('autosaved') + ' · ' + active.name
+              : t(notice.value),
+          ),
       ])
     }
   },
