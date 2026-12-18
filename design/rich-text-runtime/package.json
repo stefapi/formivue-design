@@ -1,0 +1,55 @@
+{
+  "name": "@formivue-design/rich-text-runtime",
+  "description": "Optional Tiptap editor for Formivue rich text fields",
+  "version": "3.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stefapi/formivue-design.git",
+    "directory": "design/rich-text-runtime"
+  },
+  "bugs": {
+    "url": "https://github.com/stefapi/formivue-design/issues"
+  },
+  "homepage": "https://github.com/stefapi/formivue-design#readme",
+  "author": "Stefapi",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader tsx"
+  },
+  "dependencies": {
+    "@formivue-design/shadcn-advanced-runtime": "workspace:*",
+    "@lucide/vue": "^1.77.0",
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@formivue-design/core": "workspace:*",
+    "@formivue-design/formivue-transformer": "workspace:*",
+    "@formivue-design/formivue-vue": "workspace:*",
+    "vue": "^3.5.46",
+    "@formivue/vue": "workspace:*",
+    "@formivue/core": "workspace:*",
+    "@vue/test-utils": "^2.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
