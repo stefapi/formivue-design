@@ -1,4 +1,4 @@
-import { businessButton } from './businessButton'
+import { businessButton, businessIcon } from './businessButton'
 import { scalarFields } from '../service/scalar-fields'
 import { getArrayFooters } from '@formivue-design/formivue-vue'
 import {
@@ -83,6 +83,10 @@ export const RulesWidget = defineComponent({
     const json = ref('')
     const error = ref('')
     const title = () => message(['Rules', 'Règles', 'Reglas'])
+    const dialogTitle = () =>
+      mode.value === 'preview'
+        ? message(['Simulator', 'Simulateur', 'Simulador'])
+        : title()
     const scenarios = shallowRef<RuleScenario[]>([])
     const results = shallowRef<ScenarioResult[]>([])
     const running = ref(false)
@@ -271,9 +275,8 @@ export const RulesWidget = defineComponent({
           'dialog',
           {
             ref: modal,
-            'aria-label': title(),
-            class:
-              'm-auto w-[min(56rem,94vw)] rounded-xl bg-background p-5 text-foreground shadow-xl backdrop:bg-black/40',
+            'aria-label': dialogTitle(),
+            class: 'business-dialog rules-dialog',
             onClose: () => {
               tree.value = undefined
               simulation = simulationSession()
@@ -281,30 +284,35 @@ export const RulesWidget = defineComponent({
             },
           },
           [
-            h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-              h('strong', { class: 'mr-auto' }, title()),
-              button(
-                message(['Edit', 'Modifier', 'Editar']),
-                () => change('edit'),
-                recording.value || mode.value === 'edit',
-              ),
-              button(
-                'rules.json',
-                () => change('json'),
-                recording.value || mode.value === 'json',
-              ),
-              button(
-                message(['Test', 'Tester', 'Probar']),
-                () => change('preview'),
-                mode.value === 'preview',
+            h('header', { class: 'business-heading' }, [
+              h('h2', [
+                businessIcon(mode.value === 'preview' ? 'simulate' : 'rules'),
+                dialogTitle(),
+              ]),
+              h('div', { class: 'rule-modes', 'data-mode': mode.value }, [
+                button(
+                  message(['Edit', 'Modifier', 'Editar']),
+                  () => change('edit'),
+                  recording.value || mode.value === 'edit',
+                ),
+                button(
+                  'rules.json',
+                  () => change('json'),
+                  recording.value || mode.value === 'json',
+                ),
+                button(
+                  message(['Test', 'Tester', 'Probar']),
+                  () => change('preview'),
+                  mode.value === 'preview',
+                ),
+              ]),
+              button(message(['Cancel', 'Annuler', 'Cancelar']), () =>
+                modal.value.close(),
               ),
               button(
                 message(['Apply', 'Appliquer', 'Aplicar']),
                 () => change('apply'),
                 recording.value,
-              ),
-              button(message(['Cancel', 'Annuler', 'Cancelar']), () =>
-                modal.value.close(),
               ),
             ]),
             h(

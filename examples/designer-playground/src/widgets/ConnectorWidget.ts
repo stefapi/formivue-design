@@ -1,4 +1,4 @@
-import { businessButton } from './businessButton'
+import { businessButton, businessIcon } from './businessButton'
 import {
   defineComponent,
   h,
@@ -86,15 +86,14 @@ export const ConnectorWidget = defineComponent({
             {
               ref: modal,
               'aria-label': title,
-              class:
-                'm-auto w-[min(56rem,94vw)] rounded-xl bg-background p-5 text-foreground shadow-xl backdrop:bg-black/40',
+              class: 'business-dialog connectors-dialog',
               onClose: () => {
                 draft.value = undefined
               },
             },
             [
-              h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-                h('strong', { class: 'mr-auto' }, title),
+              h('header', { class: 'business-heading' }, [
+                h('h2', [businessIcon('connectors'), title]),
                 button(message(['Cancel', 'Annuler', 'Cancelar']), close),
                 button(
                   message(['Apply', 'Appliquer', 'Aplicar']),
