@@ -728,6 +728,78 @@
   }
 }
 
+.studio-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 12px;
+  background: #20223e;
+  color: white;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 2px 4px #18194c1a;
+}
+.studio-github:hover {
+  background: #3a3b61;
+}
+@media (width < 85rem) {
+  .quick-insert kbd {
+    display: none;
+  }
+}
+@media (width < 34rem) {
+  .studio-github {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .studio-files button {
+    padding-inline: 6px;
+  }
+}
+@media (width < 32rem) {
+  [data-playground-pane] .dn-main-panel-header-logo > .dn-icon {
+    width: 31px !important;
+    overflow: hidden;
+  }
+  [data-playground-pane] .dn-main-panel-header-logo img {
+    max-width: none;
+  }
+  .studio-files {
+    display: contents;
+  }
+  [data-playground-pane] .dn-main-panel-header {
+    grid-template-columns: 32px 32px 1fr auto;
+    grid-template-areas: 'menu brand github insert' 'save save save save';
+  }
+  .studio-github {
+    grid-area: github;
+    justify-self: end;
+  }
+  .quick-insert {
+    grid-area: insert;
+  }
+  .studio-files [data-variant='outline'] {
+    grid-area: save;
+    justify-self: start;
+    width: 49%;
+  }
+  .studio-files [data-variant='default'] {
+    grid-area: save;
+    justify-self: end;
+    width: 49%;
+  }
+  [data-menu-open='true'] .dn-main-panel-header {
+    grid-template-areas: 'menu brand github insert' 'save save save save' 'modes modes modes modes' 'prefs prefs prefs prefs';
+  }
+  .studio-files [role='status'] {
+    position: fixed;
+    top: 88px;
+    right: 10px;
+  }
+}
 [data-playground-pane] .dn-history {
   display: grid;
   gap: 8px;

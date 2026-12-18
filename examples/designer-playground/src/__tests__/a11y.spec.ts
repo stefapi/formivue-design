@@ -174,6 +174,13 @@ describe('playground formivue-vue — a11y (V8)', () => {
     const engine = (globalThis as any).engine
     mounted.push({ wrapper, engine })
     await delay()
+    const github = wrapper.get(
+      '.dn-main-panel-header .studio-files a.studio-github',
+    )
+    expect(github.attributes('href')).toBe(
+      'https://github.com/stefapi/formivue-design',
+    )
+    expect(github.text()).toContain('GitHub')
     const menu = wrapper.get('button[aria-label="Studio menu"]')
     const welcome = wrapper.get('.canvas-welcome')
     expect(welcome.text()).toContain('Build your form')

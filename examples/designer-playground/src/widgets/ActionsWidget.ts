@@ -249,18 +249,23 @@ export const ActionsWidget = observer(
                   ],
                 ),
             h(LanguagePicker),
+          ]),
+          h('div', { class: 'studio-files' }, [
             h(
               'a',
               {
                 href: 'https://github.com/stefapi/formivue-design',
                 target: '_blank',
-                class:
-                  'inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+                rel: 'noopener noreferrer',
+                class: 'studio-github',
+                title: message([
+                  'Download Formivue on GitHub',
+                  'Télécharger Formivue sur GitHub',
+                  'Descargar Formivue en GitHub',
+                ]),
               },
-              [h(Github, { class: 'size-4' }), 'GitHub'],
+              [h(Github, { class: 'size-4', 'aria-hidden': true }), 'GitHub'],
             ),
-          ]),
-          h('div', { class: 'studio-files' }, [
             slots.workspace?.(),
             h(
               Button,
