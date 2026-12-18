@@ -1,5 +1,8 @@
 import {
   defineComponent,
+  inject,
+  type InjectionKey,
+  type VNodeChild,
   h,
   onBeforeUnmount,
   onMounted,
@@ -15,6 +18,9 @@ import { Copy } from './Copy'
 import { Delete } from './Delete'
 import { DragHandler } from './DragHandler'
 import cls from 'classnames'
+
+export const SelectionToolsKey: InjectionKey<(node: TreeNode) => VNodeChild> =
+  Symbol('SelectionTools')
 
 const HELPER_DEBOUNCE_TIMEOUT = 100
 
@@ -39,6 +45,7 @@ export const Helpers = defineComponent({
     nodeRect: { type: Object as PropType<Rect>, required: true },
   },
   setup(props) {
+    const tools = inject(SelectionToolsKey, null)
     const prefix = usePrefix('aux-helpers')
     const viewport = useViewport()
     const unmountRef = ref(false)
@@ -154,6 +161,7 @@ export const Helpers = defineComponent({
               ),
             },
             [
+              tools?.(props.node),
               h(Selector, { node: props.node }),
               props.node?.allowClone() === false
                 ? null

@@ -2,15 +2,24 @@
 // panneaux de settings ( décoré par les schemas CSSStyle/Field). Le header
 // bascule expand ; a11y (V8) : header <button> + aria-expanded (div
 // cliquable d'ère corrigée).
-import { defineComponent, h, ref, type CSSProperties, type PropType } from 'vue'
+import {
+  defineComponent,
+  h,
+  ref,
+  useId,
+  type CSSProperties,
+  type PropType,
+} from 'vue'
 import { observer } from '@formivue/reactive-vue'
 import { useField } from '@formivue/vue'
-import { usePrefix, IconWidget } from '@formivue-design/vue'
+import { usePrefix, IconWidget, TextWidget } from '@formivue-design/vue'
 import cls from 'classnames'
 
 export interface ICollapseItemProps {
   className?: string
   style?: CSSProperties
+  sectionId?: string
+  sectionTitle?: string | Record<string, string>
   defaultExpand?: boolean
 }
 
@@ -19,6 +28,8 @@ export const CollapseItem = observer(
     name: 'DCollapseItem',
     inheritAttrs: false,
     props: {
+      sectionId: String,
+      sectionTitle: [String, Object],
       defaultExpand: {
         type: Boolean as PropType<boolean>,
         default: undefined,
@@ -27,12 +38,19 @@ export const CollapseItem = observer(
     setup(props, { attrs, slots }) {
       const prefix = usePrefix('collapse-item')
       const field = useField<any>()
+      const contentId = useId()
       const expand = ref(props.defaultExpand ?? true)
       return () =>
         h(
           'div',
           {
-            class: cls(prefix, attrs.class as string, { expand: expand.value }),
+            'data-settings-section': props.sectionId,
+            class: cls(
+              prefix,
+              attrs.class as string,
+              props.sectionId && '[&:has(>div:empty)]:hidden',
+              { expand: expand.value },
+            ),
             style: attrs.style as any,
           },
           [
@@ -40,6 +58,7 @@ export const CollapseItem = observer(
               'button',
               {
                 type: 'button',
+                'aria-controls': contentId,
                 'aria-expanded': expand.value ? 'true' : 'false',
                 // d'ère : bandeau pleine largeur (déborde le padding 20px du
                 // formulaire), filets haut/bas, fond panneau actif, 13px
@@ -73,13 +92,17 @@ export const CollapseItem = observer(
                       'text-sm text-foreground',
                     ),
                   },
-                  field.value?.title ?? null,
+                  props.sectionTitle
+                    ? h(TextWidget, { token: props.sectionTitle })
+                    : (field.value?.title ?? null),
                 ),
               ],
             ),
             h(
               'div',
               {
+                id: contentId,
+                hidden: !expand.value,
                 class: cls(
                   prefix + '-content',
                   'w-full pt-1 [&>div:last-child]:border-b-0',

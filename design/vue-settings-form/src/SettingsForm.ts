@@ -23,6 +23,11 @@ import {
   TextWidget,
 } from '@formivue-design/vue'
 import { FormLayout } from '@formivue-design/vue-ui'
+import {
+  groupSettings,
+  type SettingsProfile,
+  type SettingsSection,
+} from './sections'
 import { SchemaField } from './SchemaField'
 import type { ISettingFormProps } from './types'
 import { SettingsFormContext } from './shared/context'
@@ -74,6 +79,12 @@ const SettingsFormContent = observer(
     setup(props) {
       const prefix = usePrefix('settings-form')
       const node = props.node
+      const schema = groupSettings(
+        node,
+        node.designerProps.propsSchema,
+        props.settingsProps.sections,
+        props.settingsProps.profile,
+      )
       let previousName = node.props.name
       // form créé UNE fois par montage (la clé parent pilote la
       // re-création) — values: node.props (observable) → write-through.
@@ -118,7 +129,7 @@ const SettingsFormContent = observer(
                     {
                       default: () =>
                         h(SchemaField as any, {
-                          schema: props.node?.designerProps?.propsSchema,
+                          schema,
                           components: props.settingsProps?.components,
                           scope: {
                             $node: props.node,
@@ -140,6 +151,14 @@ export const SettingsForm = observer(
     name: 'DSettingsForm',
     inheritAttrs: false,
     props: {
+      profile: {
+        type: String as PropType<SettingsProfile>,
+        default: 'developer',
+      },
+      sections: {
+        type: Array as PropType<readonly SettingsSection[]>,
+        default: () => [],
+      },
       uploadAction: { type: String, default: undefined },
       components: { type: Object, default: undefined },
       effects: {
@@ -165,13 +184,23 @@ export const SettingsForm = observer(
           node.designerProps?.propsSchema &&
           selected.length === 1
         )
+        const sections = isEmpty
+          ? []
+          : props.sections.filter(
+              (section) => !section.match || section.match(node),
+            )
         const render = () => {
           if (!isEmpty) {
             return h(SettingsFormContent as any, {
-              key: node.id,
+              key: JSON.stringify([
+                node.id,
+                node.props['x-component'],
+                props.profile,
+                ...sections.map((section) => section.id),
+              ]),
               node,
               operation,
-              settingsProps: { ...attrs, ...props },
+              settingsProps: { ...attrs, ...props, sections },
             })
           }
           // Empty antd d'ère → placeholder maison (V1 : plus d'antd)

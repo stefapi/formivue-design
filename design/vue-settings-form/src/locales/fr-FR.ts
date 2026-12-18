@@ -2,6 +2,11 @@ export default {
   'fr-FR': {
     SettingComponents: {
       SettingsForm: {
+        general: 'Général',
+        data: 'Données',
+        appearance: 'Apparence',
+        validation: 'Validation',
+        conditions: 'Conditions',
         noProperties: 'Aucune propriété',
       },
       ValueInput: {

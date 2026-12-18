@@ -51,3 +51,4 @@ export const AuxToolWidget = defineComponent({
     }
   },
 })
+export { SelectionToolsKey } from './Helpers'

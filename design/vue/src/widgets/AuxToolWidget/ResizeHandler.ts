@@ -1,6 +1,6 @@
 import { defineComponent, Fragment, h, type PropType } from 'vue'
 import { useDesigner, usePrefix } from '../../hooks'
-import { TreeNode } from '@formivue-design/core'
+import { GlobalRegistry, TreeNode } from '@formivue-design/core'
 
 export interface IResizeHandlerProps {
   node: TreeNode
@@ -33,7 +33,44 @@ export const ResizeHandler = defineComponent({
       'right-top': '-translate-x-1/2 -translate-y-1/2 cursor-nesw-resize',
     }
     const createHandler = (value: string) => {
+      const horizontal = value.endsWith('-center')
+      const vertical = value.startsWith('center-')
+      const keyboard =
+        horizontal || vertical
+          ? {
+              tabindex: 0,
+              role: 'button',
+              'aria-label': GlobalRegistry.getDesignerMessage(
+                'tools.resize-' + value,
+              ),
+              onKeydown(event: KeyboardEvent) {
+                if (event.altKey || event.ctrlKey || event.metaKey) return
+                const plus = horizontal ? 'ArrowRight' : 'ArrowDown'
+                const minus = horizontal ? 'ArrowLeft' : 'ArrowUp'
+                const activate = event.key === 'Enter' || event.key === ' '
+                if (!activate && event.key !== plus && event.key !== minus)
+                  return
+                event.preventDefault()
+                event.stopPropagation()
+                const node = props.node
+                const axis = horizontal ? 'width' : 'height'
+                const resize = node.designerProps.resizable?.[axis]
+                if (!resize) return
+                const step = resize(
+                  node,
+                  node.getValidElement() || (event.currentTarget as Element),
+                )
+                const increase = activate
+                  ? value === 'right-center' || value === 'center-bottom'
+                  : event.key === plus
+                if (increase) step.plus()
+                else step.minus()
+                node.takeSnapshot('keyboard-resize')
+              },
+            }
+          : {}
       return {
+        ...keyboard,
         [designer?.props?.nodeResizeHandlerAttrName ||
         'data-designer-node-resize-handler']: value,
         class: `${prefix} ${directionClass[value]} ${value} pointer-events-auto absolute h-2.5 w-2.5 rounded-full border border-primary bg-background`,
@@ -50,9 +87,9 @@ export const ResizeHandler = defineComponent({
         allowY && h('div', { ...createHandler('center-top') }),
         allowY && h('div', { ...createHandler('center-bottom') }),
         allowX && allowY && h('div', { ...createHandler('left-top') }),
-        allowY && allowY && h('div', { ...createHandler('right-top') }),
+        allowX && allowY && h('div', { ...createHandler('right-top') }),
         allowX && allowY && h('div', { ...createHandler('left-bottom') }),
-        allowY && allowY && h('div', { ...createHandler('right-bottom') }),
+        allowX && allowY && h('div', { ...createHandler('right-bottom') }),
       ])
     }
   },

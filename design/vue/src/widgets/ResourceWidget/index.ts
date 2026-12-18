@@ -20,6 +20,7 @@ export interface IResourceWidgetProps {
   className?: string
   defaultExpand?: boolean
   columns?: 2 | 3
+  doubleClick?: boolean
   onActivate?: (resource: IResource) => void
   children?: SourceMapper | any
 }
@@ -38,6 +39,7 @@ export const ResourceWidget = observer(
       className: { type: String, default: undefined },
       defaultExpand: { type: Boolean, default: true },
       columns: { type: Number as PropType<2 | 3>, default: 3 },
+      doubleClick: Boolean,
       onActivate: Function as PropType<(resource: IResource) => void>,
     },
     setup(props, { slots }) {
@@ -62,7 +64,26 @@ export const ResourceWidget = observer(
             key: node.id,
             'data-designer-source-id': node.id,
             ...(activate
-              ? { type: 'button', onClick: () => activate(source) }
+              ? {
+                  type: 'button',
+                  onClick: (event: MouseEvent) => {
+                    // Keyboard activation and touch taps do not require a second click.
+                    if (
+                      event.detail === 0 ||
+                      (event.detail === 1 &&
+                        (!props.doubleClick ||
+                          (event as PointerEvent).pointerType === 'touch'))
+                    )
+                      activate(source)
+                  },
+                  onDblclick: (event: MouseEvent) => {
+                    if (
+                      props.doubleClick &&
+                      (event as PointerEvent).pointerType !== 'touch'
+                    )
+                      activate(source)
+                  },
+                }
               : {}),
           },
           [
@@ -178,7 +199,9 @@ export const ResourceWidget = observer(
                     ...sources.map((source) =>
                       slots.default
                         ? slots.default(source)
-                        : renderNode(source),
+                        : slots.item
+                          ? slots.item(source, renderNode(source))
+                          : renderNode(source),
                     ),
                     lastRowItems
                       ? h('div', {
