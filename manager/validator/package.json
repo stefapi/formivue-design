@@ -24,12 +24,14 @@
   "scripts": {
     "build": "tsdown --config-loader tsx"
   },
-  "devDependencies": {},
   "dependencies": {
     "@formivue/shared": "workspace:*"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "zod": "^4.6.7"
   },
   "peerDependencies": {
     "zod": "^3 || ^4"
