@@ -1,12 +1,4 @@
-import {
-  copyFileSync,
-  cpSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  rmSync,
-} from 'node:fs'
-import { createRequire } from 'node:module'
+import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -17,36 +9,14 @@ const workspaceRoot = fileURLToPath(new URL('../', import.meta.url))
 export const createFormivueDesignViteConfig = (options: {
   port: number
   root: string
+  editorAssets?: (publicDir: string, declarationsRoot: string) => void
 }): UserConfig => {
   const { root, port } = options
   const publicDir = mkdtempSync(path.join(tmpdir(), 'formivue-demo-'))
-  const settingsRequire = createRequire(
-    path.join(workspaceRoot, 'design/vue-settings-form/package.json'),
-  )
-  const monacoVs = path.dirname(settingsRequire.resolve('monaco-editor'))
-  const monacoAssets = path.join(publicDir, 'editor-assets/monaco')
-
   cpSync(path.join(workspaceRoot, 'branding'), publicDir, { recursive: true })
   const appAssets = path.join(root, 'public')
   if (existsSync(appAssets)) cpSync(appAssets, publicDir, { recursive: true })
-  cpSync(monacoVs, path.join(monacoAssets, 'vs'), { recursive: true })
-  for (const notice of ['LICENSE', 'ThirdPartyNotices.txt']) {
-    copyFileSync(
-      path.resolve(monacoVs, '../..', notice),
-      path.join(monacoAssets, notice),
-    )
-  }
-  for (const name of ['core', 'shared', 'path', 'validator']) {
-    const declarations = path.join(
-      publicDir,
-      `editor-assets/@formivue/${name}/dist`,
-    )
-    mkdirSync(declarations, { recursive: true })
-    copyFileSync(
-      path.join(workspaceRoot, `manager/${name}/dist/index.d.mts`),
-      path.join(declarations, 'index.d.mts'),
-    )
-  }
+  options.editorAssets?.(publicDir, path.join(workspaceRoot, 'manager'))
 
   return {
     root,

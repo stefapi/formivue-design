@@ -67,6 +67,7 @@ const consumers: Record<string, string[]> = {
   // phase 3 vue — le chrome consomme les bindings Vue du manager
   'design/vue': ['@formivue/reactive', '@formivue/reactive-vue'],
   // phase 4 vue — la couche matériau consomme les bindings du manager
+  'design/code-editor': ['@formivue/reactive-vue'],
   'design/formivue-vue': ['@formivue/reactive-vue', '@formivue/vue'],
   // phase 5 vue — le panneau de settings consomme les bindings du manager
   'design/vue-settings-form': [

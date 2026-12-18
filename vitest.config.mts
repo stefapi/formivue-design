@@ -20,12 +20,19 @@ export default defineConfig({
           ],
           alias: {
             // Manager tests consume the built packages. Designer tests use source.
+            '@formivue/rules/conditions': resolve(
+              './manager/rules/dist/conditions.mjs',
+            ),
+            '@formivue/workflow/document': resolve(
+              './manager/workflow/dist/document.mjs',
+            ),
             '@formivue': resolve('./manager'),
             '@formivue-design/shared': resolve('./design/shared/src'),
             '@formivue-design/core': resolve('./design/core/src'),
             '@formivue-design/vue-ui': resolve('./design/vue-ui/src'),
             '@formivue-design/vue': resolve('./design/vue/src'),
             '@formivue-design/vue-sandbox': resolve('./design/vue-sandbox/src'),
+            '@formivue-design/code-editor': resolve('./design/code-editor/src'),
             '@formivue-design/vue-settings-form': resolve(
               './design/vue-settings-form/src',
             ),

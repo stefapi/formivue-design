@@ -98,6 +98,71 @@ function runtimeSpecifier(statement: ts.Statement) {
 }
 
 describe('workspace architecture', () => {
+  test('advanced controls do not install charts or Unovis', () => {
+    const seen = new Set<string>()
+    function check(name: string) {
+      if (seen.has(name)) return
+      seen.add(name)
+      expect(name).not.toMatch(
+        /^@unovis\/|^@formivue-design\/(charts-|data-schema-charts)/,
+      )
+      for (const dependency of byName.get(name)?.runtime ?? [])
+        check(dependency)
+    }
+    for (const name of [
+      'shadcn-advanced-designer',
+      'shadcn-advanced-runtime',
+      'data-schema-advanced',
+      'rich-text-designer',
+      'rich-text-runtime',
+    ])
+      check('@formivue-design/' + name)
+    const playground: Manifest = JSON.parse(
+      readFileSync(
+        new URL('examples/designer-playground/package.json', root),
+        'utf8',
+      ),
+    )
+    for (const dependency of Object.keys(playground.dependencies))
+      check(dependency)
+    expect(playground.optionalDependencies).toHaveProperty(
+      '@formivue-design/charts-designer',
+    )
+  })
+
+  test('only the editable rich text runtime brings in Tiptap', () => {
+    const dependenciesOf = (entry: string) => {
+      const dependencies = new Set<string>()
+      const visit = (name: string) => {
+        for (const dependency of byName.get(name)?.runtime ?? []) {
+          if (dependencies.has(dependency)) continue
+          dependencies.add(dependency)
+          visit(dependency)
+        }
+      }
+      visit('@formivue-design/' + entry)
+      return [...dependencies]
+    }
+    for (const entry of [
+      'shadcn-advanced-runtime',
+      'shadcn-advanced-designer',
+      'rich-text-designer',
+    ]) {
+      const deps = dependenciesOf(entry)
+      expect(
+        deps.filter((name) => name.startsWith('@tiptap/')),
+        entry,
+      ).toEqual([])
+      expect(deps).not.toContain('@formivue-design/rich-text-runtime')
+    }
+    const runtime = dependenciesOf('rich-text-runtime')
+    expect(runtime).toContain('@tiptap/starter-kit')
+    expect(runtime).not.toContain('@formivue-design/shadcn-advanced-designer')
+    expect(dependenciesOf('shadcn-advanced-runtime')).not.toContain(
+      '@formivue-design/rich-text-designer',
+    )
+  })
+
   test('the standard runtime installs independently of the designer', () => {
     const dependencies = new Set<string>()
     const visit = (name: string) => {

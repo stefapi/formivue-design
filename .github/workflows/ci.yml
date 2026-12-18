@@ -11,6 +11,19 @@ permissions:
   contents: read
 
 jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - name: Audit the entire workspace lockfile
+        run: pnpm audit --audit-level low
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -30,3 +43,23 @@ jobs:
 
       - name: Run project harness
         run: pnpm harness
+
+  isolated-profile:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [light, standard, business, full]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: pnpm
+      - name: Install only the selected workspaces and build the profile
+        run: node scripts/isolated-profile.mjs ${{ matrix.profile }}
+      - name: Enforce profile size and dependency budgets
+        run: node scripts/size-check.mjs ${{ matrix.profile }}

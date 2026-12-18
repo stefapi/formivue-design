@@ -11,6 +11,8 @@ const config: KnipConfig = {
       entry: ['src/{main,sandbox}.ts'],
     },
     'examples/designer-playground': {
+      // This entry replaces the optional chart loaders in Vite.
+      entry: ['src/without-charts.ts', 'src/without-business.ts'],
       // Tailwind scans this package's dist through @source in src/styles.css.
       ignoreDependencies: ['@formivue-design/data-schema-editor'],
     },

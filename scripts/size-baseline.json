@@ -1,0 +1,59 @@
+{
+  "external": {
+    "design/workflow-builder": 1,
+    "manager/workflow": 1,
+    "design/vue-settings-form": 39,
+    "design/charts-runtime": 86,
+    "design/shadcn-advanced-runtime": 37,
+    "design/vue-ui": 21,
+    "manager/json-schema": 14
+  },
+  "designer-playground": {
+    "staticBytes": 314623,
+    "staticGzip": 67642,
+    "largestJsGzip": 527766,
+    "monacoBytes": 25628423,
+    "totalBytes": 10605118,
+    "totalGzip": 2411813
+  },
+  "vite-usage": {
+    "staticBytes": 1015856,
+    "staticGzip": 287740,
+    "largestJsGzip": 275302,
+    "totalBytes": 1015856,
+    "totalGzip": 287740
+  },
+  "light": {
+    "staticBytes": 299375,
+    "staticGzip": 62656,
+    "totalBytes": 3413920,
+    "totalGzip": 731997,
+    "largestJsGzip": 669341,
+    "packages": 34
+  },
+  "standard": {
+    "staticBytes": 299947,
+    "staticGzip": 62875,
+    "totalBytes": 3903602,
+    "totalGzip": 842773,
+    "largestJsGzip": 552971,
+    "packages": 35
+  },
+  "business": {
+    "staticBytes": 305293,
+    "staticGzip": 64435,
+    "totalBytes": 5262993,
+    "totalGzip": 1203155,
+    "largestJsGzip": 225873,
+    "packages": 69
+  },
+  "full": {
+    "staticBytes": 307955,
+    "staticGzip": 65446,
+    "totalBytes": 10623204,
+    "totalGzip": 2423662,
+    "largestJsGzip": 527766,
+    "packages": 108,
+    "monacoBytes": 25628423
+  }
+}
