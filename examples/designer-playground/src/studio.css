@@ -379,7 +379,7 @@
   box-shadow: 0 6px 22px #29316716;
 }
 [data-playground-pane] .dn-component-tree {
-  padding: 28px 20px 20px;
+  padding: 36px clamp(16px, 2.4vw, 42px) 24px;
 }
 [data-playground-pane] .dn-aux-selector {
   font-size: 12px;
@@ -668,9 +668,9 @@
   border: 1px solid #d5d5ef;
   border-radius: 14px;
 }
-[data-playground-pane] .dn-pc-simulator:has(.canvas-welcome),
-[data-playground-pane] .dn-viewport:has(.canvas-welcome),
-[data-playground-pane] .dn-workspace-panel-item:has(.canvas-welcome),
+[data-playground-pane] .dn-pc-simulator,
+[data-playground-pane] .dn-viewport,
+[data-playground-pane] .dn-workspace-panel-item:has(> .dn-pc-simulator),
 [data-playground-pane] .dn-empty:has(.canvas-welcome) {
   border-radius: 14px;
 }
@@ -914,4 +914,50 @@
   [data-playground-pane] .outline-field {
     max-width: calc(100vw - 230px);
   }
+}
+
+/* Keep selection chrome outside the field's measured box. */
+[data-playground-pane] .dn-aux-selection-box {
+  border-radius: 11px;
+  border-color: transparent;
+  outline: 1.5px solid var(--primary);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #6954e60c;
+}
+[data-playground-pane] .dn-aux-selection-box:has(.dn-aux-selector:only-child) {
+  border-radius: 14px;
+  outline: none;
+  border: 1px solid #c9c4f6;
+}
+[data-playground-pane] .dn-aux-helpers-content {
+  border-radius: 9px;
+  background: linear-gradient(120deg, #6351e0, #4938ba);
+  padding: 2px;
+  box-shadow: 0 3px 10px #38288326;
+}
+[data-playground-pane] .dn-aux-helpers-content button {
+  background: transparent;
+  color: white;
+  height: 25px;
+  min-height: 25px;
+  border: 0;
+  border-radius: 6px;
+  box-shadow: none;
+  font-size: 12px;
+  padding-inline: 8px;
+}
+[data-playground-pane] .dn-aux-helpers-content button:hover {
+  background: #ffffff26;
+}
+[data-playground-pane]
+  .dn-aux-helpers-content:has(.dn-aux-selector:only-child) {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-playground-pane] .dn-aux-selector:only-child button {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-radius: 0 14px 0 10px;
+  padding-inline: 13px;
 }
