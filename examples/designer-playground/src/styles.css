@@ -540,3 +540,103 @@
     width: min(120px, 20vh);
   }
 }
+
+.studio-files :is(.quick-insert, .expand-workspace) {
+  color: var(--primary);
+  background: var(--accent);
+  justify-content: center;
+  gap: 5px;
+  min-width: 32px;
+  padding-inline: 8px;
+}
+.studio-files .quick-insert span:first-child {
+  font-size: 20px;
+  line-height: 1;
+}
+.quick-insert kbd {
+  font: inherit;
+  font-size: 10px;
+  padding: 1px 5px;
+  background: white;
+  border-radius: 4px;
+}
+.studio-files :is(.quick-insert, .expand-workspace):hover,
+.studio-files .expand-workspace[aria-pressed='true'] {
+  background: var(--primary);
+  color: white;
+}
+.quick-insert:hover kbd {
+  color: var(--primary);
+}
+.quick-dialog {
+  max-height: 90dvh;
+  overflow: auto;
+  --primary: #5842d9;
+  --muted-foreground: #606981;
+}
+.quick-dialog input {
+  border: 1px solid #d7dcea;
+  border-radius: 9px;
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 16px;
+  outline-color: var(--primary);
+}
+.quick-dialog [role='listbox'] {
+  height: min(40dvh, 320px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.quick-dialog [role='listbox']:empty {
+  display: none;
+}
+.quick-dialog [role='status'] {
+  height: min(40dvh, 320px);
+  padding: 12px;
+  color: var(--muted-foreground);
+}
+.quick-dialog [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  cursor: pointer;
+  gap: 10px;
+}
+.quick-dialog small {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.quick-dialog [role='option']:hover {
+  background: #f5f6fb;
+}
+.quick-dialog [aria-selected='true'] {
+  color: var(--primary);
+  background: #efedff;
+}
+@media (width >= 64rem) {
+  [data-expanded-workspace='true']
+    .dn-main-panel
+    > :is(.dn-composite-panel, .dn-settings-panel, .dn-settings-panel-opener) {
+    display: none;
+  }
+}
+@media (width < 78rem) {
+  .quick-insert kbd {
+    display: none;
+  }
+}
+@media (width < 64rem) {
+  .studio-files .expand-workspace {
+    display: none;
+  }
+}
+@media (width < 32rem) {
+  .quick-insert span:nth-child(2) {
+    display: none;
+  }
+}

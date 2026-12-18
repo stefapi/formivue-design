@@ -51,7 +51,7 @@ export const ActionsWidget = observer(
       bundle: String,
       skipAutoSave: Boolean,
     },
-    setup(props) {
+    setup(props, { slots }) {
       const designer = useDesigner()
       const saved = ref<boolean>()
       let savedTimer: ReturnType<typeof setTimeout>
@@ -260,6 +260,7 @@ export const ActionsWidget = observer(
             ),
           ]),
           h('div', { class: 'studio-files' }, [
+            slots.workspace?.(),
             h(
               Button,
               { onClick: onSave },

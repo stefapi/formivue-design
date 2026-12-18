@@ -131,6 +131,7 @@ import {
   DataModelWidget,
   DocumentEditorWidget,
 } from '@formivue-design/data-model/ui'
+import { WorkspaceActions } from './widgets/WorkspaceActions'
 import { CanvasWelcome } from './widgets/CanvasWelcome'
 import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
@@ -288,6 +289,7 @@ export const App = defineComponent({
     const businessTools = tools && hasBusinessTools(props.bundle)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
+    const expanded = ref(false)
     const menuOpen = ref(false)
     const trusted = ref(false)
     const rulesSession = ref(0)
@@ -642,6 +644,7 @@ export const App = defineComponent({
           'data-advanced-pane': advanced ? activePane.value : undefined,
           'data-playground-pane': activePane.value,
           'data-menu-open': menuOpen.value,
+          'data-expanded-workspace': expanded.value,
         },
         {
           default: () =>
@@ -728,15 +731,30 @@ export const App = defineComponent({
                   ),
               ],
               actions: () =>
-                h(ActionsWidget, {
-                  advanced: workspace.advanced,
-                  profile,
-                  bundle: props.bundle,
-                  skipAutoSave: canvasLoadFailed.value,
-                  business: business || !!template,
-                  charts: workspace.charts,
-                  chartsAvailable: props.chartsAvailable || charts,
-                }),
+                h(
+                  ActionsWidget,
+                  {
+                    advanced: workspace.advanced,
+                    profile,
+                    bundle: props.bundle,
+                    skipAutoSave: canvasLoadFailed.value,
+                    business: business || !!template,
+                    charts: workspace.charts,
+                    chartsAvailable: props.chartsAvailable || charts,
+                  },
+                  {
+                    workspace: () =>
+                      h(WorkspaceActions, {
+                        groups: palette,
+                        expanded: expanded.value,
+                        onExpand: (value: boolean) => {
+                          expanded.value = value
+                        },
+                        canInsert: engine.workbench.type === 'FORMIVUEDESIGN',
+                        onInsert: addSource,
+                      }),
+                  },
+                ),
               default: () => [
                 h(
                   'nav',

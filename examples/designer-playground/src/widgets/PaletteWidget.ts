@@ -363,7 +363,25 @@ export const PaletteWidget = observer(
                 },
                 onKeydown: (event: KeyboardEvent) => {
                   event.stopPropagation()
+                  if (event.isComposing) return
                   if (event.key === 'Escape') query.value = ''
+                  if (
+                    event.key === 'Enter' &&
+                    term &&
+                    results.length === 1 &&
+                    results[0].resources.length === 1
+                  ) {
+                    event.preventDefault()
+                    if (!event.repeat) props.onInsert(results[0].resources[0])
+                  }
+                  if (event.key === 'ArrowDown' && results.length) {
+                    event.preventDefault()
+                    const input = event.currentTarget as HTMLInputElement
+                    input
+                      .closest('[data-slot=component-palette]')
+                      ?.querySelector<HTMLElement>('[data-designer-source-id]')
+                      ?.focus()
+                  }
                 },
               }),
               h(

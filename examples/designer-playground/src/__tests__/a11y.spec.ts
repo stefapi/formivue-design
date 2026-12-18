@@ -109,6 +109,48 @@ describe('playground formivue-vue — a11y (V8)', () => {
     }
   })
 
+  test('quick insert works from the expanded canvas and respects text entry', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay()
+    const tree = engine.workbench.currentWorkspace.operation.tree
+    const expand = wrapper.get('.expand-workspace')
+    await expand.trigger('click')
+    expect(expand.attributes('aria-pressed')).toBe('true')
+    const search = wrapper.get(
+      '[data-slot=component-palette] input[type=search]',
+    )
+    await search.trigger('keydown', { ctrlKey: true, key: 'k' })
+    expect(document.querySelector('.quick-dialog')).toBeNull()
+    await wrapper.trigger('keydown', { ctrlKey: true, key: 'k' })
+    await delay()
+    const input = new DOMWrapper(
+      document.querySelector<HTMLInputElement>('.quick-dialog input')!,
+    )
+    await input.setValue('nonexistentcomponent')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(tree.children).toHaveLength(0)
+    await input.setValue('date')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(
+      document
+        .querySelectorAll('.quick-dialog [role=option]')[1]
+        .getAttribute('aria-selected'),
+    ).toBe('true')
+    await runAxe()
+    await input.trigger('keydown', { key: 'Enter' })
+    await delay()
+    expect(tree.children).toHaveLength(1)
+    expect(tree.children[0].props['x-component']).toBe('DatePicker.RangePicker')
+    expect(document.querySelector('.quick-dialog')).toBeNull()
+    await wrapper.trigger('keydown', { key: 'Escape' })
+    expect(expand.attributes('aria-pressed')).toBe('false')
+    await search.setValue('mot de passe')
+    await search.trigger('keydown', { key: 'Enter' })
+    expect(tree.children.at(-1).props['x-component']).toBe('Password')
+  })
+
   test('studio menu toggles without replacing the canvas welcome or its workspace', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     const engine = (globalThis as any).engine
