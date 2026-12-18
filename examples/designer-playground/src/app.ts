@@ -131,6 +131,7 @@ import {
   DataModelWidget,
   DocumentEditorWidget,
 } from '@formivue-design/data-model/ui'
+import { CanvasWelcome } from './widgets/CanvasWelcome'
 import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
 import {
@@ -287,6 +288,7 @@ export const App = defineComponent({
     const businessTools = tools && hasBusinessTools(props.bundle)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
+    const menuOpen = ref(false)
     const trusted = ref(false)
     const rulesSession = ref(0)
     const restoreError = ref('')
@@ -609,6 +611,7 @@ export const App = defineComponent({
       const [added] = tree.append(...node.children)
       if (!added) return
       selection.select(added.id)
+      menuOpen.value = false
       activePane.value = 'workspace'
       nextTick(() =>
         workspace.viewport
@@ -638,11 +641,35 @@ export const App = defineComponent({
           engine,
           'data-advanced-pane': advanced ? activePane.value : undefined,
           'data-playground-pane': activePane.value,
+          'data-menu-open': menuOpen.value,
         },
         {
           default: () =>
             h(StudioPanel, null, {
               logo: () => [
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'studio-menu',
+                    'aria-expanded': menuOpen.value,
+                    'aria-label': message([
+                      'Studio menu',
+                      'Menu du studio',
+                      'Menú del estudio',
+                    ]),
+                    onClick: () => {
+                      menuOpen.value = !menuOpen.value
+                    },
+                  },
+                  [
+                    h(
+                      'span',
+                      { 'aria-hidden': true },
+                      menuOpen.value ? '×' : '☰',
+                    ),
+                  ],
+                ),
                 h(LogoWidget),
                 businessTools &&
                   h(
@@ -922,6 +949,7 @@ export const App = defineComponent({
                                   ViewPanel,
                                   { type: 'FORMIVUEDESIGN' },
                                   {
+                                    placeholder: () => h(CanvasWelcome),
                                     default: () =>
                                       h(ComponentTreeWidget, {
                                         components: registry,

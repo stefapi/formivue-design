@@ -109,6 +109,24 @@ describe('playground formivue-vue — a11y (V8)', () => {
     }
   })
 
+  test('studio menu toggles without replacing the canvas welcome or its workspace', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay()
+    const menu = wrapper.get('button[aria-label="Studio menu"]')
+    const welcome = wrapper.get('.canvas-welcome')
+    expect(welcome.text()).toContain('Build your form')
+    for (const expanded of ['true', 'false']) {
+      await menu.trigger('click')
+      expect(menu.attributes('aria-expanded')).toBe(expanded)
+      expect(wrapper.get('[data-menu-open]').attributes('data-menu-open')).toBe(
+        expanded,
+      )
+      expect(wrapper.get('.canvas-welcome').element).toBe(welcome.element)
+    }
+  })
+
   test('palette filters synonyms, previews without editing and remembers favorites and insertions', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     const engine = (globalThis as any).engine
@@ -154,6 +172,7 @@ describe('playground formivue-vue — a11y (V8)', () => {
     insert.click()
     await delay()
     expect(tree.children).toHaveLength(before + 1)
+    expect(wrapper.find('.canvas-welcome').exists()).toBe(false)
     await tab('All')
     const source = palette.get(
       '[data-palette-key=Input] [data-designer-source-id]',

@@ -98,196 +98,202 @@ export const ActionsWidget = observer(
         return url.href
       }
       return () =>
-        h('div', { class: 'mr-2 flex flex-wrap items-center gap-2' }, [
-          h(
-            'nav',
-            {
-              'aria-label': message([
-                'Designer mode',
-                'Mode du designer',
-                'Modo del diseñador',
-              ]),
-              class: 'flex gap-1 rounded-md border p-0.5',
-            },
-            modes.map((mode) => {
-              const current =
-                mode ===
-                (props.charts
-                  ? 'charts'
-                  : props.advanced
-                    ? 'advanced'
-                    : 'standard')
-              return h(
-                'a',
-                {
-                  href: modeUrl(mode),
-                  'aria-current': current ? 'page' : undefined,
-                  class: [
-                    'rounded px-2 py-1 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
-                    current && 'bg-accent text-accent-foreground',
-                  ],
-                  onClick: saveBeforeNavigation,
-                },
-                message(
-                  (
-                    {
-                      standard: ['Standard', 'Standard', 'Estándar'],
-                      advanced: ['Advanced', 'Avancé', 'Avanzado'],
-                      charts: [
-                        'Advanced + charts',
-                        'Avancé + graphiques',
-                        'Avanzado + gráficos',
-                      ],
-                      'live-documents': [
-                        'Live demo',
-                        'Démo en direct',
-                        'Demo en directo',
-                      ],
-                    } as const
-                  )[mode],
-                ),
-              )
-            }),
-          ),
-          h(TemplateLibrary, {
-            title: message(['Templates', 'Modèles', 'Plantillas']),
-            description: message([
-              'Open a sample in a new tab. Each template keeps your saved changes separately.',
-              'Ouvrez un exemple dans un nouvel onglet. Chaque modèle conserve vos modifications enregistrées séparément.',
-              'Abre un ejemplo en otra pestaña. Cada plantilla conserva tus cambios por separado.',
-            ]),
-            templates: projectTemplates(message),
-            href: (item: ProjectTemplate) => {
-              const url = new URL(window.location.href)
-              url.searchParams.set('demo', item.id)
-              if (
-                !fixedBundle &&
-                (props.bundle === 'light' || props.bundle === 'standard')
-              )
-                url.searchParams.set('bundle', 'business')
-              return url.href
-            },
-          }),
-          h(
-            'a',
-            {
-              href: businessUrl.href,
-              target: business ? undefined : '_blank',
-              rel: 'noopener',
-              class:
-                'rounded border px-2 py-1 text-xs font-medium hover:bg-muted',
-              onClick: business ? saveBeforeNavigation : undefined,
-            },
-            business
-              ? message([
-                  'Exit example',
-                  'Quitter l’exemple',
-                  'Salir del ejemplo',
-                ])
-              : message([
-                  'Business example',
-                  'Exemple métier',
-                  'Ejemplo de negocio',
+        h('div', { class: 'studio-actions' }, [
+          h('div', { class: 'studio-modes' }, [
+            h(
+              'nav',
+              {
+                'aria-label': message([
+                  'Designer mode',
+                  'Mode du designer',
+                  'Modo del diseñador',
                 ]),
-          ),
-          fixedBundle
-            ? h(
-                'span',
-                {
-                  'data-fixed-profile': fixedBundle,
-                  class: 'rounded border px-2 py-1 text-xs',
-                },
-                fixedBundle[0].toUpperCase() + fixedBundle.slice(1),
-              )
-            : h(
-                'select',
-                {
-                  'aria-label': message([
-                    'Extension profile',
-                    'Profil des extensions',
-                    'Perfil de extensiones',
-                  ]),
-                  class:
-                    'h-8 rounded border border-input bg-background px-2 text-xs',
-                  value: props.bundle ?? '',
-                  onChange: (event: Event) => {
-                    const next = (event.target as HTMLSelectElement).value
-                    const url = new URL(window.location.href)
-                    if (next) url.searchParams.set('bundle', next)
-                    else url.searchParams.delete('bundle')
-                    saveBeforeNavigation()
-                    window.location.assign(url.href)
+                class: 'flex gap-1 rounded-md border p-0.5',
+              },
+              modes.map((mode) => {
+                const current =
+                  mode ===
+                  (props.charts
+                    ? 'charts'
+                    : props.advanced
+                      ? 'advanced'
+                      : 'standard')
+                return h(
+                  'a',
+                  {
+                    href: modeUrl(mode),
+                    'aria-current': current ? 'page' : undefined,
+                    class: [
+                      'rounded px-2 py-1 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                      current && 'bg-accent text-accent-foreground',
+                    ],
+                    onClick: saveBeforeNavigation,
                   },
-                },
-                [
-                  h(
-                    'option',
-                    { value: '' },
-                    message([
-                      'Mode defaults',
-                      'Profil du mode',
-                      'Perfil del modo',
-                    ]),
+                  message(
+                    (
+                      {
+                        standard: ['Standard', 'Standard', 'Estándar'],
+                        advanced: ['Advanced', 'Avancé', 'Avanzado'],
+                        charts: [
+                          'Advanced + charts',
+                          'Avancé + graphiques',
+                          'Avanzado + gráficos',
+                        ],
+                        'live-documents': [
+                          'Live demo',
+                          'Démo en direct',
+                          'Demo en directo',
+                        ],
+                      } as const
+                    )[mode],
                   ),
-                  ...bundles
-                    .filter(
-                      (name) =>
-                        name !== 'full' ||
-                        (props.chartsAvailable && fullAvailable),
-                    )
-                    .map((name) =>
-                      h(
-                        'option',
-                        { value: name },
-                        name[0].toUpperCase() + name.slice(1),
-                      ),
-                    ),
-                ],
-              ),
-          h(LanguagePicker),
-          h(
-            'a',
-            {
-              href: 'https://github.com/stefapi/formivue-design',
-              target: '_blank',
-              class:
-                'inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-            },
-            [h(Github, { class: 'size-4' }), 'GitHub'],
-          ),
-          h(
-            Button,
-            { onClick: onSave },
-            { default: () => h(TextWidget, { token: 'Save' }) },
-          ),
-          h(
-            Button,
-            {
-              type: 'primary',
-              onClick: () =>
-                downloadJson(
-                  'formivue-schema.json',
-                  transformToSchema(designer.getCurrentTree()),
-                ),
-            },
-            {
-              default: () =>
-                message(['Export JSON', 'Exporter JSON', 'Exportar JSON']),
-            },
-          ),
-          saved.value !== undefined
-            ? h(
-                'span',
-                { class: 'text-xs text-muted-foreground', role: 'status' },
-                saved.value
-                  ? message(['Saved ✓', 'Enregistré ✓', 'Guardado ✓'])
-                  : message([
-                      'Save failed',
-                      'Échec de l’enregistrement',
-                      'Error al guardar',
+                )
+              }),
+            ),
+            h(TemplateLibrary, {
+              title: message(['Templates', 'Modèles', 'Plantillas']),
+              description: message([
+                'Open a sample in a new tab. Each template keeps your saved changes separately.',
+                'Ouvrez un exemple dans un nouvel onglet. Chaque modèle conserve vos modifications enregistrées séparément.',
+                'Abre un ejemplo en otra pestaña. Cada plantilla conserva tus cambios por separado.',
+              ]),
+              templates: projectTemplates(message),
+              href: (item: ProjectTemplate) => {
+                const url = new URL(window.location.href)
+                url.searchParams.set('demo', item.id)
+                if (
+                  !fixedBundle &&
+                  (props.bundle === 'light' || props.bundle === 'standard')
+                )
+                  url.searchParams.set('bundle', 'business')
+                return url.href
+              },
+            }),
+            h(
+              'a',
+              {
+                href: businessUrl.href,
+                target: business ? undefined : '_blank',
+                rel: 'noopener',
+                class:
+                  'rounded border px-2 py-1 text-xs font-medium hover:bg-muted',
+                onClick: business ? saveBeforeNavigation : undefined,
+              },
+              business
+                ? message([
+                    'Exit example',
+                    'Quitter l’exemple',
+                    'Salir del ejemplo',
+                  ])
+                : message([
+                    'Business example',
+                    'Exemple métier',
+                    'Ejemplo de negocio',
+                  ]),
+            ),
+          ]),
+          h('div', { class: 'studio-preferences' }, [
+            fixedBundle
+              ? h(
+                  'span',
+                  {
+                    'data-fixed-profile': fixedBundle,
+                    class: 'rounded border px-2 py-1 text-xs',
+                  },
+                  fixedBundle[0].toUpperCase() + fixedBundle.slice(1),
+                )
+              : h(
+                  'select',
+                  {
+                    'aria-label': message([
+                      'Extension profile',
+                      'Profil des extensions',
+                      'Perfil de extensiones',
                     ]),
-              )
-            : null,
+                    class:
+                      'h-8 rounded border border-input bg-background px-2 text-xs',
+                    value: props.bundle ?? '',
+                    onChange: (event: Event) => {
+                      const next = (event.target as HTMLSelectElement).value
+                      const url = new URL(window.location.href)
+                      if (next) url.searchParams.set('bundle', next)
+                      else url.searchParams.delete('bundle')
+                      saveBeforeNavigation()
+                      window.location.assign(url.href)
+                    },
+                  },
+                  [
+                    h(
+                      'option',
+                      { value: '' },
+                      message([
+                        'Mode defaults',
+                        'Profil du mode',
+                        'Perfil del modo',
+                      ]),
+                    ),
+                    ...bundles
+                      .filter(
+                        (name) =>
+                          name !== 'full' ||
+                          (props.chartsAvailable && fullAvailable),
+                      )
+                      .map((name) =>
+                        h(
+                          'option',
+                          { value: name },
+                          name[0].toUpperCase() + name.slice(1),
+                        ),
+                      ),
+                  ],
+                ),
+            h(LanguagePicker),
+            h(
+              'a',
+              {
+                href: 'https://github.com/stefapi/formivue-design',
+                target: '_blank',
+                class:
+                  'inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+              },
+              [h(Github, { class: 'size-4' }), 'GitHub'],
+            ),
+          ]),
+          h('div', { class: 'studio-files' }, [
+            h(
+              Button,
+              { onClick: onSave },
+              { default: () => h(TextWidget, { token: 'Save' }) },
+            ),
+            h(
+              Button,
+              {
+                type: 'primary',
+                onClick: () =>
+                  downloadJson(
+                    'formivue-schema.json',
+                    transformToSchema(designer.getCurrentTree()),
+                  ),
+              },
+              {
+                default: () =>
+                  message(['Export JSON', 'Exporter JSON', 'Exportar JSON']),
+              },
+            ),
+            saved.value !== undefined
+              ? h(
+                  'span',
+                  { class: 'text-xs text-muted-foreground', role: 'status' },
+                  saved.value
+                    ? message(['Saved ✓', 'Enregistré ✓', 'Guardado ✓'])
+                    : message([
+                        'Save failed',
+                        'Échec de l’enregistrement',
+                        'Error al guardar',
+                      ]),
+                )
+              : null,
+          ]),
         ])
     },
   }) as any,
