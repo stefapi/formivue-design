@@ -217,6 +217,110 @@ export const CompositePanel = defineComponent({
       )
     }
 
+    const renderTabs = () =>
+      h(
+        'div',
+        {
+          class: cls(
+            prefix + '-tabs',
+            'flex flex-col bg-card relative z-[2]',
+            props.direction === 'right'
+              ? 'border-l border-border'
+              : 'border-r border-border',
+          ),
+          role: 'tablist',
+        },
+        items.value.map((item) => {
+          const takeTab = () => {
+            if (item.href) {
+              return h('a', { href: item.href }, [item.icon])
+            }
+            return h(IconWidget, {
+              tooltip: props.showNavTitle
+                ? null
+                : {
+                    title: h(TextWidget, { token: item.title }),
+                    placement: props.direction === 'right' ? 'left' : 'right',
+                  },
+              infer: item.icon,
+            })
+          }
+          const shape = item.shape ?? 'tab'
+          const Comp =
+            shape === 'link'
+              ? 'a'
+              : shape === 'tab' && !item.href
+                ? 'button'
+                : 'div'
+          return h(
+            Comp as any,
+            {
+              // structure d'ère du pane : 48×48, colonne centrée,
+              // curseur pointer ; actif → barre 3px à gauche de la barre
+              // d'onglets (right: à droite) ; la couleur est
+              // strictement conditionnelle (deux utilitaires couleur
+              // ensemble = l'ordre CSS déciderait, pas l'état)
+              class: cls(
+                prefix + '-tabs-pane',
+                'flex min-h-12 min-w-12 cursor-pointer select-none flex-col items-center justify-center p-2.5 relative text-xl',
+                'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                currentActiveKey.value === item.key
+                  ? 'text-primary'
+                  : 'text-muted-foreground hover:text-primary',
+                currentActiveKey.value === item.key &&
+                  (props.direction === 'right'
+                    ? "after:absolute after:right-0 after:top-0 after:block after:h-full after:w-[3px] after:bg-primary after:content-['']"
+                    : "after:absolute after:left-0 after:top-0 after:block after:h-full after:w-[3px] after:bg-primary after:content-['']"),
+                {
+                  active: currentActiveKey.value === item.key,
+                },
+              ),
+              key: item.key,
+              href: item.href,
+              type: Comp === 'button' ? 'button' : undefined,
+              role: shape === 'tab' ? 'tab' : undefined,
+              'aria-selected':
+                shape === 'tab'
+                  ? currentActiveKey.value === item.key
+                  : undefined,
+              onClick: (e: any) => {
+                if (shape === 'tab') {
+                  if (item.content) {
+                    visible.value =
+                      currentActiveKey.value !== item.key || !visible.value
+                  }
+                  if (!props?.activeKey || !props?.onChange)
+                    activeKey.value = item.key
+                }
+                item.onClick?.(e)
+                props.onChange?.(item.key)
+              },
+            },
+            [
+              takeTab(),
+              // a11y (V8/axe aria-tab-name) : le pane icône seule n'est
+              // pas nommé — le title devient un nom accessible masqué
+              // (sr-only) quand il n'est pas affiché sous l'icône
+              props.showNavTitle && item.title
+                ? h(
+                    'div',
+                    {
+                      class:
+                        prefix +
+                        '-tabs-pane-title mt-1.5 text-[10px] leading-none',
+                    },
+                    [h(TextWidget, { token: item.title })],
+                  )
+                : item.title
+                  ? h('span', { class: 'sr-only' }, [
+                      h(TextWidget, { token: item.title }),
+                    ])
+                  : null,
+            ],
+          )
+        }),
+      )
+
     return () =>
       h(
         'div',
@@ -233,109 +337,12 @@ export const CompositePanel = defineComponent({
           ),
         },
         [
-          h(
-            'div',
-            {
-              class: cls(
-                prefix + '-tabs',
-                'flex flex-col bg-card relative z-[2]',
-                props.direction === 'right'
-                  ? 'border-l border-border'
-                  : 'border-r border-border',
-              ),
-              role: 'tablist',
-            },
-            items.value.map((item) => {
-              const takeTab = () => {
-                if (item.href) {
-                  return h('a', { href: item.href }, [item.icon])
-                }
-                return h(IconWidget, {
-                  tooltip: props.showNavTitle
-                    ? null
-                    : {
-                        title: h(TextWidget, { token: item.title }),
-                        placement:
-                          props.direction === 'right' ? 'left' : 'right',
-                      },
-                  infer: item.icon,
-                })
-              }
-              const shape = item.shape ?? 'tab'
-              const Comp =
-                shape === 'link'
-                  ? 'a'
-                  : shape === 'tab' && !item.href
-                    ? 'button'
-                    : 'div'
-              return h(
-                Comp as any,
-                {
-                  // structure d'ère du pane : 48×48, colonne centrée,
-                  // curseur pointer ; actif → barre 3px à gauche de la barre
-                  // d'onglets (right: à droite) ; la couleur est
-                  // strictement conditionnelle (deux utilitaires couleur
-                  // ensemble = l'ordre CSS déciderait, pas l'état)
-                  class: cls(
-                    prefix + '-tabs-pane',
-                    'flex min-h-12 min-w-12 cursor-pointer select-none flex-col items-center justify-center p-2.5 relative text-xl',
-                    'focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                    currentActiveKey.value === item.key
-                      ? 'text-primary'
-                      : 'text-muted-foreground hover:text-primary',
-                    currentActiveKey.value === item.key &&
-                      (props.direction === 'right'
-                        ? "after:absolute after:right-0 after:top-0 after:block after:h-full after:w-[3px] after:bg-primary after:content-['']"
-                        : "after:absolute after:left-0 after:top-0 after:block after:h-full after:w-[3px] after:bg-primary after:content-['']"),
-                    {
-                      active: currentActiveKey.value === item.key,
-                    },
-                  ),
-                  key: item.key,
-                  href: item.href,
-                  type: Comp === 'button' ? 'button' : undefined,
-                  role: shape === 'tab' ? 'tab' : undefined,
-                  'aria-selected':
-                    shape === 'tab'
-                      ? currentActiveKey.value === item.key
-                      : undefined,
-                  onClick: (e: any) => {
-                    if (shape === 'tab') {
-                      if (item.content) {
-                        visible.value =
-                          currentActiveKey.value !== item.key || !visible.value
-                      }
-                      if (!props?.activeKey || !props?.onChange)
-                        activeKey.value = item.key
-                    }
-                    item.onClick?.(e)
-                    props.onChange?.(item.key)
-                  },
-                },
-                [
-                  takeTab(),
-                  // a11y (V8/axe aria-tab-name) : le pane icône seule n'est
-                  // pas nommé — le title devient un nom accessible masqué
-                  // (sr-only) quand il n'est pas affiché sous l'icône
-                  props.showNavTitle && item.title
-                    ? h(
-                        'div',
-                        {
-                          class:
-                            prefix +
-                            '-tabs-pane-title mt-1.5 text-[10px] leading-none',
-                        },
-                        [h(TextWidget, { token: item.title })],
-                      )
-                    : item.title
-                      ? h('span', { class: 'sr-only' }, [
-                          h(TextWidget, { token: item.title }),
-                        ])
-                      : null,
-                ],
-              )
-            }),
-          ),
+          slots.tools
+            ? h('div', { class: prefix + '-rail' }, [
+                renderTabs(),
+                slots.tools(),
+              ])
+            : renderTabs(),
           renderContent(),
         ],
       )
