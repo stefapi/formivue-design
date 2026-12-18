@@ -1,7 +1,5 @@
-import {
-  MonacoInput,
-  getNpmCDNRegistry,
-} from '@formivue-design/vue-settings-form'
+import { MonacoInput } from './components/MonacoInput'
+import { getNpmCDNRegistry } from '@formivue-design/vue-settings-form'
 
 export const initDeclaration = async () => {
   const monaco = await MonacoInput.loader.init()

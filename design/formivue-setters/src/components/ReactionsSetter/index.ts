@@ -30,7 +30,7 @@ import { MonacoInput } from '@formivue-design/vue-settings-form'
 import { PathSelector } from './PathSelector'
 import { FieldPropertySetter } from './FieldPropertySetter'
 import { FulfillRunHelper } from './helpers'
-import { initDeclaration } from './declarations'
+import { useCodeEditor } from '@formivue-design/vue-settings-form'
 import type { IReaction } from './types'
 
 export interface IReactionsSetterProps {
@@ -421,6 +421,7 @@ export const ReactionsSetter = observer(
       },
     },
     setup(props, { attrs }) {
+      const editor = useCodeEditor()
       const prefix = usePrefix('reactions-setter')
       // Schéma mémoïsé PAR LANGUE : getDesignerLanguage() lit l'observable
       // GlobalRegistry au rendu — l'observer retraque à chaque changement
@@ -440,7 +441,7 @@ export const ReactionsSetter = observer(
       const openModal = () => {
         formRef.value = createForm({ values: clone(props.value) })
         // L’autocomplétion de Monaco se charge indépendamment du formulaire.
-        void initDeclaration().catch(() => {})
+        void editor?.prepareReactions?.().catch(() => {})
       }
       const closeModal = () => {
         formRef.value = null

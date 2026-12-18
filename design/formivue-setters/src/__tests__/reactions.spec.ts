@@ -1,3 +1,4 @@
+import { codeEditor } from '@formivue-design/code-editor'
 // Phase 6.1/6.4 — spec ReactionsSetter : PathSelector (arbre des chemins du
 // formulaire designer — Tree maison, transformDataSource verbatim d'ère),
 // FieldPropertySetter (liste maison + Monaco mocké), TypeView (tag + tooltip),
@@ -240,6 +241,7 @@ describe('FieldPropertySetter — liste des propriétés + éditeur', () => {
           value: { visible: '{{true}}' },
           onChange,
         },
+        global: { plugins: [codeEditor] },
         attachTo: document.body,
       }),
     )
@@ -312,6 +314,7 @@ describe('ReactionsSetter — dialog (deps/state/run)', () => {
           },
           onChange,
         },
+        global: { plugins: [codeEditor] },
         attachTo: document.body,
       }),
     )
@@ -377,6 +380,7 @@ describe('ReactionsSetter — dialog (deps/state/run)', () => {
     const wrapper = register(
       mount(ReactionsSetter as any, {
         props: { value: { dependencies: [dependency] }, onChange },
+        global: { plugins: [codeEditor] },
         attachTo: document.body,
       }),
     )
@@ -405,6 +409,7 @@ describe('ReactionsSetter — dialog (deps/state/run)', () => {
     const wrapper = register(
       mount(ReactionsSetter as any, {
         props: { value: {}, onChange: vi.fn() },
+        global: { plugins: [codeEditor] },
         attachTo: document.body,
       }),
     )

@@ -71,7 +71,7 @@ vi.mock('@monaco-editor/loader', () => ({
   },
 }))
 
-// format() charge prettier depuis le CDN — mocké ici (réseau interdit en test)
+// Le formatage asynchrone est testé séparément.
 vi.mock('../components/MonacoInput/format', () => ({
   format: vi.fn(async (_language: string, source: string) => source),
 }))
@@ -113,7 +113,7 @@ const mountInput = (props: any = {}) =>
     ) as any,
   )
 
-describe('vue-settings-form — MonacoInput (loader mocké)', () => {
+describe('code-editor — MonacoInput (loader mocké)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })

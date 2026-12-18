@@ -18,13 +18,14 @@
     "build": "tsdown --config-loader tsx"
   },
   "devDependencies": {
+    "@formivue-design/code-editor": "workspace:*",
     "@formivue/core": "workspace:*",
-    "@monaco-editor/loader": "^1.7.0",
     "@formivue/json-schema": "workspace:*",
     "@formivue/reactive": "workspace:*",
     "@formivue/reactive-vue": "workspace:*",
     "@formivue/shared": "workspace:*",
     "@formivue/vue": "workspace:*",
+    "@monaco-editor/loader": "^1.7.0",
     "@vue/test-utils": "^2.6.0",
     "axe-core": "^4.14.1",
     "vue": "^3.5.46"

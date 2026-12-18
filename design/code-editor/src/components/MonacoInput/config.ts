@@ -4,6 +4,7 @@
 // définit les thèmes (monokai/chrome-devtools), les options compilateur TS
 // et le provider de formatage document (via model['getDesignerLanguage']).
 import loader from '@monaco-editor/loader'
+import { getEditorLoader } from '@formivue-design/vue-settings-form'
 import chromeTheme from './themes/chrome'
 import monokaiTheme from './themes/monokai'
 import { format } from './format'
@@ -12,6 +13,9 @@ let initialized = false
 
 export const initMonaco = () => {
   if (initialized) return
+  // Direct use of the concrete component without app.use must stay local.
+  if (!getEditorLoader())
+    loader.config({ paths: { vs: '/editor-assets/monaco/vs' } })
   loader.init().then((monaco: any) => {
     monaco.editor.defineTheme('monokai', monokaiTheme as any)
     monaco.editor.defineTheme('chrome-devtools', chromeTheme as any)

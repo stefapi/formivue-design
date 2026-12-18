@@ -166,7 +166,7 @@ const MonacoInputInternal = observer(
       let unmountedRef = false
       const uidRef = uid()
       const prefix = usePrefix('monaco-input')
-      const input = computed(() => props.value || props.defaultValue)
+      const input = computed(() => props.value ?? props.defaultValue)
 
       onMounted(() => {
         unmountedRef = false
