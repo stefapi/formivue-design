@@ -27,7 +27,13 @@ export interface ProjectDraft {
   uiOverrides?: FormDocumentVariant['uiOverrides']
 }
 
+export type ProjectExtensionValidators = Record<
+  string,
+  (document: unknown) => void
+>
+
 export interface SavedDocumentProject {
+  extensions?: Record<string, unknown>
   version: 1
   project?: FormDocumentProject
   selected: string
@@ -90,6 +96,34 @@ function validateAt(path: string, validate: () => void) {
       )
     invalidArchive(path)
   }
+}
+
+// Only the host supplies validators. Unrecognized documents remain inert JSON.
+export function readProjectExtensions(
+  value: unknown,
+  validators: ProjectExtensionValidators = {},
+  onInvalidEntry?: (cause: unknown) => void,
+) {
+  if (value === undefined) return undefined
+  const path = '/state/extensions'
+  const entries = objectAt(value, path)
+  const result: Record<string, unknown> = {}
+  for (const [key, entry] of Object.entries(entries)) {
+    try {
+      validateAt(path + jsonPointer([key]), () => {
+        if (!key || ['__proto__', 'constructor', 'prototype'].includes(key))
+          invalidArchive('')
+        const document = copyJson(entry)
+        if (Object.prototype.hasOwnProperty.call(validators, key))
+          validators[key](document)
+        result[key] = document
+      })
+    } catch (cause) {
+      if (!onInvalidEntry) throw cause
+      onInvalidEntry(cause)
+    }
+  }
+  return result
 }
 
 function readCanvas(value: unknown) {
@@ -197,6 +231,7 @@ function readDocuments(
 export function parseDocumentProject(
   source: string,
   options: CompileFormDocumentOptions = {},
+  validators?: ProjectExtensionValidators,
 ): DocumentProjectArchive {
   let parsed: unknown
   try {
@@ -208,12 +243,13 @@ export function parseDocumentProject(
       'project_archive_json',
     )
   }
-  return validateDocumentProjectArchive(parsed, options)
+  return validateDocumentProjectArchive(parsed, options, validators)
 }
 
 export function validateDocumentProjectArchive(
   source: unknown,
   options: CompileFormDocumentOptions,
+  validators?: ProjectExtensionValidators,
 ): DocumentProjectArchive {
   const archive = objectAt(source, '/')
   if (archive.format !== archiveFormat || archive.version !== 1)
@@ -225,6 +261,7 @@ export function validateDocumentProjectArchive(
   const canvas = filterDocumentCanvas(readCanvas(archive.canvas), options)
   const state = objectAt(archive.state, '/state')
   if (state.version !== 1) invalidArchive('/state/version')
+  const extensions = readProjectExtensions(state.extensions, validators)
   const drafts = objectAt(state.drafts, '/state/drafts')
   const variants = new Map<string, FormDocumentVariant>()
   let project: FormDocumentProject | undefined
@@ -330,6 +367,9 @@ export function validateDocumentProjectArchive(
     format: archiveFormat,
     version: 1,
     canvas,
-    state: state as unknown as SavedDocumentProject,
+    state: {
+      ...(state as unknown as SavedDocumentProject),
+      ...(extensions && { extensions }),
+    },
   }
 }

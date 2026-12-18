@@ -13,6 +13,7 @@ export {
   parseDocumentProject,
   stringifyDocumentProject,
   type DocumentProjectArchive,
+  type ProjectExtensionValidators,
   type PendingReconciliation,
   type ProjectDraft,
   type ReconciliationChoices,

@@ -32,6 +32,8 @@ import {
 
 import {
   parseDocumentProject,
+  readProjectExtensions,
+  type ProjectExtensionValidators,
   stringifyDocumentProject,
   validateDocumentProjectArchive,
   type DocumentProjectArchive,
@@ -87,6 +89,7 @@ export interface DocumentProjectPersistence {
 }
 
 export interface DocumentProjectOptions {
+  extensionValidators?: ProjectExtensionValidators
   documentOptions?: CompileFormDocumentOptions
   applyPreview: (documents: FormDocuments) => readonly string[] | void
   persistence?: DocumentProjectPersistence
@@ -94,6 +97,7 @@ export interface DocumentProjectOptions {
 
 export function useDocumentProject({
   documentOptions: options = {},
+  extensionValidators,
   applyPreview,
   persistence,
 }: DocumentProjectOptions) {
@@ -106,8 +110,23 @@ export function useDocumentProject({
         typeof saved.selected === 'string' &&
         saved.drafts &&
         typeof saved.drafts === 'object'
-      )
+      ) {
+        try {
+          if (saved.extensions !== undefined)
+            saved.extensions = readProjectExtensions(
+              saved.extensions,
+              extensionValidators,
+              () => {
+                storageError.value = true
+              },
+            )
+        } catch {
+          // A corrupt extension must not discard the user's drafts.
+          delete saved.extensions
+          storageError.value = true
+        }
         return saved
+      }
     } catch {
       storageError.value = true
     }
@@ -536,6 +555,22 @@ export function useDocumentProject({
     update({ ...saved, drafts })
   }
 
+  function setExtensions(changes: Record<string, unknown>) {
+    const extensions = { ...state.value.extensions }
+    for (const [key, document] of Object.entries(changes)) {
+      if (document === undefined) delete extensions[key]
+      else
+        Object.assign(
+          extensions,
+          readProjectExtensions({ [key]: document }, extensionValidators),
+        )
+    }
+    update({
+      ...state.value,
+      extensions: Object.keys(extensions).length ? extensions : undefined,
+    })
+  }
+
   return {
     project,
     selected,
@@ -543,16 +578,23 @@ export function useDocumentProject({
     reconciliation,
     cancelReconciliation,
     storageError,
+    appliedUi: computed(() => state.value.applied?.ui),
+    extensions: computed(() => state.value.extensions),
+    setExtensions,
+    setExtension(key: string, document: unknown) {
+      setExtensions({ [key]: document })
+    },
     exportArchive(canvas: ITreeNode) {
       return stringifyDocumentProject(canvas, state.value)
     },
     readArchive(source: string) {
-      return parseDocumentProject(source, options)
+      return parseDocumentProject(source, options, extensionValidators)
     },
     importArchive(archive: DocumentProjectArchive, tree?: TreeNode) {
       const { state: restored } = validateDocumentProjectArchive(
         archive,
         options,
+        extensionValidators,
       )
       reconciliation.value = undefined
       update(restored)

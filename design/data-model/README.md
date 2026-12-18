@@ -34,6 +34,18 @@ the canvas, applied documents, drafts and any pending reconciliation choices.
 `parseDocumentProject` and `stringifyDocumentProject` provide independent
 access to the version 1 archive format.
 
+Optional JSON documents live in `state.extensions` and follow the project
+through local persistence and archive export. Supply `extensionValidators`
+to `useDocumentProject`, keyed by document name. A validator must throw
+on invalid input. Use `model.setExtension(name, document)` to store a snapshot,
+`model.extensions.value?.[name]` to read it and `undefined` to remove it.
+Use `model.setExtensions(changes)` to validate and persist related entries
+in one update. The `model.appliedUi` computed ref exposes the UI currently
+applied to the preview independently of the selected draft.
+`parseDocumentProject` accepts the same validators as its third argument.
+Documents without a registered validator remain inert JSON. Opening a
+version 1 archive without extensions clears any previously active extensions.
+
 Project archives and JSON documents use restricted rendering by default.
 For explicitly trusted content, pass `{ trusted: true }` in the project and
 preview options and to the JSON editor's `trusted` prop. Archives cannot set

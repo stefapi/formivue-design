@@ -171,7 +171,7 @@ export {
   type DocumentSchemaDescription,
 } from './document-contracts'
 export { generateFormDataSchema } from './document-generation'
-export type { DocumentDataPath } from './document-paths'
+export { visitUiNodes, type DocumentDataPath } from './document-paths'
 export type { DocumentPropertyRename } from './document-rename'
 export type { DocumentPropertyMove } from './document-move'
 export {
