@@ -14,3 +14,11 @@ export * from './merge'
 export * from './instanceof'
 export * from './defaults'
 export * from './uid'
+export * from './number-summary'
+export * from './rounded-footer'
+export {
+  isRowFilter,
+  rowOperators,
+  type RowFilter,
+  type RowCondition,
+} from './row-filter'
