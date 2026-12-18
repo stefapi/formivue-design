@@ -140,9 +140,19 @@ need [chartExtension](../../design/charts-designer/README.md). See the
 
 ## Component palette
 
+In design mode, choose **+ Insert** or press Ctrl+K (⌘K on macOS) outside
+a text field. Search, move through the results with ↑ and ↓ and press Enter
+to append the selected component. Escape cancels the search. On a phone,
+use the **+** button beside Save.
+
+On desktop, **Expand workspace** hides both side panels. Use the same
+button or Escape to bring them back. Quick insert also works in this view.
+
 Search by component name, category or synonyms in English, French and Spanish.
 Search ignores case and accents and opens matching groups, including charts.
 Try `piece jointe` for Upload or `camembert` for PieChart in Advanced + charts.
+In the sidebar search box, press ↓ to focus the first tile or Enter to
+insert a single remaining match.
 
 Use the star to save a favorite. The eye opens a separate sample form.
 Insert adds the original template to the end of the canvas and selects it.
