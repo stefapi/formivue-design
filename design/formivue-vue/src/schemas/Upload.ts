@@ -3,6 +3,16 @@ import type { ISchema } from '@formivue/json-schema'
 // Upload maison (V3 backlog levé) : input file natif, envoi XHR si `action`
 // (sinon fichier local en URL blob). openFileDialogOnClick antd disparaît.
 const UploadProps: ISchema['properties'] = {
+  reorderable: {
+    type: 'boolean',
+    'x-component': 'Switch',
+    'x-decorator': 'FormItem',
+  },
+  gallery: {
+    type: 'boolean',
+    'x-component': 'Switch',
+    'x-decorator': 'FormItem',
+  },
   textContent: {
     type: 'string',
     'x-decorator': 'FormItem',

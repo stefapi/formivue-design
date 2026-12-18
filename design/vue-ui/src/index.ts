@@ -34,12 +34,19 @@ export { Tree, type ITreeItem } from './composite/Tree'
 export { Table, type ITableColumn } from './composite/Table'
 export {
   DatePicker,
+  MultiDatePicker,
   TimePicker,
   DateRangePicker,
   TimeRangePicker,
 } from './composite/DatePicker'
 export { Cascader, type ICascaderOption } from './composite/Cascader'
-export { TreeSelect, type ITreeSelectOption } from './composite/TreeSelect'
+export {
+  TreeSelect,
+  TreeBranchLoaderKey,
+  type TreeBranchLoader,
+  type ITreeSelectOption,
+} from './composite/TreeSelect'
+export { normalizeLabel as normalizeOptionLabel } from './composite/treeSelection'
 export { Transfer, type ITransferOption } from './composite/Transfer'
 export {
   Upload,

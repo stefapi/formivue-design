@@ -7,6 +7,8 @@ export const Upload = {
     title: 'Upload',
     settings: {
       'x-component-props': {
+        reorderable: 'Reorder files',
+        gallery: 'Image gallery',
         accept: 'Accept',
         action: 'Upload Address',
         data: 'Data',
@@ -27,6 +29,8 @@ export const Upload = {
     title: 'Téléversement',
     settings: {
       'x-component-props': {
+        reorderable: 'Réorganiser les fichiers',
+        gallery: 'Galerie d’images',
         accept: 'Types acceptés',
         action: 'URL de téléversement',
         data: 'Données',
@@ -50,6 +54,8 @@ export const Upload = {
     title: 'Carga de archivos',
     settings: {
       'x-component-props': {
+        reorderable: 'Reordenar archivos',
+        gallery: 'Galería de imágenes',
         accept: 'Tipos aceptados',
         action: 'Dirección de carga',
         data: 'Datos',

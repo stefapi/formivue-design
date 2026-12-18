@@ -7,7 +7,14 @@
 // `listType` : text | picture | picture-card. `maxCount` garde les N derniers.
 // a11y : déclencheur bouton natif, zone de dépôt focusable (Entrée/Espace
 // ouvre le sélecteur), liste de fichiers avec boutons « Remove » nommés.
-import { defineComponent, h, ref, type PropType } from 'vue'
+import {
+  defineComponent,
+  h,
+  ref,
+  watch,
+  onBeforeUnmount,
+  type PropType,
+} from 'vue'
 import {
   CloudUpload,
   FileText,
@@ -65,6 +72,13 @@ const uploadProps = {
     type: String as PropType<'text' | 'picture' | 'picture-card'>,
     default: 'text',
   },
+  reorderable: Boolean,
+  gallery: Boolean,
+  fileLabels: Object as PropType<
+    Partial<
+      Record<'preview' | 'close' | 'earlier' | 'later' | 'remove', string>
+    >
+  >,
   showUploadList: { type: Boolean, default: true },
   textContent: { type: String, default: undefined },
   disabled: { type: Boolean, default: false },
@@ -76,6 +90,38 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
   const input = ref<HTMLInputElement>()
   // la liste vivante (les XHR la modifient après le premier rendu)
   let files: IUploadFile[] = []
+  const requests = new Map<string, XMLHttpRequest>()
+  const localUrls = new Map<string, string>()
+  function release(uid: string) {
+    const xhr = requests.get(uid)
+    requests.delete(uid)
+    xhr?.abort?.()
+    const url = localUrls.get(uid)
+    if (url) URL.revokeObjectURL(url)
+    localUrls.delete(uid)
+  }
+  watch(
+    () => props.value?.map((file: IUploadFile) => file.uid),
+    (ids) => {
+      files = [...(props.value ?? [])]
+      for (const uid of localUrls.keys()) if (!ids?.includes(uid)) release(uid)
+    },
+  )
+  onBeforeUnmount(() => {
+    if (!requests.size) return
+    const interrupted = files.map((file) =>
+      requests.has(file.uid)
+        ? {
+            ...file,
+            status: 'error' as const,
+            error: 'Upload interrupted',
+            url: undefined,
+          }
+        : file,
+    )
+    for (const uid of requests.keys()) release(uid)
+    commit(interrupted)
+  })
 
   const sync = () => {
     files = [...(props.value ?? [])]
@@ -86,6 +132,11 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
     props.onChange?.(next)
   }
   const patch = (uid: string, changes: Partial<IUploadFile>) => {
+    if (!requests.has(uid)) return
+    if (changes.status) {
+      requests.delete(uid)
+      if (changes.url && changes.url !== localUrls.get(uid)) release(uid)
+    }
     commit(
       files.map((file) => (file.uid === uid ? { ...file, ...changes } : file)),
     )
@@ -93,6 +144,7 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
 
   const send = (entry: IUploadFile, raw: File) => {
     const xhr = new (transport?.XMLHttpRequest ?? XMLHttpRequest)()
+    requests.set(entry.uid, xhr)
     const form = new FormData()
     Object.entries(props.data ?? {}).forEach(([key, val]) =>
       form.append(key, val as any),
@@ -124,8 +176,10 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
         })
       }
     }
-    xhr.onerror = () =>
-      patch(entry.uid, { status: 'error', error: 'Network error' })
+    xhr.onabort =
+      xhr.ontimeout =
+      xhr.onerror =
+        () => patch(entry.uid, { status: 'error', error: 'Network error' })
     xhr.open(props.method || 'POST', props.action, true)
     xhr.withCredentials = !!props.withCredentials
     Object.entries(props.headers ?? {}).forEach(([key, val]) =>
@@ -150,14 +204,26 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
     }))
     let next = props.multiple ? [...files, ...entries] : entries
     if (props.maxCount) next = next.slice(-props.maxCount)
+    for (const entry of entries) localUrls.set(entry.uid, entry.url!)
+    for (const uid of localUrls.keys())
+      if (!next.some((file) => file.uid === uid)) release(uid)
     commit(next)
-    if (props.action) entries.forEach((entry, i) => send(entry, accepted[i]))
+    if (props.action)
+      entries.forEach((entry, i) => {
+        if (!localUrls.has(entry.uid)) return
+        try {
+          send(entry, accepted[i])
+        } catch {
+          patch(entry.uid, { status: 'error', error: 'Upload failed' })
+        }
+      })
   }
 
   const remove = (uid: string) => {
     sync()
     const target = files.find((file) => file.uid === uid)
-    if (target?.url?.startsWith('blob:')) URL.revokeObjectURL(target.url)
+    if (localUrls.has(uid)) release(uid)
+    else if (target?.url?.startsWith('blob:')) URL.revokeObjectURL(target.url)
     commit(files.filter((file) => file.uid !== uid))
   }
 
@@ -170,6 +236,7 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
       ref: input,
       type: 'file',
       class: 'hidden',
+      disabled: props.disabled,
       tabindex: -1,
       'aria-hidden': 'true',
       accept: props.accept,
@@ -177,23 +244,123 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
       ...(props.directory ? { webkitdirectory: '', directory: '' } : {}),
       onChange: (e: Event) => {
         const target = e.target as HTMLInputElement
-        addFiles(target.files)
+        if (!props.disabled && target.files?.length) {
+          if (props.manual) props.onSelectFiles?.(Array.from(target.files))
+          else addFiles(target.files)
+        }
         target.value = ''
       },
     })
 
-  return { addFiles, remove, openDialog, renderInput }
+  function move(uid: string, offset: number) {
+    if (props.disabled) return
+    sync()
+    const index = files.findIndex((file) => file.uid === uid)
+    const to = index + offset
+    if (index < 0 || to < 0 || to >= files.length) return
+    const next = files.slice()
+    next.splice(to, 0, ...next.splice(index, 1))
+    commit(next)
+  }
+  return { addFiles, remove, openDialog, renderInput, move }
 }
 
 const renderFileList = (
   props: any,
   remove: (uid: string) => void,
+  move: (uid: string, offset: number) => void,
   trigger?: any,
 ) => {
   const files: IUploadFile[] = props.value ?? []
+  const labels = {
+    preview: 'Preview',
+    close: 'Close',
+    earlier: 'Move earlier',
+    later: 'Move later',
+    remove: 'Remove',
+    ...props.fileLabels,
+  }
+  function controls(file: IUploadFile, index: number) {
+    const preview = props.gallery && file.url && isImage(file)
+    if (!preview && (!props.reorderable || props.disabled)) return null
+    return h(
+      'div',
+      {
+        class: cn(
+          'flex gap-1 rounded bg-background/90 text-sm',
+          props.listType === 'picture-card' && 'absolute bottom-1',
+        ),
+      },
+      [
+        preview
+          ? h(
+              'button',
+              {
+                type: 'button',
+                'aria-label': labels.preview + ' ' + file.name,
+                onClick: (event: MouseEvent) =>
+                  (event.currentTarget as HTMLElement).parentElement
+                    ?.querySelector('dialog')
+                    ?.showModal(),
+              },
+              '⤢',
+            )
+          : null,
+        preview
+          ? h(
+              'dialog',
+              {
+                'aria-label': file.name,
+                class:
+                  'm-auto max-w-[90vw] rounded-lg bg-background p-3 backdrop:bg-black/60',
+              },
+              [
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    'aria-label': labels.close,
+                    onClick: (event: MouseEvent) =>
+                      (event.currentTarget as HTMLElement)
+                        .closest('dialog')
+                        ?.close(),
+                  },
+                  '×',
+                ),
+                h('img', {
+                  src: file.url,
+                  alt: file.name,
+                  class: 'max-h-[75vh] max-w-full object-contain',
+                }),
+                h('p', file.name),
+              ],
+            )
+          : null,
+        ...(props.reorderable && !props.disabled
+          ? [-1, 1].map((offset) =>
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'px-1 disabled:opacity-30',
+                  disabled:
+                    index + offset < 0 || index + offset >= files.length,
+                  'aria-label':
+                    (offset < 0 ? labels.earlier : labels.later) +
+                    ' ' +
+                    file.name,
+                  onClick: () => move(file.uid, offset),
+                },
+                offset < 0 ? '←' : '→',
+              ),
+            )
+          : []),
+      ],
+    )
+  }
   if (props.listType === 'picture-card') {
     return h('ul', { class: 'flex flex-wrap gap-2' }, [
-      ...files.map((file) =>
+      ...files.map((file, index) =>
         h(
           'li',
           {
@@ -232,6 +399,7 @@ const renderFileList = (
                   `${file.percent ?? 0}%`,
                 )
               : null,
+            controls(file, index),
             props.disabled
               ? null
               : h(
@@ -239,7 +407,7 @@ const renderFileList = (
                   {
                     variant: 'secondary',
                     size: 'icon-xs',
-                    'aria-label': `Remove ${file.name}`,
+                    'aria-label': labels.remove + ' ' + file.name,
                     class:
                       'absolute right-1 top-1 hidden shadow-xs group-hover/file:inline-flex hover:text-destructive focus-visible:inline-flex',
                     onClick: () => remove(file.uid),
@@ -255,8 +423,12 @@ const renderFileList = (
   if (!props.showUploadList || !files.length) return null
   return h(
     'ul',
-    { class: 'mt-2 flex flex-col gap-1' },
-    files.map((file) =>
+    {
+      class: props.gallery
+        ? 'mt-2 grid grid-cols-[repeat(auto-fit,minmax(12rem,1fr))] gap-2'
+        : 'mt-2 flex flex-col gap-1',
+    },
+    files.map((file, index) =>
       h(
         'li',
         {
@@ -269,7 +441,7 @@ const renderFileList = (
           title: file.error,
         },
         [
-          props.listType === 'picture'
+          props.gallery || props.listType === 'picture'
             ? isImage(file) && file.url
               ? h('img', {
                   src: file.url,
@@ -286,6 +458,9 @@ const renderFileList = (
                   'a',
                   {
                     href: file.url,
+                    download: file.url.startsWith('blob:')
+                      ? file.name
+                      : undefined,
                     target: '_blank',
                     rel: 'noopener noreferrer',
                     class: 'truncate hover:text-primary',
@@ -302,6 +477,7 @@ const renderFileList = (
                 ])
               : null,
           ]),
+          controls(file, index),
           props.disabled
             ? null
             : h(
@@ -309,7 +485,7 @@ const renderFileList = (
                 {
                   variant: 'ghost',
                   size: 'icon-xs',
-                  'aria-label': `Remove ${file.name}`,
+                  'aria-label': labels.remove + ' ' + file.name,
                   class:
                     'text-muted-foreground opacity-0 group-hover/file:opacity-100 hover:text-destructive focus-visible:opacity-100',
                   onClick: () => remove(file.uid),
@@ -325,16 +501,26 @@ const renderFileList = (
 export const Upload = defineComponent({
   name: 'DUpload',
   inheritAttrs: false,
-  props: uploadProps,
+  props: {
+    ...uploadProps,
+    manual: Boolean,
+    onSelectFiles: Function as PropType<(files: File[]) => void>,
+    showPicker: { type: Boolean, default: true },
+  },
   emits: ['update:value'],
-  setup(props, { attrs, emit, slots }) {
-    const { remove, openDialog, renderInput } = useUploader(props, emit)
+  setup(props, { attrs, emit, slots, expose }) {
+    const { addFiles, remove, openDialog, renderInput, move } = useUploader(
+      props,
+      emit,
+    )
+    expose({ addFiles })
     return () => {
       const text = props.textContent ?? 'Upload'
       const reachedMax =
         !!props.maxCount && (props.value?.length ?? 0) >= props.maxCount
-      const trigger =
-        props.listType === 'picture-card'
+      const trigger = !props.showPicker
+        ? null
+        : props.listType === 'picture-card'
           ? reachedMax && props.multiple
             ? null
             : h(
@@ -376,10 +562,10 @@ export const Upload = defineComponent({
           class: cn('w-full', attrs.class as string),
         },
         [
-          renderInput(),
+          props.showPicker && renderInput(),
           props.listType === 'picture-card'
-            ? renderFileList(props, remove, trigger)
-            : [trigger, renderFileList(props, remove)],
+            ? renderFileList(props, remove, move, trigger)
+            : [trigger, renderFileList(props, remove, move)],
         ],
       )
     }
@@ -392,7 +578,7 @@ export const UploadDragger = defineComponent({
   props: uploadProps,
   emits: ['update:value'],
   setup(props, { attrs, emit, slots }) {
-    const { addFiles, remove, openDialog, renderInput } = useUploader(
+    const { addFiles, remove, openDialog, renderInput, move } = useUploader(
       props,
       emit,
     )
@@ -448,7 +634,7 @@ export const UploadDragger = defineComponent({
               ),
             ],
           ),
-          renderFileList(props, remove),
+          renderFileList(props, remove, move),
         ],
       )
   },

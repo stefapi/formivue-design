@@ -404,3 +404,154 @@ describe('@formivue-design/vue-ui — plages date / heure', () => {
     wrapper.unmount()
   })
 })
+
+test('TreeSelect reconciles full branches during search and limits leaves atomically', async () => {
+  const onChange = vi.fn()
+  const options = [
+    {
+      label: 'France',
+      value: 'fr',
+      children: [
+        {
+          label: 'Essonne',
+          value: '91',
+          children: [
+            { label: 'Évry', value: 1 },
+            { label: 'Massy', value: '1' },
+            { label: 'Disabled', value: 'd', disabled: true },
+          ],
+        },
+      ],
+    },
+  ]
+  const wrapper = mount(TreeSelect, {
+    props: {
+      options,
+      multiple: true,
+      allowCreate: true,
+      showTags: true,
+      maxCount: 2,
+      value: ['other', 1],
+      onChange,
+    },
+    attachTo: document.body,
+  })
+  await wrapper.get('[role="combobox"]').trigger('click')
+  await flush()
+  const search = portal('input[type="search"]')[0] as HTMLInputElement
+  const filter = async (q: string) => {
+    search.value = q
+    search.dispatchEvent(new Event('input'))
+    await flush()
+  }
+  await filter('evry')
+  const rows = () => portal('[role="treeitem"]')
+  expect(rows().map((row) => row.textContent)).toEqual([
+    'France',
+    'Essonne',
+    'Évry',
+  ])
+  expect(rows()[0].getAttribute('aria-checked')).toBe('mixed')
+  rows()[0].click()
+  await flush()
+  expect(onChange).not.toHaveBeenCalled()
+  expect(portal('[role="alert"]')).toHaveLength(1)
+  await wrapper.setProps({ maxCount: 3 })
+  rows()[0].click()
+  expect(onChange).toHaveBeenLastCalledWith(['other', 1, 'fr', '91', '1'])
+  await wrapper.setProps({ value: onChange.mock.calls[0][0] })
+  rows()[2].click()
+  expect(onChange).toHaveBeenLastCalledWith(['other', '1'])
+  await wrapper.setProps({ value: ['other', '1'] })
+  await filter('disabled')
+  rows()[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+  expect(onChange).toHaveBeenCalledTimes(2)
+  await filter('Nouvelle')
+  search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+  expect(onChange).toHaveBeenLastCalledWith(['other', '1', 'Nouvelle'])
+  wrapper.unmount()
+})
+
+test('TreeSelect loads branches once and virtualizes independently selected nodes', async () => {
+  const loadBranch = vi.fn(async () =>
+    Array.from({ length: 100 }, (_, value) => ({
+      value,
+      label: 'City ' + value,
+    })),
+  )
+  const onChange = vi.fn()
+  const wrapper = mount(TreeSelect, {
+    props: {
+      options: [{ label: 'Region', value: 'region', lazy: true }],
+      lazy: true,
+      loadBranch,
+      virtual: true,
+      multiple: true,
+      independent: true,
+      onChange,
+    },
+    attachTo: document.body,
+  })
+  try {
+    await wrapper.get('[role=combobox]').trigger('click')
+    await flush()
+    const rows = () => portal('[role=treeitem]')
+    rows()[0].querySelector('span')!.click()
+    await flush()
+    expect(loadBranch).toHaveBeenCalledTimes(1)
+    expect(rows()).toHaveLength(16)
+    rows()[0].click()
+    expect(onChange).toHaveBeenLastCalledWith(['region'])
+    const list = portal('[role=tree]')[0]
+    list.scrollTop = 32 * 80
+    list.dispatchEvent(new Event('scroll'))
+    await flush()
+    expect(list.textContent).toContain('City 80')
+  } finally {
+    wrapper.unmount()
+  }
+})
+test('DateRangePicker selects a complete quarter and exposes presets', async () => {
+  const onChange = vi.fn()
+  const view = mount(DateRangePicker, {
+    props: {
+      picker: 'quarter',
+      presets: true,
+      value: ['2024-01-01', '2024-03-31'],
+      onChange,
+      locale: 'fr-FR',
+    },
+    attachTo: document.body,
+  })
+  try {
+    await view.get('[data-slot=range-picker]').trigger('click')
+    await flush()
+    const options = portal('[data-period]')
+    expect(options.some((b) => b.textContent === 'Ce mois')).toBe(true)
+    options.find((b) => b.textContent === 'Q2')!.click()
+    expect(onChange).toHaveBeenLastCalledWith(['2024-04-01', '2024-06-30'])
+  } finally {
+    view.unmount()
+  }
+})
+test('Upload gallery moves files without changing identifiers', async () => {
+  const onChange = vi.fn()
+  const value = ['one', 'two'].map((uid) => ({
+    uid,
+    name: uid + '.png',
+    url: '/' + uid + '.png',
+    type: 'image/png',
+  }))
+  const view = mount(Upload, {
+    props: { value, onChange, reorderable: true, gallery: true },
+  })
+  try {
+    expect(view.findAll('dialog img')).toHaveLength(2)
+    await view.get('[aria-label="Move later one.png"]').trigger('click')
+    expect(onChange).toHaveBeenLastCalledWith([value[1], value[0]])
+    await view.setProps({ disabled: true })
+    expect(view.find('[aria-label="Move later one.png"]').exists()).toBe(false)
+  } finally {
+    view.unmount()
+  }
+})

@@ -1,4 +1,4 @@
-import { arrayFooter, tableFooter } from '../array-base/footer'
+import { footerSources, arrayFooter, tableFooter } from '../array-base/footer'
 import { defineComponent, h } from 'vue'
 import type { ArrayField } from '@formivue/core'
 import type { Schema } from '@formivue/json-schema'
@@ -55,6 +55,14 @@ const FormivueArrayTable = observer(
             if (!columns.has(column.name)) columns.set(column.name, column)
           }
         }
+        const grouping =
+          attrs.groupRows && attrs.footerGroupBy
+            ? footerSources(items[0]).find(
+                (s) =>
+                  s.id === attrs.footerGroupBy ||
+                  s.path.join('.') === attrs.footerGroupBy,
+              )
+            : undefined
         const footerRows = tableFooter(
           arrayFooter(
             items[0],
@@ -94,6 +102,16 @@ const FormivueArrayTable = observer(
                       }),
                     ),
                     footerRows,
+                    resizable: !!attrs.resizable,
+                    groupLabel: grouping
+                      ? (row: Record<string, any>) =>
+                          String(
+                            grouping.path.reduce(
+                              (value, key) => value?.[key],
+                              row,
+                            ) ?? arrayMessage('ungrouped'),
+                          )
+                      : undefined,
                     dataSource: records,
                     rowKey:
                       (attrs.rowKey as InstanceType<

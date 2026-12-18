@@ -6,6 +6,7 @@ import { ChevronDown, X } from '@lucide/vue'
 import { cn } from '../lib/utils'
 
 export interface ITreeOption {
+  lazy?: boolean
   label: string
   value: string | number
   children?: ITreeOption[]
@@ -24,6 +25,7 @@ export const comboboxTriggerClass = (empty: boolean, extra?: unknown) =>
 // contenu du déclencheur : libellé (ou placeholder), croix d'effacement au
 // survol si une valeur existe, chevron
 export const renderTriggerContent = (options: {
+  tags?: string[]
   label?: string
   placeholder?: string
   clearable?: boolean
@@ -32,7 +34,15 @@ export const renderTriggerContent = (options: {
   h(
     'span',
     { class: 'min-w-0 flex-1 truncate text-left' },
-    options.label || options.placeholder || '',
+    options.tags?.length
+      ? options.tags.map((label) =>
+          h(
+            'span',
+            { class: 'mr-1 inline-block rounded bg-muted px-2 py-0.5 text-xs' },
+            label,
+          ),
+        )
+      : options.label || options.placeholder || '',
   ),
   options.clearable && options.label
     ? h(

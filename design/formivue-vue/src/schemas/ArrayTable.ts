@@ -30,6 +30,12 @@ export const ArrayTable: ISchema & {
 } = {
   type: 'object',
   properties: {
+    resizable: {
+      type: 'boolean',
+      'x-component': 'Switch',
+      'x-decorator': 'FormItem',
+    },
+    groupRows: groupedSwitch(),
     footerFilter: {
       'x-decorator': 'FormItem',
       'x-reactions': (field, { $node }: { $node?: TreeNode }) => {

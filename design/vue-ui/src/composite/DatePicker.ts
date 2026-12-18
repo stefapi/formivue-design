@@ -6,6 +6,7 @@ import {
   ref,
   type PropType,
 } from 'vue'
+import { PeriodMenu, periodProps } from './periods'
 import { CalendarIcon, ChevronDown } from '@lucide/vue'
 import {
   DateFormatter,
@@ -24,6 +25,7 @@ import { cn } from '../lib/utils'
 const strings = {
   en: {
     date: 'Pick a date',
+    multiple: 'Pick dates',
     range: 'Pick a date range',
     time: 'Time',
     timeRange: 'Time range',
@@ -35,6 +37,7 @@ const strings = {
   },
   fr: {
     date: 'Choisir une date',
+    multiple: 'Choisir des dates',
     range: 'Choisir une plage de dates',
     time: 'Heure',
     timeRange: 'Plage horaire',
@@ -46,6 +49,7 @@ const strings = {
   },
   es: {
     date: 'Elegir una fecha',
+    multiple: 'Elegir fechas',
     range: 'Elegir un rango de fechas',
     time: 'Hora',
     timeRange: 'Rango horario',
@@ -83,9 +87,17 @@ const rangeValueProps = {
 }
 
 const usePickerLocale = (props: { locale?: string }) => {
-  const locale = computed(
-    () => props.locale || globalThis.navigator?.language || 'en-US',
-  )
+  const locale = computed(() => {
+    const fallback = globalThis.navigator?.language || 'en-US'
+    try {
+      return props.locale
+        ? Intl.getCanonicalLocales(props.locale)[0] || fallback
+        : fallback
+    } catch {
+      // The locale can be incomplete while typing in the designer.
+      return fallback
+    }
+  })
   const labels = computed(
     () =>
       strings[
@@ -150,7 +162,7 @@ const renderDateTrigger = (
   label: string,
   placeholder: string,
   disabled: boolean,
-  slot: 'date-picker' | 'range-picker',
+  slot: 'date-picker' | 'range-picker' | 'multi-date-picker',
 ) =>
   h(
     UiButton,
@@ -212,6 +224,7 @@ export const DatePicker = defineComponent({
   inheritAttrs: false,
   props: {
     ...singleValueProps,
+    ...periodProps,
     showTime: { type: Boolean, default: false },
   },
   emits: ['update:value'],
@@ -256,6 +269,15 @@ export const DatePicker = defineComponent({
       const disabled =
         props.disabled || props.readOnly || readonly === '' || Boolean(readonly)
       const time = part.value.time || (selected.value ? '00:00' : '')
+      function selectDay(day: string) {
+        let nextTime = time
+        if (day === minimum.date && minimum.time > nextTime)
+          nextTime = minimum.time
+        if (day === maximum.date && maximum.time && maximum.time < nextTime)
+          nextTime = maximum.time
+        commit(props.showTime ? joinDateTime(day, nextTime) : day)
+        open.value = false
+      }
       const label = formatDate(formatter.value, selected.value)
       const placeholder = props.placeholder || labels.value.date
 
@@ -342,38 +364,40 @@ export const DatePicker = defineComponent({
                   'date-picker',
                 ),
               content: () => [
-                h(
-                  UiCalendar,
-                  {
-                    locale: locale.value,
-                    initialFocus: true,
-                    preventDeselect: true,
-                    disableDaysOutsideCurrentView: true,
-                    minValue: minDate,
-                    maxValue: maxDate,
-                    placeholder: calendarMonth.value,
-                    'onUpdate:placeholder': (date: DateValue) => {
-                      calendarMonth.value = date
+                props.presets || props.picker !== 'date'
+                  ? h(PeriodMenu, {
+                      picker: props.picker,
+                      presets: props.presets,
+                      locale: locale.value,
+                      selected: part.value.date,
+                      min: minimum.date,
+                      max: maximum.date,
+                      onSelect: selectDay,
+                    })
+                  : null,
+                props.picker === 'date' &&
+                  h(
+                    UiCalendar,
+                    {
+                      locale: locale.value,
+                      initialFocus: true,
+                      preventDeselect: true,
+                      disableDaysOutsideCurrentView: true,
+                      minValue: minDate,
+                      maxValue: maxDate,
+                      placeholder: calendarMonth.value,
+                      'onUpdate:placeholder': (date: DateValue) => {
+                        calendarMonth.value = date
+                      },
+                      modelValue: selected.value ?? null,
+                      'onUpdate:modelValue': (date?: DateValue) => {
+                        if (!date) return
+                        const day = date.toString()
+                        selectDay(day)
+                      },
                     },
-                    modelValue: selected.value ?? null,
-                    'onUpdate:modelValue': (date?: DateValue) => {
-                      if (!date) return
-                      const day = date.toString()
-                      let nextTime = time
-                      if (day === minimum.date && minimum.time > nextTime)
-                        nextTime = minimum.time
-                      if (
-                        day === maximum.date &&
-                        maximum.time &&
-                        maximum.time < nextTime
-                      )
-                        nextTime = maximum.time
-                      commit(props.showTime ? joinDateTime(day, nextTime) : day)
-                      open.value = false
-                    },
-                  },
-                  { heading: renderHeading },
-                ),
+                    { heading: renderHeading },
+                  ),
                 selected.value &&
                   renderClearButton(labels.value.clear, () => {
                     commit('')
@@ -456,6 +480,7 @@ export const DateRangePicker = defineComponent({
       type: [String, Array] as PropType<string | string[]>,
       default: undefined,
     },
+    ...periodProps,
     showTime: { type: Boolean, default: false },
     numberOfMonths: { type: Number, default: 2 },
   },
@@ -524,29 +549,61 @@ export const DateRangePicker = defineComponent({
               'range-picker',
             ),
           content: () => [
-            h(UiRangeCalendar, {
-              locale: locale.value,
-              numberOfMonths: props.numberOfMonths,
-              initialFocus: true,
-              disableDaysOutsideCurrentView: true,
-              minValue: toDateValue(splitDateTime(min).date),
-              maxValue: toDateValue(splitDateTime(max).date),
-              modelValue: range,
-              defaultPlaceholder: range.start ?? range.end,
-              'onUpdate:modelValue': (value: DateRange) => {
-                const from = withTime(
-                  value.start?.toString() ?? '',
-                  start.value.time,
-                )
-                const to = withTime(value.end?.toString() ?? '', end.value.time)
-                if (
-                  from !== (props.value?.[0] ?? '') ||
-                  to !== (props.value?.[1] ?? '')
-                ) {
-                  commit(from, to)
-                }
-              },
-            }),
+            props.presets || props.picker !== 'date'
+              ? h(PeriodMenu, {
+                  picker: props.picker,
+                  presets: props.presets,
+                  locale: locale.value,
+                  selected: start.value.date,
+                  min: splitDateTime(min).date,
+                  max: splitDateTime(max).date,
+                  range: true,
+                  onSelect: (a: string, b: string) => {
+                    commit(
+                      withTime(
+                        a,
+                        a === splitDateTime(min).date
+                          ? splitDateTime(min).time
+                          : '00:00',
+                      ),
+                      withTime(
+                        b,
+                        b === splitDateTime(max).date && splitDateTime(max).time
+                          ? splitDateTime(max).time
+                          : '23:59',
+                      ),
+                    )
+                    open.value = false
+                  },
+                })
+              : null,
+            props.picker === 'date' &&
+              h(UiRangeCalendar, {
+                locale: locale.value,
+                numberOfMonths: props.numberOfMonths,
+                initialFocus: true,
+                disableDaysOutsideCurrentView: true,
+                minValue: toDateValue(splitDateTime(min).date),
+                maxValue: toDateValue(splitDateTime(max).date),
+                modelValue: range,
+                defaultPlaceholder: range.start ?? range.end,
+                'onUpdate:modelValue': (value: DateRange) => {
+                  const from = withTime(
+                    value.start?.toString() ?? '',
+                    start.value.time,
+                  )
+                  const to = withTime(
+                    value.end?.toString() ?? '',
+                    end.value.time,
+                  )
+                  if (
+                    from !== (props.value?.[0] ?? '') ||
+                    to !== (props.value?.[1] ?? '')
+                  ) {
+                    commit(from, to)
+                  }
+                },
+              }),
             props.showTime &&
               h('div', { class: 'grid grid-cols-2 gap-2 border-t px-3 py-2' }, [
                 renderTimeInput(
@@ -635,6 +692,157 @@ export const TimeRangePicker = defineComponent({
           class: cn('grid w-full min-w-0 grid-cols-2 gap-2', attrs.class),
         },
         [input(0, labels.value.start), input(1, labels.value.end)],
+      )
+    }
+  },
+})
+
+export const MultiDatePicker = defineComponent({
+  name: 'DMultiDatePicker',
+  inheritAttrs: false,
+  props: {
+    ...rangeValueProps,
+    min: String,
+    max: String,
+    maxCount: Number,
+    placeholder: String,
+    disabledDates: { type: Array as PropType<string[]>, default: () => [] },
+    portalTarget: { type: null, default: undefined },
+    readPretty: Boolean,
+  },
+  emits: ['update:value'],
+  setup(props, { attrs, emit }) {
+    const open = ref(false)
+    const { locale, labels } = usePickerLocale(props)
+    const formatter = computed(
+      () =>
+        new DateFormatter(locale.value, {
+          dateStyle: 'medium',
+          timeZone: 'UTC',
+        }),
+    )
+    const selected = computed(() =>
+      Array.from(new Set(props.value ?? [])).flatMap((iso) => {
+        const date = toDateValue(iso)
+        return date ? [date] : []
+      }),
+    )
+    // Reka focuses the last selected date. Preserve the month of the last click
+    // even though the form stores dates in chronological order.
+    const lastPicked = ref('')
+    const calendarDays = computed(() => {
+      const days = selected.value
+      const picked = days.find((day) => day.toString() === lastPicked.value)
+      return picked ? [...days.filter((day) => day !== picked), picked] : days
+    })
+    const limit = computed(() => Math.max(0, Math.floor(props.maxCount || 0)))
+    const unavailable = (day: DateValue) => {
+      const iso = day.toString()
+      if (props.value?.includes(iso)) return false
+      return (
+        !!props.disabledDates?.includes(iso) ||
+        (limit.value > 0 && selected.value.length >= limit.value)
+      )
+    }
+    return () => {
+      const min = toDateValue(props.min ?? '')
+      const max = toDateValue(props.max ?? '')
+      const disabled =
+        props.disabled ||
+        props.readOnly ||
+        !!(min && max && min.compare(max) > 0)
+      const text = selected.value
+        .map((date) => formatDate(formatter.value, date))
+        .join(', ')
+      if (props.readPretty) return h('span', text || '—')
+      const commit = (days: DateValue[] = []) => {
+        if (
+          disabled ||
+          (limit.value &&
+            days.length > limit.value &&
+            days.length >= selected.value.length)
+        )
+          return
+        lastPicked.value =
+          days
+            .find((day) => !props.value?.includes(day.toString()))
+            ?.toString() ?? ''
+        const next = days.map((day) => day.toString()).sort()
+        emit('update:value', next)
+        props.onChange?.(next)
+      }
+      const now = today(getLocalTimeZone())
+      const initial = selected.value[0] ?? now
+      const month =
+        min && initial.compare(min) < 0
+          ? min
+          : max && initial.compare(max) > 0
+            ? max
+            : initial
+      return h(
+        UiPopover,
+        {
+          open: open.value && !disabled,
+          'onUpdate:open': (next: boolean) => {
+            open.value = next
+          },
+          portalTarget: props.portalTarget,
+          align: 'start',
+          class: 'w-auto p-0',
+          'aria-label': labels.value.multiple,
+          onOpenAutoFocus: (event: Event) => event.preventDefault(),
+        },
+        {
+          default: () =>
+            renderDateTrigger(
+              attrs,
+              text,
+              props.placeholder || labels.value.multiple,
+              disabled,
+              'multi-date-picker',
+            ),
+          content: () => [
+            h(UiCalendar, {
+              multiple: true,
+              locale: locale.value,
+              initialFocus: true,
+              disableDaysOutsideCurrentView: true,
+              minValue: min,
+              maxValue: max,
+              defaultPlaceholder: month,
+              isDateDisabled: unavailable,
+              modelValue: calendarDays.value,
+              'onUpdate:modelValue': commit,
+            }),
+            h(
+              'div',
+              { class: 'flex items-center justify-between border-t px-3 py-2' },
+              [
+                h(
+                  'span',
+                  {
+                    'aria-live': 'polite',
+                    class: 'text-sm tabular-nums text-muted-foreground',
+                  },
+                  limit.value
+                    ? selected.value.length + ' / ' + limit.value
+                    : String(selected.value.length),
+                ),
+                h(
+                  UiButton,
+                  {
+                    type: 'button',
+                    variant: 'ghost',
+                    size: 'sm',
+                    disabled: !selected.value.length,
+                    onClick: () => commit([]),
+                  },
+                  () => labels.value.clear,
+                ),
+              ],
+            ),
+          ],
+        },
       )
     }
   },

@@ -1127,3 +1127,43 @@ test.each(['ArrayCards', 'ArrayTable'])(
     }
   },
 )
+
+test('grouped ArrayTable edits original records and preserves fields after moves and deletion', async () => {
+  const tree = template('ArrayTable')
+  Object.assign(tree.children[0].props['x-component-props'], {
+    groupRows: true,
+    resizable: true,
+  })
+  const { schema } = JSON.parse(JSON.stringify(transformToSchema(tree)))
+  const form = createForm({ values: { lines: structuredClone(data) } })
+  const { SchemaField } = createSchemaField({ components: Materials })
+  const view = mount(() =>
+    h(FormProvider, { form }, () => h(SchemaField, { schema })),
+  )
+  try {
+    await nextTick()
+    const labels = () => view.findAll('tbody th').map((cell) => cell.text())
+    expect(labels()).toEqual(['A', 'B'])
+    const handle = view.get('thead [role=separator]')
+    await handle.trigger('keydown', { key: 'ArrowRight' })
+    expect(handle.attributes('aria-valuenow')).toBe('136')
+    const categories = () => view.findAll('tbody tr td:first-child input')
+    await categories()[1].setValue('C')
+    expect(form.values.lines[2].category).toBe('C')
+    const lines = form
+      .query('lines')
+      .take() as import('@formivue/core').ArrayField
+    await lines.move(2, 0)
+    await nextTick()
+    expect(labels()).toEqual(['C', 'A', 'B'])
+    await lines.remove(1)
+    await nextTick()
+    await categories()[1].setValue('D')
+    expect(form.values.lines).toEqual([
+      { ...data[2], category: 'C' },
+      { ...data[1], category: 'D' },
+    ])
+  } finally {
+    view.unmount()
+  }
+})

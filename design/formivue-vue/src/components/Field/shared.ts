@@ -131,7 +131,7 @@ export const createFieldSchema = (
             'x-component': 'DataSourceSetter',
             'x-component-props': {
               allowTree:
-                '{{["Cascader", "TreeSelect"].includes($values["x-component"])}}',
+                '{{["Cascader", "TreeSelect", "TreeTransfer"].includes($values["x-component"])}}',
             },
           },
           'x-reactions': {

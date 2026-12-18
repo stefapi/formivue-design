@@ -4,6 +4,7 @@
 // de colonne (scope { record, value, index }) sinon texte brut.
 import {
   defineComponent,
+  ref,
   h,
   type PropType,
   type VNode,
@@ -32,6 +33,8 @@ export const Table = defineComponent({
   name: 'DTable',
   inheritAttrs: false,
   props: {
+    resizable: Boolean,
+    groupLabel: Function as PropType<(row: Record<string, any>) => string>,
     columns: { type: Array as PropType<ITableColumn[]>, default: () => [] },
     dataSource: {
       type: Array as PropType<Record<string, any>[]>,
@@ -45,12 +48,67 @@ export const Table = defineComponent({
       default: 'key',
     },
   },
-  emits: ['rowClick'],
+  emits: ['rowClick', 'resizeColumn'],
   setup(props, { attrs, slots, emit }) {
     const keyOf = (r: Record<string, any>, i: number) =>
       typeof props.rowKey === 'function'
         ? props.rowKey(r, i)
         : String(r?.[props.rowKey] ?? i)
+    const widths = ref(new Map<string, number>())
+    let origin = 0,
+      start = 0
+    function handle(c: ITableColumn) {
+      function resize(width: number) {
+        const next = Math.max(64, Math.round(width))
+        widths.value.set(c.key, next)
+        emit('resizeColumn', c.key, next)
+      }
+      return h('span', {
+        role: 'separator',
+        tabindex: 0,
+        'aria-label': typeof c.title === 'string' ? c.title : c.key,
+        'aria-orientation': 'vertical',
+        'aria-valuemin': 64,
+        'aria-valuenow':
+          widths.value.get(c.key) ?? (Number.parseInt(String(c.width)) || 128),
+        class:
+          'absolute inset-y-0 right-0 w-2 cursor-col-resize touch-none border-r-2 hover:border-primary focus:border-primary',
+        onPointerdown: (event: PointerEvent) => {
+          const el = event.currentTarget as HTMLElement
+          origin = event.clientX
+          start = el.parentElement!.getBoundingClientRect().width
+          el.setPointerCapture(event.pointerId)
+          event.stopPropagation()
+        },
+        onPointermove: (event: PointerEvent) => {
+          if (
+            (event.currentTarget as HTMLElement).hasPointerCapture(
+              event.pointerId,
+            )
+          )
+            resize(start + event.clientX - origin)
+        },
+        onKeydown: (event: KeyboardEvent) => {
+          if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+          event.preventDefault()
+          const current =
+            widths.value.get(c.key) ??
+            ((event.currentTarget as HTMLElement).parentElement!.offsetWidth ||
+              Number.parseInt(String(c.width)) ||
+              128)
+          resize(current + (event.key === 'ArrowRight' ? 8 : -8))
+        },
+      })
+    }
+    function rowOrder() {
+      const groups = new Map<string, number[]>()
+      props.dataSource.forEach((row, index) => {
+        const label = props.groupLabel?.(row) ?? ''
+        if (!groups.has(label)) groups.set(label, [])
+        groups.get(label)!.push(index)
+      })
+      return Array.from(groups)
+    }
     return () =>
       h(
         UiTable,
@@ -75,19 +133,30 @@ export const Table = defineComponent({
                               scope: 'col',
                               class: cn(
                                 'h-9 px-2 font-medium text-muted-foreground',
+                                props.resizable && 'relative pr-4',
                                 c.align === 'center' && 'text-center',
                                 c.align === 'right' && 'text-right',
                               ),
-                              style: c.width
+                              style: widths.value.has(c.key)
                                 ? {
-                                    width:
-                                      typeof c.width === 'number'
-                                        ? `${c.width}px`
-                                        : `${c.width}`,
+                                    width: widths.value.get(c.key) + 'px',
+                                    minWidth: widths.value.get(c.key) + 'px',
                                   }
-                                : undefined,
+                                : c.width
+                                  ? {
+                                      width:
+                                        typeof c.width === 'number'
+                                          ? `${c.width}px`
+                                          : `${c.width}`,
+                                    }
+                                  : undefined,
                             },
-                            { default: () => c.title },
+                            {
+                              default: () => [
+                                c.title,
+                                props.resizable ? handle(c) : null,
+                              ],
+                            },
                           ),
                         ),
                     },
@@ -115,42 +184,62 @@ export const Table = defineComponent({
                             ),
                         },
                       )
-                    : props.dataSource.map((r, i) =>
-                        h(
-                          UiTableRow,
-                          {
-                            key: keyOf(r, i),
-                            class: 'cursor-pointer',
-                            onClick: () => emit('rowClick', r),
-                          },
-                          {
-                            default: () =>
-                              props.columns.map((c) =>
+                    : rowOrder().flatMap(([label, indices]) => [
+                        props.groupLabel
+                          ? h(
+                              'tr',
+                              { key: 'group-' + label, class: 'bg-muted/50' },
+                              [
                                 h(
-                                  UiTableCell,
+                                  'th',
                                   {
-                                    key: c.key,
-                                    class: cn(
-                                      'px-2 py-1.5',
-                                      c.align === 'center' && 'text-center',
-                                      c.align === 'right' && 'text-right',
-                                    ),
+                                    scope: 'rowgroup',
+                                    colspan: props.columns.length,
+                                    class: 'px-2 py-2 text-left',
                                   },
-                                  {
-                                    default: () =>
-                                      slots[c.key]
-                                        ? slots[c.key]?.({
-                                            record: r,
-                                            value: r?.[c.key],
-                                            index: i,
-                                          })
-                                        : (r?.[c.key] ?? ''),
-                                  },
+                                  label,
                                 ),
-                              ),
-                          },
-                        ),
-                      ),
+                              ],
+                            )
+                          : null,
+                        ...indices.map((i) => {
+                          const r = props.dataSource[i]
+                          return h(
+                            UiTableRow,
+                            {
+                              key: keyOf(r, i),
+                              class: 'cursor-pointer',
+                              onClick: () => emit('rowClick', r),
+                            },
+                            {
+                              default: () =>
+                                props.columns.map((c) =>
+                                  h(
+                                    UiTableCell,
+                                    {
+                                      key: c.key,
+                                      class: cn(
+                                        'px-2 py-1.5',
+                                        c.align === 'center' && 'text-center',
+                                        c.align === 'right' && 'text-right',
+                                      ),
+                                    },
+                                    {
+                                      default: () =>
+                                        slots[c.key]
+                                          ? slots[c.key]?.({
+                                              record: r,
+                                              value: r?.[c.key],
+                                              index: i,
+                                            })
+                                          : (r?.[c.key] ?? ''),
+                                    },
+                                  ),
+                                ),
+                            },
+                          )
+                        }),
+                      ]),
               },
             ),
             props.footerRows?.length

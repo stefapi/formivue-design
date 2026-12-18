@@ -117,6 +117,7 @@ export const UiPopover = defineComponent({
   inheritAttrs: false,
   props: {
     open: { type: Boolean, default: undefined },
+    portalTarget: { type: null, default: undefined },
     title: { type: String, default: undefined },
     align: {
       type: String as () => 'start' | 'center' | 'end',
@@ -143,7 +144,7 @@ export const UiPopover = defineComponent({
             ),
             h(
               PopoverPortal,
-              {},
+              { to: props.portalTarget },
               {
                 default: () =>
                   h(

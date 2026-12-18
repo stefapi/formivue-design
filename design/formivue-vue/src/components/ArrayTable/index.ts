@@ -198,6 +198,17 @@ export const ArrayTable: DnFC<any> = observer(
                     width: props.width,
                   }
                 }),
+                resizable: !!attrs.resizable,
+                onResizeColumn: (id: string, width: number) => {
+                  const column = columns.find((c) => c.id === id)
+                  if (column)
+                    column.setProps({
+                      'x-component-props': {
+                        ...column.props['x-component-props'],
+                        width,
+                      },
+                    })
+                },
                 dataSource: [{}],
                 footerRows: tableFooter(
                   previewFooter(items, attrs),

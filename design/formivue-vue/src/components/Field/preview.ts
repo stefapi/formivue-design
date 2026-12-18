@@ -154,7 +154,25 @@ export const Field: DnFC<ISchema> = observer(
           designer?.props?.nodeIdAttrName,
           currentNode.id,
         )
+        const name = attrs['x-component']
+        if (typeof name === 'string' && name && !fieldProps.component) {
+          return h(
+            'div',
+            {
+              [designer?.props?.nodeIdAttrName || 'data-designer-node-id']:
+                currentNode.id,
+              'data-missing-component': name,
+            },
+            [
+              h('span', { role: 'status' }, `Missing component: ${name}`),
+              slots.default?.(),
+            ],
+          )
+        }
         if ((attrs as any).type === 'object') {
+          // Object-valued controls own their cells and have no child drop zone.
+          if (currentNode.designerProps.droppable === false)
+            return h(ObjectField, { ...fieldProps, name: currentNode.id })
           return h(Container, null, {
             default: () => [
               h(

@@ -4,6 +4,8 @@ export const ArrayTable = {
   'en-US': {
     settings: {
       'x-component-props': {
+        resizable: 'Resizable columns',
+        groupRows: 'Group rows by subtotal field',
         footerFilter: 'Filter totals',
         footerShowAdjustment: 'Show rounding adjustments beside subtotals',
         footerDistributeRounding:
@@ -20,6 +22,8 @@ export const ArrayTable = {
   'fr-FR': {
     settings: {
       'x-component-props': {
+        resizable: 'Colonnes redimensionnables',
+        groupRows: 'Regrouper les lignes par champ de sous-total',
         footerFilter: 'Filtrer les totaux',
         footerShowAdjustment:
           'Afficher les ajustements d’arrondi à côté des sous-totaux',
@@ -40,6 +44,8 @@ export const ArrayTable = {
   'es-ES': {
     settings: {
       'x-component-props': {
+        resizable: 'Columnas ajustables',
+        groupRows: 'Agrupar filas por campo de subtotal',
         footerFilter: 'Filtrar totales',
         footerShowAdjustment:
           'Mostrar los ajustes de redondeo junto a los subtotales',

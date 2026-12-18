@@ -38,7 +38,7 @@
     "@formivue/vue": "workspace:*",
     "@lucide/vue": "^1.77.0",
     "classnames": "^2.5.1",
-    "dompurify": "^3.4.15"
+    "dompurify": "^3.5.1"
   },
   "peerDependencies": {
     "@babel/types": "^7.29.0",
