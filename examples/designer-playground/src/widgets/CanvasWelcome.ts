@@ -2,7 +2,7 @@ import { h } from 'vue'
 import { message } from '../../../shared/language'
 import illustration from './canvas-welcome.svg'
 
-export const CanvasWelcome = () =>
+export const CanvasWelcome = ({ onInsert }: { onInsert: () => void }) =>
   h('div', { class: 'canvas-welcome' }, [
     h('img', { src: illustration, width: 254, height: 164, alt: '' }),
     h(
@@ -31,6 +31,14 @@ export const CanvasWelcome = () =>
         'Abra Componentes, vea la vista previa de un campo y pulse Insertar.',
       ]),
     ),
+    h('button', { type: 'button', class: 'canvas-add', onClick: onInsert }, [
+      h('span', { 'aria-hidden': true }, '+'),
+      message([
+        'Add a component',
+        'Ajouter un composant',
+        'Añadir un componente',
+      ]),
+    ]),
     h('div', { class: 'canvas-shortcuts' }, [
       h('span', [
         h('kbd', '⇧'),

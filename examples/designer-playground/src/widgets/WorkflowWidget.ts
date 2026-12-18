@@ -1,3 +1,4 @@
+import { businessButton } from './businessButton'
 import {
   defineComponent,
   h,
@@ -74,9 +75,11 @@ export const WorkflowWidget = defineComponent({
         'Circuito de aprobación',
       ])
       return h('div', [
-        button(
-          title + ' (' + (props.modelValue?.steps.length ?? 0) + ')',
+        businessButton(
+          'workflow',
+          title,
           open,
+          props.modelValue?.steps.length ?? 0,
           loading.value,
         ),
         draft.value &&

@@ -29,7 +29,8 @@ export const WorkspaceActions = defineComponent({
       required: true,
     },
   },
-  setup(props) {
+  setup(props, { expose }) {
+    expose({ openInsert: () => changeOpen(true) })
     const id = useId()
     const open = ref(false)
     const query = ref('')
@@ -72,7 +73,7 @@ export const WorkspaceActions = defineComponent({
         event.shiftKey ||
         open.value ||
         document.querySelector(
-          '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]',
+          'dialog[open],[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"]',
         )
       )
         return

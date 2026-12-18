@@ -8,6 +8,7 @@
 // la phase 6 résolus PAR NOM via la prop `components` (registre extensible) ;
 // styles : entrée Tailwind fournie par main.ts (V6) — l'app elle-même est testable
 // sans CSS.
+import './studio.css'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
   computed,
@@ -289,6 +290,7 @@ export const App = defineComponent({
     const businessTools = tools && hasBusinessTools(props.bundle)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
+    const quickActions = ref<{ openInsert: () => void }>()
     const expanded = ref(false)
     const menuOpen = ref(false)
     const trusted = ref(false)
@@ -626,6 +628,7 @@ export const App = defineComponent({
     return () => {
       const viewingDataModel = engine.workbench.type === 'DATAMODEL'
       const sidebarProps = {
+        showNavTitle: true,
         activeKey: viewingDataModel ? 'dataModel' : sidebarTab.value,
         onChange: (key: string) => {
           if (key === 'dataModel') {
@@ -655,6 +658,11 @@ export const App = defineComponent({
                   {
                     type: 'button',
                     class: 'studio-menu',
+                    title: message([
+                      'Studio menu',
+                      'Menu du studio',
+                      'Menú del estudio',
+                    ]),
                     'aria-expanded': menuOpen.value,
                     'aria-label': message([
                       'Studio menu',
@@ -667,68 +675,28 @@ export const App = defineComponent({
                   },
                   [
                     h(
-                      'span',
-                      { 'aria-hidden': true },
-                      menuOpen.value ? '×' : '☰',
+                      'svg',
+                      {
+                        'aria-hidden': true,
+                        width: 19,
+                        height: 19,
+                        viewBox: '0 0 24 24',
+                        fill: 'none',
+                        stroke: 'currentColor',
+                        'stroke-width': 1.8,
+                        'stroke-linecap': 'round',
+                      },
+                      [
+                        h('path', {
+                          d: menuOpen.value
+                            ? 'M6 6l12 12M6 18 18 6'
+                            : 'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0m6 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+                        }),
+                      ],
                     ),
                   ],
                 ),
                 h(LogoWidget),
-                businessTools &&
-                  h(
-                    'div',
-                    {
-                      role: 'group',
-                      'aria-labelledby': 'business-tools-title',
-                      class:
-                        'flex flex-wrap items-center gap-1 rounded-md bg-muted p-1',
-                    },
-                    [
-                      h(
-                        'strong',
-                        { id: 'business-tools-title', class: 'px-1 text-xs' },
-                        message([
-                          'Business tools',
-                          'Outils métier',
-                          'Herramientas de negocio',
-                        ]),
-                      ),
-                      h(tools.RulesWidget, {
-                        key: rulesSession.value,
-                        modelValue: rules.editorRules.value,
-                        scenarios: model.extensions.value?.ruleScenarios as
-                          RuleScenario[] | undefined,
-                        editorPath: rules.editorPath.value,
-                        toCanvas: rules.toCanvas,
-                        'onUpdate:modelValue': rules.apply,
-                        getTree: () => engine.getCurrentTree(),
-                        httpAdapters: props.httpAdapters,
-                        materials: props.advanced?.materials,
-                        trusted: trusted.value,
-                      }),
-                      h(tools.ConnectorWidget, {
-                        key: 'connectors-' + rulesSession.value,
-                        modelValue: model.extensions.value?.connectors as
-                          ConnectorDocument | undefined,
-                        getTree: () => engine.getCurrentTree(),
-                        'onUpdate:modelValue': (doc?: ConnectorDocument) =>
-                          model.setExtension('connectors', doc),
-                      }),
-                      h(tools.WorkflowWidget, {
-                        key: 'workflow-' + rulesSession.value,
-                        profile: workflowProfile,
-                        resources: tools.workflowResources(
-                          workflowActions.value,
-                        ),
-                        execute: tools.workflowExecutor(workflowActions.value),
-                        modelValue: model.extensions.value?.workflow as
-                          WorkflowDocument | undefined,
-                        getTree: () => engine.getCurrentTree(),
-                        'onUpdate:modelValue': (doc?: WorkflowDocument) =>
-                          model.setExtension('workflow', doc),
-                      }),
-                    ],
-                  ),
               ],
               actions: () =>
                 h(
@@ -743,8 +711,31 @@ export const App = defineComponent({
                     chartsAvailable: props.chartsAvailable || charts,
                   },
                   {
+                    trust: () =>
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          disabled: trusted.value,
+                          onClick: enableTrustedMode,
+                          class:
+                            'rounded border border-input px-2 py-1 text-xs',
+                        },
+                        trusted.value
+                          ? message([
+                              'Trusted JavaScript enabled',
+                              'JavaScript de confiance activé',
+                              'JavaScript de confianza activado',
+                            ])
+                          : message([
+                              'Enable trusted JavaScript',
+                              'Activer le JavaScript de confiance',
+                              'Activar JavaScript de confianza',
+                            ]),
+                      ),
                     workspace: () =>
                       h(WorkspaceActions, {
+                        ref: quickActions,
                         groups: palette,
                         expanded: expanded.value,
                         onExpand: (value: boolean) => {
@@ -790,6 +781,70 @@ export const App = defineComponent({
                   ),
                 ),
                 h(CompositePanel, sidebarProps, {
+                  tools: businessTools
+                    ? () =>
+                        h(
+                          'div',
+                          {
+                            role: 'group',
+                            'aria-labelledby': 'business-tools-title',
+                            class: 'studio-business',
+                            'data-heading': message([
+                              'Business',
+                              'Métier',
+                              'Negocio',
+                            ]),
+                          },
+                          [
+                            h(
+                              'strong',
+                              { id: 'business-tools-title', class: 'sr-only' },
+                              message([
+                                'Business tools',
+                                'Outils métier',
+                                'Herramientas de negocio',
+                              ]),
+                            ),
+                            h(tools.RulesWidget, {
+                              key: rulesSession.value,
+                              modelValue: rules.editorRules.value,
+                              scenarios: model.extensions.value
+                                ?.ruleScenarios as RuleScenario[] | undefined,
+                              editorPath: rules.editorPath.value,
+                              toCanvas: rules.toCanvas,
+                              'onUpdate:modelValue': rules.apply,
+                              getTree: () => engine.getCurrentTree(),
+                              httpAdapters: props.httpAdapters,
+                              materials: props.advanced?.materials,
+                              trusted: trusted.value,
+                            }),
+                            h(tools.ConnectorWidget, {
+                              key: 'connectors-' + rulesSession.value,
+                              modelValue: model.extensions.value?.connectors as
+                                ConnectorDocument | undefined,
+                              getTree: () => engine.getCurrentTree(),
+                              'onUpdate:modelValue': (
+                                doc?: ConnectorDocument,
+                              ) => model.setExtension('connectors', doc),
+                            }),
+                            h(tools.WorkflowWidget, {
+                              key: 'workflow-' + rulesSession.value,
+                              profile: workflowProfile,
+                              resources: tools.workflowResources(
+                                workflowActions.value,
+                              ),
+                              execute: tools.workflowExecutor(
+                                workflowActions.value,
+                              ),
+                              modelValue: model.extensions.value?.workflow as
+                                WorkflowDocument | undefined,
+                              getTree: () => engine.getCurrentTree(),
+                              'onUpdate:modelValue': (doc?: WorkflowDocument) =>
+                                model.setExtension('workflow', doc),
+                            }),
+                          ],
+                        )
+                    : undefined,
                   default: () => [
                     h(
                       CompositePanel.Item,
@@ -864,27 +919,6 @@ export const App = defineComponent({
                                   'PREVIEW',
                                 ],
                               }),
-                              h(
-                                'button',
-                                {
-                                  type: 'button',
-                                  disabled: trusted.value,
-                                  onClick: enableTrustedMode,
-                                  class:
-                                    'rounded border border-input px-2 py-1 text-xs',
-                                },
-                                trusted.value
-                                  ? message([
-                                      'Trusted JavaScript enabled',
-                                      'JavaScript de confiance activé',
-                                      'JavaScript de confianza activado',
-                                    ])
-                                  : message([
-                                      'Enable trusted JavaScript',
-                                      'Activer le JavaScript de confiance',
-                                      'Activar JavaScript de confianza',
-                                    ]),
-                              ),
                             ],
                           }),
                           !businessTools &&
@@ -967,7 +1001,11 @@ export const App = defineComponent({
                                   ViewPanel,
                                   { type: 'FORMIVUEDESIGN' },
                                   {
-                                    placeholder: () => h(CanvasWelcome),
+                                    placeholder: () =>
+                                      h(CanvasWelcome, {
+                                        onInsert: () =>
+                                          quickActions.value?.openInsert(),
+                                      }),
                                     default: () =>
                                       h(ComponentTreeWidget, {
                                         components: registry,

@@ -1,3 +1,4 @@
+import { businessButton } from './businessButton'
 import { scalarFields } from '../service/scalar-fields'
 import { getArrayFooters } from '@formivue-design/formivue-vue'
 import {
@@ -238,14 +239,20 @@ export const RulesWidget = defineComponent({
       )
     return () =>
       h('div', { class: 'flex flex-wrap items-center gap-1' }, [
-        button(
-          title() + ' (' + (props.modelValue?.rules.length ?? 0) + ')',
+        businessButton(
+          'rules',
+          title(),
           open,
+          props.modelValue?.rules.length ?? 0,
         ),
-        button(message(['Simulator', 'Simulateur', 'Simulador']), () => {
-          open()
-          change('preview')
-        }),
+        businessButton(
+          'simulate',
+          message(['Simulator', 'Simulateur', 'Simulador']),
+          () => {
+            open()
+            change('preview')
+          },
+        ),
         !tree.value &&
         (running.value || results.value.length || replayError.value)
           ? h(

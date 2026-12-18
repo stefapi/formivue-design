@@ -213,7 +213,7 @@ test('applies the rules dialog to the standard designer preview and restores the
     dialog.showModal = vi.fn()
     dialog.close = () => dialog.dispatchEvent(new Event('close'))
     const tools = app.get(
-      '.dn-main-panel-header [aria-labelledby="business-tools-title"]',
+      '.dn-composite-panel-rail [aria-labelledby="business-tools-title"]',
     )
     await vi.waitFor(() => {
       for (const label of [

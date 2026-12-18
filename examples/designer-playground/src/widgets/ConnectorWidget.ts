@@ -1,3 +1,4 @@
+import { businessButton } from './businessButton'
 import {
   defineComponent,
   h,
@@ -73,9 +74,11 @@ export const ConnectorWidget = defineComponent({
     return () => {
       const title = message(['Connectors', 'Connecteurs', 'Conectores'])
       return h('div', [
-        button(
-          title + ' (' + (props.modelValue?.connectors.length ?? 0) + ')',
+        businessButton(
+          'connectors',
+          title,
           open,
+          props.modelValue?.connectors.length ?? 0,
         ),
         draft.value &&
           h(

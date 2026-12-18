@@ -151,6 +151,24 @@ describe('playground formivue-vue — a11y (V8)', () => {
     expect(tree.children.at(-1).props['x-component']).toBe('Password')
   })
 
+  test('the empty canvas opens quick insert and business actions stay outside the tab list', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    mounted.push({ wrapper, engine: (globalThis as any).engine })
+    await delay()
+    const rail = wrapper.get('.dn-composite-panel-rail')
+    await vi.waitFor(() =>
+      expect(rail.findAll('.business-tool')).toHaveLength(4),
+    )
+    expect(rail.find('[role=tablist] .business-tool').exists()).toBe(false)
+    expect(wrapper.find('.dn-main-panel-header .business-tool').exists()).toBe(
+      false,
+    )
+    await wrapper.get('.canvas-add').trigger('click')
+    await vi.waitFor(() =>
+      expect(document.querySelector('.quick-dialog input')).not.toBeNull(),
+    )
+  })
+
   test('studio menu toggles without replacing the canvas welcome or its workspace', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     const engine = (globalThis as any).engine

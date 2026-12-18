@@ -193,6 +193,7 @@ export const ActionsWidget = observer(
             ),
           ]),
           h('div', { class: 'studio-preferences' }, [
+            slots.trust?.(),
             fixedBundle
               ? h(
                   'span',
