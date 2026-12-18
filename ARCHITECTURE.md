@@ -68,6 +68,21 @@ flowchart LR
 - `design/shadcn-advanced-designer` uses the runtime and the standard designer
   to register canvas components, settings and palette resources. Applications
   can load the runtime on its own to render an exported schema.
+- Both advanced packages expose the same [nine component families](design/shadcn-advanced-runtime/README.md#select-component-families).
+  Each designer family imports the matching runtime entry. The designer
+  composition filters the advanced document contracts and merges palette
+  groups in their original order. The root registries remain available.
+  The optional Tiptap packages reuse the `/rich-text` bindings independently.
+
+## Host profiles and legacy documents
+
+The [playground profiles](examples/designer-playground/README.md#extension-profiles)
+compose the same public entries for Light, Standard, Business and Full.
+The extension profile is independent of the settings panel profile and the
+workspace storage key. Changing it preserves the canvas, document project
+and workflow saves. Missing material names stay in the schema. The canvas
+keeps unresolved nodes, and preview checks nested properties and array
+items before rendering. Document validation and trust checks still apply.
 
 ## Chart components
 
@@ -76,9 +91,15 @@ flowchart LR
   controls package.
 - `design/charts-designer` owns the corresponding canvas materials, palette
   resources, property schemas and locales, following the `formivue-vue`
-  layout. It depends on the chart runtime and the standard designer packages.
-- Each chart has its own `x-component` key. The playground composes the chart,
-  advanced and standard registries and loads the advanced palette on demand.
+  layout. Its `chartExtension` combines these contributions with runtime
+  materials and the document contracts from `design/data-schema-charts`.
+- Both chart packages expose `/classic`, `/network` and `/maps`. Designer
+  families use the matching runtime entry and `/shared`. Compose selected
+  families with `createChartExtension` to register the mapping section once.
+  Keep world geometry and ELK behind their respective dynamic imports.
+- Each chart has its own `x-component` key. The playground loads this extension
+  in `mode=charts`. Advanced controls and their contracts are independent of
+  Unovis. The chart-free build omits both chart loaders, including live sales.
 
 ## The designer-to-runtime contract
 
@@ -339,21 +360,33 @@ outside `getArrayFooters` and never change distribution eligibility.
 
 ## Optional approval workflows
 
-[manager/workflow](./manager/workflow/README.md) runs sequential, role-based
-approval decisions after submission. It consumes built-in rule operators
-through the public rules registry. Form navigation stays in manager/flow.
+[manager/workflow](./manager/workflow/README.md) runs role-based approval graphs
+and legacy sequential circuits. JSON v2 uses ordered transitions with optional
+conditions and traversal limits. The headless engine checks reachability,
+rejects unbounded cycles and restores traversal counts from decision history. It consumes built-in rule operators
+through `@formivue/rules/conditions`. The `@formivue/workflow/document`
+entry exposes validation and conversion independently of instance execution.
+Form navigation stays in manager/flow.
 [design/workflow-builder](./design/workflow-builder/README.md) provides a
-controlled Vue editor and a local simulation. The designer playground
+controlled Vue editor, SVG graph and local simulation through `/editor`,
+`/graph` and `/simulation`. Only the simulator imports the execution engine.
+The root entry composes all three for existing hosts. The designer playground
 derives scalar field paths from the canvas schema and registers the
 workflow validator with the document project. The optional
 `extensions.workflow` holds one versioned definition. Simulation data,
 decisions and actors remain outside project archives and runtime schemas.
 The application owns authentication and durable execution.
+Automatic nodes reference project rules and connectors by ID. The host
+injects the resource catalog and executor. The playground adapter calls
+the public rule engine and connector APIs. The workflow engine records
+outcomes and checks routes without repeating side effects on restore.
 
 The workflow engine exposes versioned JSON snapshots and checks recorded
 routes and decisions on restoration. It has no storage dependency.
 The Vue builder accepts an optional simulation store. The designer
-playground supplies browser storage for explicitly named simulations.
+playground supplies browser storage scoped to each designer profile. The
+simulator saves the submitted input and snapshot after decisions and
+resubmissions. Manual saves and autosaves share the same conflict checks.
 Production applications own the instance IDs and trusted storage.
 
 ## Optional REST connectors

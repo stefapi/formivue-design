@@ -117,10 +117,11 @@ pnpm --filter @formivue-design/designer-playground-example build  # included in 
 pnpm --filter @formivue/vue build:docs                        # vitepress site (static dist)
 ```
 
-The `examples/` apps and the playground consume the packages'
-**`dist/`** (Tailwind `@source` included): after changing a package,
-rebuild it (`pnpm --filter <pkg> build`) to see the change in the demos —
-the Vite server re-reads the dist.
+The `examples/` apps consume the packages' **`dist/`** (including Tailwind
+`@source`). Both `pnpm start:playground` and `pnpm start:charts` rebuild their
+direct and transitive workspace dependencies before starting Vite. If you edit
+a package while Vite is running, rebuild it with `pnpm --filter <pkg> build`
+or restart the playground.
 
 ### Standard rendering
 
@@ -152,7 +153,7 @@ Start with `pnpm start:playground` and open **Data model** from the left sidebar
 or the panel navigation on a small screen. The **Variants demo** link opens
 `?demo=variants` in a separate local workspace. It includes two variants with
 renamed JSON keys, validation rules and a read-only field. Add `mode=advanced`
-to enable the chart and advanced component contracts in the same editor.
+to enable advanced component contracts or `mode=charts` for both advanced and chart contracts.
 
 The schema view shows editable field rows beside `data.schema.json`. Expand
 objects and arrays to work on their children. A field's settings open on
@@ -236,8 +237,16 @@ tree, canvas, properties panel, JSON export):
 | `pnpm start:sandbox`                 | http://127.0.0.1:3002 |
 | `pnpm start:sandbox-multi-workspace` | http://127.0.0.1:3003 |
 
-Use `?mode=advanced` for the advanced palette, `?demo=variants` for the
-model editor demo, or `?mode=live-documents` for the live document example.
+The start commands build the selected demo’s dependencies. The four small
+studios save workspace trees locally and download them as JSON. The designer
+playground exports a combined form schema. Its **Templates** menu offers the
+same three projects as **Designer form** in the engine demo.
+
+Use `?mode=advanced` for advanced controls, `?mode=charts` to include charts,
+`?demo=variants` for the model editor demo, or `?mode=live-documents` for
+the live document example. To [build without Unovis](./examples/designer-playground/README.md#advanced-controls-without-unovis),
+run `pnpm install:advanced` and `pnpm build:advanced` from a fresh checkout.
+Use the full install for the complete harness.
 
 **Engine** (`manager/`, inherited from the form manager):
 
@@ -248,8 +257,7 @@ model editor demo, or `?mode=live-documents` for the live document example.
 | `pnpm demo:all`        | both demos                   | 5174 + 5175           |
 
 The helper script
-([`scripts/launch-demos.sh`](./scripts/launch-demos.sh)) accepts custom
-ports:
+([`scripts/launch-demos.sh`](./scripts/launch-demos.sh)) binds to the loopback interface. Set `FORMIVUE_NO_BUILD=1` to reuse existing builds. To change the ports, run
 
 ```bash
 FORMIVUE_DEMO_PORT=6174 FORMIVUE_DOCS_PORT=6175 pnpm demo:all
@@ -347,6 +355,11 @@ pnpm install --frozen-lockfile
 pnpm harness
 ```
 
+The separate `dependency-audit` job runs `pnpm audit --audit-level low` against
+the workspace lockfile, including development dependencies. Any advisory or
+registry failure fails the job. Run `pnpm audit --prod` for the production
+subset, which includes the demos. Both commands require registry access.
+
 The harness stops at the first failing command and reports its name. Once
 dependencies are installed, it runs locally without starting a demo server
 or downloading a browser.
@@ -355,6 +368,8 @@ or downloading a browser.
 lint (incl. meta:check)
   → format:check
   → build (packages + Vite apps)
+  → size:build → size:check
+  → build:profiles → size:profiles → size:charts
   → knip (unused files and dependencies)
   → typecheck
   → test (workspaces, workspace wiring, Vite example and a11y)
@@ -389,3 +404,61 @@ commit messages are checked by
 pnpm harness           # same checks as CI
 pnpm changeset         # a changeset if the change deserves a changelog entry
 ```
+
+## Size budgets
+
+After a frozen install and `pnpm build`, run these commands from the root.
+Repeat both after rebuilding changed packages. The first command rebuilds
+the two demos with Vite manifests. The second reads the existing builds.
+
+```sh
+pnpm size:build
+pnpm size:check
+```
+
+To build and check all four fixed designer profiles locally, run:
+
+```sh
+pnpm build:profiles
+pnpm size:profiles
+```
+
+CI also runs each profile in a separate clean checkout. To reproduce one
+matrix job, run these commands **before installing dependencies** in a fresh
+copy of the repository. Replace `light` with `standard`, `business` or `full`
+as needed.
+
+```sh
+node scripts/isolated-profile.mjs light
+node scripts/size-check.mjs light
+```
+
+The filtered frozen install includes root tooling. The job checks the pnpm
+store inside node_modules for excluded engines and checks that excluded
+workspaces produced no builds. Vite applies [the profile policy](scripts/profile-policy.mjs)
+to every emitted chunk, including lazy imports. It records workspace and
+package names in `examples/designer-playground/profiles/<profile>/dist/.vite/profile.json`.
+The profile budget caps the number of unique bundled package names (including
+`@formivue/flow` when present). Only Full may copy editor assets.
+
+Run `pnpm size:charts` after the workspace build to measure compressed JS
+across all chunks of each chart profile. Vite checks emitted modules for
+unexpected ELK, TopoJSON, Leaflet and MapLibre code and verifies that the
+expected engines remain dynamic entries. These totals include lazy chunks.
+
+The `size:check` command compares results with [the reference measurements](scripts/size-baseline.json).
+It allows 5% growth per byte metric and no increase in the external package
+count. Review changes to the reference explicitly when accepting a new budget.
+Use the same Node and pnpm versions and compare each demo to its own baseline.
+The designer build disables minification.
+
+- `external` counts distinct installed package names reachable through
+  `dependencies` per workspace, excluding Formivue and type declarations.
+  Shared dependencies can appear in several counts. Peer, optional and
+  development edges are excluded.
+- `static` follows the Vite entry for index.html, static imports and associated
+  CSS once per file. Dynamic imports can run during startup, so actual network
+  transfers depend on the application.
+- `total` includes all emitted JS and CSS under assets. Gzip sizes sum files
+  compressed individually. The largest JS file has its own gzip budget.
+- `monacoBytes` measures files copied under editor-assets/monaco on disk.

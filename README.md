@@ -26,7 +26,6 @@ To build from source and open the designer, use Node.js 24 and pnpm 10.15.1.
 git clone https://github.com/stefapi/formivue-design.git
 cd formivue-design
 pnpm install --frozen-lockfile
-pnpm build
 pnpm start:playground
 ```
 
@@ -36,14 +35,20 @@ schema, edit the test values and apply the draft to the preview.
 
 ## Demos
 
-Run these commands from the repository root after building the workspace.
+Run these commands from the repository root after installing dependencies.
+Each command builds the workspace packages used by its demo.
 
-| Demo                             | Command                 | Open locally                                                                                                    |
-| -------------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Designer canvas and preview      | `pnpm start:playground` | [Standard](http://127.0.0.1:3004/) · [Advanced](http://127.0.0.1:3004/?mode=advanced)                           |
-| Data models and live updates     | `pnpm start:playground` | [Variants](http://127.0.0.1:3004/?demo=variants) · [Live documents](http://127.0.0.1:3004/?mode=live-documents) |
-| Charts and filters               | `pnpm start:charts`     | [Chart gallery](http://127.0.0.1:3005/)                                                                         |
-| Form engine and schema rendering | `pnpm demo:playground`  | [Engine playground](http://127.0.0.1:5174/)                                                                     |
+| Demo                             | Command                              | Open locally                                                                                                                                               |
+| -------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Designer canvas and preview      | `pnpm start:playground`              | [Standard](http://127.0.0.1:3004/) · [Advanced](http://127.0.0.1:3004/?mode=advanced) · [Advanced + charts](http://127.0.0.1:3004/?mode=charts)            |
+| Data models and live updates     | `pnpm start:playground`              | [Variants](http://127.0.0.1:3004/?demo=variants) · [Live documents](http://127.0.0.1:3004/?mode=live-documents)                                            |
+| Project templates                | `pnpm start:playground`              | [Leave request](http://127.0.0.1:3004/?demo=leave) · [Expenses](http://127.0.0.1:3004/?demo=expenses) · [Quality audit](http://127.0.0.1:3004/?demo=audit) |
+| Custom designer                  | `pnpm start:basic`                   | [Single canvas](http://127.0.0.1:3000/)                                                                                                                    |
+| Multiple workspaces              | `pnpm start:multi-workspace`         | [Two canvases](http://127.0.0.1:3001/)                                                                                                                     |
+| Iframe designer                  | `pnpm start:sandbox`                 | [One frame](http://127.0.0.1:3002/)                                                                                                                        |
+| Multiple iframe workspaces       | `pnpm start:sandbox-multi-workspace` | [Two frames](http://127.0.0.1:3003/)                                                                                                                       |
+| Charts and filters               | `pnpm start:charts`                  | [Chart gallery](http://127.0.0.1:3005/)                                                                                                                    |
+| Form engine and schema rendering | `pnpm demo:playground`               | [Engine playground](http://127.0.0.1:5174/)                                                                                                                |
 
 See the [development guide](./DEVELOPMENT.md#demos--playgrounds) for the other
 examples and the local documentation site.
