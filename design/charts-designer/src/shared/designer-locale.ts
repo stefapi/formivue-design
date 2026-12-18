@@ -1,5 +1,5 @@
 import { GlobalRegistry } from '@formivue-design/core'
-import { ChartLocaleKey } from '@formivue-design/charts-runtime'
+import { ChartLocaleKey } from '@formivue-design/charts-runtime/shared'
 import { observer } from '@formivue/reactive-vue'
 import { defineComponent, provide, shallowRef } from 'vue'
 

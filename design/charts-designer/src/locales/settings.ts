@@ -2,7 +2,7 @@ import {
   chartLabels,
   chartTitles,
   type ChartName,
-} from '@formivue-design/charts-runtime'
+} from '@formivue-design/charts-runtime/shared'
 import { materialLocales, type LocaleText } from './shared'
 
 type SettingLabels = Parameters<typeof materialLocales>[1]
@@ -226,6 +226,7 @@ const settings: SettingLabels = {
     ['Circular', 'Circulaire', 'Circular'],
     ['Concentric', 'Concentrique', 'Concéntrica'],
     ['Force-directed', 'Par forces', 'Por fuerzas'],
+    ['Layered (ELK)', 'En couches (ELK)', 'Por capas (ELK)'],
   ),
   nodeSize: [
     'Node size (px)',

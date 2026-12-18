@@ -1,5 +1,5 @@
 import { ChartLineIcon } from '@lucide/vue'
-import { LineChart as runtime } from '@formivue-design/charts-runtime'
+import { LineChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { LineChart as schema } from '../../schemas/LineChart'
 import { LineChart as locales } from '../../locales/LineChart'
 import { createChartMaterial } from '../../shared/material'

@@ -1,5 +1,5 @@
 import { CalendarRangeIcon } from '@lucide/vue'
-import { TimelineChart as runtime } from '@formivue-design/charts-runtime'
+import { TimelineChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { TimelineChart as schema } from '../../schemas/TimelineChart'
 import { TimelineChart as locales } from '../../locales/TimelineChart'
 import { createChartMaterial } from '../../shared/material'

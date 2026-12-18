@@ -1,5 +1,5 @@
 import { MapPinIcon } from '@lucide/vue'
-import { PointMap as runtime } from '@formivue-design/charts-runtime'
+import { PointMap as runtime } from '@formivue-design/charts-runtime/maps'
 import { PointMap as schema } from '../../schemas/PointMap'
 import { PointMap as locales } from '../../locales/PointMap'
 import { createChartMaterial } from '../../shared/material'

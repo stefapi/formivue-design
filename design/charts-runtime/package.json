@@ -25,7 +25,23 @@
       "types": "./dist/data-contract.d.mts",
       "import": "./dist/data-contract.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./classic": {
+      "types": "./dist/classic.d.mts",
+      "import": "./dist/classic.mjs"
+    },
+    "./network": {
+      "types": "./dist/network.d.mts",
+      "import": "./dist/network.mjs"
+    },
+    "./maps": {
+      "types": "./dist/maps.d.mts",
+      "import": "./dist/maps.mjs"
+    },
+    "./shared": {
+      "types": "./dist/shared.d.mts",
+      "import": "./dist/shared.mjs"
+    }
   },
   "sideEffects": false,
   "files": [

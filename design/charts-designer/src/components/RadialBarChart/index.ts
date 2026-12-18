@@ -1,5 +1,5 @@
 import { CircleGaugeIcon } from '@lucide/vue'
-import { RadialBarChart as runtime } from '@formivue-design/charts-runtime'
+import { RadialBarChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { RadialBarChart as schema } from '../../schemas/RadialBarChart'
 import { RadialBarChart as locales } from '../../locales/RadialBarChart'
 import { createChartMaterial } from '../../shared/material'

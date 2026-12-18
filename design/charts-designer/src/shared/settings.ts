@@ -4,7 +4,7 @@ import {
   type ChartFilter,
   type ChartName,
   type ChartSeries,
-} from '@formivue-design/charts-runtime'
+} from '@formivue-design/charts-runtime/shared'
 import { useOperation } from '@formivue-design/vue'
 import { ValueInput } from '@formivue-design/vue-settings-form'
 import { Button, Table } from '@formivue-design/vue-ui'

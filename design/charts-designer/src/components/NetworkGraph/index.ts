@@ -1,5 +1,5 @@
 import { NetworkIcon } from '@lucide/vue'
-import { NetworkGraph as runtime } from '@formivue-design/charts-runtime'
+import { NetworkGraph as runtime } from '@formivue-design/charts-runtime/network'
 import { NetworkGraph as schema } from '../../schemas/NetworkGraph'
 import { NetworkGraph as locales } from '../../locales/NetworkGraph'
 import { createChartMaterial } from '../../shared/material'

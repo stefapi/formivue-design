@@ -21,7 +21,19 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./classic": {
+      "types": "./dist/classic.d.mts",
+      "import": "./dist/classic.mjs"
+    },
+    "./network": {
+      "types": "./dist/network.d.mts",
+      "import": "./dist/network.mjs"
+    },
+    "./maps": {
+      "types": "./dist/maps.d.mts",
+      "import": "./dist/maps.mjs"
+    }
   },
   "sideEffects": false,
   "files": [
@@ -39,7 +51,9 @@
     "@formivue-design/vue-ui": "workspace:*",
     "@formivue/json-schema": "workspace:*",
     "@formivue/reactive-vue": "workspace:*",
-    "@lucide/vue": "^1.77.0"
+    "@lucide/vue": "^1.77.0",
+    "@formivue-design/data-schema-charts": "workspace:*",
+    "@formivue-design/formivue-transformer": "workspace:*"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

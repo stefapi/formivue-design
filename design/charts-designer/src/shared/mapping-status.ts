@@ -3,7 +3,7 @@ import {
   loadChartMappingDiagnostics,
   type ChartName,
   type MappingExample,
-} from '@formivue-design/charts-runtime'
+} from '@formivue-design/charts-runtime/shared'
 import { defineComponent, h, shallowRef, watch, type PropType } from 'vue'
 import type { LocaleText } from '../locales/shared'
 import type { chartSource } from './source'

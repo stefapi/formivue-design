@@ -1,5 +1,5 @@
 import { MapIcon } from '@lucide/vue'
-import { ChoroplethMap as runtime } from '@formivue-design/charts-runtime'
+import { ChoroplethMap as runtime } from '@formivue-design/charts-runtime/maps'
 import { ChoroplethMap as schema } from '../../schemas/ChoroplethMap'
 import { ChoroplethMap as locales } from '../../locales/ChoroplethMap'
 import { createChartMaterial } from '../../shared/material'

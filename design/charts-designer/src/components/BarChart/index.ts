@@ -1,5 +1,5 @@
 import { ChartNoAxesColumnIcon } from '@lucide/vue'
-import { BarChart as runtime } from '@formivue-design/charts-runtime'
+import { BarChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { BarChart as schema } from '../../schemas/BarChart'
 import { BarChart as locales } from '../../locales/BarChart'
 import { createChartMaterial } from '../../shared/material'

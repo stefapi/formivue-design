@@ -1,5 +1,5 @@
 import { Disc3Icon } from '@lucide/vue'
-import { NestedDonutChart as runtime } from '@formivue-design/charts-runtime'
+import { NestedDonutChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { NestedDonutChart as schema } from '../../schemas/NestedDonutChart'
 import { NestedDonutChart as locales } from '../../locales/NestedDonutChart'
 import { createChartMaterial } from '../../shared/material'

@@ -1,5 +1,5 @@
 import { ChartScatterIcon } from '@lucide/vue'
-import { ScatterChart as runtime } from '@formivue-design/charts-runtime'
+import { ScatterChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { ScatterChart as schema } from '../../schemas/ScatterChart'
 import { ScatterChart as locales } from '../../locales/ScatterChart'
 import { createChartMaterial } from '../../shared/material'

@@ -1,5 +1,8 @@
 import type { TreeNode } from '@formivue-design/core'
-import { periodStart, type ChartFilter } from '@formivue-design/charts-runtime'
+import {
+  periodStart,
+  type ChartFilter,
+} from '@formivue-design/charts-runtime/shared'
 
 interface Column {
   key: string

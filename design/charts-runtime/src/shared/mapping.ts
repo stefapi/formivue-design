@@ -1,3 +1,4 @@
+import { countryCode } from './country'
 import { isDatePeriod, periodStart } from './date-period'
 import catalog from '../chart-data-contracts.json'
 import { hasFlowCycle, pairs } from './special-data'
@@ -317,10 +318,7 @@ export function validateChartRows(
 }
 
 export async function loadChartMappingDiagnostics(name: ChartName) {
-  const country =
-    name === 'ChoroplethMap'
-      ? (await import('./country')).countryCode
-      : undefined
+  const country = name === 'ChoroplethMap' ? countryCode : undefined
   return (
     props: MappingOptions,
     rows: readonly unknown[],

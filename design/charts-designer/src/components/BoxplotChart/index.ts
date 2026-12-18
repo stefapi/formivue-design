@@ -1,5 +1,5 @@
 import { ChartColumnIcon } from '@lucide/vue'
-import { BoxplotChart as runtime } from '@formivue-design/charts-runtime'
+import { BoxplotChart as runtime } from '@formivue-design/charts-runtime/classic'
 import { BoxplotChart as schema } from '../../schemas/BoxplotChart'
 import { BoxplotChart as locales } from '../../locales/BoxplotChart'
 import { createChartMaterial } from '../../shared/material'

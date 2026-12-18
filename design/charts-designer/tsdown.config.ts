@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: ['src/index.ts', 'src/classic.ts', 'src/network.ts', 'src/maps.ts'],
   format: 'esm',
   dts: true,
   outDir: 'dist',

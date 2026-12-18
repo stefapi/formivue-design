@@ -1,5 +1,5 @@
 import { RouteIcon } from '@lucide/vue'
-import { FlowMap as runtime } from '@formivue-design/charts-runtime'
+import { FlowMap as runtime } from '@formivue-design/charts-runtime/maps'
 import { FlowMap as schema } from '../../schemas/FlowMap'
 import { FlowMap as locales } from '../../locales/FlowMap'
 import { createChartMaterial } from '../../shared/material'
