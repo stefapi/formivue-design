@@ -9,6 +9,7 @@
 // styles : entrée Tailwind fournie par main.ts (V6) — l'app elle-même est testable
 // sans CSS.
 import './studio.css'
+import './form-surface.css'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
   computed,
@@ -1100,6 +1101,7 @@ export const App = defineComponent({
                                         PreviewWidget,
                                         {
                                           tree,
+                                          studioPreview: true,
                                           trusted: trusted.value,
                                           materials: props.advanced?.materials,
                                           frame: props.advanced?.previewFrame,

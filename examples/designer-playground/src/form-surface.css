@@ -1,0 +1,414 @@
+/* Form materials in the playground. Keep the settings editors and exported
+   documents independent of these demo styles. */
+:is(.dn-designable-form, [data-studio-preview]) {
+  --field-edge: #d6dcec;
+  --field-surface: #fafbfe;
+  --field-shadow: 0 2px 4px #18285806, inset 0 1px 2px #18285803;
+  --field-highlight: #6751e5;
+  --field-radius: 10px;
+  --input: var(--field-edge);
+  --ring: #7966ed;
+  color: #242942;
+  font-size: 14px;
+}
+[data-studio-preview] {
+  padding: clamp(16px, 2.4vw, 42px);
+}
+:is(.dn-designable-form, [data-studio-preview], [data-studio-preview] > div)
+  > [data-slot='form-item'][data-layout='vertical'] {
+  margin-bottom: 26px;
+}
+:is(.dn-designable-form, [data-studio-preview]) [data-slot='form-item-label'] {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+:is(.dn-designable-form, [data-studio-preview])
+  [data-layout='vertical']
+  > [data-slot='form-item-label'] {
+  margin-bottom: 8px;
+}
+:is(.dn-designable-form, [data-studio-preview])
+  [data-slot='form-item']:is(:hover, :focus-within)
+  > [data-slot='form-item-label'] {
+  color: var(--accent-foreground);
+}
+
+/* Retain the compact density of tables and compound controls. */
+:is(.dn-designable-form, [data-studio-preview])
+  [data-slot='form-item-control'] {
+  &
+    > :is(
+      [data-slot='input'],
+      [data-slot='textarea'],
+      [data-slot='select-trigger']
+    ),
+  & > [data-slot='number-field'] > [data-slot='number-field-input'],
+  & > [data-slot='date-picker-field'] > [data-slot='date-picker'],
+  & > [data-slot='tree-select'] > [role='combobox'],
+  & > [data-slot='cascader'] > [role='combobox'] {
+    background-color: var(--field-surface);
+    border-radius: var(--field-radius);
+    box-shadow: var(--field-shadow);
+    padding-inline-start: 13px;
+    font-weight: 450;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      box-shadow 0.15s;
+    &:not([aria-invalid='true']):not(:disabled):hover {
+      border-color: #afa6ed;
+    }
+    &:not([aria-invalid='true']):is(:focus-visible, [aria-expanded='true']) {
+      background-color: white;
+      border-color: var(--field-highlight);
+      box-shadow: 0 0 0 3px #6751e51c;
+    }
+    &:disabled {
+      background-color: var(--muted);
+    }
+  }
+  & > [data-slot='select-trigger'] svg,
+  & > [data-slot='date-picker-field'] > button svg {
+    color: var(--field-highlight);
+  }
+  & > [data-slot='number-field'] > input {
+    padding-right: 34px;
+    font-variant-numeric: tabular-nums;
+  }
+  & > [data-slot='number-field'] > div {
+    border-left: 1px solid var(--field-edge);
+    width: 28px;
+    color: var(--primary);
+  }
+  & > [data-slot='number-field'] > div button {
+    width: 100%;
+  }
+  & > [data-slot='number-field'] > div button:hover {
+    background: var(--accent);
+  }
+}
+:is(.dn-designable-form, [data-studio-preview], [data-studio-preview] > div)
+  > [data-slot='form-item']
+  > div
+  > [data-slot='form-item-control'] {
+  & > [data-slot='input'].h-8,
+  & > [data-slot='select-trigger'],
+  & > [data-slot='number-field'] > input.h-8,
+  & > [data-slot='date-picker-field'] > [data-slot='date-picker'] {
+    height: 42px;
+  }
+  & > [data-slot='textarea'] {
+    min-height: 100px;
+  }
+  & > [data-slot='switch'] {
+    width: 40px;
+    height: 23px;
+    padding: 2px;
+    background-color: #c3cade;
+    box-shadow: inset 0 1px 3px #27334e1a;
+    &[aria-checked='true'] {
+      background-color: var(--primary);
+    }
+    & [data-slot='switch-thumb'] {
+      width: 17px;
+      height: 17px;
+      box-shadow: 0 1px 4px #25294e30;
+    }
+    & [data-state='checked'] {
+      transform: translateX(17px);
+      translate: none;
+    }
+  }
+  & > [role='group'],
+  & > [role='radiogroup'] {
+    &:has(> label > :is([role='radio'], [role='checkbox'])) {
+      gap: 9px;
+    }
+    & > label:has(> :is([role='radio'], [role='checkbox'])) {
+      background: white;
+      border: 1px solid var(--field-edge);
+      border-radius: var(--field-radius);
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--field-shadow);
+      &:hover {
+        border-color: #b4aaf8;
+      }
+      &:has(> [aria-checked='true']) {
+        border-color: #a59af4;
+        background: #f3f1ff;
+        color: var(--accent-foreground);
+      }
+    }
+  }
+  & [data-slot='slider-track'] {
+    background: #e5e8f4;
+  }
+  & [data-slot='slider-range'] {
+    background: linear-gradient(90deg, #8974fc, #5842d9);
+  }
+  & [data-slot='slider-thumb'] {
+    border-width: 3px;
+    box-shadow: 0 2px 6px #5842d938;
+  }
+  & :is([data-slot='slider-value'], [data-slot='range-values']) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    padding: 3px 9px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    width: fit-content;
+    font-variant-numeric: tabular-nums;
+  }
+  & > [data-slot='rate'] {
+    gap: 6px;
+  }
+}
+
+/* Rich controls and groups */
+:is(.dn-designable-form, [data-studio-preview]) {
+  &
+    [data-slot='form-item-control']
+    > [role='group']:has(
+      > canvas,
+      > [data-slot='range-values'],
+      input[type='color']
+    ) {
+    padding: 16px;
+    border: 1px solid var(--field-edge);
+    border-radius: 14px;
+    background: var(--field-surface);
+  }
+  & [data-slot='form-item-control'] > [role='group'] canvas {
+    border: 1px dashed #afb6d3;
+    border-radius: 10px;
+  }
+  &
+    [data-slot='form-item-control']
+    > [role='group']:not(:has(input[type='color']))
+    button[aria-pressed] {
+    border-radius: 8px;
+    &[aria-pressed='true'] {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+  }
+  & [data-slot='form-item-control'] > .border[aria-disabled] {
+    border-radius: 12px;
+    box-shadow: var(--field-shadow);
+    & > [role='group'],
+    & > div > [role='group'] {
+      padding: 7px;
+      background: var(--field-surface);
+      border-radius: 12px 12px 0 0;
+    }
+  }
+  & [data-slot='card'] {
+    border-radius: 15px;
+    box-shadow: 0 4px 14px #25305909;
+    border-color: var(--field-edge);
+  }
+  & [data-slot='card-title'] {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.025em;
+    font-weight: 650;
+    &::before {
+      content: '';
+      width: 4px;
+      height: 18px;
+      border-radius: 6px;
+      background: var(--field-highlight);
+    }
+  }
+  & [data-slot='tabs-list'] {
+    padding: 4px;
+    background: #eef0f8;
+    border-radius: 10px;
+  }
+  & [data-slot='tabs-trigger'][data-state='active'] {
+    background: white;
+    color: var(--primary);
+    box-shadow: 0 1px 4px #3632731a;
+  }
+  & [data-slot='table-container'] {
+    border-radius: 12px;
+    border: 1px solid var(--field-edge);
+  }
+  & [data-slot='table-head'] {
+    background: #f1f3fa;
+    font-size: 12px;
+    font-weight: 650;
+    color: #454d6d;
+  }
+  & [data-slot='table-row']:hover {
+    background: #f8f8ff;
+  }
+}
+.dn-designable-form
+  > :is([data-slot='card'], :has(> .dn-droppable-placeholder)) {
+  margin-bottom: 20px;
+}
+.dn-designable-form .dn-droppable-placeholder {
+  border-radius: 12px;
+  border-color: #b9b1f5;
+  background: linear-gradient(110deg, #f8f8ff, #f1efff);
+  font-weight: 550;
+  color: #5949b3;
+  gap: 10px;
+  &::before {
+    content: '+';
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #e6e2ff;
+    font-size: 18px;
+  }
+}
+.dn-designable-form .dn-node-actions-content > div {
+  justify-content: center;
+}
+.dn-designable-form .dn-node-actions-item-text {
+  font-size: 12px;
+  font-weight: 550;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  &:hover {
+    background: #ded9ff;
+  }
+}
+
+/* Compact type markers for top-level labels. Horizontal layouts keep their
+   configured label widths, and nested labels never inherit another icon. */
+:is(.dn-designable-form, [data-studio-preview], [data-studio-preview] > div)
+  > [data-slot='form-item'][data-layout='vertical'] {
+  &:has(
+      > div
+        > [data-slot='form-item-control']
+        > :is([data-slot='input'], [data-slot='textarea'])
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #efedff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235946cf' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 8V5h14v3M12 5v14m-4 0h8'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  &:has(
+      > div > [data-slot='form-item-control'] > :is([data-slot='number-field'])
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #e1f7f0
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306786e' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 4 7 20m10-16-3 16M5 9h15M4 15h15'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  &:has(
+      > div
+        > [data-slot='form-item-control']
+        > :is(
+          [data-slot='select-trigger'],
+          [data-slot='tree-select'],
+          [data-slot='cascader']
+        )
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #e7effe
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233262bd' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 6h14M5 12h8M5 18h6m3-3 3 3 4-4'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  &:has(
+      > div
+        > [data-slot='form-item-control']
+        > :is([data-slot='date-picker-field'], [data-slot='range-picker'])
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #f4eaff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238350ba' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  &:has(
+      > div
+        > [data-slot='form-item-control']
+        > :is([role='radiogroup'], [role='switch']),
+      > div
+        > [data-slot='form-item-control']
+        > [role='group']
+        > label
+        > [role='checkbox']
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #e1f7f0
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306786e' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10M8 11l4 4 9-10'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  &:has(
+      > div > [data-slot='form-item-control'] > div > [data-slot='slider'],
+      > div > [data-slot='form-item-control'] > div > [data-slot='range-values']
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #e7effe
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23375bb1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h3m4 0h11M3 17h11m4 0h3M6 4h4v6H6zM14 14h4v6h-4z'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+  &:has(> div > [data-slot='form-item-control'] > [role='group'] > canvas)
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #f4eaff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238247b5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17l1-5L16 1l4 4L9 16zM3 21h18'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+  &:has(
+      > div
+        > [data-slot='form-item-control']
+        > [role='group']
+        input[type='color']
+    )
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #fff0d6
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23aa6210' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13zM9 15q0 3 3 3'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+  &:has(> div > [data-slot='form-item-control'] > .border[aria-disabled])
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #efedff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236452ca' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16M4 10h10M4 15h16M4 20h10'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+  &:has(> div > [data-slot='form-item-control'] > :is([data-slot='rate']))
+    > [data-slot='form-item-label']::before {
+    content: '';
+    background: #fff0d6
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23995419' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.6l6.2-.9Z'/%3E%3C/svg%3E")
+      center/15px no-repeat;
+  }
+
+  & > [data-slot='form-item-label']::before {
+    display: inline-block;
+    width: 23px;
+    height: 23px;
+    margin-right: 8px;
+    vertical-align: middle;
+    border-radius: 7px;
+  }
+}

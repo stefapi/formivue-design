@@ -63,6 +63,7 @@ export const PreviewWidget = observer(
       document: Object as PropType<ReturnType<typeof createFormDocument>>,
       draft: Object as PropType<DraftFormPreview>,
       trusted: Boolean,
+      studioPreview: Boolean,
       rules: Object as PropType<RuleDocument>,
       simulation: Object as PropType<{
         input?: Record<string, unknown>
@@ -203,7 +204,10 @@ export const PreviewWidget = observer(
               default: () =>
                 h(
                   Materials.FormLayout as any,
-                  { ...formProps },
+                  {
+                    ...formProps,
+                    'data-studio-preview': props.studioPreview ? '' : undefined,
+                  },
                   {
                     default: () => [
                       ...(conflicts.length
