@@ -20,6 +20,12 @@ Ouvrez `?mode=advanced&bundle=standard`. Recherchez un composant par nom ou syno
 
 Utilisez `?demo=business` pour tester les règles, les connecteurs et la simulation de workflow avec le [profil](./extensions.md) Business ou Full. Explorez les variantes avec `?demo=variants` et les documents dynamiques avec `?mode=live-documents`.
 
+## Outils métier
+
+Dans les profils Business et Full, la section **Métier** de la barre de gauche regroupe les règles, le simulateur, les connecteurs et le circuit de validation. Sur mobile, ouvrez **Composants** pour afficher cette barre. Les pastilles indiquent le nombre de règles, de connecteurs ou d’étapes configurés.
+
+Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le menu du studio regroupe la langue, le profil des extensions et l’activation du JavaScript de confiance.
+
 ## Choisir un export
 
 Conservez une archive du projet pour reprendre l’édition avec les documents associés. Pour le [rendu](./json-schema.md#render-a-designer-export), utilisez `formivue-schema.json`. Il contient la mise en page et le schéma. Enregistrez les composants nécessaires et configurez les règles métier séparément dans l’application hôte.

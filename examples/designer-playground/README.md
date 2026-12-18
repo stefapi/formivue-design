@@ -48,7 +48,7 @@ opens templates in Business when switching from Light or Standard.
 
 ## Extension profiles
 
-Use **Extension profile** in the toolbar to save the current canvas and
+Open the studio menu and use **Extension profile** to save the current canvas and
 reopen the same workspace with a different set of extensions. These links
 all target the default workspace.
 
@@ -72,7 +72,7 @@ The [profile resolver](./src/profiles.ts) keeps three choices independent.
   workspace with five advanced families and the business settings panel.
 
 Profiles do not grant permissions. Existing rules can still run in preview.
-The toolbar hides business editors and workflow simulation in Light and
+The sidebar hides business editors and workflow simulation in Light and
 Standard. Project definitions and simulation storage keep their existing keys.
 The profile selector controls runtime imports. The regular distribution still
 contains the optional chunks and Monaco assets.
@@ -177,8 +177,9 @@ from the chart module through the [settings extension API](../../design/vue-sett
 
 ## Business tools
 
-In Standard and Advanced mode, use **Business tools** next to the Formivue
-logo. **Rules** opens the rule editor. **Simulator** opens the debugger
+In the Business and Full profiles, find **Business** below the design tabs
+on the left. On small screens, open **Components** to reveal this sidebar.
+Badges count rules, connectors and workflow steps. **Rules** opens the rule editor. **Simulator** opens the debugger
 directly to test the current form and replay scenarios. **Connectors** configures
 REST requests and field mappings. **Workflow** opens the approval editor,
 where you can simulate decisions and save or resume an instance.
@@ -248,7 +249,7 @@ panel, draft and archive handling. The playground supplies storage and
 connects the panel to the canvas and preview.
 
 Imports use restricted rendering by default. Use declarative document
-bindings for data-driven properties. The toolbar's **Enable trusted
+bindings for data-driven properties. The studio menu’s **Enable trusted
 JavaScript** action asks for confirmation and lasts until the next reload.
 Use it only for trusted documents with JavaScript reactions or expressions.
 See the [document import policy](../../design/formivue-transformer/README.md#separate-ui-schema-and-data-documents).

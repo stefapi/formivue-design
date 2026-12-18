@@ -20,6 +20,12 @@ Open `?mode=advanced&bundle=standard`. Search the palette by name or synonym. Pr
 
 Use `?demo=business` to try rules, connectors and workflow simulation with the Business or Full [profile](./extensions.md). Explore variants with `?demo=variants` and live documents with `?mode=live-documents`.
 
+## Business tools
+
+In Business and Full, the **Business** section of the left sidebar groups rules, the simulator, connectors and workflow. On mobile, open **Components** to reveal the sidebar. Badges count configured rules, connectors and workflow steps.
+
+Select **Add a component** to start on an empty canvas. The studio menu contains language, extension profile and trusted JavaScript settings.
+
 ## Choose an export
 
 Keep a project archive to resume editing with its associated documents. Use `formivue-schema.json` for [rendering](./json-schema.md#render-a-designer-export). It contains layout and schema. Register the required components and configure business rules separately in the host application.
