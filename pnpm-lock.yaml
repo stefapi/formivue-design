@@ -410,6 +410,16 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
 
+  design/rule-builder:
+    dependencies:
+      '@formivue/rules':
+        specifier: workspace:*
+        version: link:../../manager/rules
+    devDependencies:
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   design/shadcn-advanced-designer:
     dependencies:
       '@formivue-design/core':
@@ -1067,6 +1077,21 @@ importers:
       vue:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
+
+  manager/rules:
+    dependencies:
+      '@formivue/core':
+        specifier: workspace:*
+        version: link:../core
+      '@formivue/reactive':
+        specifier: workspace:*
+        version: link:../reactive
+      '@formivue/shared':
+        specifier: workspace:*
+        version: link:../shared
+      decimal.js:
+        specifier: ^10.6.0
+        version: 10.6.0
 
   manager/shared:
     dependencies:

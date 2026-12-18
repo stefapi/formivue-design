@@ -15,6 +15,7 @@
       "@formivue-design/formivue-setters",
       "@formivue-design/formivue-transformer",
       "@formivue-design/formivue-vue",
+      "@formivue-design/rule-builder",
       "@formivue-design/shadcn-advanced-designer",
       "@formivue-design/shadcn-advanced-runtime",
       "@formivue-design/shared",
@@ -29,6 +30,7 @@
       "@formivue/path",
       "@formivue/reactive",
       "@formivue/reactive-vue",
+      "@formivue/rules",
       "@formivue/shared",
       "@formivue/validator",
       "@formivue/vue"
