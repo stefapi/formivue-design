@@ -61,7 +61,7 @@ export const ViewPanel = observer(
           return h(
             Viewport,
             { dragTipsDirection: props.dragTipsDirection },
-            { default: () => render() },
+            { default: () => render(), placeholder: slots.placeholder },
           )
         return h(
           'div',
