@@ -138,7 +138,7 @@ function migrateFieldSchema(
     const values = field.enum.map((option) =>
       isJsonObject(option) ? option.value : option,
     )
-    if (field.enum.some(isJsonObject))
+    if (field.enum.some(isJsonObject) || expected?.enumFromOptions === false)
       node.options = clean(
         field.enum.map((option) =>
           isJsonObject(option) ? option : { label: option, value: option },

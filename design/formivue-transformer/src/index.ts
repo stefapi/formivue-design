@@ -207,3 +207,8 @@ export function transformToFormDocuments(
 ) {
   return splitFormSchema(transformToSchema(tree), values, options)
 }
+export {
+  createExtensionRegistry,
+  type FormivueExtension,
+  type ExtensionPaletteGroup,
+} from './extensions'
