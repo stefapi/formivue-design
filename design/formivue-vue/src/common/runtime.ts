@@ -7,7 +7,10 @@ export const cloneBinding = <T extends Component>(component: T): T =>
   markRaw({ ...component }) as T
 
 export const arrayMessage = (name: string) =>
-  GlobalRegistry.getDesignerMessage(`ArrayBase.${name}`) as string | undefined
+  name === 'locale'
+    ? GlobalRegistry.getDesignerLanguage()
+    : (GlobalRegistry.getDesignerMessage(`ArrayBase.${name}`) as
+        string | undefined)
 
 export const withDesignerArrayMessages = (component: Component) =>
   defineComponent({

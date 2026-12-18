@@ -2,6 +2,15 @@
 // les messages d'actions du LoadTemplate + le locale de colonne.
 export const ArrayTable = {
   'en-US': {
+    settings: {
+      'x-component-props': {
+        footerFilter: 'Filter totals',
+        footerShowAdjustment: 'Show rounding adjustments beside subtotals',
+        footerDistributeRounding:
+          'Distribute rounding differences across subtotals',
+        footerGroupBy: { title: 'Subtotal by', placeholder: 'No subtotals' },
+      },
+    },
     title: 'Array Table',
     addSortHandle: 'Add Sort Handle',
     addColumn: 'Add Column',
@@ -9,6 +18,19 @@ export const ArrayTable = {
     addOperation: 'Add Operations',
   },
   'fr-FR': {
+    settings: {
+      'x-component-props': {
+        footerFilter: 'Filtrer les totaux',
+        footerShowAdjustment:
+          'Afficher les ajustements d’arrondi à côté des sous-totaux',
+        footerDistributeRounding:
+          'Répartir les écarts d’arrondi entre les sous-totaux',
+        footerGroupBy: {
+          title: 'Sous-totaux par',
+          placeholder: 'Sans sous-totaux',
+        },
+      },
+    },
     title: 'Tableau répétable',
     addSortHandle: 'Ajouter une poignée de tri',
     addColumn: 'Ajouter une colonne',
@@ -16,6 +38,19 @@ export const ArrayTable = {
     addOperation: 'Ajouter des opérations',
   },
   'es-ES': {
+    settings: {
+      'x-component-props': {
+        footerFilter: 'Filtrar totales',
+        footerShowAdjustment:
+          'Mostrar los ajustes de redondeo junto a los subtotales',
+        footerDistributeRounding:
+          'Repartir las diferencias de redondeo entre los subtotales',
+        footerGroupBy: {
+          title: 'Subtotales por',
+          placeholder: 'Sin subtotales',
+        },
+      },
+    },
     title: 'Tabla de lista',
     addSortHandle: 'Añadir control de ordenación',
     addColumn: 'Añadir columna',

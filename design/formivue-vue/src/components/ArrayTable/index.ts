@@ -1,3 +1,5 @@
+import { previewFooter } from '../../common/array-footer'
+import { tableFooter } from '@formivue-design/formivue-runtime/bindings'
 import { defineComponent, h } from 'vue'
 import { TreeNode, createBehavior, createResource } from '@formivue-design/core'
 import { observer } from '@formivue/reactive-vue'
@@ -197,6 +199,10 @@ export const ArrayTable: DnFC<any> = observer(
                   }
                 }),
                 dataSource: [{}],
+                footerRows: tableFooter(
+                  previewFooter(items, attrs),
+                  columns.map((c) => c.props.name || c.id),
+                ),
               },
               Object.fromEntries(
                 columns.map((column) => [

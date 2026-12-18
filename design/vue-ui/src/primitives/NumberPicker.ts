@@ -1,6 +1,11 @@
 // @formivue-design/vue-ui — primitives — NumberPicker (sur le NumberField
 // shadcn-vue : Increment/Decrement Plus/Minus lucide).
-import { defineComponent, h, type PropType } from 'vue'
+import {
+  numberFormatProps,
+  numberPresentation,
+  numericValue,
+} from './number-format'
+import { defineComponent, h, ref, type PropType } from 'vue'
 import {
   UiNumberField,
   UiNumberFieldDecrement,
@@ -33,48 +38,90 @@ export const NumberPicker = defineComponent({
     },
     min: { type: Number, default: undefined },
     max: { type: Number, default: undefined },
-    step: { type: Number, default: 1 },
-    precision: { type: Number, default: undefined },
+    step: Number,
+    ...numberFormatProps,
     placeholder: String,
-    locale: String,
+
     disabled: { type: Boolean, default: false },
     readOnly: { type: Boolean, default: false },
   },
   emits: ['update:value'],
   setup(props, { attrs, emit }) {
+    const focused = ref(false)
+    // The parser treats an empty percentage as zero and snaps even unedited
+    // values to the step grid. Keep the text for the synchronous commit.
+    let commitText: string | undefined
+    function captureCommit(event: Event) {
+      commitText = (event.target as HTMLInputElement).value
+      queueMicrotask(() => {
+        commitText = undefined
+      })
+    }
     return () => {
       const { onFocus, onBlur, ...rootAttrs } = attrs
-      const language = props.locale?.toLowerCase().split('-')[0] ?? 'en'
+      const formatted =
+        !!props.format ||
+        !!props.locale ||
+        props.precision != null ||
+        props.useGrouping !== undefined
+      const { locale, options } = numberPresentation(
+        props,
+        formatted && focused.value,
+      )
+      const language = locale.toLowerCase().split('-')[0]
       const [increase, decrease] = stepperLabels[language] ?? stepperLabels.en
       return h(
         UiNumberField,
         {
           ...rootAttrs,
-          modelValue:
-            typeof props.value === 'string' ? Number(props.value) : props.value,
+          modelValue: numericValue(props.value),
           min: props.min,
           max: props.max,
-          step: props.step,
-          locale: props.locale,
-          formatOptions: {
-            maximumFractionDigits: props.precision,
-            minimumFractionDigits: props.precision,
-          },
+          step: props.step ?? (props.format === 'percent' ? 0.01 : 1),
+          stepSnapping:
+            rootAttrs.stepSnapping ?? (!formatted || props.step != null),
+          locale,
+          formatOptions: options,
           disabled: props.disabled,
           readonly: props.readOnly,
           'onUpdate:modelValue': (v: number | undefined) => {
-            emit('update:value', v ?? null)
-            props.onChange?.(v ?? null)
+            if (props.readOnly || props.disabled) return
+            const text = commitText
+            commitText = undefined
+            const value = text?.trim() === '' ? null : (v ?? null)
+            const original = numericValue(props.value)
+            if (
+              formatted &&
+              (value === original ||
+                (text !== undefined &&
+                  original !== null &&
+                  text ===
+                    new Intl.NumberFormat(locale, options).format(original)))
+            )
+              return
+            emit('update:value', value)
+            props.onChange?.(value)
           },
           class: cn('group w-full', attrs.class as string),
         },
         {
           // gabarit InputNumber antd d'ère : valeur à gauche, flèches
           // empilées à droite (révélées au survol / focus)
-          default: () => [
+          default: ({ textValue }: { textValue: string }) => [
             h(UiNumberFieldInput, {
+              'aria-valuetext': formatted && textValue ? textValue : undefined,
               class: 'h-8 pl-2 pr-7 text-left',
               placeholder: props.placeholder,
+              onFocusCapture: () => {
+                if (!props.readOnly && !props.disabled) focused.value = true
+              },
+              onBlurCapture: (event: Event) => {
+                captureCommit(event)
+                focused.value = false
+              },
+              onKeydownCapture: (event: KeyboardEvent) => {
+                if (event.key === 'Enter') captureCommit(event)
+              },
               onFocus,
               onBlur,
             }),

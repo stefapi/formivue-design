@@ -17,3 +17,4 @@ export {
 } from '@formivue-design/formivue-runtime'
 export * from './array-base'
 export * from './materials'
+export { getArrayFooters } from '@formivue-design/formivue-runtime'

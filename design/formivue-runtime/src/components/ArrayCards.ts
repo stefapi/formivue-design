@@ -1,3 +1,4 @@
+import { arrayFooter, cardsFooter } from '../array-base/footer'
 import { defineComponent, h } from 'vue'
 import type { ArrayField } from '@formivue/core'
 import type { Schema } from '@formivue/json-schema'
@@ -37,6 +38,19 @@ const FormivueArrayCards = observer(
         const records = Array.isArray(field?.value) ? field.value : []
         const keys = rowKeys(records)
         const title = (attrs.title ?? field?.title) as string | undefined
+        const footer = cardsFooter(
+          arrayFooter(
+            Array.isArray(schema?.items) ? schema.items[0] : schema?.items,
+            records,
+            attrs.footerGroupBy,
+            arrayMessage,
+            attrs.footerFilter,
+            attrs.footerTotalSource,
+            attrs.footerDistributeRounding,
+            attrs.footerRoundingDistribution,
+            attrs.footerShowAdjustment,
+          ),
+        )
         const cardProps = {
           title,
           size: attrs.size as 'default' | 'small' | undefined,
@@ -121,6 +135,7 @@ const FormivueArrayCards = observer(
                       }),
                   )
                 }),
+                footer,
                 ...(schema?.mapProperties((child, name) =>
                   isAddition(child)
                     ? h(RecursionField, { key: name, schema: child, name })

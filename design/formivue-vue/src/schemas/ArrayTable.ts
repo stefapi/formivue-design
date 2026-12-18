@@ -1,4 +1,24 @@
+import { FooterRoundingDistributionSetter } from '../common/FooterRoundingDistributionSetter'
+import { FooterTotalSourceSetter } from '../common/FooterTotalSourceSetter'
+import { FooterFilterSetter } from '../common/FooterFilterSetter'
+import type { TreeNode } from '@formivue-design/core'
+import { footerFieldOptions } from '../common/array-footer'
 import type { ISchema } from '@formivue/json-schema'
+
+function groupedSwitch(): ISchema {
+  return {
+    type: 'boolean',
+    'x-decorator': 'FormItem',
+    'x-component': 'Switch',
+    'x-reactions': (field) => {
+      field.setDisplay(
+        field.form.values['x-component-props']?.footerGroupBy
+          ? 'visible'
+          : 'hidden',
+      )
+    },
+  }
+}
 
 // ArrayTable maison (vue-ui) : le rendu est celui de la Table sémantique —
 // les props antd (bordered/showHeader/sticky/tableLayout/size) disparaissent.
@@ -9,7 +29,59 @@ export const ArrayTable: ISchema & {
   Column?: ISchema
 } = {
   type: 'object',
-  properties: {},
+  properties: {
+    footerFilter: {
+      'x-decorator': 'FormItem',
+      'x-reactions': (field, { $node }: { $node?: TreeNode }) => {
+        const options = footerFieldOptions($node)
+        field.setComponent(FooterFilterSetter, { options })
+        field.setDisplay(options.length || field.value ? 'visible' : 'hidden')
+      },
+    },
+    footerTotalSource: {
+      type: 'string',
+      'x-reactions': (field) => {
+        field.setComponent(FooterTotalSourceSetter)
+        field.setDisplay(
+          field.form.values['x-component-props']?.footerGroupBy
+            ? 'visible'
+            : 'hidden',
+        )
+      },
+    },
+    footerDistributeRounding: groupedSwitch(),
+    footerRoundingDistribution: {
+      'x-reactions': (field) => {
+        const props = field.form.values['x-component-props']
+        field.setComponent(FooterRoundingDistributionSetter)
+        field.setDisplay(
+          props?.footerGroupBy && props.footerDistributeRounding
+            ? 'visible'
+            : 'hidden',
+        )
+      },
+    },
+    footerShowAdjustment: groupedSwitch(),
+    footerGroupBy: {
+      type: 'string',
+      'x-decorator': 'FormItem',
+      'x-component': 'Select',
+      'x-reactions': (field, { $node }: { $node?: TreeNode }) => {
+        const options = footerFieldOptions($node)
+        field.setDataSource([
+          {
+            label:
+              $node?.getMessage(
+                'settings.x-component-props.footerGroupBy.placeholder',
+              ) ?? 'No subtotals',
+            value: '',
+          },
+          ...options,
+        ])
+        field.setDisplay(options.length ? 'visible' : 'hidden')
+      },
+    },
+  },
 }
 
 const Column: ISchema = {

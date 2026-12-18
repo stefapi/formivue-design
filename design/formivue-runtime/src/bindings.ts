@@ -9,3 +9,10 @@ export { createText, type IFormivueDesignTextProps } from './components/Text'
 export { createDatePicker } from './fields/DatePicker'
 export { createTimePicker } from './fields/TimePicker'
 export { derived } from './shared'
+export { createNumberPicker } from './fields/NumberPicker'
+export {
+  arrayFooter,
+  tableFooter,
+  cardsFooter,
+  footerSources,
+} from './array-base/footer'

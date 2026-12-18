@@ -7,6 +7,7 @@ export const ArrayCards: ISchema & { Addition?: ISchema } = {
   type: 'object',
   properties: {
     ...(Card.properties as any),
+    ...(ArrayTable.properties as Record<string, ISchema>),
   },
 }
 

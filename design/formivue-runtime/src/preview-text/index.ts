@@ -1,13 +1,17 @@
 // formivue/vue — preview-text (port adaptatif de l'ère @formivue/antd : la
 // valeur en lecture, sans antd — tokens shadcn, `N/A` comme placeholder).
-// Variantes : Input (base), NumberPicker, DatePicker, TimePicker (aliases)
+// Variantes : Input (base), DatePicker, TimePicker (aliases)
 // + Select (résout les labels depuis field.dataSource / props.options).
 import { defineComponent, h, type PropType } from 'vue'
 import { observer } from '@formivue/reactive-vue'
 import { useField } from '@formivue/vue'
 import { isArr, isValid } from '@formivue/shared'
 import cls from 'classnames'
-import { Rate as DRate } from '@formivue-design/vue-ui'
+import {
+  Rate as DRate,
+  formatNumber,
+  numberFormatProps,
+} from '@formivue-design/vue-ui'
 import { derived } from '../shared'
 
 const takePlaceholder = (value: any, placeholder?: string) =>
@@ -39,6 +43,26 @@ export const PreviewText = defineComponent({
           ),
         ],
       )
+  },
+})
+
+const PreviewTextNumber = defineComponent({
+  name: 'DPreviewTextNumber',
+  inheritAttrs: false,
+  props: { ...numberFormatProps, value: [Number, String], placeholder: String },
+  setup(props, { attrs }) {
+    return () =>
+      h(PreviewText, {
+        ...attrs,
+        value:
+          props.format ||
+          props.locale ||
+          props.precision != null ||
+          props.useGrouping !== undefined
+            ? formatNumber(props.value, props)
+            : props.value,
+        placeholder: props.placeholder,
+      })
   },
 })
 
@@ -264,7 +288,7 @@ const PreviewTextUpload = defineComponent({
 export type IComposedPreviewText = typeof PreviewText & {
   Input?: typeof PreviewText
   Select?: typeof PreviewTextSelect
-  NumberPicker?: typeof PreviewText
+  NumberPicker?: typeof PreviewTextNumber
   DatePicker?: typeof PreviewText
   TimePicker?: typeof PreviewText
   TreeSelect?: typeof PreviewTextTreeSelect
@@ -283,7 +307,7 @@ export type ComposedPreviewText = IComposedPreviewText
 
 ComposedPreviewText.Input = PreviewText
 ComposedPreviewText.Select = PreviewTextSelect
-ComposedPreviewText.NumberPicker = PreviewText
+ComposedPreviewText.NumberPicker = PreviewTextNumber
 ComposedPreviewText.DatePicker = PreviewText
 ComposedPreviewText.TimePicker = PreviewText
 ComposedPreviewText.TreeSelect = PreviewTextTreeSelect

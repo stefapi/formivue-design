@@ -12,6 +12,13 @@ export { Input, Textarea, Password } from './primitives/Input'
 export { Checkbox } from './primitives/Checkbox'
 export { Radio, Switch, type IRadioOption } from './primitives/Radio'
 export { Slider } from './primitives/Slider'
+export {
+  formatNumber,
+  numberFormatter,
+  numberFormatProps,
+  type NumberFormat,
+  type NumberPresentation,
+} from './primitives/number-format'
 export { NumberPicker } from './primitives/NumberPicker'
 export { Rate } from './primitives/Rate'
 export { Select, type ISelectOption } from './primitives/Select'

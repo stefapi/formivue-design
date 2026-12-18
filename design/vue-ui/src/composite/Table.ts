@@ -2,7 +2,13 @@
 // sémantique + classes registry).
 // columns {key,title,width?,align?} + dataSource + rowKey ; cellules par slot
 // de colonne (scope { record, value, index }) sinon texte brut.
-import { defineComponent, h, type PropType, type VNode } from 'vue'
+import {
+  defineComponent,
+  h,
+  type PropType,
+  type VNode,
+  type VNodeChild,
+} from 'vue'
 import {
   UiTable,
   UiTableBody,
@@ -31,6 +37,7 @@ export const Table = defineComponent({
       type: Array as PropType<Record<string, any>[]>,
       default: () => [],
     },
+    footerRows: Array as PropType<VNodeChild[][]>,
     rowKey: {
       type: [String, Function] as PropType<
         string | ((r: Record<string, any>, index: number) => string)
@@ -146,6 +153,36 @@ export const Table = defineComponent({
                       ),
               },
             ),
+            props.footerRows?.length
+              ? h(
+                  'tfoot',
+                  {
+                    'data-slot': 'table-footer',
+                    class: 'border-t bg-muted/40',
+                  },
+                  props.footerRows.map((row) =>
+                    h(
+                      'tr',
+                      { class: 'border-t last:font-semibold' },
+                      props.columns.map((c, index) =>
+                        h(
+                          index === 0 ? 'th' : 'td',
+                          {
+                            scope: index === 0 ? 'row' : undefined,
+                            key: c.key,
+                            class: cn(
+                              'px-2 py-2 align-top',
+                              c.align === 'center' && 'text-center',
+                              c.align === 'right' && 'text-right',
+                            ),
+                          },
+                          [row[index]],
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
           ],
         },
       )

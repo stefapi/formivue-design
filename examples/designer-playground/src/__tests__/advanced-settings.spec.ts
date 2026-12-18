@@ -2560,3 +2560,310 @@ describe('advanced settings through the designer and JSON preview', () => {
     },
   )
 })
+
+test('ArrayTable settings edit typed footer conditions and clear the last one', async () => {
+  let table: TreeNode
+  const { designer, engine, operation } = designerFor('Avatar', (_, root) => {
+    table = appendSalesTable(root, [], {
+      month: { title: 'Month', type: 'string' },
+      amount: { title: 'Amount', type: 'number' },
+    })
+  })
+  engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+  operation.selection.select(table!.id)
+  const selector = '[data-slot="footer-filter"]'
+  await vi.waitFor(() => expect(designer.find(selector).exists()).toBe(true))
+  const filter = () => designer.get(selector)
+  const value = () => table.props['x-component-props']?.footerFilter
+  const add = () => filter().get(':scope > button').trigger('click')
+  await add()
+  await flushPromises()
+  const amount = table!.children[0].children[1].children[0].id
+  await filter().get('select').setValue(amount)
+  await flushPromises()
+  await filter().get('[aria-label="Operator"]').setValue('gte')
+  await flushPromises()
+  await filter().get('input').setValue('4.5')
+  await flushPromises()
+  expect(value()).toEqual({
+    mode: 'all',
+    conditions: [{ field: amount, operator: 'gte', value: 4.5 }],
+  })
+  await add()
+  await flushPromises()
+  await filter().get('select').setValue('any')
+  await flushPromises()
+  expect(value().mode).toBe('any')
+  for (let i = 0; i < 2; i++) {
+    await filter().get('button').trigger('click')
+    await flushPromises()
+  }
+  expect(value()).toBeUndefined()
+})
+
+test('NumberPicker settings override total and subtotal independently', async () => {
+  let amount: TreeNode
+  const { designer, engine, operation } = designerFor('Avatar', (_, root) => {
+    const table = appendSalesTable(root, [], {
+      month: { title: 'Month', type: 'string' },
+      amount: { title: 'Amount', type: 'number' },
+    })
+    const month = table.children[0].children[0].children[0]
+    amount = table.children[0].children[1].children[0]
+    table.props['x-component-props'] = { footerGroupBy: month.id }
+    amount.props['x-component-props'] = { footerAggregate: 'sum' }
+  })
+  engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+  operation.selection.select(amount!.id)
+  const controls = () => designer.findAll('[data-slot="footer-filter"]')
+  await vi.waitFor(() => expect(controls()).toHaveLength(2))
+  const props = () => amount.props['x-component-props']
+  const total = () => designer.get('[data-slot="total-format"]')
+  const subtotal = () => designer.get('[data-slot="subtotal-format"]')
+  const stage = '[aria-label="When to round"]'
+  expect(total().get(stage).element).toHaveProperty('value', 'final')
+  await total().get(stage).setValue('row')
+  await flushPromises()
+  expect(subtotal().get(stage).element).toHaveProperty('value', 'final')
+  await total().get('[aria-label="Number format"]').setValue('currency')
+  await flushPromises()
+  await total().get('[aria-label="Currency code"]').setValue('usd')
+  await flushPromises()
+  await total().get('[aria-label="Decimal places"]').setValue('0')
+  await flushPromises()
+  await subtotal().get('[aria-label="Rounding mode"]').setValue('halfEven')
+  await flushPromises()
+  expect(props().footerTotalFormat).toEqual({
+    roundingStage: 'row',
+    format: 'currency',
+    currency: 'USD',
+    precision: 0,
+  })
+  expect(props().footerSubtotalFormat).toEqual({ roundingMode: 'halfEven' })
+  await total().get('button').trigger('click')
+  await flushPromises()
+  expect(props().footerTotalFormat).toBeUndefined()
+  expect(total().get(stage).element).toHaveProperty('value', 'final')
+  expect(props().footerSubtotalFormat).toEqual({ roundingMode: 'halfEven' })
+  await controls()[0].get('select').setValue('custom')
+  await flushPromises()
+  await controls()[0].get('input').setValue('Jan')
+  await flushPromises()
+  await controls()[1].get('select').setValue('unfiltered')
+  await flushPromises()
+  expect(props().footerTotalFilter.conditions[0].value).toBe('Jan')
+  expect(props().footerSubtotalFilter).toEqual({ mode: 'all', conditions: [] })
+  await controls()[0].get('select').setValue('inherit')
+  await flushPromises()
+  expect(props().footerTotalFilter).toBeUndefined()
+  expect(props().footerSubtotalFilter).toEqual({ mode: 'all', conditions: [] })
+})
+
+test('NumberPicker adds, edits, reorders and removes named calculations without changing their IDs', async () => {
+  let amount: TreeNode
+  const { designer, engine, operation } = designerFor('Avatar', (_, root) => {
+    const table = appendSalesTable(root, [], {
+      month: { title: 'Month', type: 'string' },
+      amount: { title: 'Amount', type: 'number' },
+    })
+    const month = table.children[0].children[0].children[0]
+    amount = table.children[0].children[1].children[0]
+    table.props['x-component-props'] = { footerGroupBy: month.id }
+  })
+  engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+  operation.selection.select(amount!.id)
+  const selector = '[data-slot="footer-calculations"]'
+  await vi.waitFor(() => expect(designer.find(selector).exists()).toBe(true))
+  const editor = () => designer.get(selector)
+  const entries = () => amount.props['x-component-props']?.footerCalculations
+  async function click(label: string) {
+    await editor()
+      .get('[aria-label="' + label + '"]')
+      .trigger('click')
+    await flushPromises()
+  }
+  async function change(label: string, value: string) {
+    await editor()
+      .get('[aria-label="' + label + '"]')
+      .setValue(value)
+    await flushPromises()
+  }
+  await click('Add calculation')
+  const id = entries()[0].id
+  await change('Label', 'January')
+  await change('Aggregation', 'average')
+  await change('Number format', 'percent')
+  await change('Decimal places', '1')
+  await change('Show in', 'subtotal')
+  await change('Number format', 'decimal')
+  await change('Decimal places', '3')
+  await change('Rounding mode', 'floor')
+  await change('When to round', 'row')
+  await change('Group thousands', 'false')
+  await change('Row selection', 'custom')
+  await change('Value', 'Jan')
+  await click('Add calculation')
+  expect(entries()[1].id).not.toBe(id)
+  await click('Move down')
+  expect(entries()[1]).toMatchObject({
+    id,
+    aggregate: 'average',
+    scope: 'subtotal',
+    label: 'January',
+    totalFormat: { format: 'percent', precision: 1 },
+    subtotalFormat: {
+      format: 'decimal',
+      precision: 3,
+      roundingMode: 'floor',
+      roundingStage: 'row',
+      useGrouping: false,
+    },
+    filter: { conditions: [{ value: 'Jan' }] },
+  })
+  await click('Remove calculation')
+  expect(entries()).toHaveLength(1)
+  expect(entries()[0].id).toBe(id)
+  await click('Remove calculation')
+  expect(entries()).toBeUndefined()
+})
+
+test('a grouped ArrayTable offers a grand total default and independent calculation overrides', async () => {
+  let table: TreeNode
+  let amount: TreeNode
+  const { designer, engine, operation } = designerFor('Avatar', (_, root) => {
+    table = appendSalesTable(root, [], {
+      month: { title: 'Month', type: 'string' },
+      amount: { title: 'Amount', type: 'number' },
+    })
+    const month = table.children[0].children[0].children[0]
+    amount = table.children[0].children[1].children[0]
+    table.props['x-component-props'] = { footerGroupBy: month.id }
+    amount.props['x-component-props'] = {
+      footerAggregate: 'sum',
+      footerTotalFilter: { mode: 'all', conditions: [] },
+      footerCalculations: [{ id: 'alt', aggregate: 'average' }],
+    }
+  })
+  engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+  operation.selection.select(table!.id)
+  const sources = () => designer.findAll('[aria-label="Grand total source"]')
+  await vi.waitFor(() => expect(sources()).toHaveLength(1))
+  expect(sources()[0].element).toHaveProperty('value', 'rows')
+  const show = designer.get(
+    'label[for$="x-component-props.footerShowAdjustment"]',
+  )
+  const showItem = new DOMWrapper(
+    show.element.closest('[data-slot="form-item"]'),
+  )
+  await showItem.get('[role="switch"]').trigger('click')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerShowAdjustment).toBe(true)
+  expect(table!.props['x-component-props'].footerDistributeRounding).toBeFalsy()
+  const label = designer.get(
+    'label[for$="x-component-props.footerDistributeRounding"]',
+  )
+  const item = new DOMWrapper(label.element.closest('[data-slot="form-item"]'))
+  await item.get('[role="switch"]').trigger('click')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerDistributeRounding).toBe(true)
+  const distribution = () =>
+    designer.get('[aria-label="Rounding distribution"]')
+  expect(distribution().element).toHaveProperty('value', 'largestRemainder')
+  await distribution().setValue('proportional')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerRoundingDistribution).toEqual({
+    method: 'proportional',
+  })
+  await distribution().setValue('designated')
+  await flushPromises()
+  await designer.get('[aria-label="Group value"]').setValue('March')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerRoundingDistribution).toEqual({
+    method: 'designated',
+    group: 'March',
+  })
+  await designer.get('[aria-label="Group type"]').setValue('number')
+  await flushPromises()
+  await designer.get('[aria-label="Group value"]').setValue('2')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerRoundingDistribution).toEqual({
+    method: 'designated',
+    group: 2,
+  })
+  await sources()[0].setValue('roundedSubtotals')
+  await flushPromises()
+  expect(table!.props['x-component-props'].footerTotalSource).toBe(
+    'roundedSubtotals',
+  )
+  operation.selection.select(amount!.id)
+  await vi.waitFor(() => expect(sources()).toHaveLength(2))
+  const props = () => amount.props['x-component-props']
+  const displays = () =>
+    designer.findAll('[aria-label="Rounding adjustment display"]')
+  expect(displays()).toHaveLength(1)
+  expect(displays()[0].text()).toContain('Table setting · Show')
+  await displays()[0].setValue('hide')
+  await flushPromises()
+  expect(props().footerShowAdjustment).toBe(false)
+  const methods = () => designer.findAll('[aria-label="Rounding distribution"]')
+  expect(methods()).toHaveLength(1)
+  expect(methods()[0].text()).toContain(
+    'Table setting · Designated subtotal · 2',
+  )
+  await methods()[0].setValue('proportional')
+  await flushPromises()
+  await designer
+    .get('[data-slot="footer-calculations"] [aria-label="Aggregation"]')
+    .setValue('sum')
+  await flushPromises()
+  expect(methods()).toHaveLength(2)
+  expect(displays()).toHaveLength(2)
+  expect(displays()[1].element).toHaveProperty('value', '')
+  expect(displays()[1].text()).toContain('Table setting · Show')
+  await displays()[1].setValue('show')
+  await flushPromises()
+  expect(props().footerCalculations[0].showAdjustment).toBe(true)
+  expect(props().footerShowAdjustment).toBe(false)
+  await displays()[0].setValue('')
+  await flushPromises()
+  expect(props().footerShowAdjustment).toBeUndefined()
+  await displays()[1].setValue('hide')
+  await flushPromises()
+  expect(props().footerCalculations[0].showAdjustment).toBe(false)
+  await displays()[1].setValue('')
+  await flushPromises()
+  expect(props().footerCalculations[0].showAdjustment).toBeUndefined()
+  expect(methods()[1].element).toHaveProperty('value', '')
+  await methods()[1].setValue('none')
+  await flushPromises()
+  expect(props().footerRoundingDistribution).toEqual({ method: 'proportional' })
+  expect(props().footerCalculations[0].roundingDistribution).toEqual({
+    method: 'none',
+  })
+  await methods()[1].setValue('designated')
+  await flushPromises()
+  await designer.get('[aria-label="Group value"]').setValue('May')
+  await flushPromises()
+  expect(props().footerCalculations[0].roundingDistribution).toEqual({
+    method: 'designated',
+    group: 'May',
+  })
+  await methods()[0].setValue('')
+  await flushPromises()
+  expect(props().footerRoundingDistribution).toBeUndefined()
+  expect(props().footerCalculations[0].roundingDistribution.group).toBe('May')
+  const totalStage = () =>
+    designer.find('[data-slot="total-format"] [aria-label="When to round"]')
+  expect(totalStage().exists()).toBe(false)
+  await sources()[0].setValue('rows')
+  await flushPromises()
+  expect(props().footerTotalSource).toBe('rows')
+  expect(totalStage().exists()).toBe(true)
+  expect(props().footerTotalFilter).toEqual({ mode: 'all', conditions: [] })
+  await sources()[1].setValue('rows')
+  await flushPromises()
+  expect(props().footerCalculations[0].totalSource).toBe('rows')
+  await sources()[0].setValue('')
+  await flushPromises()
+  expect(props().footerTotalSource).toBeUndefined()
+})

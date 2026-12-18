@@ -1,3 +1,5 @@
+import { previewFooter } from '../../common/array-footer'
+import { cardsFooter } from '@formivue-design/formivue-runtime/bindings'
 import { defineComponent, h } from 'vue'
 import { TreeNode, createResource } from '@formivue-design/core'
 import { observer } from '@formivue/reactive-vue'
@@ -170,6 +172,7 @@ export const ArrayCards: DnFC<any> = observer(
                       ),
                     )
                   : h(DroppableWidget, { hasChildren: false }),
+                cardsFooter(previewFooter(items, attrs)),
                 ...additions.map(renderNode),
                 actions.length
                   ? h(LoadTemplate, {

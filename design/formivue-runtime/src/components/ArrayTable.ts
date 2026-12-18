@@ -1,3 +1,4 @@
+import { arrayFooter, tableFooter } from '../array-base/footer'
 import { defineComponent, h } from 'vue'
 import type { ArrayField } from '@formivue/core'
 import type { Schema } from '@formivue/json-schema'
@@ -54,6 +55,20 @@ const FormivueArrayTable = observer(
             if (!columns.has(column.name)) columns.set(column.name, column)
           }
         }
+        const footerRows = tableFooter(
+          arrayFooter(
+            items[0],
+            records,
+            attrs.footerGroupBy,
+            arrayMessage,
+            attrs.footerFilter,
+            attrs.footerTotalSource,
+            attrs.footerDistributeRounding,
+            attrs.footerRoundingDistribution,
+            attrs.footerShowAdjustment,
+          ),
+          Array.from(columns.keys()),
+        )
         const additions =
           schema?.mapProperties((child, name) =>
             child['x-component'] === 'ArrayTable.Addition'
@@ -78,6 +93,7 @@ const FormivueArrayTable = observer(
                         width: props.width,
                       }),
                     ),
+                    footerRows,
                     dataSource: records,
                     rowKey:
                       (attrs.rowKey as InstanceType<
