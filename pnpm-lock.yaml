@@ -642,6 +642,16 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
 
+  design/workflow-builder:
+    dependencies:
+      '@formivue/workflow':
+        specifier: workspace:*
+        version: link:../../manager/workflow
+    devDependencies:
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   examples/basic:
     dependencies:
       '@formivue-design/core':
@@ -778,6 +788,9 @@ importers:
       '@formivue-design/vue-ui':
         specifier: workspace:*
         version: link:../../design/vue-ui
+      '@formivue-design/workflow-builder':
+        specifier: workspace:*
+        version: link:../../design/workflow-builder
       '@formivue/core':
         specifier: workspace:*
         version: link:../../manager/core
@@ -802,6 +815,9 @@ importers:
       '@formivue/vue':
         specifier: workspace:*
         version: link:../../manager/vue
+      '@formivue/workflow':
+        specifier: workspace:*
+        version: link:../../manager/workflow
       axios:
         specifier: ^1.22.0
         version: 1.22.0
@@ -1181,6 +1197,12 @@ importers:
       vue:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
+
+  manager/workflow:
+    dependencies:
+      '@formivue/rules':
+        specifier: workspace:*
+        version: link:../rules
 
 packages:
 

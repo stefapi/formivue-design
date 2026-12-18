@@ -1,0 +1,97 @@
+.fv-workflow {
+  --wf-line: color-mix(in srgb, currentColor 20%, transparent);
+  font:
+    0.9rem/1.45 system-ui,
+    sans-serif;
+  display: grid;
+  gap: 0.85rem;
+  padding-block: 1rem;
+}
+.fv-workflow :is(input, select, button, textarea) {
+  border-radius: 0.4rem;
+  border: 1px solid var(--wf-line);
+  background: Canvas;
+  color: CanvasText;
+  padding: 0.4rem 0.6rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.fv-workflow button {
+  cursor: pointer;
+}
+.fv-workflow button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.fv-workflow button:enabled:hover {
+  border-color: currentColor;
+}
+.fv-workflow label {
+  display: grid;
+  gap: 0.2rem;
+  flex: 1;
+  min-width: 9rem;
+}
+.fv-wf-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fv-wf-steps > li,
+.fv-wf-simulation {
+  border: 1px solid var(--wf-line);
+  border-radius: 0.75rem;
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.fv-wf-steps > li {
+  border-inline-start: 0.25rem solid #218477;
+}
+.fv-wf-steps > li + li {
+  margin-top: 1.25rem;
+  position: relative;
+}
+.fv-wf-steps > li + li::before {
+  content: '↓';
+  position: absolute;
+  top: -1.3rem;
+  left: 1rem;
+}
+.fv-wf-row {
+  display: flex;
+  align-items: end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+.fv-wf-row strong {
+  align-self: center;
+}
+.fv-workflow [role='alert'] {
+  color: #b43535;
+}
+.fv-wf-simulation {
+  background: color-mix(in srgb, #218477 7%, transparent);
+}
+.fv-wf-simulation textarea {
+  font-family: monospace;
+}
+.fv-wf-simulation ol {
+  padding-inline-start: 1.3rem;
+  list-style: decimal;
+  overflow-wrap: anywhere;
+}
+.fv-wf-saves {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+  padding-block: 0.6rem;
+  border-top: 1px solid var(--wf-line);
+}
+.fv-wf-saves legend {
+  font-weight: 600;
+  padding-inline-end: 0.5rem;
+}
+.fv-wf-saves p {
+  font-size: 0.82rem;
+}

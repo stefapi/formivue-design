@@ -24,6 +24,7 @@
       "@formivue-design/vue-sandbox",
       "@formivue-design/vue-settings-form",
       "@formivue-design/vue-ui",
+      "@formivue-design/workflow-builder",
       "@formivue/core",
       "@formivue/flow",
       "@formivue/grid",
@@ -35,7 +36,8 @@
       "@formivue/rules-inspector",
       "@formivue/shared",
       "@formivue/validator",
-      "@formivue/vue"
+      "@formivue/vue",
+      "@formivue/workflow"
     ]
   ],
   "linked": [],

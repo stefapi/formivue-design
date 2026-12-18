@@ -45,6 +45,10 @@ import {
   validateRuleScenarios,
   type RuleScenario,
 } from '@formivue/rules-inspector'
+import {
+  validateWorkflowDocument,
+  type WorkflowDocument,
+} from '@formivue/workflow'
 import { validateRuleDocument } from '@formivue/rules'
 import { useObserver } from '@formivue/reactive-vue'
 import type { DocumentContractRegistry } from '@formivue-design/formivue-transformer'
@@ -218,6 +222,9 @@ GlobalRegistry.registerDesignerLocales({
 
 // matériaux du canvas FORMIVUEDESIGN (les sources passent les instances, le
 // ResourceWidget lit leur .Resource — même contrat d'ère)
+const WorkflowWidget = defineAsyncComponent(() =>
+  import('./widgets/WorkflowWidget').then((m) => m.WorkflowWidget),
+)
 const RulesWidget = defineAsyncComponent(() =>
   import('./widgets/RulesWidget').then((m) => m.RulesWidget),
 )
@@ -290,6 +297,7 @@ export const App = defineComponent({
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
       extensionValidators: {
+        workflow: validateWorkflowDocument,
         rules: validateRuleDocument,
         ruleScenarios: validateRuleScenarios,
         ruleBindings: validateRuleBindings,
@@ -600,6 +608,18 @@ export const App = defineComponent({
                                 httpAdapters: props.httpAdapters,
                                 materials: props.advanced?.materials,
                                 trusted: trusted.value,
+                              }),
+                              h(WorkflowWidget, {
+                                key: 'workflow-' + rulesSession.value,
+                                profile:
+                                  (advanced ? 'advanced' : 'standard') +
+                                  (profile ? '-' + profile : ''),
+                                modelValue: model.extensions.value?.workflow as
+                                  WorkflowDocument | undefined,
+                                getTree: () => engine.getCurrentTree(),
+                                'onUpdate:modelValue': (
+                                  doc?: WorkflowDocument,
+                                ) => model.setExtension('workflow', doc),
                               }),
                               h(ViewToolsWidget, {
                                 use: [

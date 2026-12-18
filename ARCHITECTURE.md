@@ -336,3 +336,22 @@ A numeric field's `footerShowAdjustment` controls its primary calculation.
 Each named calculation carries its own optional `showAdjustment`. Both
 inherit the list setting directly when omitted. These overrides stay
 outside `getArrayFooters` and never change distribution eligibility.
+
+## Optional approval workflows
+
+[manager/workflow](./manager/workflow/README.md) runs sequential, role-based
+approval decisions after submission. It consumes built-in rule operators
+through the public rules registry. Form navigation stays in manager/flow.
+[design/workflow-builder](./design/workflow-builder/README.md) provides a
+controlled Vue editor and a local simulation. The designer playground
+derives scalar field paths from the canvas schema and registers the
+workflow validator with the document project. The optional
+`extensions.workflow` holds one versioned definition. Simulation data,
+decisions and actors remain outside project archives and runtime schemas.
+The application owns authentication and durable execution.
+
+The workflow engine exposes versioned JSON snapshots and checks recorded
+routes and decisions on restoration. It has no storage dependency.
+The Vue builder accepts an optional simulation store. The designer
+playground supplies browser storage for explicitly named simulations.
+Production applications own the instance IDs and trusted storage.
