@@ -1,0 +1,7 @@
+{
+  "cities": [
+    { "id": "lyon", "name": "Lyon" },
+    { "id": "madrid", "name": "Madrid" },
+    { "id": "paris", "name": "Paris" }
+  ]
+}

@@ -157,6 +157,16 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
 
+  design/connector-builder:
+    dependencies:
+      '@formivue/connectors':
+        specifier: workspace:*
+        version: link:../../manager/connectors
+    devDependencies:
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   design/core:
     dependencies:
       '@formivue-design/shared':
@@ -743,6 +753,9 @@ importers:
       '@formivue-design/charts-runtime':
         specifier: workspace:*
         version: link:../../design/charts-runtime
+      '@formivue-design/connector-builder':
+        specifier: workspace:*
+        version: link:../../design/connector-builder
       '@formivue-design/core':
         specifier: workspace:*
         version: link:../../design/core
@@ -791,6 +804,9 @@ importers:
       '@formivue-design/workflow-builder':
         specifier: workspace:*
         version: link:../../design/workflow-builder
+      '@formivue/connectors':
+        specifier: workspace:*
+        version: link:../../manager/connectors
       '@formivue/core':
         specifier: workspace:*
         version: link:../../manager/core
@@ -1039,6 +1055,8 @@ importers:
       vite:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.2)(tsx@4.23.15)(yaml@2.9.1)
+
+  manager/connectors: {}
 
   manager/core:
     dependencies:

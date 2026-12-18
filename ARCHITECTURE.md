@@ -355,3 +355,19 @@ routes and decisions on restoration. It has no storage dependency.
 The Vue builder accepts an optional simulation store. The designer
 playground supplies browser storage for explicitly named simulations.
 Production applications own the instance IDs and trusted storage.
+
+## Optional REST connectors
+
+[manager/connectors](./manager/connectors/README.md) validates versioned
+JSON definitions, prepares requests and maps responses. It has no workspace
+or framework dependencies. A caller supplies the value reader and transport.
+[design/connector-builder](./design/connector-builder/README.md) edits the
+document from a field catalog. It has no access to a form or network.
+
+The designer playground registers the optional `extensions.connectors`
+validator, provides a preview tool and connects the active form through
+`service/form-connectors.ts`. Explicit execution uses the simulation
+transport when present. Importing projects and opening previews do not
+execute connectors. The renderer, rule engine and UI controls remain
+independent. Requests, responses and temporary options stay out of the
+connector document. A scalar result becomes a regular form value.

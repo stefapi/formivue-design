@@ -40,6 +40,8 @@
     "vue": "^3.5.46",
     "@formivue-design/charts-runtime": "workspace:*",
     "@formivue-design/charts-designer": "workspace:*",
+    "@formivue/connectors": "workspace:*",
+    "@formivue-design/connector-builder": "workspace:*",
     "@formivue/workflow": "workspace:*",
     "@formivue-design/workflow-builder": "workspace:*",
     "@formivue-design/rule-builder": "workspace:*",

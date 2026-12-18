@@ -8,6 +8,7 @@ import {
   defineComponent,
   onBeforeUnmount,
   provide,
+  inject,
   watch,
   ref,
   h,
@@ -19,6 +20,7 @@ import {
   type SimulationClients,
 } from '@formivue-design/rule-debugger'
 import { HttpTransportKey, type HttpTransport } from '@formivue-design/vue-ui'
+import { PreviewToolsKey } from '../service/preview-tools'
 import { createForm, type Form } from '@formivue/core'
 import {
   createRuleEngine,
@@ -72,6 +74,7 @@ export const PreviewWidget = observer(
     setup(props) {
       // sémantique useMemo(() => createForm(), []) d'ère : un form par
       // instance (l'app est remontée à chaque bascule PREVIEW par le ViewPanel)
+      const tools = inject(PreviewToolsKey, undefined)
       const form = createForm({ values: props.simulation?.input })
       let requests: ReturnType<typeof props.simulation.ready>
       try {
@@ -204,6 +207,7 @@ export const PreviewWidget = observer(
                             ),
                           ]
                         : []),
+                      tools?.(currentForm, requests?.http),
                       h(SchemaField as any, {
                         key: 'fields',
                         schema,

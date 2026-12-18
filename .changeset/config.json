@@ -6,6 +6,7 @@
     [
       "@formivue-design/charts-designer",
       "@formivue-design/charts-runtime",
+      "@formivue-design/connector-builder",
       "@formivue-design/core",
       "@formivue-design/data-model",
       "@formivue-design/data-schema-advanced",
@@ -25,6 +26,7 @@
       "@formivue-design/vue-settings-form",
       "@formivue-design/vue-ui",
       "@formivue-design/workflow-builder",
+      "@formivue/connectors",
       "@formivue/core",
       "@formivue/flow",
       "@formivue/grid",

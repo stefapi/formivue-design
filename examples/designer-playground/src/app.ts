@@ -15,6 +15,7 @@ import {
   h,
   nextTick,
   onMounted,
+  provide,
   onUnmounted,
   ref,
   type PropType,
@@ -49,6 +50,11 @@ import {
   validateWorkflowDocument,
   type WorkflowDocument,
 } from '@formivue/workflow'
+import {
+  validateConnectorDocument,
+  type ConnectorDocument,
+} from '@formivue/connectors'
+import { PreviewToolsKey } from './service/preview-tools'
 import { validateRuleDocument } from '@formivue/rules'
 import { useObserver } from '@formivue/reactive-vue'
 import type { DocumentContractRegistry } from '@formivue-design/formivue-transformer'
@@ -222,6 +228,12 @@ GlobalRegistry.registerDesignerLocales({
 
 // matériaux du canvas FORMIVUEDESIGN (les sources passent les instances, le
 // ResourceWidget lit leur .Resource — même contrat d'ère)
+const ConnectorWidget = defineAsyncComponent(() =>
+  import('./widgets/ConnectorWidget').then((m) => m.ConnectorWidget),
+)
+const ConnectorActions = defineAsyncComponent(() =>
+  import('./widgets/ConnectorActions').then((m) => m.ConnectorActions),
+)
 const WorkflowWidget = defineAsyncComponent(() =>
   import('./widgets/WorkflowWidget').then((m) => m.WorkflowWidget),
 )
@@ -297,6 +309,7 @@ export const App = defineComponent({
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
       extensionValidators: {
+        connectors: validateConnectorDocument,
         workflow: validateWorkflowDocument,
         rules: validateRuleDocument,
         ruleScenarios: validateRuleScenarios,
@@ -309,6 +322,13 @@ export const App = defineComponent({
           .filter(Boolean)
           .join('-'),
       ),
+    })
+    provide(PreviewToolsKey, (form, http) => {
+      const document = model.extensions.value?.connectors as
+        ConnectorDocument | undefined
+      return document?.connectors.length
+        ? h(ConnectorActions, { form, document, transport: http?.fetch })
+        : null
     })
     const rules = createProjectRules(model)
     onUnmounted(rules.disconnect)
@@ -608,6 +628,15 @@ export const App = defineComponent({
                                 httpAdapters: props.httpAdapters,
                                 materials: props.advanced?.materials,
                                 trusted: trusted.value,
+                              }),
+                              h(ConnectorWidget, {
+                                key: 'connectors-' + rulesSession.value,
+                                modelValue: model.extensions.value
+                                  ?.connectors as ConnectorDocument | undefined,
+                                getTree: () => engine.getCurrentTree(),
+                                'onUpdate:modelValue': (
+                                  doc?: ConnectorDocument,
+                                ) => model.setExtension('connectors', doc),
                               }),
                               h(WorkflowWidget, {
                                 key: 'workflow-' + rulesSession.value,

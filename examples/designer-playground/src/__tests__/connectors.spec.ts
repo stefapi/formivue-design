@@ -1,0 +1,210 @@
+import { test, expect, vi } from 'vitest'
+import { createForm } from '@formivue/core'
+import { createDesigner } from '@formivue-design/core'
+import {
+  transformToTreeNode,
+  transformToSchema,
+} from '@formivue-design/formivue-transformer'
+import { useDocumentProject } from '@formivue-design/data-model'
+import {
+  validateConnectorDocument,
+  type ConnectorDocument,
+  type RestConnector,
+} from '@formivue/connectors'
+import { mount, flushPromises } from '@vue/test-utils'
+import { h } from 'vue'
+import { formConnectors } from '../service/form-connectors'
+import { PreviewToolsKey } from '../service/preview-tools'
+import { ConnectorActions } from '../widgets/ConnectorActions'
+import { PreviewWidget } from '../widgets/PreviewWidget'
+import { simulationSession } from '../service/rule-simulation'
+
+const connector: RestConnector = {
+  id: 'cities',
+  name: 'Cities',
+  method: 'GET',
+  url: '/cities',
+  parameters: [{ name: 'country', field: 'country' }],
+  output: {
+    kind: 'options',
+    field: 'city',
+    path: 'cities',
+    label: 'name',
+    value: 'id',
+  },
+}
+
+test('round-trips an archive and loads choice options through the scoped simulation transport', async () => {
+  const designer = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = designer.workbench.ensureWorkspace({ id: 'form' }).operation
+  tree.from(
+    transformToTreeNode({
+      schema: {
+        type: 'object',
+        properties: {
+          layout: {
+            type: 'void',
+            'x-component': 'FormLayout',
+            properties: {
+              country: { type: 'string', 'x-component': 'Input' },
+              city: { type: 'string', 'x-component': 'Select' },
+            },
+          },
+        },
+      },
+    }),
+  )
+  const original = JSON.stringify(transformToSchema(tree))
+  const model = useDocumentProject({
+    extensionValidators: { connectors: validateConnectorDocument },
+    applyPreview: vi.fn(),
+  })
+  model.setExtension('connectors', { version: '1.0', connectors: [connector] })
+  const archive = model.readArchive(model.exportArchive(tree.serialize()))
+  const document = archive.state.extensions.connectors as ConnectorDocument
+  const simulation = simulationSession({ country: 'FR', city: 'lyon' }, [
+    {
+      method: 'GET',
+      url: '/cities?country=FR',
+      status: 200,
+      body: { cities: [{ id: 'lyon', name: 'Lyon' }] },
+    },
+  ])
+  const network = vi.spyOn(globalThis, 'fetch')
+  const view = mount(PreviewWidget, {
+    props: { tree, simulation },
+    global: {
+      provide: {
+        [PreviewToolsKey as symbol]: (form, http) =>
+          h(ConnectorActions, { form, transport: http.fetch, document }),
+      },
+    },
+  })
+  try {
+    await flushPromises()
+    expect(view.text()).not.toContain('Lyon')
+    await view
+      .findAll('button')
+      .find((button) => button.text().includes('Cities'))
+      .trigger('click')
+    await flushPromises()
+    expect(view.get('[role=combobox]').text()).toBe('Lyon')
+    expect(network).not.toHaveBeenCalled()
+    expect(JSON.stringify(transformToSchema(tree))).toBe(original)
+  } finally {
+    view.unmount()
+    network.mockRestore()
+  }
+})
+test('ignores stale requests, preserves manual input and restores previous choices on disposal', async () => {
+  const form = createForm()
+  const country = form.createField({ name: 'country', value: 'FR' })
+  const city = form.createField({
+    name: 'city',
+    dataSource: [{ label: 'Old', value: 1 }],
+  })
+  const pending: Array<(response: Response) => void> = []
+  const session = formConnectors(
+    form,
+    () => new Promise<Response>((resolve) => pending.push(resolve)),
+  )
+  const send = (data: unknown) =>
+    pending.shift()(new Response(JSON.stringify(data)))
+  const scalar: RestConnector = {
+    ...connector,
+    output: { kind: 'value', field: 'city', path: 'id' },
+  }
+  const first = session.run(scalar)
+  const next = session.run(scalar)
+  send({ id: 'stale' })
+  send({ id: 'new' })
+  expect(await first).toBe(false)
+  expect(await next).toBe(true)
+  expect(city.value).toBe('new')
+  const third = session.run(scalar)
+  city.setValue('edited')
+  send({ id: 'other' })
+  expect(await third).toBe(false)
+  const fourth = session.run(connector)
+  country.setValue('ES')
+  send({ cities: [] })
+  expect(await fourth).toBe(false)
+  const fifth = session.run(connector)
+  send({ cities: [{ name: 'Madrid', id: 2 }] })
+  expect(await fifth).toBe(true)
+  expect(city.dataSource[0].label).toBe('Madrid')
+  session.dispose()
+  expect(city.dataSource[0].label).toBe('Old')
+})
+
+test('configures a connector through the toolbar and runs it explicitly in standard preview', async () => {
+  const { App } = await import('../app')
+  const designer = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = designer.workbench.ensureWorkspace({ id: 'form' }).operation
+  tree.from(
+    transformToTreeNode({
+      schema: {
+        type: 'object',
+        properties: { title: { type: 'string', 'x-component': 'Input' } },
+      },
+    }),
+  )
+  const storage = 'formivue-document-project'
+  const canvas = 'formivue-vue-schema'
+  localStorage.setItem(canvas, JSON.stringify({ canvas: tree.serialize() }))
+  const show = HTMLDialogElement.prototype.showModal
+  const close = HTMLDialogElement.prototype.close
+  HTMLDialogElement.prototype.showModal = vi.fn()
+  HTMLDialogElement.prototype.close = vi.fn()
+  const network = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(new Response(JSON.stringify({ title: 'Loaded' })))
+  const mountApp = () => mount(App, { attachTo: document.body })
+  let app = mountApp()
+  async function click(label: string) {
+    const find = () =>
+      app.findAll('button').find((button) => button.text() === label)
+    await vi.waitFor(() => expect(find()).toBeDefined())
+    await find().trigger('click')
+  }
+  try {
+    await click('Connectors (0)')
+    await click('Add connector')
+    const get = (name: string) =>
+      app
+        .findAll('.fv-rest-editor label')
+        .find((l) => l.element.firstChild.textContent === name)
+        .get('input,select')
+    await get('URL').setValue('/example')
+    await get('Target field').setValue('title')
+    await get('JSON path (blank for root)').setValue('title')
+    await app
+      .get('dialog[aria-label=Connectors]')
+      .findAll('button')
+      .find((b) => b.text() === 'Apply')
+      .trigger('click')
+    expect(
+      JSON.parse(localStorage.getItem(storage)).extensions.connectors
+        .connectors[0].url,
+    ).toBe('/example')
+    app.unmount()
+    app = mountApp()
+    await app.get('[aria-label="Preview"]').trigger('click')
+    await vi.waitFor(() => expect(app.find('form input').exists()).toBe(true))
+    expect(network).not.toHaveBeenCalled()
+    await click('Run · API 1')
+    await vi.waitFor(() =>
+      expect(app.get<HTMLInputElement>('form input').element.value).toBe(
+        'Loaded',
+      ),
+    )
+    expect(network).toHaveBeenCalledTimes(1)
+  } finally {
+    app.unmount()
+    network.mockRestore()
+    localStorage.removeItem(storage)
+    localStorage.removeItem(canvas)
+    HTMLDialogElement.prototype.showModal = show
+    HTMLDialogElement.prototype.close = close
+  }
+})
