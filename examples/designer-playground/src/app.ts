@@ -28,6 +28,7 @@ import {
   ViewToolsWidget,
   Workspace,
   OutlineTreeWidget,
+  NodeTitleWidget,
   HistoryWidget,
   StudioPanel,
   CompositePanel,
@@ -74,6 +75,7 @@ import {
   Shortcut,
   KeyCode,
   type IResource,
+  type TreeNode,
 } from '@formivue-design/core'
 import {
   DataSourceSetter,
@@ -869,7 +871,23 @@ export const App = defineComponent({
                         title: 'panels.OutlinedTree',
                         icon: 'Outline',
                       },
-                      { default: () => h(OutlineTreeWidget) },
+                      {
+                        default: () =>
+                          h(OutlineTreeWidget, {
+                            renderTitle: (node: TreeNode) => {
+                              const title = node.props?.title
+                              const type = h(NodeTitleWidget, { node })
+                              return typeof title === 'string' &&
+                                title.trim() &&
+                                !title.includes('{{')
+                                ? h('span', { class: 'outline-field', title }, [
+                                    h('strong', title),
+                                    h('small', [type]),
+                                  ])
+                                : type
+                            },
+                          }),
+                      },
                     ),
                     h(
                       CompositePanel.Item,

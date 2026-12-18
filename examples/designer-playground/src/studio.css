@@ -727,3 +727,119 @@
     margin-top: 10px;
   }
 }
+
+[data-playground-pane] .dn-history {
+  display: grid;
+  gap: 8px;
+  padding: 14px 12px 14px 32px;
+  position: relative;
+}
+[data-playground-pane] .dn-history::before {
+  content: '';
+  position: absolute;
+  top: 38px;
+  bottom: 40px;
+  left: 17px;
+  width: 2px;
+  background: #dcdaf4;
+}
+[data-playground-pane] .dn-history-item {
+  display: grid;
+  gap: 3px;
+  justify-content: stretch;
+  position: relative;
+  border-radius: 11px;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+[data-playground-pane] .dn-history-item::before {
+  content: '';
+  position: absolute;
+  left: -20px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid #989ec1;
+}
+[data-playground-pane] .dn-history-item:hover {
+  background: var(--muted);
+  border-color: #b9bfe0;
+}
+[data-playground-pane] .dn-history-item.active {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: #c3b9ff;
+}
+[data-playground-pane] .dn-history-item.active::before {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px #edeaff;
+}
+[data-playground-pane] .dn-history-item-timestamp {
+  font-size: 11px;
+  font-weight: 450;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-playground-pane] .dn-outline-tree-content {
+  padding: 10px 8px;
+  scrollbar-width: thin;
+}
+[data-playground-pane] .dn-outline-tree-node-header {
+  min-height: 40px;
+  margin-bottom: 3px;
+  border-radius: 9px;
+  padding-block: 6px;
+  font-weight: 550;
+}
+[data-playground-pane] .dn-outline-tree-node-header:hover {
+  background: var(--muted);
+}
+[data-playground-pane]
+  .dn-outline-tree-node.selected
+  > .dn-outline-tree-node-header {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+[data-playground-pane] .dn-outline-tree-node-title {
+  margin-right: 34px;
+}
+[data-playground-pane] .dn-outline-tree-node-icon {
+  color: var(--primary);
+  width: 24px;
+  height: 24px;
+  justify-content: center;
+  border-radius: 7px;
+  background: #f2efff;
+  margin-right: 8px;
+}
+[data-playground-pane] .dn-outline-tree-node-children {
+  background: linear-gradient(#dbdeee, #dbdeee) no-repeat 14px 0 / 1px 100%;
+}
+[data-playground-pane] .outline-field {
+  display: grid;
+  max-width: 145px;
+  gap: 2px;
+}
+.outline-field strong {
+  font-weight: 600;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.outline-field small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  font-weight: 450;
+}
+@media (width < 27rem) {
+  [data-playground-pane] .outline-field {
+    max-width: calc(100vw - 230px);
+  }
+}

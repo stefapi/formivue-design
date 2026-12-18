@@ -20,19 +20,24 @@ export const HistoryWidget = observer(
             const type = (item as any).type || 'default_state'
             const token = type.replace(/:/g, '_')
             return h(
-              'div',
+              'button',
               {
+                type: 'button',
+                'aria-current':
+                  currentWorkspace.history.current === index
+                    ? 'step'
+                    : undefined,
                 // structure d'ère (HistoryWidget/styles.less) : item flex
                 // space-between, hover/actif → fond panel actif (token muted)
                 class: cls(
                   prefix + '-item',
-                  'flex min-h-8 cursor-pointer items-center justify-between px-2.5 text-foreground hover:bg-muted/50',
+                  'flex w-full text-left min-h-8 cursor-pointer items-center justify-between px-2.5 text-foreground hover:bg-muted/50',
                   currentWorkspace.history.current === index && 'bg-muted/50',
                   {
                     active: currentWorkspace.history.current === index,
                   },
                 ),
-                key: (item as any).timestamp,
+                key: index,
                 onClick: () => {
                   currentWorkspace.history.goTo(index)
                 },
