@@ -8,7 +8,9 @@
 // la phase 6 résolus PAR NOM via la prop `components` (registre extensible) ;
 // styles : entrée Tailwind fournie par main.ts (V6) — l'app elle-même est testable
 // sans CSS.
+import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
+  defineAsyncComponent,
   defineComponent,
   h,
   nextTick,
@@ -35,6 +37,15 @@ import {
   ComponentTreeWidget,
   TextWidget,
 } from '@formivue-design/vue'
+import {
+  createProjectRules,
+  validateRuleBindings,
+} from './service/project-rules'
+import {
+  validateRuleScenarios,
+  type RuleScenario,
+} from '@formivue/rules-inspector'
+import { validateRuleDocument } from '@formivue/rules'
 import { useObserver } from '@formivue/reactive-vue'
 import type { DocumentContractRegistry } from '@formivue-design/formivue-transformer'
 import { SettingsForm } from '@formivue-design/vue-settings-form'
@@ -207,6 +218,10 @@ GlobalRegistry.registerDesignerLocales({
 
 // matériaux du canvas FORMIVUEDESIGN (les sources passent les instances, le
 // ResourceWidget lit leur .Resource — même contrat d'ère)
+const RulesWidget = defineAsyncComponent(() =>
+  import('./widgets/RulesWidget').then((m) => m.RulesWidget),
+)
+
 const components = {
   Form,
   Field,
@@ -240,6 +255,7 @@ const components = {
 export const App = defineComponent({
   name: 'FormivueDesignPlayground',
   props: {
+    httpAdapters: Array as PropType<readonly SimulationHttpAdapter[]>,
     advanced: Object as PropType<AdvancedPlayground>,
   },
   setup(props) {
@@ -247,6 +263,7 @@ export const App = defineComponent({
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
     const trusted = ref(false)
+    const rulesSession = ref(0)
     const restoreError = ref('')
     const documentOptions = {
       contracts: props.advanced?.documentContracts,
@@ -272,6 +289,11 @@ export const App = defineComponent({
     const profile = demo ? 'variants-demo' : ''
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
+      extensionValidators: {
+        rules: validateRuleDocument,
+        ruleScenarios: validateRuleScenarios,
+        ruleBindings: validateRuleBindings,
+      },
       documentOptions,
       applyPreview: preview.apply,
       persistence: localProjectPersistence(
@@ -280,6 +302,8 @@ export const App = defineComponent({
           .join('-'),
       ),
     })
+    const rules = createProjectRules(model)
+    onUnmounted(rules.disconnect)
     const panes = ['workspace', 'palette', 'dataModel', 'settings'] as const
     const activePane = ref<'workspace' | 'palette' | 'settings'>('workspace')
     const sidebarTab = ref('components')
@@ -305,10 +329,13 @@ export const App = defineComponent({
     const openArchive = (archive: DocumentProjectArchive) => {
       preview.replace(archive.state.applied, () => {
         saveCanvasSnapshot(archive.canvas, advanced, profile)
+        rules.disconnect()
         engine.setCurrentTree(archive.canvas)
         engine.workbench.currentWorkspace.operation.selection.clear()
       })
+      rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
+      rules.connect(engine.getCurrentTree())
       restoreError.value = ''
     }
     const enableTrustedMode = () => {
@@ -344,6 +371,7 @@ export const App = defineComponent({
       } catch (error) {
         restoreError.value = documentError(error)
       }
+      rules.connect(engine.getCurrentTree())
       if (demo) openDataModel()
     })
     const navigateToCanvas = async (id?: string) => {
@@ -560,6 +588,19 @@ export const App = defineComponent({
                           h(ToolbarPanel, null, {
                             default: () => [
                               h(DesignerToolsWidget),
+                              h(RulesWidget, {
+                                key: rulesSession.value,
+                                modelValue: rules.editorRules.value,
+                                scenarios: model.extensions.value
+                                  ?.ruleScenarios as RuleScenario[] | undefined,
+                                editorPath: rules.editorPath.value,
+                                toCanvas: rules.toCanvas,
+                                'onUpdate:modelValue': rules.apply,
+                                getTree: () => engine.getCurrentTree(),
+                                httpAdapters: props.httpAdapters,
+                                materials: props.advanced?.materials,
+                                trusted: trusted.value,
+                              }),
                               h(ViewToolsWidget, {
                                 use: [
                                   'FORMIVUEDESIGN',
@@ -721,6 +762,7 @@ export const App = defineComponent({
                                         materials: props.advanced?.materials,
                                         frame: props.advanced?.previewFrame,
                                         document: preview.document.value,
+                                        rules: rules.previewRules.value,
                                       }),
                                   },
                                 ),

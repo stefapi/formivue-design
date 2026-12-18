@@ -156,3 +156,183 @@ preview renderer and the editor for the combined Formivue JSON format.
   test also checks the runtime's transitive workspace dependencies.
 - `pnpm harness` runs these checks alongside the workspace builds, dependency
   analysis, type checking, tests and smoke checks used in CI.
+
+## Optional business rules
+
+[manager/rules](./manager/rules/README.md) runs versioned rule documents
+against a core form. [design/rule-builder](./design/rule-builder/README.md)
+edits those documents with Vue and the engine's public registry. Applications
+supply the field list and extensions. The designer playground composes the
+editor with a test form and attaches the applied rules to the form used by
+the standard preview. Neither the standard runtime nor the schema transformer
+imports these packages. The playground registers an archive validator for
+`state.extensions.rules`. The data model owns JSON storage and validation
+hooks without depending on the engine. A standalone rules file remains optional.
+
+The engine optionally emits an evaluation trace after each pass. It has
+no dependency on [rules-inspector](./manager/rules-inspector/README.md),
+which merges partial row evaluations and keeps a bounded in-memory history.
+The optional Vue [rule-debugger](./design/rule-debugger/README.md) supplies
+a trace callback to a preview slot. In the designer only **Rules → Test**
+connects that callback to a fresh canvas form. Reset remounts this form.
+The applied preview and project archive exclude live simulation state and traces.
+The designer stores explicitly saved test cases in `state.extensions.ruleScenarios`.
+The inspector validates these cases and compares field results. The debugger
+edits cases and displays differences. The playground hosts each replay in
+a separate, disposable preview and cancels outdated runs after edits.
+Optional scenario steps share that preview until the case ends. The host
+observes field input and focus transitions. It captures the current focus
+immediately and reads the other results after Vue updates. The inspector
+owns cancellable delays. The preview adapter replays focus through the field
+lifecycle so the designer keeps its browser focus.
+Core array fields expose the structural operation during their input event.
+The optional request wait is a session callback. The inspector enforces
+the deadline and cancellation. The designer tracks requests within the
+trusted simulation scope and observes loading state on that form only.
+The inspector validates optional scenario response definitions and passes a
+copy to the session factory. The designer installs session-specific browser bindings before mounting
+the fields. Direct fetch calls, window.fetch, asynchronous XMLHttpRequest
+and Axios share one route table and lifecycle. With simulated responses
+enabled, unmatched calls through these bindings fail locally. Vue materials
+can use the independent vue-ui HTTP injection key. The host owns the
+adapters and preserves the browser globals. The expression scope provides
+dependency injection and does not sandbox arbitrary trusted JavaScript.
+The rule debugger exposes HTTP adapter factories for external SDKs. The
+playground instantiates them once per simulation with its scoped transport
+and abort signal. Trusted reactions use `$clients` and Vue materials use
+`useSimulationClient`. Factories and client instances stay outside archives.
+Live HTTP recording is opt-in for trusted previews. The debugger converts
+exchanges from scoped transports into validated scenario mocks. Recording
+state is disposable and only reviewed mocks enter the scenario document.
+Repeated method and URL pairs in the existing array form ordered sequences.
+The inspector exposes a resolver with one cursor per route. The designer
+creates it once per preview and shares it across all scoped transports.
+Cursors advance at dispatch and stay out of project archives. The debugger
+stores the optional `onExhaustion` setting once per route. The inspector
+validates and applies it, repeating the last response by default. The
+designer reports exhaustion in error mode as a scenario failure.
+Optional HTTP expectations are separate from mock responses. The designer
+observes scoped dispatches from initialization through the last step. The
+inspector checks counts and optional global order before session disposal.
+The debugger edits these expectations and reports differences.
+Per-call checks use normalized query values, headers and decoded bodies.
+The designer inspects scoped transports, while the inspector owns comparison
+and unordered matching. Actual header and body values stay out of serialized reports.
+The inspector provides transient scalar and item previews for keyed array differences.
+The debugger reveals them only on demand.
+Explicit JSON array keys share one identity extractor for editor remapping
+and replay comparison. The inspector pairs rows by key and evaluates each
+matched payload with the nested settings at the expected index.
+The data model handles persistence through its existing extension hooks.
+
+The designer stores canvas paths in the shared rule document and keeps
+referenced field IDs with their paths in `state.extensions.ruleBindings`.
+The playground resolves those IDs against the selected draft for editing
+and the applied UI for preview. It maps edits back to the canvas before
+saving. The headless path helpers know only dot-separated paths. The
+transformer exposes `visitUiNodes` to resolve nested data scopes.
+
+Array rules use a `*` segment per repeated level. The designer maps item
+templates and UI document item scopes to these paths. The rules engine
+resolves concrete row indexes after the reactive batch and tracks original
+settings by field instance. Core array operations maintain field identities
+and data path aliases independently of the rules engine.
+
+The rules engine resolves aggregate source paths against form values, including
+unmounted rows. It shares column summaries within an evaluation pass and groups
+nested rows by the current parent. The editor uses the engine's public aggregate
+types and scope checks. Projects store these expressions in the rule document.
+
+Arithmetic formulas are JSON expression trees. The rules engine validates
+their depth, operations and row scopes and resolves operands with the same
+field and aggregate readers as conditions. Path mapping visits both operands
+recursively. The editor consumes the public operation list and types.
+
+Optional rounding settings belong to individual formula and aggregate nodes.
+Only the headless rules package depends directly on decimal.js. The engine
+uses a private decimal configuration and exposes ordinary numbers to form
+fields and operators. The editor uses the public rounding modes and limits.
+
+Numeric presentation is part of the NumberPicker component props. The
+independent vue-ui package shares locale and format options between the
+input and the runtime's read-only display. The designer supplies the field
+settings and language. Form values, rule operands and array data stay numeric.
+
+List footers use the same numeric summary helper in `@formivue/shared`
+as the headless rule engine. The runtime reads the item template and
+calculates group and overall summaries from reactive row values. The
+designer adapts its template to the runtime's public footer bindings.
+The generic vue-ui table only renders supplied footer cells. This keeps
+the rules engine optional and avoids creating synthetic form fields.
+
+Each footer calculation can override presentation separately for its total
+and subtotals. The shared row traversal supplies the metric index and group
+level to the accumulator factory. The runtime resolves precision,
+rounding mode and stage separately at both levels, including percentage scaling and
+currency defaults. Only the numeric rounding settings are passed to
+the engine. Both layers use the decimal accumulator in `@formivue/shared`
+for rounded values. Each accumulator receives only rows that pass its
+filter. Row rounding converts each value to integer units at the selected
+precision before accumulation. Final rounding remains the default.
+The independent vue-ui formatter handles localized output. Rules read raw
+values by default. Rounded, adjusted and adjustment references share one rounded
+summary. The shared allocator exposes both the adjusted amount and the
+signed share at the allocation precision. The engine caches these per
+group and calculation. A group without a correction has a zero share.
+The designer stores `ruleSubtotalValues: 2` alongside saved rules in the
+project extensions. When this marker is absent, the designer upgrades
+legacy rounded subtotal references to adjusted ones. The archive package
+remains independent of the rules engine.
+
+The runtime exposes `getArrayFooters(schema)` to project footer settings
+and resolve grouping and filter IDs into data paths. Filter paths are
+relative to one row. The playground supplies these definitions
+to the editor and engine. Rules identify a footer by column path
+and optional calculation ID. The original calculation has no ID. Each
+additional entry keeps its ID through reordering and label edits. Rules
+can select a literal group or the current row's group. Rendering and evaluation
+share the filter and grouping algorithm in `@formivue/shared`. Each metric
+inherits the list filter independently for totals and subtotals. Field
+overrides replace the corresponding filter. A group is created on the
+first matching subtotal across all metrics. The engine caches
+summaries per concrete list and uses decimal accumulation for rounded
+expressions. Neither package reads the DOM or creates synthetic fields.
+
+The runtime resolves the list's grand total source and per-calculation
+overrides before projecting footer definitions. For grouped calculations
+using `roundedSubtotals`, the shared traversal skips direct accumulation
+of the grand total. The renderer and rules engine use the same decimal
+sum in `@formivue/shared` on each metric's rounded group results. The
+raw sum and its final rounding are available to rule references without
+parsing formatted text.
+
+For grouped sums, `footerDistributeRounding` projects to the optional
+`distributeRounding` flag. The shared traversal tracks whether each metric
+includes the same rows at both levels. After computing the grand total,
+`@formivue/shared` allocates its rounding difference by group key using
+integer decimal coefficients. The renderer and adjusted rule operands
+consume those adjustments without writing them back to rows or feeding
+them into the grand total.
+
+The list's optional `footerRoundingDistribution` projects to
+`roundingDistribution` on eligible footer definitions. The shared allocator
+owns all three methods, the typed group matching and the fallback to
+largest remainders. Each concrete list and metric resolves its own groups.
+
+For each grouped sum with both levels, the runtime resolves the primary
+field's `footerRoundingDistribution` or the named entry's
+`roundingDistribution` against the list default. Each entry inherits
+directly from the list. An explicit `none` disables distribution for that
+entry. The renderer and `getArrayFooters` share this resolution, so rules
+receive an effective method per field and footer ID.
+
+The list's optional `footerShowAdjustment` is a presentation setting.
+Both the designer canvas and the runtime render the signed share from
+`footerRoundingChanges` alongside the adjusted subtotal. The setting
+does not enter the rule definitions or submitted data.
+
+The renderer resolves adjustment visibility separately for each sum.
+A numeric field's `footerShowAdjustment` controls its primary calculation.
+Each named calculation carries its own optional `showAdjustment`. Both
+inherit the list setting directly when omitted. These overrides stay
+outside `getArrayFooters` and never change distribution eligibility.

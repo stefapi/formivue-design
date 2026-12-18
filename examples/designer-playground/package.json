@@ -39,7 +39,13 @@
     "@formivue-design/shadcn-advanced-designer": "workspace:*",
     "vue": "^3.5.46",
     "@formivue-design/charts-runtime": "workspace:*",
-    "@formivue-design/charts-designer": "workspace:*"
+    "@formivue-design/charts-designer": "workspace:*",
+    "@formivue-design/rule-builder": "workspace:*",
+    "@formivue-design/rule-debugger": "workspace:*",
+    "@formivue/reactive": "workspace:*",
+    "@formivue/rules": "workspace:*",
+    "@formivue/rules-inspector": "workspace:*",
+    "axios": "^1.22.0"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

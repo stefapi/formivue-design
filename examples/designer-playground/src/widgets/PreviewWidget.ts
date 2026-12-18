@@ -4,8 +4,27 @@
 // carte `Materials` (@formivue-design/formivue-vue, phase 4) sous FormProvider du
 // fork, l'enveloppe FormLayout recevant les props du nœud Form (l'ère les
 // passait au <Form> antd — même sémantique, FormLayout est le shell headless).
-import { defineComponent, h, type Component, type PropType } from 'vue'
-import { createForm } from '@formivue/core'
+import {
+  defineComponent,
+  onBeforeUnmount,
+  provide,
+  watch,
+  ref,
+  h,
+  type Component,
+  type PropType,
+} from 'vue'
+import {
+  SimulationClientsKey,
+  type SimulationClients,
+} from '@formivue-design/rule-debugger'
+import { HttpTransportKey, type HttpTransport } from '@formivue-design/vue-ui'
+import { createForm, type Form } from '@formivue/core'
+import {
+  createRuleEngine,
+  type RuleDocument,
+  type RuleTrace,
+} from '@formivue/rules'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { observer } from '@formivue/reactive-vue'
 import { TreeNode } from '@formivue-design/core'
@@ -24,7 +43,7 @@ import {
   documentError,
   validationMessage,
 } from '../document-messages'
-import { Materials } from '@formivue-design/formivue-vue'
+import { Materials, getArrayFooters } from '@formivue-design/formivue-vue'
 
 export const PreviewWidget = observer(
   defineComponent({
@@ -36,15 +55,92 @@ export const PreviewWidget = observer(
       document: Object as PropType<ReturnType<typeof createFormDocument>>,
       draft: Object as PropType<DraftFormPreview>,
       trusted: Boolean,
+      rules: Object as PropType<RuleDocument>,
+      simulation: Object as PropType<{
+        input?: Record<string, unknown>
+        record: (trace: RuleTrace) => void
+        ready: (form: Form) => {
+          clients?: SimulationClients
+          http: HttpTransport
+          scope: Record<string, unknown>
+          dispose: () => void
+        }
+        fail: (error: unknown) => void
+      }>,
+      trace: Function as PropType<(trace: RuleTrace) => void>,
     },
     setup(props) {
       // sémantique useMemo(() => createForm(), []) d'ère : un form par
       // instance (l'app est remontée à chaque bascule PREVIEW par le ViewPanel)
-      const form = createForm()
+      const form = createForm({ values: props.simulation?.input })
+      let requests: ReturnType<typeof props.simulation.ready>
+      try {
+        requests = props.simulation?.ready(form)
+      } catch (error) {
+        props.simulation?.fail(error)
+        return () => h('p', { role: 'alert' }, String(error))
+      }
+      if (requests) {
+        provide(HttpTransportKey, requests.http)
+        if (requests.clients) provide(SimulationClientsKey, requests.clients)
+        onBeforeUnmount(requests.dispose)
+      }
+      const previewScope = requests?.scope ?? {
+        $trackRequest: <T>(promise: Promise<T>) => promise,
+      }
+      const ruleError = ref('')
+      const current = () => props.document?.form ?? props.draft?.form ?? form
+      const compiledSchema = () =>
+        props.document?.schema ?? props.draft?.compiled?.schema
+      function canvas() {
+        return transformToSchema(
+          props.trusted
+            ? props.tree
+            : filterDocumentCanvas(props.tree.serialize()),
+        )
+      }
+      watch(
+        [
+          current,
+          () => props.rules,
+          compiledSchema,
+          () => props.tree,
+          () => props.trace,
+        ],
+        ([target, rules], _, cleanup) => {
+          ruleError.value = ''
+          if (!rules?.rules.length) return
+          const report = (error: unknown) => {
+            ruleError.value = String(error)
+            props.simulation?.fail(error)
+          }
+          try {
+            const engine = createRuleEngine({
+              form: target,
+              footers: getArrayFooters(compiledSchema() ?? canvas().schema),
+              rules,
+              restoreStateOnStop: true,
+              onError: report,
+              onTrace:
+                props.trace &&
+                ((trace) => {
+                  props.simulation?.record(trace)
+                  props.trace(trace)
+                }),
+            })
+            cleanup(engine.stop)
+            engine.start()
+          } catch (error) {
+            report(error)
+          }
+        },
+        { immediate: true },
+      )
       const { SchemaField } = createSchemaField({
         components: { ...Materials, ...props.materials },
       })
       return () => {
+        if (ruleError.value) return h('p', { role: 'alert' }, ruleError.value)
         const active = props.document
         const conflicts = active?.conflicts ?? []
         const issues = active?.issues ?? []
@@ -53,12 +149,9 @@ export const PreviewWidget = observer(
           ? { form: active.formProps, schema: active.schema }
           : draft?.compiled
         try {
-          compiled ??= transformToSchema(
-            props.trusted
-              ? props.tree
-              : filterDocumentCanvas(props.tree.serialize()),
-          )
+          compiled ??= canvas()
         } catch (error) {
+          props.simulation?.fail(error)
           return h(
             'p',
             { role: 'alert', class: 'p-2 text-sm text-destructive' },
@@ -66,7 +159,7 @@ export const PreviewWidget = observer(
           )
         }
         const { form: formProps, schema } = compiled
-        const currentForm = active?.form ?? draft?.form ?? form
+        const currentForm = current()
         const renderForm = () =>
           h(
             FormProvider as any,
@@ -114,7 +207,10 @@ export const PreviewWidget = observer(
                       h(SchemaField as any, {
                         key: 'fields',
                         schema,
-                        scope: active?.scope ?? draft?.scope,
+                        scope:
+                          active?.scope ??
+                          draft?.scope ??
+                          (props.trusted ? previewScope : undefined),
                       }),
                     ],
                   },
