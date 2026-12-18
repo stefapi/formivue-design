@@ -6,6 +6,8 @@
 // Contrat commun « form-friendly » : `value` + `onChange(value)` suffisent
 // à brancher un composant sur un champ formivue (pattern fork docs/ui).
 
+export { HttpTransportKey, useHttpTransport, type HttpTransport } from './http'
+
 // primitives — chrome
 export { Button } from './primitives/Button'
 export { Input, Textarea, Password } from './primitives/Input'

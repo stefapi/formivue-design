@@ -19,6 +19,7 @@ import {
 } from '@lucide/vue'
 import { UiButton } from '../ui/button'
 import { cn } from '../lib/utils'
+import { useHttpTransport } from '../http'
 
 export type UploadStatus = 'uploading' | 'done' | 'error' | 'removed'
 
@@ -71,6 +72,7 @@ const uploadProps = {
 
 // logique commune : file d'envoi, mises à jour immuables de la liste
 const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
+  const transport = useHttpTransport()
   const input = ref<HTMLInputElement>()
   // la liste vivante (les XHR la modifient après le premier rendu)
   let files: IUploadFile[] = []
@@ -90,7 +92,7 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
   }
 
   const send = (entry: IUploadFile, raw: File) => {
-    const xhr = new XMLHttpRequest()
+    const xhr = new (transport?.XMLHttpRequest ?? XMLHttpRequest)()
     const form = new FormData()
     Object.entries(props.data ?? {}).forEach(([key, val]) =>
       form.append(key, val as any),

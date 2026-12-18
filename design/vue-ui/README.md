@@ -114,3 +114,18 @@ use the native time format, and ranges store a pair of strings.
 (`a11y.spec.ts`, kitchen-sink, 0-violation target, fork recipe).
 On jsdom: `scripts/test-setup.ts` polyfills `ResizeObserver` and the
 Pointer Capture API (absent from jsdom, required by reka).
+
+## HTTP transport
+
+Hosts may provide an `HttpTransport` under `HttpTransportKey` for one Vue
+subtree. `Upload` and `UploadDragger` use the injected XMLHttpRequest
+constructor and default to the browser's native implementation. A custom
+material can use the same transport without depending on the designer.
+
+```ts
+import { useHttpTransport } from '@formivue-design/vue-ui'
+
+// Inside setup()
+const transport = useHttpTransport()
+const request = transport?.fetch ?? window.fetch.bind(window)
+```

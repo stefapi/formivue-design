@@ -420,6 +420,16 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
 
+  design/rule-debugger:
+    dependencies:
+      '@formivue/rules-inspector':
+        specifier: workspace:*
+        version: link:../../manager/rules-inspector
+    devDependencies:
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   design/shadcn-advanced-designer:
     dependencies:
       '@formivue-design/core':
@@ -1092,6 +1102,12 @@ importers:
       decimal.js:
         specifier: ^10.6.0
         version: 10.6.0
+
+  manager/rules-inspector:
+    dependencies:
+      '@formivue/rules':
+        specifier: workspace:*
+        version: link:../rules
 
   manager/shared:
     dependencies:

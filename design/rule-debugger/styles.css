@@ -1,0 +1,233 @@
+.fv-rule-debugger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: 1rem;
+  align-items: start;
+  container-type: inline-size;
+}
+.fv-rule-debugger > * {
+  min-width: 0;
+  max-height: 62vh;
+  overflow: auto;
+  padding: 0.35rem;
+}
+.fv-trace {
+  font:
+    0.84rem/1.5 system-ui,
+    sans-serif;
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.fv-trace :is(header, summary) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  padding: 0.45rem;
+}
+.fv-trace header {
+  justify-content: space-between;
+}
+.fv-trace label {
+  display: grid;
+  padding: 0.45rem;
+  gap: 0.2rem;
+}
+.fv-trace :is(button, select) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  background: Canvas;
+  color: CanvasText;
+  cursor: pointer;
+}
+.fv-trace button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fv-trace details {
+  border-top: 1px solid var(--line);
+}
+.fv-trace summary {
+  cursor: pointer;
+}
+.fv-trace summary::before {
+  content: '▸';
+}
+.fv-trace details[open] summary::before {
+  content: '▾';
+}
+.fv-trace .fv-trace-status {
+  font-size: 0.76rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 1rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.fv-trace [data-status='matched'] .fv-trace-status {
+  background: color-mix(in srgb, #22c55e 22%, transparent);
+}
+.fv-trace [data-status='failed'] .fv-trace-status {
+  background: color-mix(in srgb, #ef4444 24%, transparent);
+}
+.fv-trace-body {
+  padding: 0 0.65rem 0.75rem;
+}
+.fv-trace-body h4 {
+  font-weight: 650;
+  margin-top: 0.6rem;
+}
+.fv-trace-action {
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: 0.5rem;
+  margin-block: 0.4rem;
+}
+@container (max-width: 40rem) {
+  .fv-rule-debugger > * {
+    grid-column: 1/-1;
+    max-height: 42vh;
+  }
+}
+.fv-scenarios {
+  margin-block: 0.75rem;
+  padding: 0.3rem;
+}
+.fv-scenarios article {
+  border-top: 1px solid var(--line);
+}
+.fv-scenarios p {
+  padding: 0.4rem;
+}
+.fv-scenario-editor :is(input, textarea) {
+  border: 1px solid var(--line);
+  padding: 0.4rem;
+  border-radius: 0.3rem;
+  width: 100%;
+  font-family: monospace;
+}
+.fv-scenario-editor button {
+  margin: 0.4rem;
+}
+.fv-mocks {
+  font:
+    0.84rem/1.5 system-ui,
+    sans-serif;
+  margin-block: 0.65rem;
+}
+.fv-mocks fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.45rem;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0.5rem;
+  padding: 0.6rem;
+  min-width: 0;
+}
+.fv-mocks label {
+  display: grid;
+  flex: 1 1 7rem;
+  min-width: 0;
+  padding: 0;
+}
+.fv-mocks label:has(textarea) {
+  flex-basis: 100%;
+}
+.fv-mocks label:has(input[placeholder]) {
+  flex-basis: 13rem;
+}
+.fv-mocks :is(input, textarea, button, select) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: 0.35rem;
+  background: Canvas;
+  color: CanvasText;
+  padding: 0.3rem;
+}
+.fv-mocks button {
+  cursor: pointer;
+  margin: 0.35rem 0.35rem 0 0;
+}
+.fv-request-row {
+  margin: 0.4rem 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+.fv-request-row summary {
+  cursor: pointer;
+}
+.fv-request-row table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 0.84rem;
+}
+.fv-request-row :is(th, td) {
+  text-align: start;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.fv-request-row thead {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.fv-request-item button::before {
+  content: '▸ ';
+}
+.fv-request-item button[aria-expanded='true']::before {
+  content: '▾ ';
+}
+.fv-request-content {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18rem;
+  overflow: auto;
+  padding: 0.5rem;
+  margin-block: 0.35rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.fv-duplicate-comparison {
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.fv-duplicate-comparison > summary::before {
+  content: '▸';
+}
+.fv-duplicate-comparison[open] > summary::before {
+  content: '▾';
+}
+.fv-peer-comparison {
+  margin-block: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+}
+.fv-peer-comparison > summary::before {
+  content: '▸';
+}
+.fv-peer-comparison[open] > summary::before {
+  content: '▾';
+}
+.fv-peer-selectors {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fv-peer-selectors label {
+  min-width: 0;
+}
+.fv-duplicate-keys,
+.fv-manual-key {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.fv-manual-key > div {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+}
