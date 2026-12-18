@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@formivue-design/formivue-vue/styles.css';
+@import '@formivue-design/formivue-runtime/styles.css';
 @source '../node_modules/@formivue-design/charts-runtime/dist';
 
 @theme {

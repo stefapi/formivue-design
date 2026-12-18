@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@formivue-design/code-editor": "workspace:*",
     "@formivue-design/core": "workspace:*",
     "@formivue-design/vue": "workspace:*",
     "@formivue-design/vue-settings-form": "workspace:*",

@@ -156,7 +156,7 @@
               name="nom"
               title="Full name"
               required
-              :validator="zodValidator(locataireSchema.shape.nom)"
+              :validator="zodValidator(locataireSchema.nom)"
               :decorator="[FormItem]"
               :component="[FInput, { placeholder: 'Jean Dupont' }]"
             />
@@ -164,7 +164,7 @@
               name="email"
               title="Email"
               required
-              :validator="zodValidator(locataireSchema.shape.email)"
+              :validator="zodValidator(locataireSchema.email)"
               :decorator="[FormItem]"
               :component="[
                 FInput,
@@ -183,7 +183,7 @@
               name="revenus"
               title="Net monthly income"
               required
-              :validator="zodValidator(locataireSchema.shape.revenus)"
+              :validator="zodValidator(locataireSchema.revenus)"
               :decorator="[FormItem, { hint: 'zod · min €1,000' }]"
               :component="[
                 FInput,
@@ -544,7 +544,7 @@
 import { ref, watch } from 'vue'
 import { exampleLocale, LanguagePicker } from '../../shared/language'
 import { t } from './copy'
-import { z } from 'zod'
+import { z } from 'zod/mini'
 import { batch } from '@formivue/reactive'
 import {
   createForm,
@@ -627,13 +627,13 @@ const time = () => new Date().toLocaleTimeString(exampleLocale.value)
 // ---------------------------------------------------------------------------
 // 1. Tenant — Field + zod + effects + pattern
 // ---------------------------------------------------------------------------
-const locataireSchema = z.object({
-  nom: z.string().min(2, 'At least 2 characters'),
-  email: z.string().email('Invalid email address'),
+const locataireSchema = {
+  nom: z.string().check(z.minLength(2, 'At least 2 characters')),
+  email: z.email('Invalid email address'),
   revenus: z
-    .number({ invalid_type_error: 'A number is expected' })
-    .min(1000, 'Minimum income: €1,000'),
-})
+    .number({ error: 'A number is expected' })
+    .check(z.gte(1000, 'Minimum income: €1,000')),
+}
 const phoneRule = {
   pattern: /^0[1-9](?:[\s.]?\d{2}){4}$/,
   message: 'Expected format: 06 12 34 56 78',
@@ -695,9 +695,10 @@ function fillLocataire() {
   log('setValues  ' + t('sample loaded'))
 }
 
-const codeLocataire = `const schema = z.object({
-  nom: z.string().min(2, 'At least 2 characters'),
-  email: z.string().email('Invalid email address'),
+const codeLocataire = `import { z } from 'zod/mini'
+const schema = z.object({
+  nom: z.string().check(z.minLength(2, 'At least 2 characters')),
+  email: z.email('Invalid email address'),
 })
 
 const form = createForm({

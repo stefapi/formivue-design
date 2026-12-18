@@ -57,6 +57,12 @@ export const copy = {
     'Ouvrez les données sous un graphique pour consulter les valeurs tracées.',
     'Abra la tabla de datos debajo de un gráfico para consultar los valores representados.',
   ],
+  search: ['Search charts', 'Rechercher un graphique', 'Buscar gráficos'],
+  noMatches: [
+    'No matching charts.',
+    'Aucun graphique trouvé.',
+    'No hay gráficos coincidentes.',
+  ],
   chartCount: ['{count} charts', '{count} graphiques', '{count} gráficos'],
   families: [
     'Chart families',

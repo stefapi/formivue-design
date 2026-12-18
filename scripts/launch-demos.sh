@@ -24,53 +24,40 @@ cd "$ROOT"
 
 log() { printf '\033[1;36m[démos]\033[0m %s\n' "$*"; }
 
-need_build() {
-  for p in manager/{core,shared,reactive,validator,json-schema,path,grid,reactive-vue,vue} \
-    design/{formivue-vue,vue-ui,vue,core,shared}; do
-    if [ ! -e "$p/dist/index.mjs" ]; then
-      return 0
-    fi
-  done
-  return 1
-}
-
 build_if_needed() {
-  if [ "${FORMIVUE_NO_BUILD:-0}" = "1" ]; then
-    log "build des packages sauté (FORMIVUE_NO_BUILD=1)"
-    return
-  fi
-  if need_build; then
-    log "build des packages manquants…"
-    pnpm -r build >/dev/null
-  else
-    log "packages déjà buildés (dist/ à jour) — passez FORMIVUE_NO_BUILD=1 pour forcer"
+  if [ "${FORMIVUE_NO_BUILD:-0}" != "1" ]; then
+    log "construction des dépendances de la démo…"
+    pnpm --filter '@formivue/example-vite-usage^...' build
   fi
 }
 
 case "$TARGET" in
   playground | vite)
     build_if_needed
-    log "playground Vite → http://localhost:$PORT_DEMO"
+    log "playground Vite → http://127.0.0.1:$PORT_DEMO"
     log "  (Vue 3.5, TS strict, Tailwind 4, reka-ui — examples/vite-usage)"
     cd examples/vite-usage
-    exec ./node_modules/.bin/vite --port "$PORT_DEMO" --host
+    exec ./node_modules/.bin/vite --port "$PORT_DEMO" --host 127.0.0.1
     ;;
 
   docs | site)
-    log "site vitepress → http://localhost:$PORT_DOCS"
+    log "site vitepress → http://127.0.0.1:$PORT_DOCS"
     log "  (guide EN/FR + démos intégrées — manager/vue/docs)"
     cd manager/vue
-    exec ./node_modules/.bin/vitepress dev docs --port "$PORT_DOCS" --host
+    exec ./node_modules/.bin/vitepress dev docs --port "$PORT_DOCS" --host 127.0.0.1
     ;;
 
   all | both)
     build_if_needed
     log "les deux démos démarrent : playground :$PORT_DEMO, docs :$PORT_DOCS"
     log "Ctrl+C arrête tout"
-    trap 'kill 0' EXIT INT TERM
-    (cd examples/vite-usage && ./node_modules/.bin/vite --port "$PORT_DEMO" --host) &
-    (cd manager/vue && ./node_modules/.bin/vitepress dev docs --port "$PORT_DOCS" --host) &
-    wait
+    (cd examples/vite-usage && exec ./node_modules/.bin/vite --port "$PORT_DEMO" --host 127.0.0.1) &
+    demo_pid=$!
+    (cd manager/vue && exec ./node_modules/.bin/vitepress dev docs --port "$PORT_DOCS" --host 127.0.0.1) &
+    docs_pid=$!
+    trap 'kill "$demo_pid" "$docs_pid" 2>/dev/null || true' EXIT
+    trap 'exit 130' INT TERM
+    wait -n "$demo_pid" "$docs_pid"
     ;;
 
   *)

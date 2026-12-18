@@ -6,7 +6,7 @@
  */
 import { describe, test, expect } from 'vitest'
 import { z } from 'zod'
-import { toTypedSchema } from '@vee-validate/zod'
+import { validate } from 'vee-validate'
 import { createForm } from '@formivue/core'
 import { zodValidator } from '@formivue/validator/zod'
 
@@ -15,24 +15,23 @@ import { zodValidator } from '@formivue/validator/zod'
 // ---------------------------------------------------------------
 const bailSchema = z.object({
   loyer: z
-    .number({ invalid_type_error: 'Le loyer doit être un nombre' })
+    .number({ error: 'Le loyer doit être un nombre' })
     .positive('Le loyer doit être positif'),
   charges: z.number().min(0, 'Les charges doivent être positives'),
   caution: z.number().min(0, 'La caution doit être positive'),
 })
 
 describe('M3 — coexistence vee-validate / formivue sur le même schéma zod', () => {
-  test('moteur vee-validate (existant, inchangé) — même schéma via toTypedSchema', async () => {
-    // vee-validate consomme le schéma tel quel (usage previimmo):
-    // toTypedSchema est le pont officiel vee-validate <-> zod.
-    const typed = toTypedSchema(bailSchema)
-    expect(typeof typed.parse).toBe('function')
-    // les règles zod sont bien là, inchangées:
-    const bad = bailSchema.safeParse({ loyer: -100, charges: 0, caution: 0 })
-    expect(bad.success).toBe(false)
-    expect(bad.error?.issues[0].message).toBe('Le loyer doit être positif')
-    const good = bailSchema.safeParse({ loyer: 850, charges: 40, caution: 850 })
-    expect(good.success).toBe(true)
+  test('vee-validate utilise le même schéma Zod 4', async () => {
+    const rule = (value: unknown) => {
+      const result = bailSchema.safeParse(value)
+      return result.success || result.error.issues[0].message
+    }
+    const input = { loyer: -100, charges: 0, caution: 0 }
+    const bad = await validate(input, rule)
+    expect(bad.errors).toEqual(['Le loyer doit être positif'])
+    const good = await validate({ ...input, loyer: 850 }, rule)
+    expect(good.valid).toBe(true)
   })
 
   test('moteur formivue (nouveau) — mêmes règles, zéro réécriture', async () => {

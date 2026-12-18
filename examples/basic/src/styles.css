@@ -3,6 +3,7 @@
  * playground formivue/vue. */
 
 @import 'tailwindcss';
+@source '../../shared';
 
 @source '../node_modules/@formivue-design/vue-ui/dist';
 @source '../node_modules/@formivue-design/vue/dist';

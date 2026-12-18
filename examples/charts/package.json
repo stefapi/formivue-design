@@ -10,8 +10,7 @@
   },
   "dependencies": {
     "@formivue-design/charts-runtime": "workspace:*",
-    "@formivue-design/core": "workspace:*",
-    "@formivue-design/formivue-vue": "workspace:*",
+    "@formivue-design/formivue-runtime": "workspace:*",
     "@formivue/core": "workspace:*",
     "@formivue/vue": "workspace:*",
     "vue": "^3.5.46"

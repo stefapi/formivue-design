@@ -1,10 +1,8 @@
 /// <reference types="vite/client" />
+import { codeEditor } from '@formivue-design/code-editor'
 
-// Phase 7 (7.1) — port Vue de l'exemple multi-workspace : deux workspaces
-// (form-1 / form-2) rendus simultanément (chacun son canvas via le contexte
-// Workspace), behaviors/resources inline d'ère conservés verbatim, hook de
-// debug window.engine conservé. createApp au lieu de ReactDOM.render.
-import { LanguagePicker } from '../../shared/language'
+import { Button } from '@formivue-design/vue-ui'
+import { createStudioActions, studioViews } from '../../shared/studio'
 import { syncDesignerLanguage } from '../../shared/designer-language'
 import { createApp, defineComponent, h } from 'vue'
 import {
@@ -24,45 +22,18 @@ import {
   ViewportPanel,
   SettingsPanel,
   HistoryWidget,
-  TextWidget,
 } from '@formivue-design/vue'
 import {
   SettingsForm,
   MonacoInput,
   setNpmCDNRegistry,
 } from '@formivue-design/vue-settings-form'
-import { observer } from '@formivue/reactive-vue'
 import {
   createDesigner,
   createResource,
   createBehavior,
   GlobalRegistry,
 } from '@formivue-design/core'
-import { Button } from '@formivue-design/vue-ui'
-// lucide a retiré les icônes de marque (@lucide/vue n'expose plus Github) :
-// SVG inline du tracé d'origine lucide — mêmes attrs qu'une icône lucide.
-const Github = defineComponent({
-  name: 'LucideGithub',
-  setup: () => () =>
-    h(
-      'svg',
-      {
-        xmlns: 'http://www.w3.org/2000/svg',
-        viewBox: '0 0 24 24',
-        fill: 'none',
-        stroke: 'currentColor',
-        'stroke-width': '2',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-      },
-      [
-        h('path', {
-          d: 'M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4',
-        }),
-        h('path', { d: 'M9 18c-4.51 2-5-2-7-2' }),
-      ],
-    ),
-})
 import { Content } from './content'
 import './styles.css'
 
@@ -106,7 +77,7 @@ const InputBehavior = createBehavior({
             },
 
             hidden: {
-              type: 'string',
+              type: 'boolean',
               'x-decorator': 'FormItem',
               'x-component': 'Switch',
             },
@@ -114,22 +85,10 @@ const InputBehavior = createBehavior({
               'x-decorator': 'FormItem',
               'x-component': 'ValueInput',
             },
-            test: {
-              type: 'void',
-              title: 'Test',
+            placeholder: {
+              type: 'string',
               'x-decorator': 'FormItem',
-              'x-component': 'DrawerSetter',
-              'x-component-props': {
-                text: 'Open Drawer',
-              },
-              properties: {
-                test: {
-                  type: 'string',
-                  title: 'Test Input',
-                  'x-decorator': 'FormItem',
-                  'x-component': 'Input',
-                },
-              },
+              'x-component': 'Input',
             },
           },
         },
@@ -183,6 +142,7 @@ const InputBehavior = createBehavior({
       title: 'Input',
       settings: {
         title: 'Title',
+        placeholder: 'Placeholder',
         hidden: 'Hidden',
         default: 'Default Value',
         style: {
@@ -203,6 +163,7 @@ const InputBehavior = createBehavior({
       title: 'Champ de saisie',
       settings: {
         title: 'Titre',
+        placeholder: 'Texte indicatif',
         hidden: 'Masqué',
         default: 'Valeur par défaut',
         style: {
@@ -223,6 +184,7 @@ const InputBehavior = createBehavior({
       title: 'Campo de entrada',
       settings: {
         title: 'Título',
+        placeholder: 'Texto de ayuda',
         hidden: 'Oculto',
         default: 'Valor predeterminado',
         style: {
@@ -337,35 +299,13 @@ const Logo = defineComponent({
   },
 })
 
-const Actions = observer(
-  defineComponent({
-    name: 'Actions',
-    setup() {
-      return () =>
-        h('div', { class: 'mr-2 flex items-center gap-2' }, [
-          h(LanguagePicker),
-          h(
-            'a',
-            {
-              href: 'https://github.com/stefapi/formivue-design',
-              target: '_blank',
-              class:
-                'inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-            },
-            [h(Github, { class: 'size-4' }), 'Github'],
-          ),
-          h(Button, null, { default: () => h(TextWidget, { token: 'Save' }) }),
-          h(
-            Button,
-            { type: 'primary' },
-            { default: () => h(TextWidget, { token: 'Publish' }) },
-          ),
-        ])
-    },
-  }) as any,
-)
-
 const engine = createDesigner()
+const Actions = createStudioActions(
+  Button,
+  'multi-workspace',
+  ['form-1', 'form-2'],
+  (id) => engine.workbench.ensureWorkspace({ id }).operation.tree,
+)
 // era debugging hook — conservé (switch manuel des workspaces depuis la
 // console : engine.workbench.switchWorkspace('form-1'))
 ;(window as any).engine = engine
@@ -390,25 +330,7 @@ const renderWorkspace = (id: string) =>
                     default: () => h(Content),
                   },
                 ),
-                h(
-                  ViewPanel,
-                  { type: 'JSONTREE' },
-                  {
-                    default: () =>
-                      h(
-                        'div',
-                        { style: { overflow: 'hidden', height: '100%' } },
-                        [
-                          h(MonacoInput as any, {
-                            language: 'javascript',
-                            helpCode: '//hello world',
-                            defaultValue:
-                              '<div><div>123123<div>123123<div>123123<div>123123</div></div></div></div></div>',
-                          }),
-                        ],
-                      ),
-                  },
-                ),
+                ...studioViews(ViewPanel, MonacoInput),
               ],
             }),
           ],
@@ -485,4 +407,4 @@ syncDesignerLanguage(GlobalRegistry, [
   'Formivue · Varios espacios de trabajo',
 ])
 
-createApp(App).mount('#root')
+createApp(App).use(codeEditor).mount('#root')

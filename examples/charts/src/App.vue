@@ -2,7 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { createForm } from '@formivue/core'
 import { ChartMaterials } from '@formivue-design/charts-runtime'
-import { Materials } from '@formivue-design/formivue-vue'
+import { chartTitles } from '@formivue-design/charts-runtime/shared'
+import { Materials } from '@formivue-design/formivue-runtime'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { exampleLocale, LanguagePicker, message } from '../../shared/language'
 import {
@@ -71,16 +72,32 @@ watch(
   { immediate: true },
 )
 
+const search = ref('')
+const normalize = (text: string) =>
+  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
 const family = ref('all')
+function resetSearch() {
+  search.value = ''
+  family.value = 'all'
+}
 const familyFilters = [{ id: 'all', label: copy.all }, ...chartGroups]
 const visibleCharts = computed(() =>
   chartGroups
     .filter((group) => family.value === 'all' || group.id === family.value)
     .flatMap(({ charts }) =>
-      charts.map((chart) => ({
-        ...chart,
-        props: chartPropsForLanguage(chart.props),
-      })),
+      charts
+        .filter((chart) => {
+          const text = [
+            chart.name,
+            ...chart.description,
+            ...chartTitles[chart.name],
+          ].join(' ')
+          return normalize(text).includes(normalize(search.value))
+        })
+        .map((chart) => ({
+          ...chart,
+          props: chartPropsForLanguage(chart.props),
+        })),
     ),
 )
 </script>
@@ -201,6 +218,13 @@ const visibleCharts = computed(() =>
           {{ t('chartCount', { count: visibleCharts.length }) }}
         </p>
       </div>
+      <input
+        v-model="search"
+        type="search"
+        class="mb-3 w-full max-w-sm rounded-lg border border-input bg-white px-3 py-2 text-sm"
+        :placeholder="t('search')"
+        :aria-label="t('search')"
+      />
       <div class="filters" role="group" :aria-label="t('families')">
         <button
           v-for="filter in familyFilters"
@@ -212,6 +236,12 @@ const visibleCharts = computed(() =>
           {{ message(filter.label) }}
         </button>
       </div>
+      <p v-if="!visibleCharts.length">
+        {{ t('noMatches') }}
+        <button class="quiet-button" type="button" @click="resetSearch">
+          {{ t('reset') }}
+        </button>
+      </p>
       <div class="chart-grid">
         <article
           v-for="chart in visibleCharts"

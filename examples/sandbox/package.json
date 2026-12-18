@@ -10,6 +10,7 @@
     "build:sandbox": "vite build --config vite.sandbox.config.mts && rm -f public/*.css"
   },
   "dependencies": {
+    "@formivue-design/code-editor": "workspace:*",
     "@formivue-design/core": "workspace:*",
     "@formivue-design/vue": "workspace:*",
     "@formivue-design/vue-sandbox": "workspace:*",

@@ -170,3 +170,33 @@ describe('formivue playground — previimmo stack', () => {
     }
   })
 })
+
+test('designer templates keep separate inputs and apply their threshold rules', async () => {
+  const app = mount(FormDemo, { attachTo: document.body })
+  try {
+    const demo = app.get('#demo-designer-schema')
+    const picker = demo.get('[data-testid=project-template]')
+    for (const [id, field, target, threshold] of [
+      ['leave', 'days', 'substitute', 5],
+      ['expenses', 'amount', 'reason', 100],
+      ['audit', 'defects', 'actionPlan', 1],
+    ] as const) {
+      await picker.setValue(id)
+      await nextTick()
+      const control = demo.get('#' + field)
+      const required = () =>
+        demo.find('label[for="' + target + '"] .text-destructive').exists()
+      await control.setValue(String(threshold - 1))
+      await control.trigger('blur')
+      expect(required()).toBe(false)
+      await control.setValue(String(threshold))
+      await control.trigger('blur')
+      expect(required()).toBe(true)
+    }
+    await picker.setValue('leave')
+    await nextTick()
+    expect(demo.get<HTMLInputElement>('#days').element.value).toBe('5')
+  } finally {
+    app.unmount()
+  }
+})

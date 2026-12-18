@@ -17,7 +17,6 @@ const locataireSchema = z.object({
 
 describe('pont zod — même schéma pour vee-validate et formivue', () => {
   test('validateur zod natif (usage vee-validate)', () => {
-    // côté vee-validate, le schéma est consommé tel quel via toTypedSchema
     const parsed = locataireSchema.safeParse({
       nom: 'X',
       email: 'pas-un-email',

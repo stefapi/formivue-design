@@ -1,10 +1,9 @@
-import { GlobalRegistry } from '@formivue-design/core'
 import { createApp } from 'vue'
-import { syncDesignerLanguage } from '../../shared/designer-language'
+import { syncExampleLanguage } from '../../shared/language'
 import { copy } from './copy'
 import App from './App.vue'
 import './styles.css'
 
-syncDesignerLanguage(GlobalRegistry, copy.pageTitle)
+syncExampleLanguage(copy.pageTitle)
 
 createApp(App).mount('#app')

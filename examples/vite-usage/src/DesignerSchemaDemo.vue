@@ -5,7 +5,7 @@
     :kicker="t('Designer · JSON Schema')"
     :title="t('Render a designer form')"
     :apis="['Materials', 'createSchemaField', 'x-component-props']"
-    :code="JSON.stringify(exportedForm, null, 2)"
+    :code="JSON.stringify(selected ?? exportedForm, null, 2)"
   >
     <template #description>
       {{
@@ -15,20 +15,59 @@
       }}
     </template>
 
-    <FormProvider :form="form">
+    <label class="mb-4 grid gap-1 text-sm font-medium text-slate-800">
+      {{
+        message([
+          'Form example',
+          'Exemple de formulaire',
+          'Ejemplo de formulario',
+        ])
+      }}
+      <select
+        v-model="choice"
+        class="rounded-lg border border-slate-300 bg-white p-2"
+        data-testid="project-template"
+      >
+        <option value="">
+          {{
+            message([
+              'Layouts and lists',
+              'Mise en page et listes',
+              'Diseño y listas',
+            ])
+          }}
+        </option>
+        <option v-for="sample in templates" :key="sample.id" :value="sample.id">
+          {{ sample.title }}
+        </option>
+      </select>
+    </label>
+    <p
+      v-if="selected"
+      class="mb-4 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900"
+    >
+      {{ selected.description }}
+    </p>
+    <FormProvider :key="choice" :form="form">
       <FormLayout v-bind="exportedForm.form">
-        <SchemaField :schema="translatedSchema" :scope="languageScope" />
+        <SchemaField
+          :schema="selected?.schema ?? translatedSchema"
+          :scope="languageScope"
+        />
       </FormLayout>
     </FormProvider>
 
     <template #aside>
-      <StateInspector :form="form" title="designerForm" />
+      <StateInspector :key="choice" :form="form" title="designerForm" />
     </template>
   </DemoSection>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { message } from '../../shared/language'
+import { projectTemplates } from '@formivue-design/templates'
+import { createRuleEngine } from '@formivue/rules'
 import {
   createExampleSchemaScope,
   translateExampleSchema,
@@ -40,7 +79,23 @@ import { Materials } from '@formivue-design/formivue-runtime'
 import DemoSection from './ui/DemoSection.vue'
 import StateInspector from './ui/StateInspector.vue'
 
-const form = createForm()
+const choice = ref('')
+const templates = computed(() => projectTemplates(message))
+const selected = computed(() =>
+  templates.value.find((item) => item.id === choice.value),
+)
+const forms = new Map<string, ReturnType<typeof createForm>>()
+const form = computed(() => {
+  const id = choice.value
+  if (!forms.has(id)) forms.set(id, createForm())
+  return forms.get(id)!
+})
+watch(selected, (sample, _, cleanup) => {
+  if (!sample) return
+  const engine = createRuleEngine({ form: form.value, rules: sample.rules })
+  engine.start()
+  cleanup(() => engine.stop())
+})
 const { FormLayout } = Materials
 const { SchemaField } = createSchemaField({ components: Materials })
 

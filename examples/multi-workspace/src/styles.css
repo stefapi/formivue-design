@@ -3,10 +3,12 @@
  * playground formivue/vue. */
 
 @import 'tailwindcss';
+@source '../../shared';
 
 @source '../node_modules/@formivue-design/vue-ui/dist';
 @source '../node_modules/@formivue-design/vue/dist';
 @source '../node_modules/@formivue-design/vue-settings-form/dist';
+@source '../node_modules/@formivue-design/code-editor/dist';
 
 :root {
   --radius: 0.625rem;
