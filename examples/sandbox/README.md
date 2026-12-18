@@ -1,28 +1,37 @@
 # @formivue-design/sandbox-example
 
-**Sandbox** example of the Vue 3.5 designer: the canvas lives in an **iframe** driven by the
-`Sandbox` component of [`@formivue-design/vue-sandbox`](../../design/vue-sandbox).
-The iframe shares the host's origin and receives direct references to the
-host designer and workspace. Use trusted preview content and local assets.
-
-- The iframe loads the local Vue distribution as the `Vue` global, then
-  `./sandbox.bundle.js` (IIFE build of
-  [`src/sandbox.ts`](./src/sandbox.ts), which externalizes `vue`,
-  `@formivue-design/core` and `@formivue/reactive`).
-- **Host → iframe injection** — the `Sandbox` injects the parent page's
-  `window.FormivueDesign`/`window.Formivue`: the registry, `TreeNode` and
-  reactive tracking remain **unique** between host and iframe.
-- Previous-era inline behaviors/resources kept
-  ([`src/main.ts`](./src/main.ts), [`src/content.ts`](./src/content.ts)).
+Edit a form inside a same-origin iframe. The outer studio owns the history and property panel.
 
 ## Getting started
 
-```bash
+Run from the repository root. The start script builds the required workspaces.
+
+```sh
 pnpm install --frozen-lockfile
-pnpm build
-pnpm start:sandbox   # http://127.0.0.1:3002
+pnpm start:sandbox
 ```
 
-Multi-workspace variant in an iframe:
-[`sandbox-multi-workspace`](../sandbox-multi-workspace). Version, repository
-and license: see [`package-meta.json`](../../package-meta.json).
+Open [the demo](http://127.0.0.1:3002/).
+
+## Try it
+
+1. Select the sample field. Change its title or default value. Clear the
+   default to see the placeholder. Drag a Card onto the canvas and add a field.
+2. Open **Preview** to try the form. Preview inputs are temporary.
+3. Switch to **JSON tree view** to inspect the active canvas in the bundled Monaco editor.
+   The JSON view is read-only.
+4. Choose **Save** to store the current workspace in this browser.
+   Reload the page to restore your work. **Export JSON** downloads
+   `sandbox.json` with the version, demo ID and workspace trees.
+
+The download describes the custom canvas. Use the [designer playground](../designer-playground/README.md)
+to export a form schema for the standard renderer.
+
+[Studio configuration](./src/main.ts) · [Canvas components](../shared/canvas.ts) · [Views and storage](../shared/studio.ts)
+
+## Frame integration
+
+The [frame entry](./src/sandbox.ts) loads a local Vue runtime and shares
+the host designer and reactive instances through the [Sandbox component](../../design/vue-sandbox/README.md).
+Use trusted content only. The iframe and its host share the same origin.
+The start command rebuilds the frame bundle.

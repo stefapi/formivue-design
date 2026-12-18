@@ -1,10 +1,18 @@
 # @formivue-design/rule-debugger
 
-Vue 3 debugger for the [Formivue rule engine](../../manager/rules/README.md).
+Vue 3 debugger for the [Formivue rule engine](https://github.com/stefapi/formivue-design/blob/main/manager/rules/README.md).
 The host provides a disposable preview component through the default slot.
 It must create its own form and engine on mount, pass the supplied callback
 to `createRuleEngine({ form, rules, onTrace: props.trace })` and stop the
 engine on unmount. Use a fresh copy of the input data for each mount.
+
+## Installation
+
+```sh
+npm install @formivue-design/rule-debugger vue@^3.5.0
+```
+
+## Usage
 
 ```vue
 <script setup lang="ts">
@@ -445,3 +453,7 @@ index. Use `~1` for a literal slash and `~0` for a tilde.
 Save and replay the scenario. **Compare received items** uses these
 defaults even for a duplicate identity absent from the expected array.
 Explicit keys on expected rows take precedence.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-debugger) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

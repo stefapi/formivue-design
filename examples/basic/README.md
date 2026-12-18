@@ -1,25 +1,30 @@
 # @formivue-design/basic-example
 
-**Basic** example of the Vue 3.5 designer: a minimal studio, inline behaviors/resources and
-custom `Field`/`Card` canvas components (via
-[`src/content.ts`](./src/content.ts)).
-
-- The studio uses `StudioPanel`, `CompositePanel`, `WorkspacePanel`,
-  `ViewportPanel` and `SettingsPanel` with
-  [`@formivue-design/vue-ui`](../../design/vue-ui).
-- `observer` comes from [`@formivue/reactive-vue`](../../manager/reactive-vue);
-  styles → the app's Tailwind entry ([`src/styles.css`](./src/styles.css), V6).
+Build a small form with custom Field and Card components. This studio uses the plain text JSON viewer.
 
 ## Getting started
 
-```bash
+Run from the repository root. The start script builds the required workspaces.
+
+```sh
 pnpm install --frozen-lockfile
-pnpm build
-pnpm start:basic   # http://127.0.0.1:3000
+pnpm start:basic
 ```
 
-The other examples: [`sandbox`](../sandbox) (canvas in an iframe),
-[`multi-workspace`](../multi-workspace) (two simultaneous workspaces),
-[`sandbox-multi-workspace`](../sandbox-multi-workspace),
-[`vite-usage`](../vite-usage) (demos of the `@formivue/*` form manager). Version,
-repository and license: see [`package-meta.json`](../../package-meta.json).
+Open [the demo](http://127.0.0.1:3000/).
+
+## Try it
+
+1. Select the sample field. Change its title or default value. Clear the
+   default to see the placeholder. Drag a Card onto the canvas and add a field.
+2. Open **Preview** to try the form. Preview inputs are temporary.
+3. Switch to **JSON tree view** to inspect the active canvas in a textarea.
+   The JSON view is read-only.
+4. Choose **Save** to store the current workspace in this browser.
+   Reload the page to restore your work. **Export JSON** downloads
+   `basic.json` with the version, demo ID and workspace trees.
+
+The download describes the custom canvas. Use the [designer playground](../designer-playground/README.md)
+to export a form schema for the standard renderer.
+
+[Studio configuration](./src/main.ts) · [Canvas components](../shared/canvas.ts) · [Views and storage](../shared/studio.ts)

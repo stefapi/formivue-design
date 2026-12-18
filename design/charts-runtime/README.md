@@ -1,11 +1,44 @@
 # @formivue-design/charts-runtime
 
+Render Unovis charts in Vue or in a Formivue schema. Choose a chart family to control which rendering engines enter the bundle.
+
+## Installation
+
+```sh
+npm install @formivue-design/charts-runtime vue@^3.5.0 @formivue/vue
+```
+
+## Quick start
+
+Register the classic chart family, then place the example node in the properties of an object schema.
+
+```ts
+import { createSchemaField } from '@formivue/vue'
+import { ChartMaterials } from '@formivue-design/charts-runtime/classic'
+
+const { SchemaField } = createSchemaField({ components: ChartMaterials })
+const sales = {
+  type: 'void' as const,
+  'x-component': 'BarChart',
+  'x-component-props': {
+    rows: [
+      { month: 'June', orders: 18 },
+      { month: 'July', orders: 26 },
+    ],
+    xKey: 'month',
+    series: [{ key: 'orders', title: 'Orders' }],
+  },
+}
+```
+
+## Integration
+
 Use the named Vue components directly or merge `ChartMaterials` into your
 `createSchemaField({ components })` registry. The schema uses the component
 name as `x-component`, and passes the mapping in `x-component-props`.
 
 Combine `ChartMaterials` with the
-[standard runtime registry](../formivue-runtime/README.md) to render charts
+[standard runtime registry](https://github.com/stefapi/formivue-design/blob/main/design/formivue-runtime/README.md) to render charts
 alongside form controls. Register the chart classes in the Tailwind entry.
 
 ```css
@@ -18,7 +51,7 @@ Each chart is a void field. Use `BarChart`, `LineChart`, or `AreaChart` with
 `rows`, `xKey`, and `series: [{ key, title }]`. In a trusted combined schema
 an expression such as `{{ $values.sales }}` can read an ArrayTable. For
 three-document forms, declare `bindings.rows` and register the
-[chart document contracts](../data-schema-charts/README.md). Numeric series
+[chart document contracts](https://github.com/stefapi/formivue-design/blob/main/design/data-schema-charts/README.md). Numeric series
 values and categories are matched by row, in source order.
 
 For a chart with one series per group, set `groupKey` to the grouping column,
@@ -96,3 +129,38 @@ matches any selected value. `dateRange` requires two dates and includes both
 days in UTC. Empty selections and incomplete or invalid ranges are inactive.
 Active filters must all match. The filtered rows feed the plot and data
 table before aggregation. Filtering leaves the source rows intact.
+
+## Select chart families
+
+Use named components or the `ChartMaterials` registry from each entry.
+
+```ts
+import { ChartMaterials as classic } from '@formivue-design/charts-runtime/classic'
+import { ChartMaterials as maps } from '@formivue-design/charts-runtime/maps'
+
+const components = { ...classic, ...maps }
+```
+
+- `/classic` includes 16 charts, including Sankey and Chord.
+- `/network` provides NetworkGraph. Only `graphLayout: 'elk'` requests ELK.
+  The default layout is circular.
+- `/maps` provides PointMap, ChoroplethMap and FlowMap. Rendering a map
+  loads the TopoJSON renderer and world geometry. Country validation uses
+  a list of IDs extracted at build time.
+- `/shared` provides the locale and mapping utilities.
+
+The root registry keeps all 20 components. Subpaths limit bundled code.
+Unovis still installs ELK, Leaflet and MapLibre as dependencies. Hosts
+using only advanced controls can omit both chart packages and Unovis.
+
+## Additional entry points
+
+- `@formivue-design/charts-runtime/data-contract` — Validate row data and column mappings.
+- `@formivue-design/charts-runtime/classic` — Load standard charts such as bars, lines and areas.
+- `@formivue-design/charts-runtime/network` — Load graph layouts and network charts.
+- `@formivue-design/charts-runtime/maps` — Load geographic charts.
+- `@formivue-design/charts-runtime/shared` — Access utilities shared by chart families.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -1,4 +1,4 @@
-# Formivue data schema editor
+# @formivue-design/data-schema-editor
 
 `DataSchemaEditor` edits a controlled JSON Schema draft. The caller owns the
 draft and validates it before compiling the form. Enable `tree` for a schema
@@ -8,9 +8,41 @@ where each schema is used, including through local anchors and references.
 The `navigate` event returns a stable component ID. The `inspector` slot is
 available for application actions such as variant renaming.
 
+## Installation
+
+```sh
+npm install @formivue-design/data-schema-editor vue@^3.5.0
+```
+
+In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
+
+```css
+@source '../node_modules/@formivue-design/data-schema-editor/dist';
+```
+
+## Quick start
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { DataSchemaEditor } from '@formivue-design/data-schema-editor'
+import '@formivue-design/data-schema-editor/styles.css'
+
+const draft = ref<
+  InstanceType<typeof DataSchemaEditor>['$props']['modelValue']
+>({ type: 'object', properties: {} })
+</script>
+
+<template>
+  <DataSchemaEditor v-model="draft" builder />
+</template>
+```
+
+## Integration
+
 Include `@formivue-design/data-schema-editor/styles.css` for the field builder
 and tree inspector layouts. Register the editor's `dist` directory and
-the [`vue-ui` sources](../vue-ui/README.md) in the Tailwind entry.
+the [`vue-ui` sources](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md) in the Tailwind entry.
 
 `DataValuesEditor` edits test values separately. It can supply read-only
 and off-form values or insert a schema example explicitly. Editing the
@@ -18,11 +50,11 @@ schema does not replace test values.
 
 ## Draft 2020-12 coverage
 
-The graphical [keyword round-trip tests](./src/__tests__/schema-keywords.spec.ts)
+The graphical [keyword round-trip tests](https://github.com/stefapi/formivue-design/blob/main/design/data-schema-editor/src/__tests__/schema-keywords.spec.ts)
 start from an empty schema inspector. They add each rule, change it, export
 and reimport the documents, and remove the rule. Subschema tests also switch
 between object, `true` and `false` using the schema form selector.
-The [branch and runtime tests](../../examples/designer-playground/src/__tests__/schema-branches.spec.ts)
+The [branch and runtime tests](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/__tests__/schema-branches.spec.ts)
 exercise a bound row and chart, a dynamic reference, item evaluation and
 the field paths of validation errors.
 
@@ -48,7 +80,7 @@ the field paths of validation errors.
 | `$schema`, `$id`, `$comment`, `$vocabulary`                                | Resource metadata, dialect shortcut and vocabulary URI/required pairs | Dialect and vocabulary declarations are restricted to resource roots. The metaschema checks their shapes.                                                                                  |
 | `$defs`, `$anchor`, `$dynamicAnchor`, `$ref`, `$dynamicRef`                | Named definitions, identifiers and links to targets                   | The manager resolves references at validation time. The compiler and tree resolve local targets and report incompatible bindings. Applications can register external resources explicitly. |
 
-To reproduce the official default-dialect validation check, build
+To reproduce the default-dialect validation check from the repository root, build
 `@formivue/json-schema` and run the following command with a local checkout
 of the JSON Schema Test Suite. The runner targets the validation cases for
 2020-12 with the default format-annotation vocabulary.
@@ -60,3 +92,7 @@ pnpm --filter @formivue/json-schema test:2020 /path/to/JSON-Schema-Test-Suite
 [Draft 2020-12 core](https://json-schema.org/draft/2020-12/json-schema-core) ·
 [Validation vocabulary](https://json-schema.org/draft/2020-12/json-schema-validation) ·
 [JSON Schema Test Suite](https://github.com/json-schema-org/JSON-Schema-Test-Suite)
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

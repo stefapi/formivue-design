@@ -1,8 +1,14 @@
 # @formivue/reactive-vue
 
-**Vue 3** adapter of the reactive core
-[`@formivue/reactive`](../reactive) (packages of the
-[`manager/`](../../manager), copy of the formivue v3 fork).
+Render Vue 3 components from Formivue observables. The adapter tracks which values a component reads and updates its view when they change.
+
+## Installation
+
+```sh
+npm install @formivue/reactive-vue vue@^3.5.0 @formivue/reactive
+```
+
+## Usage
 
 - **`observer(component)`** — `defineComponent` component wrapper: makes
   the component reactive to the `@formivue/reactive` observables used in
@@ -13,17 +19,28 @@
 ## Example
 
 ```ts
-import { h } from 'vue'
+import { defineComponent, h } from 'vue'
 import { observer } from '@formivue/reactive-vue'
 import { observable } from '@formivue/reactive'
 
-const state = observable({ count: 0 })
-const Counter = observer(() =>
-  h('button', { onClick: () => state.count++ }, state.count),
+export const Counter = observer(
+  defineComponent({
+    setup() {
+      const state = observable({ count: 0 })
+      return () =>
+        h(
+          'button',
+          { type: 'button', onClick: () => state.count++ },
+          state.count,
+        )
+    },
+  }),
 )
 ```
 
 Used by the entire rendering layer of the Vue form designer
-(`@formivue-design/vue*`) and the [`@formivue/vue`](../vue) bindings.
-Version, repository and license: see
-[`package-meta.json`](../../package-meta.json).
+(`@formivue-design/vue*`) and the [`@formivue/vue`](https://github.com/stefapi/formivue-design/tree/main/manager/vue) bindings.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/reactive-vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

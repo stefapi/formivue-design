@@ -9,9 +9,13 @@ pnpm start:charts
 
 Open [the chart demo](http://127.0.0.1:3005/). The gallery shows the 20 charts grouped by family. Each chart includes a table of its plotted data.
 
-Use the language picker to switch between English, French and Spanish. The
-selection is shared with the other Formivue demos. Switching languages keeps
+Use the language picker to switch between English, French and Spanish. The preference is stored per origin. Switching languages keeps
 the sales rows and the current chart settings.
+
+Search the gallery by component name, translated title or description.
+Search ignores case and accents and combines with the selected family.
+Try `boite a moustaches` to find the box plot. Resetting the search keeps
+the editable sales data. The demo uses the standard and chart runtimes.
 
 The interactive sales example uses one Formivue form for an editable
 `ArrayTable`, a bar chart by month and channel, and a donut chart by channel.

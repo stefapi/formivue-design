@@ -3,6 +3,14 @@
 A controlled Vue editor for versioned REST definitions. It accepts a field
 catalog, emits a fresh document for each edit and never sends requests.
 
+## Installation
+
+```sh
+npm install @formivue-design/connector-builder vue@^3.5.0 @formivue/connectors
+```
+
+## Usage
+
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue'
@@ -30,3 +38,7 @@ and `id` for the value. Apply the document, open **Preview** and choose
 **Run**. The example uses a local asset. The playground supports scalar
 fields outside repeating rows. Review the endpoint and parameter sources
 before running a connector from an imported project.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/connector-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

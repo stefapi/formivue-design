@@ -1,23 +1,30 @@
 # @formivue-design/multi-workspace-example
 
-**Multi-workspace** example of the Vue 3.5 designer: **two workspaces**
-(`form-1` / `form-2`) rendered simultaneously in the same studio.
-
-- Each workspace has its own canvas via the `Workspace` context
-  ([`@formivue-design/core`](../../design/core)); the tree, history and
-  selection are specific to each form.
-- Previous-era inline behaviors/resources kept verbatim
-  ([`src/main.ts`](./src/main.ts)); the `window.engine` debug hook kept;
-  styles → the app's Tailwind entry ([`src/styles.css`](./src/styles.css)).
+Edit two forms side by side. Each workspace has its own canvas, selection and history. The name and email fields start in different workspaces.
 
 ## Getting started
 
-```bash
+Run from the repository root. The start script builds the required workspaces.
+
+```sh
 pnpm install --frozen-lockfile
-pnpm build
-pnpm start:multi-workspace   # http://127.0.0.1:3001
+pnpm start:multi-workspace
 ```
 
-Variant with the canvas in an iframe:
-[`sandbox-multi-workspace`](../sandbox-multi-workspace). Version, repository
-and license: see [`package-meta.json`](../../package-meta.json).
+Open [the demo](http://127.0.0.1:3001/).
+
+## Try it
+
+1. Select the sample field. Change its title or default value. Clear the
+   default to see the placeholder. Drag a Card onto the canvas and add a field.
+2. Open **Preview** to try the form. Preview inputs are temporary.
+3. Switch to **JSON tree view** to inspect the active canvas in the bundled Monaco editor.
+   The JSON view is read-only.
+4. Choose **Save** to store both workspaces together in this browser.
+   Reload the page to restore your work. **Export JSON** downloads
+   `multi-workspace.json` with the version, demo ID and workspace trees.
+
+The download describes the custom canvas. Use the [designer playground](../designer-playground/README.md)
+to export a form schema for the standard renderer.
+
+[Studio configuration](./src/main.ts) · [Canvas components](../shared/canvas.ts) · [Views and storage](../shared/studio.ts)

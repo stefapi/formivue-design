@@ -1,32 +1,42 @@
 # @formivue/core
 
-**Headless** form engine — observable models for forms (`Form`) and fields
-(`Field`/`ArrayField`/`VoidField`…) plus lifecycle effects, with no UI
-dependency. Package of the [`manager/`](../../manager) (form manager, copy
-of the formivue v3 fork bundled into the repo).
+Create forms, register fields, validate values and subscribe to lifecycle events in JavaScript or TypeScript. The engine runs independently of a UI framework.
+
+## Installation
+
+```sh
+npm install @formivue/core
+```
+
+## Usage
 
 - **`createForm`** — factory for an observable form instance
   (`@formivue/reactive`): values, field errors, visible/disabled/editable
-  states, requestIdle…
+  states.
 - **Field models** — `Field`, `ArrayField`, `ObjectField`, `VoidField`
   classes (`value`, `errors`, `dirty`, `valid`, `modified`…), attached via
   `form.createField({ name, basePath })`; `Graph`/`Query` for querying the
   field tree.
 - **Effects** — `onFormValuesChange`, `onFieldInit`, `onFieldValueChange`…;
-  the full ecosystem: [`@formivue/reactive`](../reactive) (tracking),
-  [`@formivue/validator`](../validator) (validation),
-  [`@formivue/json-schema`](../json-schema) (schemas),
-  [`@formivue/vue`](../vue) bindings.
+  the full ecosystem: [`@formivue/reactive`](https://github.com/stefapi/formivue-design/tree/main/manager/reactive) (tracking),
+  [`@formivue/validator`](https://github.com/stefapi/formivue-design/tree/main/manager/validator) (validation),
+  [`@formivue/json-schema`](https://github.com/stefapi/formivue-design/tree/main/manager/json-schema) (schemas),
+  [`@formivue/vue`](https://github.com/stefapi/formivue-design/tree/main/manager/vue) bindings.
 
 ## Example
 
 ```ts
 import { createForm, onFormValuesChange } from '@formivue/core'
 
-const form = createForm({ effects: () => onFormValuesChange(console.log) })
+const form = createForm({
+  effects: () => onFormValuesChange((form) => console.log(form.values)),
+})
 form.createField({ name: 'username' })
 form.setValues({ username: 'stef' })
 ```
 
-Docs: [`manager/vue/docs`](../vue/docs) (`pnpm demo:docs`). Version,
-repository and license: see [`package-meta.json`](../../package-meta.json).
+Read the [Vue guides](https://github.com/stefapi/formivue-design/tree/main/manager/vue/docs).
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

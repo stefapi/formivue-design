@@ -1,7 +1,15 @@
 # @formivue-design/rule-builder
 
-A controlled Vue 3 editor for [Formivue rule documents](../../manager/rules/README.md).
+A controlled Vue 3 editor for [Formivue rule documents](https://github.com/stefapi/formivue-design/blob/main/manager/rules/README.md).
 The host owns storage, preview and execution. No designer context is required.
+
+## Installation
+
+```sh
+npm install @formivue-design/rule-builder vue@^3.5.0 @formivue/rules
+```
+
+## Usage
 
 ```vue
 <script setup lang="ts">
@@ -29,12 +37,12 @@ binding them. A warning in a selector indicates a missing field or definition.
 
 ## Playground
 
-Run `pnpm start:playground` after building. Drag two inputs onto the canvas.
+From the repository root, run `pnpm start:playground` after installing dependencies. Drag two inputs onto the canvas.
 Open **Rules**, add a rule, enter **FR** as the first field's expected value
 and select **Read only** for the second field. Add an **Otherwise** action
 on the same field with **Read only** set to **No**. Choose **Test** and
 change the first input to and from **FR**. Expand the rule in the
-[debugger](../rule-debugger/README.md) to check which branch ran and
+[debugger](https://github.com/stefapi/formivue-design/blob/main/design/rule-debugger/README.md) to check which branch ran and
 how the second field changed. Choose **Reset simulation** for a fresh test.
 
 The dialog uses a fresh preview form and scalar canvas fields, including
@@ -111,7 +119,7 @@ const amount: RuleField = {
 ```
 
 Include the grouping field and its type in the field list. Supply the same
-definitions to the [engine](../../manager/rules/README.md#table-totals-and-group-subtotals)
+definitions to the [engine](https://github.com/stefapi/formivue-design/blob/main/manager/rules/README.md#table-totals-and-group-subtotals)
 when evaluating rules.
 
 For several calculations on one numeric field, supply the complete list
@@ -134,3 +142,7 @@ can apply an additional rounding step to each source.
 The **Sum of rounded subtotals** indicator identifies totals that add the
 rounded group values. For these totals **Raw value** reads their sum
 before the final rounding step.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -1,6 +1,36 @@
 # @formivue-design/vue-settings-form
 
-The properties panel of the Vue designer.
+Render the property editors for the selected designer node. The panel reads its property schema, writes changes to the node and groups settings by context.
+
+## Installation
+
+```sh
+npm install @formivue-design/vue-settings-form vue@^3.5.0
+```
+
+Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+
+In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
+
+```css
+@source '../node_modules/@formivue-design/vue-settings-form/dist';
+```
+
+## Quick start
+
+Mount the panel inside an active designer workspace. It follows the current selection.
+
+```vue
+<script setup lang="ts">
+import { SettingsForm } from '@formivue-design/vue-settings-form'
+</script>
+
+<template>
+  <SettingsForm />
+</template>
+```
+
+## Integration
 
 - **`SettingsForm`** — the properties panel: current selection →
   `createForm({ values: node.props })` (observable write-through) →
@@ -10,29 +40,89 @@ The properties panel of the Vue designer.
   `operation.snapshot('update:node:props')`).
 - **`SchemaField`** combines the settings editors and the component registry
   supplied by the application. See the
-  [designer playground](../../examples/designer-playground/README.md) for
+  [designer playground](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/README.md) for
   the standard wiring.
-- **Editors** — `SizeInput`/`ValueInput` (`createPolyInput`),
-  `ColorInput`, `ImageInput`, `PositionInput`, `CornerInput`,
-  `MonacoInput`, the style setters (`Box`, `Border`, `BorderRadius`,
-  `Background`, `BoxShadow`, `Font`, `Display`, `Flex`), `FoldItem`,
-  `CollapseItem`, `InputItems`, `DrawerSetter`.
-- **Monaco** — the Vue wrapper uses `@monaco-editor/loader` and handles
-  editor creation, value updates and disposal. Serve the installed
-  Monaco distribution's `min/vs` directory at `/editor-assets/monaco/vs`.
-  The shared [demo Vite config](../../scripts/vite.config.base.mts) serves
-  those files and the Formivue type declarations. For a different local base,
-  call `setNpmCDNRegistry(base, 'monaco/vs')` before mounting the app.
-  The editor provides the `monokai` and `chrome-devtools` themes.
+- **Editors** include `SizeInput`, `ValueInput`, `ColorInput`, `ImageInput`, `PositionInput`, `CornerInput`, `MonacoInput` and `DrawerSetter`. Use `BoxStyleSetter`, `BorderStyleSetter` or `FontStyleSetter` for grouped CSS properties.
+- **Code editing** — `MonacoInput` remains the settings entry point. It uses
+  a native textarea by default. In JSON mode, invalid drafts remain local
+  until corrected. JavaScript and TypeScript are plain text in this mode.
+  Install the optional [code editor](https://github.com/stefapi/formivue-design/tree/main/design/code-editor) for syntax diagnostics,
+  formatting, help and autocomplete. The editor is selected per Vue app.
 
-## Styles
+## Contextual sections
 
-Include `@source '../node_modules/@formivue-design/vue-settings-form/dist';`
-in the Tailwind entry alongside the shared
-[`vue-ui` theme](../vue-ui/README.md).
+SettingsForm organizes standard field schemas into General, Data, Appearance,
+Validation and Conditions. Sections with no settings are omitted. Collapsing
+a section leaves its editors mounted. Legacy settings schemas outside the
+field and form templates retain their layout unless a section applies.
 
-## Tests
+Categories affect only the property panel. To override the default category
+for a component editor, set `x-settings-category` on its **settings schema**
+to `general`, `data`, `appearance`, `validation` or `conditions`.
+The original material schema and property paths stay unchanged.
 
-```bash
-pnpm test design/vue-settings-form
+### Module integration
+
+Pass an array of `SettingsSection` objects to the `sections` prop. Use
+`match` to target the selected node. The panel reevaluates that predicate
+when the observed properties change. Use editor reactions for visibility
+conditions within a section.
+
+```ts
+import { h } from 'vue'
+import {
+  SettingsForm,
+  type SettingsSection,
+} from '@formivue-design/vue-settings-form'
+
+const sections: SettingsSection[] = [
+  {
+    id: 'catalog',
+    title: { 'en-US': 'Catalog', 'fr-FR': 'Catalogue', 'es-ES': 'Catálogo' },
+    match: (node) => node.props?.['x-component'] === 'CatalogPicker',
+    paths: ['x-component-props.source', 'x-component-props.filters'],
+    properties: {
+      'x-component-props.limit': {
+        type: 'number',
+        title: 'Limit',
+        'x-decorator': 'FormItem',
+        'x-component': 'NumberPicker',
+        'x-component-props': { min: 1 },
+      },
+    },
+    defaultExpand: false,
+  },
+]
+
+const renderSettings = () => h(SettingsForm, { sections })
 ```
+
+Choose an ID starting with a letter, followed by letters, digits, hyphens
+or underscores. The five category IDs are reserved. Each matching section
+must have a unique ID. Sections appear in registration order after the
+built-in categories. The first matching section to claim a path moves its
+existing editor. Missing paths are skipped. Use `properties` only for new
+paths supported by the material. Register custom editors with `components`.
+
+## Settings profiles
+
+Pass a reactive `SettingsProfile` to the panel, for example
+`h(SettingsForm, { profile: profile.value, sections })`.
+
+- `business` shows common content, choices, defaults and required controls.
+- `advanced` adds layout, validation and component settings. Technical
+  editors such as field names, reactions, raw styles and HTTP headers stay hidden.
+- `developer` (default) includes every editor available in the current context.
+
+Set `'x-settings-profile': 'advanced'` on a settings editor to override its
+minimum profile. The same three values apply to built-in and module editors.
+A composite editor is filtered as a unit. Unclassified editors appear from
+the advanced profile onwards.
+
+The profile changes only the panel. Hidden values remain in the document
+and can still affect runtime behavior. Enforce permissions separately in
+the host and on the server.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-settings-form) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

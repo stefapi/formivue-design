@@ -1,7 +1,14 @@
 # @formivue/json-schema
 
-**JSON schema ⇄ field model** conversion for the form manager
-([`manager/`](../../manager), copy of the formivue v3 fork).
+Translate Formivue schemas into field properties, reactions and component bindings. The package also provides validation tools for JSON Schema data documents.
+
+## Installation
+
+```sh
+npm install @formivue/json-schema
+```
+
+## Usage
 
 - **`Schema`** — observable JSON schema model: parses the JSON into a tree
   of sub-schemas, resolves the formivue extensions (`x-component`,
@@ -34,7 +41,11 @@ const schema = new Schema({
 
 Keep executable reactions and expressions in trusted schemas. For imported
 UI documents, use the restricted entry points in the transformer
-([`@formivue-design/formivue-transformer`](../../design/formivue-transformer))
-before rendering with [`@formivue/vue`](../vue). See the
-[JSON Schema guide](../vue/docs/guide/json-schema.md) for rendering and
+([`@formivue-design/formivue-transformer`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer))
+before rendering with [`@formivue/vue`](https://github.com/stefapi/formivue-design/tree/main/manager/vue). See the
+[JSON Schema guide](https://github.com/stefapi/formivue-design/blob/main/manager/vue/docs/guide/json-schema.md) for rendering and
 document imports.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/json-schema) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

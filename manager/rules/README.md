@@ -1,26 +1,46 @@
 # @formivue/rules
 
-Run declarative rules on a Formivue form without Vue. From a built checkout,
-run `pnpm --filter @formivue/rules demo` for a [Node example](./demo.mjs).
+Run declarative conditions and actions on a Formivue form without Vue. The [Node example](https://github.com/stefapi/formivue-design/blob/main/manager/rules/demo.mjs) shows a complete session.
+
+## Installation
+
+```sh
+npm install @formivue/rules @formivue/core
+```
+
+## Usage
 
 ```ts
 import { createForm } from '@formivue/core'
 import { createRuleEngine, validateRuleDocument } from '@formivue/rules'
 
 const form = createForm()
-const rules: unknown = JSON.parse(text)
+form.createField({ name: 'days', value: 5 })
+const substitute = form.createField({ name: 'substitute' })
+const rules: unknown = {
+  version: '1.0',
+  rules: [
+    {
+      id: 'cover',
+      name: 'Arrange cover',
+      when: { field: 'days', operator: 'gte', value: 5 },
+      then: [{ action: 'setRequired', target: 'substitute', value: true }],
+      else: [{ action: 'setRequired', target: 'substitute', value: false }],
+    },
+  ],
+}
 validateRuleDocument(rules)
 const engine = createRuleEngine({ form, rules })
 engine.start()
-// Register fields directly or mount SchemaField with this form.
-// Call engine.stop() when disposing the session.
+console.log(substitute.required) // true
+engine.stop()
 ```
 
 ## Optional evaluation traces
 
 Pass `onTrace: (trace: RuleTrace) => void` to `createRuleEngine` to inspect
 each evaluation pass. No history is kept by the engine. The optional
-[rules inspector](../rules-inspector/README.md) provides bounded history.
+[rules inspector](https://github.com/stefapi/formivue-design/blob/main/manager/rules-inspector/README.md) provides bounded history.
 
 Each pass reports its trigger, pass number, any field initialization path
 and the evaluated rules. A cascade is a subsequent pass caused by a change
@@ -545,3 +565,19 @@ JSON known to predate the separate subtotal modes, validate the document
 and call `upgradeLegacySubtotalValues(document)` once before using or saving
 it. This preserves the former displayed value by mapping rounded subtotal
 references to adjusted ones. New documents use the explicit modes directly.
+
+## Lightweight condition operators
+
+`@formivue/rules/conditions` exports `isRulePath`, `createConditionOperators()`
+and the `Operator` and `Literal` types. The factory returns a map of built-in
+operators with their operand kinds and comparison functions. This entry
+has no runtime imports. Use the root registry for custom extensions, field
+actions and complete rule documents.
+
+## Additional entry points
+
+- `@formivue/rules/conditions` — Import `createConditionOperators` and `isRulePath` independently of the rule engine.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

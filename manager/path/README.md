@@ -1,7 +1,14 @@
 # @formivue/path
 
-**Field path** system of the form manager
-([`manager/`](../../manager), copy of the formivue v3 fork).
+Read and update nested form values and match field addresses with path patterns. A single path can address an array item or a deeply nested object.
+
+## Installation
+
+```sh
+npm install @formivue/path
+```
+
+## Usage
 
 - **`Path`** — parser/manipulator for paths like `a.b[0].c` (alias
   `a.b.0.c`):
@@ -31,5 +38,6 @@ path.getIn({ a: { b: [{ c: 42 }] } }) // 42
 path.setIn({}, 42) // { a: { b: [{ c: 42 }] } } — destructive set
 ```
 
-Version, repository and license: see
-[`package-meta.json`](../../package-meta.json).
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/path) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

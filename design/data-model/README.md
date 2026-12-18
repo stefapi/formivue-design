@@ -1,4 +1,4 @@
-# Formivue designer data model
+# @formivue-design/data-model
 
 `useDocumentProject` manages the base model, variants, draft documents and
 reconciliation reviews for a designer canvas. Pass the component contracts
@@ -9,15 +9,28 @@ and report conflicts. Reordering JSON object keys also reuses the session
 and preserves local input. Call `preview.clear()` when closing the preview
 or unmounting its owner.
 
+## Installation
+
+```sh
+npm install @formivue-design/data-model vue@^3.5.0 @formivue-design/core
+```
+
+For strict Vue declaration checks, the optional compiler peer is `@babel/types@^7.29.11`.
+
+## Usage
+
 ```ts
 import {
   useDocumentPreview,
   useDocumentProject,
 } from '@formivue-design/data-model'
+import { createDesigner } from '@formivue-design/core'
 
-const preview = useDocumentPreview({ contracts })
+const designer = createDesigner()
+const tree = designer.workbench.ensureWorkspace({ id: 'editor' }).operation.tree
+const preview = useDocumentPreview({})
 const model = useDocumentProject({
-  documentOptions: { contracts },
+  documentOptions: {},
   applyPreview: preview.apply,
   persistence: {
     read: () => localStorage.getItem('my-form-project'),
@@ -64,7 +77,7 @@ Import `DataModelWidget` from `@formivue-design/data-model/ui` and include
 panel includes the schema and test-data views, reconciliation review and
 archive controls. Configure Tailwind to scan the package's `dist` directory
 and the schema editor sources alongside the other designer packages.
-The [playground stylesheet](../../examples/designer-playground/src/styles.css)
+The [playground stylesheet](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/styles.css)
 shows the required source list.
 
 Pass the canvas tree, project session, document options and application locale
@@ -78,3 +91,11 @@ form, compiled schema and binding scope for the application's renderer.
 panel. The optional `legacy` slot adds an editor for the combined Formivue
 JSON format. Set `showVisualSchema` to `false` when the application already
 provides the visual schema editor in the model panel.
+
+## Additional entry points
+
+- `@formivue-design/data-model/ui` — Import the data model and document editor widgets.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-model) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

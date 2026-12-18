@@ -1,18 +1,21 @@
 # @formivue-design/shared
 
-Utilities shared by all `@formivue-design/*` packages — **zero
-dependencies**, framework-agnostic.
+Use these utilities for designer events, geometry, scrolling and IDs. They have no Vue dependency.
 
-- **`Subscribable`** — event bus (`subscribeWith`/`notify`) on which the
+## Installation
+
+```sh
+npm install @formivue-design/shared
+```
+
+## Usage
+
+- **`Subscribable`** — event bus (`subscribe`/`dispatch`) on which the
   engine (`@formivue-design/core`) and its drivers are built.
-- **`Event` / `Driver`** — the bases of the designer's keyboard/mouse/dnd
-  events.
-- **`Scroller`** — viewport auto-scroll during drag & drop.
-- **`Coordinate` / `CoordinateLocator`** — position calculations
-  (viewport rects, distance to a TreeNode row/column).
-- **Miscellaneous** — `uid`, `clone`, `LRUCache`, `compose`, `array`
-  helpers, `KeyCode` (`is<Whatever>Click/Key`), `requestIdle`,
-  `globalThisPolyfill` (engine instance sharing ⇄ sandbox iframe).
+- `Event` and `EventDriver` connect browser events to designer operations.
+- `Point`, `Rect` and `calcDistanceOfPointToRect` help locate drop targets.
+- `calcAutoScrollBasicInfo` and `scrollAnimate` handle viewport scrolling during a drag.
+- `LRUMap`, `uid`, `clone` and `requestIdle` support caching, IDs, cloning and deferred work.
 
 ## Example
 
@@ -20,11 +23,14 @@ dependencies**, framework-agnostic.
 import { uid, Subscribable } from '@formivue-design/shared'
 
 const bus = new Subscribable()
-bus.subscribeWith({ notify: () => {} })
-bus.notify({ type: 'notify' })
-const id = uid()
+const unsubscribe = bus.subscribe((event) => console.log(event.id))
+bus.dispatch({ type: 'selected', id: uid() })
+unsubscribe()
 ```
 
-Consumed by [`@formivue-design/core`](../core) and the whole
-[`@formivue-design/vue*`](../vue) layer. Version, repository and license: see
-[`package-meta.json`](../../package-meta.json).
+Consumed by [`@formivue-design/core`](https://github.com/stefapi/formivue-design/tree/main/design/core) and the whole
+[`@formivue-design/vue*`](https://github.com/stefapi/formivue-design/tree/main/design/vue) layer.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/shared) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

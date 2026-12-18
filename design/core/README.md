@@ -1,15 +1,21 @@
 # @formivue-design/core
 
-The designer's engine manages the tree, workspace state and operations.
-[`@formivue-design/vue`](../vue) supplies the canvas and panels.
+Build a visual editor around an observable tree. The engine tracks workspaces, selection, drag operations and undo history. Use the Vue package to render the canvas.
+
+## Installation
+
+```sh
+npm install @formivue-design/core
+```
+
+Formivue peer dependencies are `@formivue/json-schema@^3.1.0`, `@formivue/path@^3.1.0`, `@formivue/reactive@^3.1.0`.
+
+## Usage
 
 - **Observable models** — `Engine` (root), `Workspace` (open forms),
   `Viewport` (visible rectangle), `History` (undo/redo via snapshots),
   `TreeNode` (the design tree) and the associated operations.
-- **Events** — mutations (`AbstractMutationNodeEvent` and the
-  `FromNodeEvent`…), drag & drop (`DragNodeEvent`…), mouse, keyboard:
-  everything goes through the `Engine.subscribeWith` bus (distributed to
-  the drivers).
+- **Events** — subscribe to events such as `SelectNodeEvent` and `DragNodeEvent` through `engine.subscribeWith`.
 - **Drivers & shortcuts** — the `*Driver`s listen to the DOM and dispatch to
   the engine; the shortcuts (undo/redo, copy/paste, duplicate, delete)
   are wired at the engine level, independently of the rendering framework.
@@ -29,6 +35,9 @@ const tree = workspace.operation.tree
 ```
 
 The formivue bridge (JSON schemas ⇄ tree) lives in
-[`@formivue-design/formivue-transformer`](../formivue-transformer); the complete
-materials in [`@formivue-design/formivue-vue`](../formivue-vue). Version, repository
-and license: see [`package-meta.json`](../../package-meta.json).
+[`@formivue-design/formivue-transformer`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer); the complete
+materials in [`@formivue-design/formivue-vue`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-vue).
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

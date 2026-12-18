@@ -1,9 +1,16 @@
 # @formivue-design/formivue-transformer
 
-**TreeNode ⇄ formivue JSON Schema** transformer — the export/import
-bridge between the designer's design tree
-([`@formivue-design/core`](../core)) and the schemas consumed by
-[`@formivue/vue`](../../manager/vue) (`manager/`).
+Convert a designer tree to a Formivue schema and back, or manage UI, data schema and values as three separate JSON documents.
+
+## Installation
+
+```sh
+npm install @formivue-design/formivue-transformer @formivue-design/core
+```
+
+Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`.
+
+## Usage
 
 - `transformToSchema(tree, options)` — designer tree →
   `{ schema, form }` (formivue `ISchema`: `x-component`, props,
@@ -20,14 +27,17 @@ import {
   transformToSchema,
   transformToTreeNode,
 } from '@formivue-design/formivue-transformer'
+import { createDesigner } from '@formivue-design/core'
 
-const exported = transformToSchema(designer.getCurrentTree())
+const designer = createDesigner()
+const workspace = designer.workbench.ensureWorkspace({ id: 'editor' })
+const exported = transformToSchema(workspace.operation.tree)
 const tree = transformToTreeNode(exported)
 ```
 
-The [designer playground](../../examples/designer-playground/README.md) uses
+The [designer playground](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/README.md) uses
 these APIs for JSON import and export. Applications render the combined
-export with [`@formivue-design/formivue-runtime`](../formivue-runtime).
+export with [`@formivue-design/formivue-runtime`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-runtime).
 
 ## Separate UI, schema and data documents
 
@@ -279,3 +289,42 @@ arrays to match records across remote insertions, deletions and moves.
 `resolveConflicts(true)` keeps the draft. `resolveConflicts(false)` resets the
 draft to the latest remote snapshot. `session.form.validate()` and
 `session.form.submit()` check the complete draft.
+
+## Host extensions
+
+Use `createExtensionRegistry` once per host configuration. Each
+`FormivueExtension` has a unique nonempty `id`. Contributions are optional.
+The generic parameters describe runtime materials, canvas components,
+settings sections and editors. The transformer has no Vue dependency.
+
+```ts
+import { createExtensionRegistry } from '@formivue-design/formivue-transformer'
+
+const registry = createExtensionRegistry([
+  {
+    id: 'meter',
+    materials: { Meter: MeterInput },
+    components: { Meter: MeterDesigner },
+    palette: [{ title: 'Measures', sources: [MeterDesigner] }],
+    settings: { UnitEditor },
+    sections: [{ id: 'meter-units', title: 'Units' }],
+    documentContracts: [meterContracts],
+  },
+])
+```
+
+Pass materials to SchemaField, components to the canvas, settings and sections
+to SettingsForm, and documentContracts as the document API's contracts option.
+Standard document contracts are included. Palette groups and sections follow
+registration order. Duplicate names within each component map, duplicate
+section IDs and conflicting document contracts fail during composition.
+Register the host's own entries in the same list to check them for conflicts.
+
+Keep executable extensions in application code. Persist component names and
+settings in the schema. The Vue Field canvas shows an unresolved component
+by name and preserves the node for a later session. Document validation
+still reports unknown components. See the [playground integration](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/extensions.ts).
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

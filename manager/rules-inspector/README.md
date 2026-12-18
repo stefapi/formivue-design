@@ -1,15 +1,38 @@
 # @formivue/rules-inspector
 
-Keep a bounded history of [rule engine](../rules/README.md) passes in
+Keep a bounded history of [rule engine](https://github.com/stefapi/formivue-design/blob/main/manager/rules/README.md) passes in
 memory. The inspector needs neither Vue nor a reference to the form.
 
+## Installation
+
+```sh
+npm install @formivue/rules-inspector @formivue/core @formivue/rules
+```
+
+## Usage
+
 ```ts
-import { createRuleEngine } from '@formivue/rules'
+import { createForm } from '@formivue/core'
+import { createRuleEngine, type RuleDocument } from '@formivue/rules'
 import { createRuleInspector } from '@formivue/rules-inspector'
 
+const form = createForm()
+form.createField({ name: 'amount', value: 120 })
+form.createField({ name: 'reason' })
+const rules: RuleDocument = {
+  version: '1.0',
+  rules: [
+    {
+      id: 'receipt',
+      name: 'Require a receipt',
+      when: { field: 'amount', operator: 'gte', value: 100 },
+      then: [{ action: 'setRequired', target: 'reason', value: true }],
+    },
+  ],
+}
 const inspector = createRuleInspector({ limit: 50 })
 const unsubscribe = inspector.subscribe(() => {
-  renderStatus(inspector.current, inspector.history)
+  console.log(inspector.current, inspector.history)
 })
 const engine = createRuleEngine({ form, rules, onTrace: inspector.onTrace })
 engine.start()
@@ -457,3 +480,7 @@ the parent. The inspector validates field definitions without requiring
 a sample row. An explicit nested identity takes priority and an edit-only
 key disables matching at that path. These defaults affect peer diagnostics
 only. They do not change HTTP expectations or the duplicate failure.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules-inspector) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

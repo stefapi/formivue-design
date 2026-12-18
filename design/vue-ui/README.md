@@ -1,29 +1,29 @@
 # @formivue-design/vue-ui
 
-UI layer of the Vue 3 designer — **shadcn-vue on top of reka-ui** (user
-decision 2026-11-21): the components follow the recipe of the
-[shadcn-vue](https://github.com/unovue/shadcn-vue) registry (`new-york-v4` — cva + `cn()` +
-registry classes, [reka-ui](https://github.com/unovue/reka-ui) 2.x primitives), owned by this
-package (shadcn rule: the components live in your codebase), and completed with
-in-house controls such as Tree, the data-driven Table, and the form block.
+Use Vue 3 controls, dialogs, tables and form layout primitives with Reka UI and Tailwind CSS 4. The components work independently of the Formivue engine.
 
-## Recipe
+## Installation
 
-- **TS ports of the registry**: the registry SFCs do not pass tsdown's dts
-  pipeline → the shadcn components are ported **1:1** to TS `defineComponent`
-  (classes, cva variants, lucide icons, reka composition) under `src/ui/` —
-  `buttonVariants` (exact cva), `Input`, `Checkbox` (lucide Check), `Select`
-  (ChevronDown Trigger + Check Item), `Dialog` (overlay + X), `DropdownMenu`,
-  `Tabs`, `Collapsible` (chevron), `NumberField` (Plus/Minus), `Slider`,
-  `Switch`, `Tooltip` (arrow), `Popover`, `Card`, `Table`, `Label`.
-- The **public** components (`Button`, `Select`…) wrap the `ui/` layer while
-  exposing the designer's control contract (`type`/`size`, `value`/`onChange`).
-- **`cn()` = clsx + tailwind-merge** (`src/lib/utils.ts`), `cva`
-  (class-variance-authority), **@lucide/vue** icons.
-- **Zero formivue dependency**: this package is a pure UI library. The bridge
-  to fields (`connect`/`mapProps`) is done by the consuming packages.
-- **Accessibility.** The controls use Reka UI's ARIA roles. Component tests
-  check naming and semantics with axe-core.
+```sh
+npm install @formivue-design/vue-ui vue@^3.5.0
+```
+
+## Quick start
+
+Use the stylesheet and theme tokens in [Consumer theme](#consumer-theme) to style the controls.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Input } from '@formivue-design/vue-ui'
+
+const name = ref('')
+</script>
+
+<template>
+  <Input :value="name" placeholder="Name" @change="name = $event" />
+</template>
+```
 
 ## Consumer theme
 
@@ -62,7 +62,7 @@ Override the theme values in your application to support additional themes.
 
 ## "Form-friendly" contract
 
-Any control exposing `value` + `onChange(value)` is enough to be wired to a
+For the optional Formivue integration, install `@formivue/vue` and `@formivue/core`. Any control exposing `value` + `onChange(value)` is enough to be wired to a
 `@formivue/vue` field:
 
 ```ts
@@ -85,7 +85,7 @@ const FormItem = connect(
   ),
 )
 
-const MyInput = connect(Input, mapProps({ value: true, onChange: true }))
+const MyInput = connect(Input, mapProps({ value: true }))
 ```
 
 ## Components
@@ -108,13 +108,6 @@ Time pickers use the shadcn-vue Input with `type="time"`. Date values are ISO
 strings such as `YYYY-MM-DD` or `YYYY-MM-DDTHH:mm` with `showTime`. Time values
 use the native time format, and ranges store a pair of strings.
 
-## Tests
-
-[`src/__tests__`](./src/__tests__) — one suite per family + **axe suite**
-(`a11y.spec.ts`, kitchen-sink, 0-violation target, fork recipe).
-On jsdom: `scripts/test-setup.ts` polyfills `ResizeObserver` and the
-Pointer Capture API (absent from jsdom, required by reka).
-
 ## HTTP transport
 
 Hosts may provide an `HttpTransport` under `HttpTransportKey` for one Vue
@@ -129,3 +122,7 @@ import { useHttpTransport } from '@formivue-design/vue-ui'
 const transport = useHttpTransport()
 const request = transport?.fetch ?? window.fetch.bind(window)
 ```
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-ui) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

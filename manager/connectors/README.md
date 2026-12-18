@@ -4,6 +4,14 @@ Describe REST requests and map JSON responses with no runtime dependencies.
 The caller supplies the value reader and transport. Parsing a document
 does not initiate requests.
 
+## Installation
+
+```sh
+npm install @formivue/connectors
+```
+
+## Usage
+
 ```ts
 import {
   executeConnector,
@@ -33,9 +41,10 @@ const document: ConnectorDocument = {
 
 validateConnectorDocument(document)
 const connector = document.connectors[0]
+const values: Record<string, string> = { 'address.country': 'FR' }
 const result = await executeConnector(
   connector,
-  (field) => form.getValuesIn(field),
+  (field) => values[field],
   fetch,
 )
 ```
@@ -56,3 +65,7 @@ Option labels and unique values must be strings or numbers.
 
 Store credentials outside connector definitions. Hosts own endpoint
 authorization, authentication and the decision to send form data.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/connectors) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

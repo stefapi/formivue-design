@@ -5,13 +5,19 @@ fields, form layouts, repeatable rows, and read-only presentation.
 Array controls use the browser's language and provide English, French and
 Spanish labels.
 
-```bash
-pnpm add @formivue-design/formivue-runtime @formivue/core @formivue/vue vue
+## Installation
+
+```sh
+npm install @formivue-design/formivue-runtime vue@^3.5.0 @formivue/core @formivue/vue
 ```
+
+For strict Vue declaration checks, the optional compiler peer is `@babel/types@^7.29.0`.
+
+## Usage
 
 Import the runtime stylesheet after Tailwind CSS. It registers the sources
 for the runtime bindings and UI controls. The application supplies the
-[theme tokens](../vue-ui/README.md).
+[theme tokens](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md).
 
 ```css
 @import 'tailwindcss';
@@ -47,14 +53,11 @@ export function renderForm() {
 ```
 
 Use the same release of the Formivue packages throughout the application.
-With strict declaration checking and a fully isolated Vue 3.5 installation,
-add the optional `@babel/types` peer to resolve declarations used by Vue's
-compiler.
 
-The [engine demo](../../examples/vite-usage/README.md) uses this package to
+The [engine demo](https://github.com/stefapi/formivue-design/blob/main/examples/vite-usage/README.md) uses this package to
 render a designer export. Add the
-[advanced](../shadcn-advanced-runtime/README.md) or
-[chart](../charts-runtime/README.md) registry when the schema uses those
+[advanced](https://github.com/stefapi/formivue-design/blob/main/design/shadcn-advanced-runtime/README.md) or
+[chart](https://github.com/stefapi/formivue-design/blob/main/design/charts-runtime/README.md) registry when the schema uses those
 components.
 
 ## Numeric display
@@ -444,3 +447,50 @@ adjustment and leaves the pending adjustment under list control.
   ]
 }
 ```
+
+### Tree selection and branch loading
+
+In TreeSelect multiple mode, set `independent` to select parents and children
+separately. The limit then counts each selected value. Set `leavesOnly` to
+hide branch labels from the summary without changing submitted IDs.
+Enable `virtual` for a window of fixed-height rows.
+
+For on-demand data set `lazy: true` on both the component and each unloaded
+branch. Register a loader in the Vue host. This keeps functions outside the
+JSON document. For example, an application can supply its own catalog.
+
+```ts
+import { TreeBranchLoaderKey } from '@formivue-design/vue-ui'
+
+app.provide(TreeBranchLoaderKey, async ({ value }) => {
+  if (value === 'fr') return [{ label: 'Paris', value: 'paris' }]
+  return []
+})
+```
+
+Return unique IDs across the tree. Opening a branch loads its children
+once for that instance and options list. Reopen a failed branch to retry.
+Search and cascading selection operate on loaded nodes.
+
+### Periods, files and editable tables
+
+- DatePicker and DatePicker.RangePicker accept `picker` values `date`,
+  `week`, `month`, `quarter` and `year`. Weeks start on Monday. A single
+  date stores the first day of the period. A range includes its last day.
+  Set `presets` to offer today and the current week, month, quarter and year.
+- Upload and Upload.Dragger accept `gallery` for image previews and
+  `reorderable` for move buttons. Moving a file preserves its UID and
+  updates the submitted array without sending another request.
+- ArrayTable supports `groupRows` alongside `footerGroupBy`. This groups
+  editable rows visually while retaining the original array indexes and
+  footer calculations. Enable `resizable` to drag column edges or focus a
+  separator and use Left and Right. Designer resizing saves the column width
+  in the schema. Runtime resizing is local to the view.
+
+## Additional entry points
+
+- `@formivue-design/formivue-runtime/bindings` — Use the field adapters without importing the full material registry.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

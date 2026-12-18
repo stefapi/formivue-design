@@ -6,6 +6,14 @@ workspace. Load only scripts, styles and schemas you would trust to run in the
 parent page. For untrusted previews, use a separate origin and exchange only
 validated, serializable messages.
 
+## Installation
+
+```sh
+npm install @formivue-design/vue-sandbox vue@^3.5.0
+```
+
+## Usage
+
 - `Sandbox` renders a full-size iframe. Pass asset URLs through
   `cssAssets` and `jsAssets` and application data through `scope`.
 - `useSandbox(props)` returns the iframe ref. On mount it writes the
@@ -30,6 +38,9 @@ import { Sandbox } from '@formivue-design/vue-sandbox'
 </template>
 ```
 
-See the complete examples in [`examples/sandbox`](../../examples/sandbox) and
-[`examples/sandbox-multi-workspace`](../../examples/sandbox-multi-workspace).
-Version, repository and license: see [`package-meta.json`](../../package-meta.json).
+See the complete examples in [`examples/sandbox`](https://github.com/stefapi/formivue-design/tree/main/examples/sandbox) and
+[`examples/sandbox-multi-workspace`](https://github.com/stefapi/formivue-design/tree/main/examples/sandbox-multi-workspace).
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-sandbox) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

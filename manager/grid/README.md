@@ -1,16 +1,19 @@
 # @formivue/grid
 
-**Reactive** form grid — package of the [`manager/`](../../manager) (form
-manager, copy of the formivue v3 fork).
+Calculate responsive rows and columns from a container and its children. The grid observes DOM changes and recalculates the layout as fields appear or disappear.
 
-- **`class Grid<Container>`** — observable layout engine
-  (`@formivue/reactive`): computes columns/rows from the actual sizes of
-  the container and its children (`maxColumns`/`minColumns`/`maxWidth`/
-  `minWidth` per breakpoint, `columnGap`, `rowGap`, `colWrap`),
-  auto-recalculation via `ChildListMutationObserver` +
-  `requestAnimationFrame`, with no static CSS.
-- **`ChildListMutationObserver`** — list (`childList`) mutation observer
-  used by the grid engine.
+## Installation
+
+```sh
+npm install @formivue/grid
+```
+
+## Usage
+
+Create a `Grid` after its container mounts. Set column limits and gaps
+with `minColumns`, `maxColumns`, `columnGap` and `rowGap`. The grid
+observes size and child-list changes. Call the cleanup function returned
+by `connect` when the container unmounts.
 
 Children with CSS `position: absolute` or `fixed` are excluded from grid
 measurement. Floating controls can share the grid container with its cells.
@@ -25,10 +28,17 @@ const grid = new Grid<HTMLDivElement>({
   minColumns: 2,
   columnGap: 8,
 })
+const el = document.querySelector<HTMLDivElement>('#grid')
+if (!el) throw new Error('Missing grid container')
 const disconnect = grid.connect(el)
+// When the view is removed, call disconnect().
 ```
 
 `FormGrid` in the
-[`standard renderer`](../../design/formivue-runtime/README.md) binds the grid
+[`standard renderer`](https://github.com/stefapi/formivue-design/blob/main/design/formivue-runtime/README.md) binds the grid
 to its Vue container. Call the function returned by `connect` when the
 container is removed.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/grid) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

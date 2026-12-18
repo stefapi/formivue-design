@@ -4,7 +4,7 @@ The **Vite demos of the form manager** `@formivue/*` show direct usage of the
 [`@formivue/vue`](../../manager/vue) bindings, **without** a designer.
 
 - **`FormDemo.vue`** — full demo (SFC, Tailwind 4): forms driven by a JSON
-  schema, responsive layout, validation.
+  schema, responsive layout and Zod Mini field validation.
 - **[Designer form](./src/DesignerSchemaDemo.vue).** Renders a combined
   schema export with [`formivue-runtime`](../../design/formivue-runtime/README.md)
   and its Tailwind stylesheet.
@@ -14,6 +14,14 @@ The **Vite demos of the form manager** `@formivue/*` show direct usage of the
   ([`vee-validate`](https://github.com/logaretm/vee-validate) ⇄ formivue bridge).
 - **`playground.spec.ts`** — the playground's **axe-core** a11y suite
   ("zero violations" gate, see the fork's `pnpm test`).
+
+## Designer form examples
+
+Choose **Layouts and lists** for the original schema, or switch to a leave
+request, expense report or quality audit from the [template catalog](../../design/templates/README.md).
+Each sample has its own form state for the lifetime of the page. Select the
+expense report and change the amount from 99 to 100 to make the justification
+required. **Show code** displays the selected schema and its rule scenarios.
 
 ## Getting started
 

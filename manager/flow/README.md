@@ -4,6 +4,14 @@ Run a conditional form flow on an existing Formivue form from Node.js or a UI.
 Fields and validators belong to `@formivue/core`. The flow controller manages
 navigation and uses the same form values throughout the session.
 
+## Installation
+
+```sh
+npm install @formivue/flow @formivue/core
+```
+
+## Usage
+
 ```ts
 import { createForm } from '@formivue/core'
 import { createFormFlow } from '@formivue/flow'
@@ -26,7 +34,7 @@ const flow = createFormFlow(form, {
 
 form.setValuesIn('accountType', 'personal')
 await flow.next() // account → review
-await flow.finish((values) => save(values))
+await flow.finish((values) => console.log(values))
 ```
 
 Step IDs are unique and can be referenced by `initialStep`, `next`, or a
@@ -44,3 +52,7 @@ validates according to its form-wide settings.
 Bind a UI to `current`, `route`, `index`, `canGoBack`, `isLast`, `pending`,
 `completed`, and `errors`. `back`, `next`, and `finish` report whether the
 operation succeeded.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/manager/flow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

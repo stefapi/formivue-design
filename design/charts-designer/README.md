@@ -1,8 +1,43 @@
 # @formivue-design/charts-designer
 
-Register `ChartDesignerComponents` with `ComponentTreeWidget`, add the groups
+Add chart resources, canvas previews, data mappings and property editors to a Vue form designer. Choose classic, network or map charts separately.
+
+## Installation
+
+```sh
+npm install @formivue-design/charts-designer vue@^3.5.0 @formivue-design/formivue-transformer
+```
+
+In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
+
+```css
+@source '../node_modules/@formivue-design/charts-designer/dist';
+```
+
+## Quick start
+
+```ts
+import { createExtensionRegistry } from '@formivue-design/formivue-transformer'
+import { chartExtension } from '@formivue-design/charts-designer'
+
+const registry = createExtensionRegistry([chartExtension])
+const charts = registry.materials
+```
+
+## Integration
+
+For hosts using `createExtensionRegistry`, import `chartExtension` from
+`@formivue-design/charts-designer` only when charts are enabled. It provides
+the canvas, runtime materials, palette groups, property editors, sections
+and chart document contracts together. Wrap the host in `ChartDesignerLocale`
+to follow designer language changes. The [playground](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/main.ts)
+loads this package on demand. Advanced controls work independently.
+
+For manual registration, register `ChartDesignerComponents` with `ComponentTreeWidget`, add the groups
 in `ChartSources` to `ResourceWidget`, and register `ChartSettingsComponents`
-with `SettingsForm`. The runtime preview uses `ChartMaterials` from
+with `SettingsForm`. Pass `ChartSettingsSections` to its `sections` prop to
+group axes, series and column mappings for the selected chart. Source rows
+and filters remain in Data. The runtime preview uses `ChartMaterials` from
 `@formivue-design/charts-runtime`.
 
 Each chart has a material in `src/components`, a property schema in
@@ -47,3 +82,33 @@ settings for their mapping. For Sankey, choose a source, destination and numeric
 measure. For Heatmap, choose a column category, a row category and a measure.
 Timeline takes a lane and the start and end dates. Geographic charts take GPS
 coordinates or ISO country codes, depending on the selected type.
+
+## Select chart families
+
+Each of `/classic`, `/network` and `/maps` exports a standalone
+`chartExtension`. To combine families, register one extension as follows.
+
+```ts
+import {
+  chartFamily as classic,
+  createChartExtension,
+} from '@formivue-design/charts-designer/classic'
+import { chartFamily as network } from '@formivue-design/charts-designer/network'
+
+const charts = createChartExtension(classic, network)
+```
+
+This shares the mapping editors and registers only the selected materials,
+palette entries and document contracts. Import `ChartDesignerLocale` from
+the same family entry. The root entry continues to register all 20 charts.
+See the [runtime loading rules](https://github.com/stefapi/formivue-design/blob/main/design/charts-runtime/README.md#select-chart-families).
+
+## Additional entry points
+
+- `@formivue-design/charts-designer/classic` — Load standard charts such as bars, lines and areas.
+- `@formivue-design/charts-designer/network` — Load graph layouts and network charts.
+- `@formivue-design/charts-designer/maps` — Load geographic charts.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

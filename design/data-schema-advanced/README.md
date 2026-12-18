@@ -5,19 +5,34 @@ The extension tells the transformer which fields the components edit and
 which document properties they can read. It also checks table columns and
 row keys and updates binding references when paths change.
 
+## Installation
+
+```sh
+npm install @formivue-design/data-schema-advanced @formivue-design/formivue-transformer
+```
+
+## Usage
+
 ```ts
 import { advancedDocumentContracts } from '@formivue-design/data-schema-advanced'
 import {
+  type FormDocuments,
   compileFormDocuments,
   createDocumentContractRegistry,
 } from '@formivue-design/formivue-transformer'
 
 const contracts = createDocumentContractRegistry([advancedDocumentContracts])
-const compiled = compileFormDocuments(documents, { contracts })
+export function compile(documents: FormDocuments) {
+  return compileFormDocuments(documents, { contracts })
+}
 ```
 
 Use the same registry when generating, compiling or reconciling documents.
-The [advanced runtime](../shadcn-advanced-runtime/README.md) provides the
+The [advanced runtime](https://github.com/stefapi/formivue-design/blob/main/design/shadcn-advanced-runtime/README.md) provides the
 Vue rendering registry. See the
-[document contract guide](../formivue-transformer/README.md#component-contracts)
+[document contract guide](https://github.com/stefapi/formivue-design/blob/main/design/formivue-transformer/README.md#component-contracts)
 for how to combine extensions.
+
+## Package links
+
+[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-advanced) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
