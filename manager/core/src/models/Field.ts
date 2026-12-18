@@ -489,8 +489,10 @@ export class Field<
     if (args[0]?.target) {
       if (!isHTMLInputEvent(args[0], false)) return
     }
+    const gained = !this.active
     this.active = true
     this.visited = true
+    if (gained) this.notify(LifeCycleTypes.ON_FIELD_FOCUS)
     await validateSelf(this, 'onFocus')
   }
 
@@ -498,7 +500,9 @@ export class Field<
     if (args[0]?.target) {
       if (!isHTMLInputEvent(args[0], false)) return
     }
+    const lost = this.active
     this.active = false
+    if (lost) this.notify(LifeCycleTypes.ON_FIELD_BLUR)
     await validateSelf(this, 'onBlur')
   }
 

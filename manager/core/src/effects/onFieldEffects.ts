@@ -39,6 +39,12 @@ export const onFieldValueChange = createFieldEffect<DataField>(
 export const onFieldInitialValueChange = createFieldEffect<DataField>(
   LifeCycleTypes.ON_FIELD_INITIAL_VALUE_CHANGE,
 )
+export const onFieldFocus = createFieldEffect<DataField>(
+  LifeCycleTypes.ON_FIELD_FOCUS,
+)
+export const onFieldBlur = createFieldEffect<DataField>(
+  LifeCycleTypes.ON_FIELD_BLUR,
+)
 export const onFieldInputValueChange = createFieldEffect<DataField>(
   LifeCycleTypes.ON_FIELD_INPUT_VALUE_CHANGE,
 )

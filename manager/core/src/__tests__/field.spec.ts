@@ -1,5 +1,11 @@
 import { autorun, batch, observable } from '@formivue/reactive'
-import { createForm, onFieldReact, isField } from '../'
+import {
+  createForm,
+  onFieldReact,
+  isField,
+  onFieldFocus,
+  onFieldBlur,
+} from '../'
 import { DataField } from '../types'
 import { attach, sleep } from './shared'
 
@@ -2474,4 +2480,23 @@ test('validatePattern and validateDisplay', async () => {
   expect(field1.selfErrors.length).toBe(0)
   expect(field2.selfErrors.length).toBe(1)
   expect(field3.selfErrors.length).toBe(1)
+})
+
+test('focus effects report transitions once and expose the updated field state', async () => {
+  const changes: boolean[] = []
+  const form = attach(
+    createForm({
+      effects() {
+        onFieldFocus('name', (field) => changes.push(field.active))
+        onFieldBlur('name', (field) => changes.push(field.active))
+      },
+    }),
+  )
+  const field = attach(form.createField({ name: 'name' }))
+  await field.onBlur()
+  await field.onFocus()
+  await field.onFocus()
+  await field.onBlur()
+  await field.onBlur()
+  expect(changes).toEqual([true, false])
 })
