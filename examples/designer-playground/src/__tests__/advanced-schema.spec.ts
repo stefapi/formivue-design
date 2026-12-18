@@ -2,17 +2,28 @@ import { createForm } from '@formivue/core'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { TreeNode } from '@formivue-design/core'
 import {
+  createExtensionRegistry,
   transformToSchema,
   transformToTreeNode,
 } from '@formivue-design/formivue-transformer'
 import { Materials } from '@formivue-design/formivue-vue'
 import {
+  AdvancedBaseDesignerComponents,
+  createAdvancedSources,
   AdvancedDesignerComponents,
   AdvancedLocales,
   AdvancedSchemas,
   AdvancedSources,
 } from '@formivue-design/shadcn-advanced-designer'
-import { AdvancedMaterials } from '@formivue-design/shadcn-advanced-runtime'
+import {
+  AdvancedBaseMaterials,
+  AdvancedMaterials,
+} from '@formivue-design/shadcn-advanced-runtime'
+import {
+  richTextDesigner,
+  RichTextSources,
+} from '@formivue-design/rich-text-designer'
+import { richTextRuntime } from '@formivue-design/rich-text-runtime'
 import {
   ChartDesignerComponents,
   ChartLocales,
@@ -32,14 +43,31 @@ const flow =
   'label previousText nextText initialStep finishText completedText validationText onSubmit'
 const step = 'title description next branches fields'
 const panel = 'title description triggerText closeText defaultOpen'
+const transfer =
+  'sourceTitle targetTitle searchable searchLabel emptyText addText removeText'
+const suggestions =
+  'placeholder minChars maxResults emptyText remote connector debounce loadingText retryText'
 const schemaProperties = {
   Avatar: 'src alt fallback size',
   Badge: 'text variant',
+  Descriptions: 'title fields columns bordered emptyText',
+  Timeline: 'title workflow reverse events emptyText',
+  Statistic:
+    'title sourcePath emptyText amount format currency locale precision useGrouping prefix suffix',
+  Progress:
+    'title sourcePath emptyText current goalPath goal circular showPercent showValues locale',
+  QRCode: 'title sourcePath emptyText content size level showText errorText',
+  Result: 'workflow status title description',
   Carousel: 'label previousText nextText loop',
   CarouselSlide: 'title',
   Combobox: 'placeholder emptyText',
+  AutoComplete: suggestions,
+  Mentions: suggestions + ' prefixes rows',
+  Calendar:
+    'events initialDate locale sundayFirst todayText previousText nextText availableText busyText emptyText',
+  Tour: 'steps startText previousText nextText finishText closeText',
   DataTable:
-    'columns rows rowKey pageSize searchable label previousText nextText searchLabel emptyText',
+    'columns rows rowKey pageSize searchable multiSort detailsText label previousText nextText searchLabel emptyText',
   Drawer: panel,
   HoverCard: 'triggerText title message href',
   InputOTP: 'length mask',
@@ -49,10 +77,27 @@ const schemaProperties = {
   ResizablePanel: 'title defaultSize minSize maxSize',
   ScrollArea: 'height label',
   Sheet: panel + ' side',
-  Stepper: flow,
+  Stepper: flow + ' vertical showProgress',
   StepperStep: step,
   TagsInput: 'placeholder max delimiter',
-  ToggleGroup: 'multiple',
+  ToggleGroup: 'multiple variant',
+  RangeSlider:
+    'min max step handles minDistance marks vertical showValue showTooltip unit',
+  MultiDatePicker: 'placeholder min max maxCount disabledDates locale',
+  ColorPicker: 'alpha presets allowClear opacityLabel clearLabel',
+  Address:
+    'placeholder autocomplete provider minChars debounce maxResults showLine2 showRegion showCoordinates allowGeolocation locale',
+  MediaUpload:
+    'accept multiple maxCount maxSize gallery reorderable crop aspectRatio action method name withCredentials locale',
+  RichText:
+    'placeholder toolbar toolbarItems minHeight maxLength showCount locale',
+  Signature:
+    'allowType allowImport allowExport lockOnConfirm inkColor strokeWidth locale',
+  Matrix: 'rows columns multiple configText errorText',
+  MatrixTable:
+    'rows columns allowPaste allowImport importText configText errorText',
+  TreeTransfer: transfer,
+  TableTransfer: transfer + ' columns pageSize',
 }
 
 type ComponentName = keyof typeof schemaProperties
@@ -97,9 +142,50 @@ describe('advanced schema contract', () => {
     },
   )
 
+  test('RichText can be omitted or registered exactly once with its contextual settings', () => {
+    const base = {
+      id: 'advanced',
+      components: AdvancedBaseDesignerComponents,
+      materials: AdvancedBaseMaterials,
+    }
+    expect(base.components).not.toHaveProperty('RichText')
+    expect(base.materials).not.toHaveProperty('RichText')
+    expect(createAdvancedSources().inputs).not.toContain(
+      richTextDesigner.components.RichText,
+    )
+    const registry = createExtensionRegistry<
+      unknown,
+      unknown,
+      (typeof richTextDesigner.sections)[number]
+    >([base, richTextDesigner, richTextRuntime])
+    expect(registry.materials.RichText).toBe(richTextRuntime.materials.RichText)
+    expect(registry.components.RichText).toBe(
+      AdvancedDesignerComponents.RichText,
+    )
+    expect(createAdvancedSources(RichTextSources.inputs)).toEqual(
+      AdvancedSources,
+    )
+    const node = registry.palette[0].sources[0].Resource[0].node.children[0]
+    const section = registry.sections[0]
+    expect(section.match(node)).toBe(true)
+    expect(
+      section.match(
+        new TreeNode({
+          componentName: 'Field',
+          props: { 'x-component': 'Input' },
+        }),
+      ),
+    ).toBe(false)
+    expect(section.paths).toEqual(
+      Object.keys(AdvancedSchemas.RichText.properties).map(
+        (key) => 'x-component-props.' + key,
+      ),
+    )
+  })
+
   test('all palette resources retain their keys through JSON export and import', () => {
     const sources = Object.values(AdvancedSources).flat()
-    expect(sources).toHaveLength(15)
+    expect(sources).toHaveLength(36)
     const root = new TreeNode({
       id: 'advanced-form',
       componentName: 'Form',

@@ -1774,3 +1774,171 @@ describe('separate UI, schema and data documents', () => {
     }
   })
 })
+
+test('Descriptions migrates and resolves selected field paths', () => {
+  const contracts = createDocumentContractRegistry([advancedDocumentContracts])
+  const documents = splitFormSchema(
+    {
+      schema: {
+        type: 'object',
+        properties: {
+          contact: { type: 'string', 'x-component': 'Input' },
+          review: {
+            type: 'void',
+            'x-component': 'Descriptions',
+            'x-component-props': { fields: ['contact'] },
+          },
+        },
+      },
+    },
+    undefined,
+    { contracts },
+  )
+  expect(documents.ui.nodes[1].props.fields).toEqual(['/contact'])
+  const compiled = compileFormDocuments(documents, { contracts })
+  expect(compiled.schema.properties.review['x-component-props'].fields).toEqual(
+    [['contact']],
+  )
+  expect(compiled.dependencies).toContainEqual(
+    expect.objectContaining({ property: 'fields[0]', path: ['contact'] }),
+  )
+})
+
+test('suggestions remain presentation options and permit arbitrary text in generated documents', () => {
+  const contracts = createDocumentContractRegistry([advancedDocumentContracts])
+  const documents = splitFormSchema(
+    {
+      schema: {
+        type: 'object',
+        properties: {
+          city: {
+            type: 'string',
+            'x-component': 'AutoComplete',
+            enum: ['Paris', 'Lyon'],
+          },
+          note: {
+            type: 'string',
+            'x-component': 'Mentions',
+            enum: [{ value: 'alice', label: 'Alice', prefix: '@' }],
+          },
+        },
+      },
+    },
+    { city: 'Nice', note: 'Contact @alice demain' },
+    { contracts },
+  )
+  for (const key of ['city', 'note'])
+    expect(documents.dataSchema.properties[key]).not.toHaveProperty('enum')
+  const compiled = compileFormDocuments(
+    parseFormDocuments(stringifyFormDocuments(documents)),
+    { contracts },
+  )
+  expect(compiled.schema.properties.city.enum).toContainEqual({
+    label: 'Lyon',
+    value: 'Lyon',
+  })
+  expect(compiled.schema.properties.note.enum).toContainEqual({
+    value: 'alice',
+    label: 'Alice',
+    prefix: '@',
+  })
+})
+
+test('Progress tracks the current and target fields as document dependencies', () => {
+  const contracts = createDocumentContractRegistry([advancedDocumentContracts])
+  const documents = splitFormSchema(
+    {
+      schema: {
+        type: 'object',
+        properties: {
+          score: { type: 'number', 'x-component': 'NumberPicker' },
+          limit: { type: 'number', 'x-component': 'NumberPicker' },
+          meter: {
+            type: 'void',
+            'x-component': 'Progress',
+            'x-component-props': { sourcePath: 'score', goalPath: 'limit' },
+          },
+        },
+      },
+    },
+    undefined,
+    { contracts },
+  )
+  expect(documents.ui.nodes[2].props).toMatchObject({
+    sourcePath: '/score',
+    goalPath: '/limit',
+  })
+  const project = createFormDocumentVariant(
+    createFormDocumentProject(documents, { contracts }),
+    'API',
+  )
+  const renamed = renameFormDocumentProperty(
+    project,
+    'API',
+    { path: ['limit'], key: 'target' },
+    { contracts },
+  ).project
+  const draft = exportFormDocumentVariant(renamed, 'API', { contracts })
+  expect(draft.ui.nodes[2].props.goalPath).toBe('/target')
+  const compiled = compileFormDocuments(documents, { contracts })
+  expect(compiled.schema.properties.meter['x-component-props']).toMatchObject({
+    sourcePath: ['score'],
+    goalPath: ['limit'],
+  })
+  for (const property of ['sourcePath', 'goalPath'])
+    expect(compiled.dependencies).toContainEqual(
+      expect.objectContaining({ property }),
+    )
+})
+
+test('Tour follows renamed targets and Calendar keeps its events in documents', () => {
+  const contracts = createDocumentContractRegistry([advancedDocumentContracts])
+  const events = [{ date: '2026-03-04', title: 'Review', status: 'busy' }]
+  const documents = splitFormSchema(
+    {
+      schema: {
+        type: 'object',
+        properties: {
+          email: { type: 'string', 'x-component': 'Input' },
+          help: {
+            type: 'void',
+            'x-component': 'Tour',
+            'x-component-props': {
+              steps: [{ title: 'Intro' }, { path: 'email', title: 'Contact' }],
+            },
+          },
+          agenda: {
+            type: 'void',
+            'x-component': 'Calendar',
+            'x-component-props': { events },
+          },
+        },
+      },
+    },
+    undefined,
+    { contracts },
+  )
+  const project = createFormDocumentVariant(
+    createFormDocumentProject(documents, { contracts }),
+    'API',
+  )
+  const renamed = renameFormDocumentProperty(
+    project,
+    'API',
+    { path: ['email'], key: 'contact' },
+    { contracts },
+  ).project
+  const draft = exportFormDocumentVariant(renamed, 'API', { contracts })
+  expect(draft.ui.nodes[1].props.steps).toEqual([
+    { title: 'Intro' },
+    { title: 'Contact', path: '/contact' },
+  ])
+  const compiled = compileFormDocuments(documents, { contracts })
+  expect(
+    compiled.schema.properties.help['x-component-props'].steps[1].path,
+  ).toEqual(['email'])
+  expect(compiled.dependencies).toContainEqual(
+    expect.objectContaining({ property: 'steps[1].path', path: ['email'] }),
+  )
+  expect(JSON.stringify(documents)).toContain('2026-03-04')
+})

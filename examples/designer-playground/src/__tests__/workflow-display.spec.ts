@@ -1,0 +1,71 @@
+import { h } from 'vue'
+import { mount, flushPromises } from '@vue/test-utils'
+import { expect, test } from 'vitest'
+import { TreeNode } from '@formivue-design/core'
+import {
+  AdvancedMaterials,
+  AdvancedPreviewFrame,
+} from '@formivue-design/shadcn-advanced-runtime'
+import { WorkflowSimulation } from '@formivue-design/workflow-builder'
+import { PreviewWidget } from '../widgets/PreviewWidget'
+
+test('workflow displays follow preview decisions and reset without becoming form values', async () => {
+  const tree = new TreeNode({
+    componentName: 'Form',
+    children: ['Timeline', 'Result'].map((name) => ({
+      componentName: 'Field',
+      props: {
+        name,
+        type: 'void',
+        'x-component': name,
+        'x-component-props': { workflow: true },
+      },
+    })),
+  })
+  const doc = {
+    version: '1.0' as const,
+    name: 'Request',
+    steps: [{ id: 'finance', name: 'Finance', role: 'manager' }],
+  }
+  const view = mount(PreviewWidget, {
+    props: { tree, materials: AdvancedMaterials, frame: AdvancedPreviewFrame },
+    slots: {
+      footer: ({ onSnapshot, readValues }) =>
+        h(WorkflowSimulation, {
+          document: doc,
+          onSnapshot,
+          readValues: async () => {
+            const data = await readValues()
+            expect(data).toEqual({})
+            return data
+          },
+        }),
+    },
+  })
+  try {
+    const result = () => view.get('section[role=status]')
+    async function click(name: string) {
+      await view
+        .findAll('button')
+        .find((b) => b.text() === name)!
+        .trigger('click')
+      await flushPromises()
+    }
+    await flushPromises()
+    expect(result().text()).toBe('Draft')
+    await click('Start workflow')
+    expect(result().attributes('data-status')).toBe('pending')
+    expect(view.get('section ol').text()).toContain('Submit')
+    await click('Approve')
+    expect(result().text()).toBe('Approved')
+    expect(view.get('section ol').text()).toContain('Finance · Approve')
+    await click('Restart')
+    expect(result().text()).toBe('Draft')
+    expect(view.find('section ol').exists()).toBe(false)
+    await click('Start workflow')
+    await click('Reject')
+    expect(result().attributes('data-status')).toBe('rejected')
+  } finally {
+    view.unmount()
+  }
+})

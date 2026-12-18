@@ -107,14 +107,15 @@ export function createProjectRules(model: DocumentProject) {
   const editorRules = computed(
     () => rules.value && mapRulePaths(rules.value, editorPath.value),
   )
-  const previewRules = computed(() => {
+  const previewPath = computed(() => {
     const ui = model.appliedUi.value
-    if (!rules.value || !ui) return rules.value
-    return mapRulePaths(
-      rules.value,
-      projection(canvas.value, documentPaths(ui)),
-    )
+    return ui
+      ? projection(canvas.value, documentPaths(ui))
+      : (path: string) => path
   })
+  const previewRules = computed(
+    () => rules.value && mapRulePaths(rules.value, previewPath.value),
+  )
 
   function persist(
     doc: RuleDocument,
@@ -169,9 +170,12 @@ export function createProjectRules(model: DocumentProject) {
   }
   let dispose: (() => void) | undefined
   return {
+    fieldPath: (id: string) => canvas.value.get(id),
+    canvasRules: rules,
     editorPath,
     editorRules,
     previewRules,
+    previewPath,
     toCanvas: (doc: RuleDocument) => mapRulePaths(doc, canvasPath.value),
     apply(doc: RuleDocument, scenarios?: RuleScenario[]) {
       persist(mapRulePaths(doc, canvasPath.value), [], scenarios)

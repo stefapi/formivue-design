@@ -10,7 +10,7 @@
 // sans CSS.
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
-  defineAsyncComponent,
+  computed,
   defineComponent,
   h,
   nextTick,
@@ -22,11 +22,11 @@ import {
 } from 'vue'
 import {
   Designer,
+  SelectionToolsKey,
   DesignerToolsWidget,
   ViewToolsWidget,
   Workspace,
   OutlineTreeWidget,
-  ResourceWidget,
   HistoryWidget,
   StudioPanel,
   CompositePanel,
@@ -48,17 +48,25 @@ import {
 } from '@formivue/rules-inspector'
 import {
   validateWorkflowDocument,
+  type WorkflowCondition,
   type WorkflowDocument,
-} from '@formivue/workflow'
+} from '@formivue/workflow/document'
 import {
   validateConnectorDocument,
   type ConnectorDocument,
 } from '@formivue/connectors'
+import tools from './business-tools'
+import type { Form as PreviewForm } from '@formivue/core'
+import type { FooterDefinition, RuleDocument } from '@formivue/rules'
+import { SuggestionSourcesKey, sourcesFor } from './service/suggestions'
 import { PreviewToolsKey } from './service/preview-tools'
 import { validateRuleDocument } from '@formivue/rules'
 import { useObserver } from '@formivue/reactive-vue'
-import type { DocumentContractRegistry } from '@formivue-design/formivue-transformer'
-import { SettingsForm } from '@formivue-design/vue-settings-form'
+
+import {
+  SettingsForm,
+  type SettingsProfile,
+} from '@formivue-design/vue-settings-form'
 import {
   createDesigner,
   GlobalRegistry,
@@ -125,32 +133,27 @@ import {
 } from '@formivue-design/data-model/ui'
 import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
+import {
+  businessProfile,
+  installBusinessDemo,
+  restoreDemoDestinations,
+} from './service/business-demo'
+import { projectTemplates } from '@formivue-design/templates'
+import { transformToTreeNode } from '@formivue-design/formivue-transformer'
+import { BusinessDemoGuide } from './widgets/BusinessDemoGuide'
 import { createVariantsDemo } from './service/variants-demo'
-import type {
-  AdvancedDesignerComponents,
-  AdvancedSources,
-} from '@formivue-design/shadcn-advanced-designer'
-import type {
-  AdvancedMaterials,
-  AdvancedPreviewFrame,
-} from '@formivue-design/shadcn-advanced-runtime'
+import type { WorkflowDisplay } from '@formivue-design/shadcn-advanced-runtime'
+import { hasMaterial } from './service/compatibility'
+import {
+  hasBusinessTools,
+  type Bundle,
+  type ProfileWorkspace,
+} from './profiles'
+import type { ChartProfile } from './chart-features'
+import type { createAdvancedPlayground } from './extensions'
 
-import type {
-  ChartDesignerComponents,
-  ChartSettingsComponents,
-  ChartSources,
-} from '@formivue-design/charts-designer'
-import type { ChartMaterials } from '@formivue-design/charts-runtime'
-
-export interface AdvancedPlayground {
-  components: typeof AdvancedDesignerComponents & typeof ChartDesignerComponents
-  settings: typeof ChartSettingsComponents
-  chartSources: typeof ChartSources
-  materials: typeof AdvancedMaterials & typeof ChartMaterials
-  previewFrame: typeof AdvancedPreviewFrame
-  sources: typeof AdvancedSources
-  documentContracts: DocumentContractRegistry
-}
+export type AdvancedPlayground = ReturnType<typeof createAdvancedPlayground>
+import { PaletteWidget, type PaletteGroup } from './widgets/PaletteWidget'
 import { useInertBackground } from './inert'
 
 // sémantique modale applicative (note 6.7 du suivi : reka masque le fond
@@ -173,7 +176,10 @@ GlobalRegistry.registerDesignerLocales({
       Displays: 'Displays',
       AdvancedInputs: 'Advanced inputs',
       AdvancedLayouts: 'Advanced layouts',
-      AdvancedDisplays: 'Advanced displays',
+      AdvancedSelection: 'Selection',
+      AdvancedDisplays: 'Data',
+      AdvancedIndicators: 'Indicators',
+      AdvancedJourneys: 'Journeys',
       CartesianCharts: 'Cartesian charts',
       ProportionCharts: 'Proportions and hierarchies',
       FlowCharts: 'Flows and networks',
@@ -193,9 +199,12 @@ GlobalRegistry.registerDesignerLocales({
       Layouts: 'Disposition',
       Arrays: 'Listes',
       Displays: 'Affichage',
-      AdvancedInputs: 'Champs avancés',
-      AdvancedLayouts: 'Conteneurs avancés',
-      AdvancedDisplays: 'Affichage avancé',
+      AdvancedInputs: 'Saisie',
+      AdvancedLayouts: 'Mise en page',
+      AdvancedSelection: 'Sélection',
+      AdvancedDisplays: 'Données',
+      AdvancedIndicators: 'Indicateurs',
+      AdvancedJourneys: 'Parcours',
       CartesianCharts: 'Graphiques cartésiens',
       ProportionCharts: 'Proportions et hiérarchies',
       FlowCharts: 'Flux et réseaux',
@@ -217,7 +226,10 @@ GlobalRegistry.registerDesignerLocales({
       Displays: 'Presentación',
       AdvancedInputs: 'Campos avanzados',
       AdvancedLayouts: 'Contenedores avanzados',
-      AdvancedDisplays: 'Presentación avanzada',
+      AdvancedSelection: 'Selección',
+      AdvancedDisplays: 'Datos',
+      AdvancedIndicators: 'Indicadores',
+      AdvancedJourneys: 'Recorridos',
       CartesianCharts: 'Gráficos cartesianos',
       ProportionCharts: 'Proporciones y jerarquías',
       FlowCharts: 'Flujos y redes',
@@ -228,19 +240,6 @@ GlobalRegistry.registerDesignerLocales({
 
 // matériaux du canvas FORMIVUEDESIGN (les sources passent les instances, le
 // ResourceWidget lit leur .Resource — même contrat d'ère)
-const ConnectorWidget = defineAsyncComponent(() =>
-  import('./widgets/ConnectorWidget').then((m) => m.ConnectorWidget),
-)
-const ConnectorActions = defineAsyncComponent(() =>
-  import('./widgets/ConnectorActions').then((m) => m.ConnectorActions),
-)
-const WorkflowWidget = defineAsyncComponent(() =>
-  import('./widgets/WorkflowWidget').then((m) => m.WorkflowWidget),
-)
-const RulesWidget = defineAsyncComponent(() =>
-  import('./widgets/RulesWidget').then((m) => m.RulesWidget),
-)
-
 const components = {
   Form,
   Field,
@@ -274,38 +273,63 @@ const components = {
 export const App = defineComponent({
   name: 'FormivueDesignPlayground',
   props: {
+    bundle: String as PropType<Bundle>,
+    workspace: Object as PropType<ProfileWorkspace>,
+    unavailable: Boolean,
+    chartsAvailable: Boolean,
+    chartProfile: { type: String as PropType<ChartProfile>, default: 'all' },
+    profile: String as PropType<SettingsProfile>,
     httpAdapters: Array as PropType<readonly SimulationHttpAdapter[]>,
     advanced: Object as PropType<AdvancedPlayground>,
   },
   setup(props) {
     useObserver()
+    const businessTools = tools && hasBusinessTools(props.bundle)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
     const trusted = ref(false)
     const rulesSession = ref(0)
     const restoreError = ref('')
+    const canvasLoadFailed = ref(false)
     const documentOptions = {
       contracts: props.advanced?.documentContracts,
       get trusted() {
         return trusted.value
       },
-      hasComponent: (name: string) =>
-        name
-          .split('.')
-          .reduce(
-            (value, key) =>
-              Object.prototype.hasOwnProperty.call(value ?? {}, key)
-                ? value[key]
-                : undefined,
-            materials as any,
-          ) != null,
+      hasComponent: (name: string) => hasMaterial(materials, name),
     }
     const preview = useDocumentPreview(documentOptions)
     onUnmounted(preview.clear)
     const advanced = !!props.advanced
+    const charts = !!props.advanced?.charts
+    const workspace = props.workspace ?? {
+      advanced,
+      charts,
+      chartProfile: props.chartProfile,
+    }
     const url = new URL(window.location.href)
+    const template = projectTemplates(message).find(
+      (item) => item.id === url.searchParams.get('demo'),
+    )
     const demo = url.searchParams.get('demo') === 'variants'
-    const profile = demo ? 'variants-demo' : ''
+    const business = url.searchParams.get('demo') === 'business'
+    // The former advanced mode included charts. Keep its saved projects in
+    // the complete mode and isolate the new controls-only workspace.
+    const profile = [
+      workspace.advanced && !workspace.charts ? 'controls' : '',
+      workspace.charts && workspace.chartProfile !== 'all'
+        ? workspace.chartProfile
+        : '',
+      template
+        ? 'template-' + template.id
+        : business
+          ? businessProfile
+          : demo
+            ? 'variants-demo'
+            : '',
+    ]
+      .filter(Boolean)
+      .join('-')
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
       extensionValidators: {
@@ -318,20 +342,122 @@ export const App = defineComponent({
       documentOptions,
       applyPreview: preview.apply,
       persistence: localProjectPersistence(
-        ['formivue-document-project', advanced ? 'advanced' : '', profile]
+        [
+          'formivue-document-project',
+          workspace.advanced ? 'advanced' : '',
+          profile,
+        ]
           .filter(Boolean)
           .join('-'),
       ),
     })
-    provide(PreviewToolsKey, (form, http) => {
-      const document = model.extensions.value?.connectors as
-        ConnectorDocument | undefined
-      return document?.connectors.length
-        ? h(ConnectorActions, { form, document, transport: http?.fetch })
-        : null
-    })
+    const projectConnectors = () =>
+      model.extensions.value?.connectors as ConnectorDocument | undefined
+    provide(SuggestionSourcesKey, projectConnectors)
+    const settingsScope = {
+      $suggestionConnectors: (path: string) =>
+        sourcesFor(projectConnectors(), path).map(({ id, name }) => ({
+          value: id,
+          label: name,
+        })),
+    }
+    if (businessTools)
+      provide(PreviewToolsKey, (form, http) => {
+        const document = projectConnectors()
+        return document?.connectors.length
+          ? h(tools.ConnectorActions, {
+              form,
+              document,
+              transport: http?.fetch,
+            })
+          : null
+      })
     const rules = createProjectRules(model)
+    if (businessTools)
+      provide(
+        SelectionToolsKey,
+        (node) =>
+          node.componentName === 'Field' &&
+          h(tools.FieldTools, {
+            key: node.id,
+            node,
+            context: () => {
+              const path = rules.fieldPath(node.id)
+              return {
+                path,
+                previewPath: path && rules.previewPath.value(path),
+                rules: rules.canvasRules.value,
+                connectors: projectConnectors(),
+                issues: preview.document.value?.issues,
+              }
+            },
+          }),
+      )
     onUnmounted(rules.disconnect)
+    const workflowProfile = [
+      workspace.advanced ? 'advanced' : 'standard',
+      profile,
+    ]
+      .filter(Boolean)
+      .join('-')
+    const workflowStore =
+      businessTools && tools.localWorkflowSimulations(workflowProfile)
+    const previewWorkflow = computed(() => {
+      const doc = model.extensions.value?.workflow as
+        WorkflowDocument | undefined
+      if (!doc || !model.appliedUi.value) return doc
+      const projectPath = <T extends { when?: WorkflowCondition }>(item: T) =>
+        item.when
+          ? {
+              ...item,
+              when: {
+                ...item.when,
+                field: rules.previewPath.value(item.when.field),
+              },
+            }
+          : item
+      return doc.version === '2.0'
+        ? { ...doc, transitions: doc.transitions.map(projectPath) }
+        : { ...doc, steps: doc.steps.map(projectPath) }
+    })
+    const workflowActions = computed(() => ({
+      rules: model.extensions.value?.rules as RuleDocument | undefined,
+      connectors: model.extensions.value?.connectors as
+        ConnectorDocument | undefined,
+    }))
+    const workflowFooter = ({
+      onSnapshot,
+      form,
+      footers,
+      key,
+      readValues,
+      restoreValues,
+    }: {
+      key: string
+      onSnapshot: (snapshot: WorkflowDisplay) => void
+      form: PreviewForm
+      footers: FooterDefinition[]
+      readValues: () => Promise<object>
+      restoreValues: (values: Record<string, unknown>) => void
+    }) =>
+      previewWorkflow.value &&
+      h('div', { class: 'fv-workflow', key }, [
+        h(tools.WorkflowSimulation, {
+          onSnapshot,
+          document: previewWorkflow.value,
+          locale: exampleLocale.value,
+          store: workflowStore,
+          execute: tools.workflowExecutor({
+            ...workflowActions.value,
+            rules: rules.previewRules.value,
+            preview: form,
+            footers,
+            path: rules.previewPath.value,
+          }),
+          readValues,
+          restoreValues,
+        }),
+      ])
     const panes = ['workspace', 'palette', 'dataModel', 'settings'] as const
     const activePane = ref<'workspace' | 'palette' | 'settings'>('workspace')
     const sidebarTab = ref('components')
@@ -344,7 +470,7 @@ export const App = defineComponent({
             [KeyCode.Control, KeyCode.S],
           ],
           handler(ctx) {
-            saveSchema(ctx.engine, advanced, profile)
+            saveSchema(ctx.engine, workspace.advanced, profile)
           },
         }),
       ],
@@ -356,7 +482,7 @@ export const App = defineComponent({
     }
     const openArchive = (archive: DocumentProjectArchive) => {
       preview.replace(archive.state.applied, () => {
-        saveCanvasSnapshot(archive.canvas, advanced, profile)
+        saveCanvasSnapshot(archive.canvas, workspace.advanced, profile)
         rules.disconnect()
         engine.setCurrentTree(archive.canvas)
         engine.workbench.currentWorkspace.operation.selection.clear()
@@ -364,6 +490,7 @@ export const App = defineComponent({
       rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
       rules.connect(engine.getCurrentTree())
+      canvasLoadFailed.value = false
       restoreError.value = ''
     }
     const enableTrustedMode = () => {
@@ -379,13 +506,38 @@ export const App = defineComponent({
         trusted.value = true
     }
     onMounted(() => {
-      const restored = loadInitialSchema(engine, advanced, profile, (error) => {
-        restoreError.value = documentError(error)
-      })
-      if (demo && restored === false) {
+      const restored = loadInitialSchema(
+        engine,
+        workspace.advanced,
+        profile,
+        (error) => {
+          canvasLoadFailed.value = true
+          restoreError.value = documentError(error)
+        },
+      )
+      if (business && restored) restoreDemoDestinations(engine)
+      if (
+        (business || template) &&
+        restored === false &&
+        !model.project.value &&
+        !model.files.value &&
+        !model.extensions.value
+      ) {
+        if (template) {
+          engine.setCurrentTree(
+            transformToTreeNode({ schema: template.schema }),
+          )
+          model.generate(engine.getCurrentTree())
+          model.setExtensions({
+            rules: template.rules,
+            ruleScenarios: template.ruleScenarios,
+          })
+        } else installBusinessDemo(engine, model)
+        saveSchema(engine, workspace.advanced, profile)
+      } else if (demo && restored === false) {
         const project = createVariantsDemo(engine, documentOptions)
         if (!model.project.value) model.install(project)
-        saveSchema(engine, advanced, profile)
+        saveSchema(engine, workspace.advanced, profile)
       } else if (restored && !model.project.value && !model.files.value) {
         try {
           model.generate(engine.getCurrentTree())
@@ -413,7 +565,44 @@ export const App = defineComponent({
       operation.selection.select(node)
       viewport.findElementById(id)?.scrollIntoView?.({ block: 'nearest' })
     }
-    const addAdvancedSource = ({ node }: IResource) => {
+    const palette: PaletteGroup[] = [
+      {
+        title: 'sources.Inputs',
+        sources: [
+          Input,
+          Password,
+          NumberPicker,
+          Rate,
+          Slider,
+          Select,
+          TreeSelect,
+          Cascader,
+          Transfer,
+          Checkbox,
+          Radio,
+          DatePicker,
+          TimePicker,
+          Upload,
+          Switch,
+          ObjectContainer,
+        ],
+      },
+      {
+        title: 'sources.Layouts',
+        sources: [
+          Card,
+          FormGrid,
+          FormTab,
+          FormLayout,
+          ...(advanced ? [] : [FormCollapse]),
+          Space,
+        ],
+      },
+      { title: 'sources.Arrays', sources: [ArrayCards, ArrayTable] },
+      { title: 'sources.Displays', sources: [Text] },
+      ...(props.advanced?.palette ?? []),
+    ]
+    const addSource = ({ node }: IResource) => {
       const workspace = engine.workbench.currentWorkspace
       if (!workspace || !node) return
       const { tree, selection } = workspace.operation
@@ -421,6 +610,11 @@ export const App = defineComponent({
       if (!added) return
       selection.select(added.id)
       activePane.value = 'workspace'
+      nextTick(() =>
+        workspace.viewport
+          .findElementById(added.id)
+          ?.scrollIntoView?.({ block: 'nearest' }),
+      )
     }
     // hook de debug d'ère (exemples) — inspection du moteur depuis la console
     ;(window as any).engine = engine
@@ -448,8 +642,74 @@ export const App = defineComponent({
         {
           default: () =>
             h(StudioPanel, null, {
-              logo: () => h(LogoWidget),
-              actions: () => h(ActionsWidget, { advanced, profile }),
+              logo: () => [
+                h(LogoWidget),
+                businessTools &&
+                  h(
+                    'div',
+                    {
+                      role: 'group',
+                      'aria-labelledby': 'business-tools-title',
+                      class:
+                        'flex flex-wrap items-center gap-1 rounded-md bg-muted p-1',
+                    },
+                    [
+                      h(
+                        'strong',
+                        { id: 'business-tools-title', class: 'px-1 text-xs' },
+                        message([
+                          'Business tools',
+                          'Outils métier',
+                          'Herramientas de negocio',
+                        ]),
+                      ),
+                      h(tools.RulesWidget, {
+                        key: rulesSession.value,
+                        modelValue: rules.editorRules.value,
+                        scenarios: model.extensions.value?.ruleScenarios as
+                          RuleScenario[] | undefined,
+                        editorPath: rules.editorPath.value,
+                        toCanvas: rules.toCanvas,
+                        'onUpdate:modelValue': rules.apply,
+                        getTree: () => engine.getCurrentTree(),
+                        httpAdapters: props.httpAdapters,
+                        materials: props.advanced?.materials,
+                        trusted: trusted.value,
+                      }),
+                      h(tools.ConnectorWidget, {
+                        key: 'connectors-' + rulesSession.value,
+                        modelValue: model.extensions.value?.connectors as
+                          ConnectorDocument | undefined,
+                        getTree: () => engine.getCurrentTree(),
+                        'onUpdate:modelValue': (doc?: ConnectorDocument) =>
+                          model.setExtension('connectors', doc),
+                      }),
+                      h(tools.WorkflowWidget, {
+                        key: 'workflow-' + rulesSession.value,
+                        profile: workflowProfile,
+                        resources: tools.workflowResources(
+                          workflowActions.value,
+                        ),
+                        execute: tools.workflowExecutor(workflowActions.value),
+                        modelValue: model.extensions.value?.workflow as
+                          WorkflowDocument | undefined,
+                        getTree: () => engine.getCurrentTree(),
+                        'onUpdate:modelValue': (doc?: WorkflowDocument) =>
+                          model.setExtension('workflow', doc),
+                      }),
+                    ],
+                  ),
+              ],
+              actions: () =>
+                h(ActionsWidget, {
+                  advanced: workspace.advanced,
+                  profile,
+                  bundle: props.bundle,
+                  skipAutoSave: canvasLoadFailed.value,
+                  business: business || !!template,
+                  charts: workspace.charts,
+                  chartsAvailable: props.chartsAvailable || charts,
+                }),
               default: () => [
                 h(
                   'nav',
@@ -494,91 +754,12 @@ export const App = defineComponent({
                         icon: 'Component',
                       },
                       {
-                        default: () => [
-                          h(ResourceWidget, {
-                            title: 'sources.Inputs',
-                            columns: 2,
-                            // ordre de la palette d'ère (playground antd)
-                            sources: [
-                              Input,
-                              Password,
-                              NumberPicker,
-                              Rate,
-                              Slider,
-                              Select,
-                              TreeSelect,
-                              Cascader,
-                              Transfer,
-                              Checkbox,
-                              Radio,
-                              DatePicker,
-                              TimePicker,
-                              Upload,
-                              Switch,
-                              ObjectContainer,
-                            ],
+                        default: () =>
+                          h(PaletteWidget, {
+                            groups: palette,
+                            materials,
+                            onInsert: addSource,
                           }),
-                          h(ResourceWidget, {
-                            title: 'sources.Layouts',
-                            columns: 2,
-                            sources: [
-                              Card,
-                              FormGrid,
-                              FormTab,
-                              FormLayout,
-                              ...(advanced ? [] : [FormCollapse]),
-                              Space,
-                            ],
-                          }),
-                          h(ResourceWidget, {
-                            title: 'sources.Arrays',
-                            columns: 2,
-                            sources: [ArrayCards, ArrayTable],
-                          }),
-                          h(ResourceWidget, {
-                            title: 'sources.Displays',
-                            columns: 2,
-                            sources: [Text],
-                          }),
-                          ...(props.advanced
-                            ? [
-                                h(ResourceWidget, {
-                                  title: 'sources.AdvancedInputs',
-                                  className: 'dn-advanced-resource',
-                                  columns: 2,
-                                  sources: props.advanced.sources.inputs,
-                                  onActivate: addAdvancedSource,
-                                }),
-                                h(ResourceWidget, {
-                                  title: 'sources.AdvancedLayouts',
-                                  className: 'dn-advanced-resource',
-                                  columns: 2,
-                                  sources: props.advanced.sources.layouts,
-                                  onActivate: addAdvancedSource,
-                                }),
-                                h(ResourceWidget, {
-                                  title: 'sources.AdvancedDisplays',
-                                  className: 'dn-advanced-resource',
-                                  columns: 2,
-                                  sources: props.advanced.sources.displays,
-                                  onActivate: addAdvancedSource,
-                                }),
-                                ...Object.entries(
-                                  props.advanced.chartSources,
-                                ).map(([group, sources]) =>
-                                  h(ResourceWidget, {
-                                    key: group,
-                                    title: `sources.${group}`,
-                                    className: 'dn-chart-resource',
-                                    columns: 2,
-                                    sources,
-                                    defaultExpand: group === 'CartesianCharts',
-                                    onActivate: addAdvancedSource,
-                                  }),
-                                ),
-                              ]
-                            : []),
-                        ],
                       },
                     ),
                     h(
@@ -613,43 +794,23 @@ export const App = defineComponent({
                     default: () =>
                       h(WorkspacePanel, null, {
                         default: () => [
+                          business && h(BusinessDemoGuide),
+                          template &&
+                            h(
+                              'p',
+                              {
+                                class:
+                                  'rounded border bg-background px-2 py-1 text-xs',
+                              },
+                              [
+                                h('strong', template.title),
+                                ' · ',
+                                template.description,
+                              ],
+                            ),
                           h(ToolbarPanel, null, {
                             default: () => [
                               h(DesignerToolsWidget),
-                              h(RulesWidget, {
-                                key: rulesSession.value,
-                                modelValue: rules.editorRules.value,
-                                scenarios: model.extensions.value
-                                  ?.ruleScenarios as RuleScenario[] | undefined,
-                                editorPath: rules.editorPath.value,
-                                toCanvas: rules.toCanvas,
-                                'onUpdate:modelValue': rules.apply,
-                                getTree: () => engine.getCurrentTree(),
-                                httpAdapters: props.httpAdapters,
-                                materials: props.advanced?.materials,
-                                trusted: trusted.value,
-                              }),
-                              h(ConnectorWidget, {
-                                key: 'connectors-' + rulesSession.value,
-                                modelValue: model.extensions.value
-                                  ?.connectors as ConnectorDocument | undefined,
-                                getTree: () => engine.getCurrentTree(),
-                                'onUpdate:modelValue': (
-                                  doc?: ConnectorDocument,
-                                ) => model.setExtension('connectors', doc),
-                              }),
-                              h(WorkflowWidget, {
-                                key: 'workflow-' + rulesSession.value,
-                                profile:
-                                  (advanced ? 'advanced' : 'standard') +
-                                  (profile ? '-' + profile : ''),
-                                modelValue: model.extensions.value?.workflow as
-                                  WorkflowDocument | undefined,
-                                getTree: () => engine.getCurrentTree(),
-                                'onUpdate:modelValue': (
-                                  doc?: WorkflowDocument,
-                                ) => model.setExtension('workflow', doc),
-                              }),
                               h(ViewToolsWidget, {
                                 use: [
                                   'FORMIVUEDESIGN',
@@ -681,6 +842,28 @@ export const App = defineComponent({
                               ),
                             ],
                           }),
+                          !businessTools &&
+                            (model.extensions.value?.workflow ||
+                              model.extensions.value?.connectors) &&
+                            h(
+                              'p',
+                              { role: 'status', class: 'p-2 text-sm' },
+                              message([
+                                'This project includes business tools. Select Business or Full to use them.',
+                                'Ce projet utilise des outils métier. Sélectionnez Business ou Full pour y accéder.',
+                                'Este proyecto incluye herramientas de negocio. Selecciona Business o Full para usarlas.',
+                              ]),
+                            ),
+                          props.unavailable &&
+                            h(
+                              'p',
+                              { role: 'status', class: 'p-2 text-sm' },
+                              message([
+                                'Full is unavailable in this build. Business is active.',
+                                'Full est indisponible dans cette distribution. Business est actif.',
+                                'Full no está disponible en esta versión. Business está activo.',
+                              ]),
+                            ),
                           restoreError.value &&
                             h(
                               'p',
@@ -712,7 +895,7 @@ export const App = defineComponent({
                                             model.generate(tree)
                                             saveSchema(
                                               engine,
-                                              advanced,
+                                              workspace.advanced,
                                               profile,
                                             )
                                           },
@@ -797,7 +980,13 @@ export const App = defineComponent({
                                   { type: 'MARKUP', scrollable: false },
                                   {
                                     default: ({ tree }: { tree: any }) =>
-                                      h(MarkupSchemaWidget, { tree, advanced }),
+                                      h(MarkupSchemaWidget, {
+                                        tree,
+                                        advanced,
+                                        charts,
+                                        chartProfile: props.chartProfile,
+                                        bundle: props.bundle,
+                                      }),
                                   },
                                 ),
                                 h(
@@ -805,14 +994,20 @@ export const App = defineComponent({
                                   { type: 'PREVIEW', scrollable: !advanced },
                                   {
                                     default: ({ tree }: { tree: any }) =>
-                                      h(PreviewWidget, {
-                                        tree,
-                                        trusted: trusted.value,
-                                        materials: props.advanced?.materials,
-                                        frame: props.advanced?.previewFrame,
-                                        document: preview.document.value,
-                                        rules: rules.previewRules.value,
-                                      }),
+                                      h(
+                                        PreviewWidget,
+                                        {
+                                          tree,
+                                          trusted: trusted.value,
+                                          materials: props.advanced?.materials,
+                                          frame: props.advanced?.previewFrame,
+                                          document: preview.document.value,
+                                          rules: rules.previewRules.value,
+                                        },
+                                        businessTools && previewWorkflow.value
+                                          ? { footer: workflowFooter }
+                                          : undefined,
+                                      ),
                                   },
                                 ),
                               ],
@@ -828,6 +1023,9 @@ export const App = defineComponent({
                   {
                     default: () =>
                       h(SettingsForm, {
+                        profile: props.profile,
+                        sections: props.advanced?.sections,
+                        scope: settingsScope,
                         // setters de la phase 6, référencés PAR NOM par les
                         // behaviors de la phase 4 — résolus ici (registre d'ère)
                         components: {

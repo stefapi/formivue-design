@@ -1,9 +1,6 @@
-// Phase 7 (7.1) — port de formivue/antd/playground/widgets/ActionsWidget :
-// sélecteur de langue (Radio vue-ui — Radio.Group antd d'ère), lien Github,
-// Save/Publish → saveSchema (service, localStorage). Écarts V1 documentés :
-// Space/Button/Radio antd + GithubOutlined → vue-ui + lucide ; le toast
-// `message.success` antd devient un indicateur « Saved » inline (tokens V6).
-import { defineComponent, h, ref } from 'vue'
+import { downloadJson } from '../../../shared/download'
+import { transformToSchema } from '@formivue-design/formivue-transformer'
+import { defineComponent, h, ref, onUnmounted } from 'vue'
 import { observer } from '@formivue/reactive-vue'
 import { GlobalRegistry } from '@formivue-design/core'
 import { useDesigner, TextWidget } from '@formivue-design/vue'
@@ -34,29 +31,68 @@ const Github = defineComponent({
 })
 import { LanguagePicker, message } from '../../../shared/language'
 import { syncDesignerLanguage } from '../../../shared/designer-language'
+import { bundles, fullAvailable, fixedBundle } from '../profiles'
+import { TemplateLibrary } from '@formivue-design/template-library'
+import {
+  projectTemplates,
+  type ProjectTemplate,
+} from '@formivue-design/templates'
 import { saveSchema } from '../service'
 
 export const ActionsWidget = observer(
   defineComponent({
     name: 'ActionsWidget',
-    props: { advanced: Boolean, profile: String },
+    props: {
+      advanced: Boolean,
+      charts: Boolean,
+      chartsAvailable: Boolean,
+      business: Boolean,
+      profile: String,
+      bundle: String,
+      skipAutoSave: Boolean,
+    },
     setup(props) {
       const designer = useDesigner()
-      const saved = ref(false)
+      const saved = ref<boolean>()
       let savedTimer: ReturnType<typeof setTimeout>
       syncDesignerLanguage(GlobalRegistry, [
         'Formivue · Designer',
         'Formivue · Designer',
         'Formivue · Diseñador',
       ])
+      onUnmounted(() => clearTimeout(savedTimer))
       const onSave = () => {
-        saveSchema(designer, props.advanced, props.profile)
-        saved.value = true
+        try {
+          saveSchema(designer, props.advanced, props.profile)
+          saved.value = true
+        } catch {
+          saved.value = false
+        }
         clearTimeout(savedTimer)
-        savedTimer = setTimeout(() => (saved.value = false), 1500)
+        savedTimer = setTimeout(() => (saved.value = undefined), 2500)
       }
-      const modeUrl = (mode: 'standard' | 'advanced' | 'live-documents') => {
+      // Never replace an unreadable legacy save with the empty initial canvas.
+      const saveBeforeNavigation = () => {
+        if (!props.skipAutoSave)
+          saveSchema(designer, props.advanced, props.profile)
+      }
+      const businessUrl = new URL(window.location.href)
+      const business = props.business
+      if (business) businessUrl.searchParams.delete('demo')
+      else {
+        businessUrl.searchParams.set('demo', 'business')
+        if (
+          !fixedBundle &&
+          (props.bundle === 'light' || props.bundle === 'standard')
+        )
+          businessUrl.searchParams.set('bundle', 'business')
+      }
+      const modes = props.chartsAvailable
+        ? (['standard', 'advanced', 'charts', 'live-documents'] as const)
+        : (['standard', 'advanced'] as const)
+      const modeUrl = (mode: (typeof modes)[number]) => {
         const url = new URL(window.location.href)
+        url.searchParams.delete('bundle')
         if (mode === 'standard') url.searchParams.delete('mode')
         else url.searchParams.set('mode', mode)
         return url.href
@@ -73,39 +109,141 @@ export const ActionsWidget = observer(
               ]),
               class: 'flex gap-1 rounded-md border p-0.5',
             },
-            (['standard', 'advanced', 'live-documents'] as const).map(
-              (mode) => {
-                const current =
-                  mode === (props.advanced ? 'advanced' : 'standard')
-                return h(
-                  'a',
-                  {
-                    href: modeUrl(mode),
-                    'aria-current': current ? 'page' : undefined,
-                    class: [
-                      'rounded px-2 py-1 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
-                      current && 'bg-accent text-accent-foreground',
-                    ],
-                    onClick: () =>
-                      saveSchema(designer, props.advanced, props.profile),
-                  },
-                  message(
-                    (
-                      {
-                        standard: ['Standard', 'Standard', 'Estándar'],
-                        advanced: ['Advanced', 'Avancé', 'Avanzado'],
-                        'live-documents': [
-                          'Live demo',
-                          'Démo en direct',
-                          'Demo en directo',
-                        ],
-                      } as const
-                    )[mode],
-                  ),
-                )
-              },
-            ),
+            modes.map((mode) => {
+              const current =
+                mode ===
+                (props.charts
+                  ? 'charts'
+                  : props.advanced
+                    ? 'advanced'
+                    : 'standard')
+              return h(
+                'a',
+                {
+                  href: modeUrl(mode),
+                  'aria-current': current ? 'page' : undefined,
+                  class: [
+                    'rounded px-2 py-1 text-xs font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                    current && 'bg-accent text-accent-foreground',
+                  ],
+                  onClick: saveBeforeNavigation,
+                },
+                message(
+                  (
+                    {
+                      standard: ['Standard', 'Standard', 'Estándar'],
+                      advanced: ['Advanced', 'Avancé', 'Avanzado'],
+                      charts: [
+                        'Advanced + charts',
+                        'Avancé + graphiques',
+                        'Avanzado + gráficos',
+                      ],
+                      'live-documents': [
+                        'Live demo',
+                        'Démo en direct',
+                        'Demo en directo',
+                      ],
+                    } as const
+                  )[mode],
+                ),
+              )
+            }),
           ),
+          h(TemplateLibrary, {
+            title: message(['Templates', 'Modèles', 'Plantillas']),
+            description: message([
+              'Open a sample in a new tab. Each template keeps your saved changes separately.',
+              'Ouvrez un exemple dans un nouvel onglet. Chaque modèle conserve vos modifications enregistrées séparément.',
+              'Abre un ejemplo en otra pestaña. Cada plantilla conserva tus cambios por separado.',
+            ]),
+            templates: projectTemplates(message),
+            href: (item: ProjectTemplate) => {
+              const url = new URL(window.location.href)
+              url.searchParams.set('demo', item.id)
+              if (
+                !fixedBundle &&
+                (props.bundle === 'light' || props.bundle === 'standard')
+              )
+                url.searchParams.set('bundle', 'business')
+              return url.href
+            },
+          }),
+          h(
+            'a',
+            {
+              href: businessUrl.href,
+              target: business ? undefined : '_blank',
+              rel: 'noopener',
+              class:
+                'rounded border px-2 py-1 text-xs font-medium hover:bg-muted',
+              onClick: business ? saveBeforeNavigation : undefined,
+            },
+            business
+              ? message([
+                  'Exit example',
+                  'Quitter l’exemple',
+                  'Salir del ejemplo',
+                ])
+              : message([
+                  'Business example',
+                  'Exemple métier',
+                  'Ejemplo de negocio',
+                ]),
+          ),
+          fixedBundle
+            ? h(
+                'span',
+                {
+                  'data-fixed-profile': fixedBundle,
+                  class: 'rounded border px-2 py-1 text-xs',
+                },
+                fixedBundle[0].toUpperCase() + fixedBundle.slice(1),
+              )
+            : h(
+                'select',
+                {
+                  'aria-label': message([
+                    'Extension profile',
+                    'Profil des extensions',
+                    'Perfil de extensiones',
+                  ]),
+                  class:
+                    'h-8 rounded border border-input bg-background px-2 text-xs',
+                  value: props.bundle ?? '',
+                  onChange: (event: Event) => {
+                    const next = (event.target as HTMLSelectElement).value
+                    const url = new URL(window.location.href)
+                    if (next) url.searchParams.set('bundle', next)
+                    else url.searchParams.delete('bundle')
+                    saveBeforeNavigation()
+                    window.location.assign(url.href)
+                  },
+                },
+                [
+                  h(
+                    'option',
+                    { value: '' },
+                    message([
+                      'Mode defaults',
+                      'Profil du mode',
+                      'Perfil del modo',
+                    ]),
+                  ),
+                  ...bundles
+                    .filter(
+                      (name) =>
+                        name !== 'full' ||
+                        (props.chartsAvailable && fullAvailable),
+                    )
+                    .map((name) =>
+                      h(
+                        'option',
+                        { value: name },
+                        name[0].toUpperCase() + name.slice(1),
+                      ),
+                    ),
+                ],
+              ),
           h(LanguagePicker),
           h(
             'a',
@@ -115,7 +253,7 @@ export const ActionsWidget = observer(
               class:
                 'inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
             },
-            [h(Github, { class: 'size-4' }), 'Github'],
+            [h(Github, { class: 'size-4' }), 'GitHub'],
           ),
           h(
             Button,
@@ -124,14 +262,30 @@ export const ActionsWidget = observer(
           ),
           h(
             Button,
-            { type: 'primary', onClick: onSave },
-            { default: () => h(TextWidget, { token: 'Publish' }) },
+            {
+              type: 'primary',
+              onClick: () =>
+                downloadJson(
+                  'formivue-schema.json',
+                  transformToSchema(designer.getCurrentTree()),
+                ),
+            },
+            {
+              default: () =>
+                message(['Export JSON', 'Exporter JSON', 'Exportar JSON']),
+            },
           ),
-          saved.value
+          saved.value !== undefined
             ? h(
                 'span',
                 { class: 'text-xs text-muted-foreground', role: 'status' },
-                message(['Saved ✓', 'Enregistré ✓', 'Guardado ✓']),
+                saved.value
+                  ? message(['Saved ✓', 'Enregistré ✓', 'Guardado ✓'])
+                  : message([
+                      'Save failed',
+                      'Échec de l’enregistrement',
+                      'Error al guardar',
+                    ]),
               )
             : null,
         ])

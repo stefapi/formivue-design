@@ -1,4 +1,4 @@
-import type { WorkflowSimulationStore } from '@formivue-design/workflow-builder'
+import type { WorkflowSimulationStore } from '@formivue-design/workflow-builder/simulation'
 
 // Access storage only inside operations so a blocked browser store cannot
 // prevent the designer from opening. Each named save has its own entry.

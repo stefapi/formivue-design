@@ -7,6 +7,8 @@
 import {
   defineComponent,
   onBeforeUnmount,
+  shallowRef,
+  nextTick,
   provide,
   inject,
   watch,
@@ -15,12 +17,16 @@ import {
   type Component,
   type PropType,
 } from 'vue'
-import {
-  SimulationClientsKey,
-  type SimulationClients,
-} from '@formivue-design/rule-debugger'
+import type { SimulationClients } from '@formivue-design/rule-debugger'
 import { HttpTransportKey, type HttpTransport } from '@formivue-design/vue-ui'
+import {
+  SuggestionSourcesKey,
+  previewSuggestions,
+} from '../service/suggestions'
+import { missingBindings } from '../service/compatibility'
+import { message } from '../../../shared/language'
 import { PreviewToolsKey } from '../service/preview-tools'
+import type { WorkflowDisplay } from '@formivue-design/shadcn-advanced-runtime'
 import { createForm, type Form } from '@formivue/core'
 import {
   createRuleEngine,
@@ -63,6 +69,7 @@ export const PreviewWidget = observer(
         record: (trace: RuleTrace) => void
         ready: (form: Form) => {
           clients?: SimulationClients
+          clientsKey?: import('vue').InjectionKey<SimulationClients>
           http: HttpTransport
           scope: Record<string, unknown>
           dispose: () => void
@@ -71,7 +78,7 @@ export const PreviewWidget = observer(
       }>,
       trace: Function as PropType<(trace: RuleTrace) => void>,
     },
-    setup(props) {
+    setup(props, { slots }) {
       // sémantique useMemo(() => createForm(), []) d'ère : un form par
       // instance (l'app est remontée à chaque bascule PREVIEW par le ViewPanel)
       const tools = inject(PreviewToolsKey, undefined)
@@ -85,14 +92,23 @@ export const PreviewWidget = observer(
       }
       if (requests) {
         provide(HttpTransportKey, requests.http)
-        if (requests.clients) provide(SimulationClientsKey, requests.clients)
+        if (requests.clients && requests.clientsKey)
+          provide(requests.clientsKey, requests.clients)
         onBeforeUnmount(requests.dispose)
       }
       const previewScope = requests?.scope ?? {
         $trackRequest: <T>(promise: Promise<T>) => promise,
       }
+      const workflow = shallowRef<WorkflowDisplay>()
       const ruleError = ref('')
       const current = () => props.document?.form ?? props.draft?.form ?? form
+      watch(current, () => {
+        workflow.value = undefined
+      })
+      const sources = inject(SuggestionSourcesKey, undefined)
+      const suggestions = sources
+        ? previewSuggestions(sources, current, requests?.http?.fetch)
+        : undefined
       const compiledSchema = () =>
         props.document?.schema ?? props.draft?.compiled?.schema
       function canvas() {
@@ -139,9 +155,8 @@ export const PreviewWidget = observer(
         },
         { immediate: true },
       )
-      const { SchemaField } = createSchemaField({
-        components: { ...Materials, ...props.materials },
-      })
+      const components = { ...Materials, ...props.materials }
+      const { SchemaField } = createSchemaField({ components })
       return () => {
         if (ruleError.value) return h('p', { role: 'alert' }, ruleError.value)
         const active = props.document
@@ -162,6 +177,19 @@ export const PreviewWidget = observer(
           )
         }
         const { form: formProps, schema } = compiled
+        const missing = missingBindings(schema, components)
+        if (missing.length)
+          return h(
+            'p',
+            { role: 'alert', class: 'p-2 text-sm text-destructive' },
+            message([
+              'Preview requires these components',
+              'L’aperçu nécessite les composants suivants',
+              'La vista previa requiere estos componentes',
+            ]) +
+              ' — ' +
+              missing.join(', '),
+          )
         const currentForm = current()
         const renderForm = () =>
           h(
@@ -221,9 +249,51 @@ export const PreviewWidget = observer(
                 ),
             },
           )
+        const renderPreview = !slots.footer
+          ? renderForm
+          : () => [
+              renderForm(),
+              slots.footer?.({
+                key: currentForm.id,
+                form: currentForm,
+                onSnapshot: (snapshot: WorkflowDisplay) => {
+                  if (current() === currentForm) workflow.value = snapshot
+                },
+                footers: getArrayFooters(schema),
+                restoreValues: (values: Record<string, unknown>) => {
+                  if (current() !== currentForm)
+                    throw new Error('Preview changed')
+                  currentForm.clearErrors()
+                  currentForm.setValues(values, 'overwrite')
+                },
+                readValues: async () => {
+                  await nextTick()
+                  const snapshot = JSON.stringify(currentForm.values)
+                  await currentForm.validate()
+                  if (
+                    current() !== currentForm ||
+                    ruleError.value ||
+                    active?.conflicts?.length ||
+                    active?.issues?.some(
+                      (issue) => issue.severity !== 'warning',
+                    ) ||
+                    snapshot !== JSON.stringify(currentForm.values)
+                  )
+                    throw new Error('Invalid or changed preview')
+                  return JSON.parse(snapshot)
+                },
+              }),
+            ]
         return props.frame
-          ? h(props.frame, {}, { default: renderForm })
-          : renderForm()
+          ? h(
+              props.frame,
+              {
+                workflow: slots.footer ? workflow.value : undefined,
+                suggestions,
+              },
+              { default: renderPreview },
+            )
+          : renderPreview()
       }
     },
   }) as any,

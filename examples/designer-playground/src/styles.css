@@ -15,7 +15,10 @@
 
 @source '../node_modules/@formivue-design/vue/dist';
 @source '../node_modules/@formivue-design/vue-settings-form/dist';
+@source '../node_modules/@formivue-design/code-editor/dist';
+@source '../node_modules/@formivue-design/template-library/dist';
 @source '../node_modules/@formivue-design/shadcn-advanced-runtime/dist';
+@source '../node_modules/@formivue-design/rich-text-runtime/dist';
 @source '../node_modules/@formivue-design/shadcn-advanced-designer/dist';
 @source '../node_modules/@formivue-design/charts-runtime/dist';
 @source '../node_modules/@formivue-design/charts-designer/dist';
@@ -88,12 +91,24 @@
   --primary-foreground: oklch(0.985 0 0);
 }
 
-@media (width < 64rem) {
-  [data-playground-pane] .dn-main-panel-header {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
+[data-playground-pane] :is(.dn-main-panel-header, .dn-main-panel-header-logo) {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
 
+[data-playground-pane] .dn-main-panel-header-actions {
+  max-width: 100%;
+  margin-inline-start: auto;
+}
+
+[data-playground-pane]
+  .dn-workspace-panel
+  > .dn-workspace-panel-item:first-of-type {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+@media (width < 64rem) {
   [data-playground-pane] .dn-main-panel {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -156,11 +171,7 @@
     transform: none;
   }
 
-  [data-playground-pane]
-    :is(
-      .dn-workspace-panel > .dn-workspace-panel-item:first-child,
-      .dn-designer-tools
-    ) {
+  [data-playground-pane] .dn-designer-tools {
     flex-wrap: wrap;
     gap: 0.25rem;
   }

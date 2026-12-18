@@ -1,7 +1,4 @@
-// Phase 7 (7.1) — port de formivue/antd/playground/widgets/SchemaEditorWidget :
-// éditeur JSON de l'arbre (vue JSONTREE). Port verbatim — le MonacoInput vit
-// dans vue-settings-form (loader @monaco-editor, framework-agnostic), le
-// transformer TreeNode ⇄ JSON Schema est intact.
+// JSONTREE uses the host editor or the built-in text fallback.
 import { defineComponent, h, ref, type PropType } from 'vue'
 import {
   transformToSchema,

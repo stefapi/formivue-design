@@ -7,6 +7,8 @@
 // markup (x-component/x-decorator, <SchemaField> imbriqués) est inchangé —
 // c'est celui du fork.
 import { defineComponent, h, type PropType } from 'vue'
+import { standardFamilies, type Bundle } from '../profiles'
+import type { ChartProfile } from '../chart-features'
 import { TreeNode } from '@formivue-design/core'
 import { MonacoInput } from '@formivue-design/vue-settings-form'
 import { isEmpty, isPlainObj } from '@formivue/shared'
@@ -68,14 +70,48 @@ const printNode = (node: TreeNode) => {
   }`
 }
 
-const transformToMarkupSchemaCode = (tree: TreeNode, advanced: boolean) => {
+function chartImports(profile: ChartProfile) {
+  if (profile === 'all') return [['ChartMaterials', 'charts-runtime']]
+  const entries = [['ClassicMaterials', 'charts-runtime/classic']]
+  if (profile === 'network')
+    entries.push(['NetworkMaterials', 'charts-runtime/network'])
+  if (profile === 'maps') entries.push(['MapMaterials', 'charts-runtime/maps'])
+  return entries
+}
+
+export const transformToMarkupSchemaCode = (
+  tree: TreeNode,
+  advanced: boolean,
+  charts = false,
+  chartProfile: ChartProfile = 'all',
+  bundle?: Bundle,
+) => {
+  const imports = [
+    ['Materials', 'formivue-vue'],
+    ...(bundle === 'standard'
+      ? standardFamilies.map((family) => [
+          family[0].toUpperCase() + family.slice(1) + 'Materials',
+          'shadcn-advanced-runtime/' + family,
+        ])
+      : advanced
+        ? [
+            ['AdvancedMaterials', 'shadcn-advanced-runtime'],
+            ['RichTextMaterials', 'rich-text-runtime'],
+          ]
+        : []),
+    ...(charts ? chartImports(chartProfile) : []),
+  ]
+  const components =
+    imports.length === 1
+      ? 'Materials'
+      : '{ ' + imports.map(([name]) => '...' + name).join(', ') + ' }'
   const root = tree.find((child) => {
     return child.componentName === 'Form' || child.componentName === 'Root'
   })
   return `import { defineComponent } from 'vue'
 import { createForm } from '@formivue/core'
 import { FormProvider, createSchemaField } from '@formivue/vue'
-import { Materials } from '@formivue-design/formivue-vue'${advanced ? "\nimport { AdvancedMaterials } from '@formivue-design/shadcn-advanced-runtime'\nimport { ChartMaterials } from '@formivue-design/charts-runtime'" : ''}
+${imports.map(([name, pkg]) => `import { ${pkg.startsWith('charts-runtime/') ? 'ChartMaterials as ' : pkg.startsWith('shadcn-advanced-runtime/') ? 'AdvancedMaterials as ' : ''}${name} } from '@formivue-design/${pkg}'`).join('\n')}
 
 const {
   SchemaField,
@@ -88,7 +124,7 @@ const {
   SchemaArrayField,
   SchemaObjectField,
   SchemaVoidField,
-} = createSchemaField({ components: ${advanced ? '{ ...Materials, ...AdvancedMaterials, ...ChartMaterials }' : 'Materials'} })
+} = createSchemaField({ components: ${components} })
 
 const FormLayout = Materials.FormLayout
 
@@ -114,12 +150,21 @@ export const MarkupSchemaWidget = defineComponent({
   props: {
     tree: { type: Object as PropType<TreeNode>, required: true },
     advanced: Boolean,
+    bundle: String as PropType<Bundle>,
+    charts: Boolean,
+    chartProfile: String as PropType<ChartProfile>,
   },
   setup(props) {
     return () =>
       h(MonacoInput as any, {
         options: { readOnly: true },
-        value: transformToMarkupSchemaCode(props.tree, props.advanced),
+        value: transformToMarkupSchemaCode(
+          props.tree,
+          props.advanced,
+          props.charts,
+          props.chartProfile,
+          props.bundle,
+        ),
         language: 'typescript',
       })
   },

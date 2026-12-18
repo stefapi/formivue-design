@@ -208,3 +208,119 @@ test('configures a connector through the toolbar and runs it explicitly in stand
     HTMLDialogElement.prototype.close = close
   }
 })
+
+test('advanced mentions map the active query and prefix through the simulated project connector', async () => {
+  const { SuggestionSourcesKey } = await import('../service/suggestions')
+  const { AdvancedMaterials, AdvancedPreviewFrame } =
+    await import('@formivue-design/shadcn-advanced-runtime')
+  const designer = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = designer.workbench.ensureWorkspace({
+    id: 'comments',
+  }).operation
+  tree.from(
+    transformToTreeNode({
+      schema: {
+        type: 'object',
+        properties: {
+          note: {
+            type: 'string',
+            'x-component': 'Mentions',
+            'x-component-props': {
+              remote: true,
+              connector: 'people',
+              debounce: 0,
+              prefixes: ['@'],
+            },
+          },
+        },
+      },
+    }),
+  )
+  const doc: ConnectorDocument = {
+    version: '1.0',
+    connectors: [
+      {
+        id: 'people',
+        name: 'People',
+        method: 'GET',
+        url: '/people',
+        parameters: [
+          { name: 'q', field: 'note' },
+          { name: 'prefix', value: '$prefix' },
+        ],
+        output: {
+          kind: 'options',
+          field: 'note',
+          path: '',
+          label: 'name',
+          value: 'id',
+        },
+      },
+    ],
+  }
+  const simulation = simulationSession({}, [
+    {
+      method: 'GET',
+      url: '/people?q=ali&prefix=%40',
+      status: 200,
+      body: [{ name: 'Alice Martin', id: 'alice' }],
+    },
+  ])
+  const network = vi.spyOn(globalThis, 'fetch')
+  const view = mount(PreviewWidget, {
+    props: {
+      tree,
+      simulation,
+      materials: AdvancedMaterials,
+      frame: AdvancedPreviewFrame,
+    },
+    global: { provide: { [SuggestionSourcesKey as symbol]: () => doc } },
+  })
+  try {
+    const input = view.get<HTMLTextAreaElement>('textarea')
+    await input.setValue('Merci @ali')
+    await vi.waitFor(() =>
+      expect(view.get('[role=option]').text()).toContain('Alice Martin'),
+    )
+    await view.get('[role=option]').trigger('click')
+    expect(input.element.value).toBe('Merci @alice ')
+    expect(network).not.toHaveBeenCalled()
+  } finally {
+    view.unmount()
+    designer.unmount()
+    network.mockRestore()
+  }
+})
+
+test('suggestion sources reject stale parent values and never overwrite free text', async () => {
+  const { previewSuggestions } = await import('../service/suggestions')
+  const form = createForm()
+  const country = form.createField({ name: 'country', value: 'FR' })
+  const city = form.createField({ name: 'city', value: 'Free text' })
+  const request = {
+    query: 'evry',
+    prefix: '',
+    field: 'city',
+    connector: 'cities',
+    signal: new AbortController().signal,
+  }
+  const load = previewSuggestions(
+    () => ({ version: '1.0', connectors: [connector] }),
+    () => form,
+    async () =>
+      new Response(
+        JSON.stringify({
+          cities: [
+            { name: 'Évry', id: 1 },
+            { name: 'Lyon', id: 2 },
+          ],
+        }),
+      ),
+  )
+  const first = load(request)
+  country.setValue('ES')
+  await expect(first).rejects.toThrow('Stale suggestions')
+  country.setValue('FR')
+  expect(await load(request)).toEqual([{ label: 'Évry', value: 1 }])
+  expect(city.value).toBe('Free text')
+})

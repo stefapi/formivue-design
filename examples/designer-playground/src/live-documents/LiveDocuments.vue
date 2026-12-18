@@ -4,7 +4,7 @@ import { LifeCycleTypes } from '@formivue/core'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { Materials } from '@formivue-design/formivue-vue'
 import { DataTable } from '@formivue-design/shadcn-advanced-runtime'
-import { BarChart } from '@formivue-design/charts-runtime'
+import { BarChart } from '@formivue-design/charts-runtime/classic'
 import {
   formDocumentFileNames as fileNames,
   hasSameFormDocumentDefinition,
@@ -237,7 +237,7 @@ onUnmounted(() => {
         </a>
         <div class="demo-nav-actions">
           <LanguagePicker />
-          <a class="back-link" href="./?mode=advanced"
+          <a class="back-link" href="./?mode=charts"
             >{{ t('back') }} <span aria-hidden="true">↗</span></a
           >
         </div>

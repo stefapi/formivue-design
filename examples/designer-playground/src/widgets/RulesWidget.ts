@@ -237,11 +237,15 @@ export const RulesWidget = defineComponent({
         label,
       )
     return () =>
-      h('div', [
+      h('div', { class: 'flex flex-wrap items-center gap-1' }, [
         button(
           title() + ' (' + (props.modelValue?.rules.length ?? 0) + ')',
           open,
         ),
+        button(message(['Simulator', 'Simulateur', 'Simulador']), () => {
+          open()
+          change('preview')
+        }),
         !tree.value &&
         (running.value || results.value.length || replayError.value)
           ? h(

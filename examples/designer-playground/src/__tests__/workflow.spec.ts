@@ -54,8 +54,12 @@ test('saves the circuit separately from simulations and restores it from the pro
       .trigger('click')
   try {
     await click('Workflow (0)')
+    await vi.waitFor(() => expect(view.find('dialog').exists()).toBe(true))
     await click('Add approval')
     await view.findAll('li')[1].get('select').setValue('amount')
+    await vi.waitFor(() =>
+      expect(view.find('.fv-wf-simulation').exists()).toBe(true),
+    )
     await view.get('textarea').setValue('{"amount":0}')
     await click('Submit')
     await click('Apply')
@@ -101,16 +105,22 @@ test('designer toolbar persists the applied workflow across reloads', async () =
   }
   try {
     await click('Workflow (0)')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-workflow input').exists()).toBe(true),
+    )
     await app.get('.fv-workflow input').setValue('Expense review')
     await click('Add approval')
     await click('Submit')
     await app
       .get('.fv-wf-simulation > label input')
       .setValue('Receipts checked')
-    await click('Approve')
     await app.get('.fv-wf-saves input').setValue('Expenses')
-    await click('Save instance')
-    await click('Apply')
+    await click('Approve')
+    await app
+      .get('dialog[aria-label=Workflow]')
+      .findAll('button')
+      .find((button) => button.text() === 'Apply')!
+      .trigger('click')
     expect(localStorage.getItem(storage)).not.toContain('Receipts checked')
     expect(
       JSON.parse(localStorage.getItem(storage)).extensions.workflow.name,
@@ -118,6 +128,9 @@ test('designer toolbar persists the applied workflow across reloads', async () =
     app.unmount()
     app = mountApp()
     await click('Workflow (2)')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-saves select').exists()).toBe(true),
+    )
     await app.get('.fv-wf-saves select').setValue('Expenses')
     await click('Resume')
     expect(app.get('.fv-wf-simulation [role=status]').text()).toContain(
@@ -126,8 +139,10 @@ test('designer toolbar persists the applied workflow across reloads', async () =
     expect(app.get('.fv-wf-simulation ol').text()).toContain('Receipts checked')
     await click('Approve')
     expect(app.get('.fv-wf-simulation [role=status]').text()).toBe('Approved')
-    await click('Save instance')
     await click('Restart')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-saves select').exists()).toBe(true),
+    )
     await app.get('.fv-wf-saves select').setValue('Expenses')
     await click('Resume')
     expect(app.get('.fv-wf-simulation [role=status]').text()).toBe('Approved')
@@ -139,6 +154,193 @@ test('designer toolbar persists the applied workflow across reloads', async () =
     localStorage.removeItem(storage)
     localStorage.removeItem('formivue-workflow-simulation:standard:Expenses')
     localStorage.removeItem('formivue-vue-schema')
+    HTMLDialogElement.prototype.showModal = show
+    HTMLDialogElement.prototype.close = close
+  }
+})
+
+test('the preview submits a calculated amount, snapshots it and saves it for the workflow editor', async () => {
+  const { App } = await import('../app')
+  const { localProjectPersistence } = await import('../service')
+  const storage = 'formivue-document-project'
+  const canvas = 'formivue-vue-schema'
+  const save = 'formivue-workflow-simulation:standard:Calculated'
+  const model = useDocumentProject({
+    persistence: localProjectPersistence(storage),
+    applyPreview: vi.fn(),
+    extensionValidators: { workflow: validateWorkflowDocument },
+  })
+  const number = {
+    'x-decorator': 'FormItem',
+    'x-component': 'NumberPicker',
+    type: 'number',
+  }
+  localStorage.setItem(
+    canvas,
+    JSON.stringify({
+      schema: {
+        type: 'object',
+        properties: {
+          units: { ...number, default: 2 },
+          price: { ...number, default: 100 },
+          amount: { ...number, readOnly: true },
+        },
+      },
+    }),
+  )
+  model.setExtensions({
+    rules: {
+      version: '1.0',
+      rules: [
+        {
+          id: 'total',
+          name: 'Total',
+          when: { always: true },
+          then: [
+            {
+              action: 'setValue',
+              target: 'amount',
+              value: {
+                formula: 'multiply',
+                left: { field: 'units' },
+                right: { field: 'price' },
+              },
+            },
+          ],
+        },
+      ],
+    },
+    workflow: {
+      version: '1.0',
+      name: 'Purchase',
+      steps: [
+        { id: 'manager', name: 'Manager', role: 'manager' },
+        {
+          id: 'finance',
+          name: 'Finance',
+          role: 'finance',
+          when: { field: 'amount', operator: 'gte', value: 500 },
+        },
+      ],
+    },
+  })
+  const app = mount(App, { attachTo: document.body })
+  try {
+    await app.get('[aria-label="Preview"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-simulation').exists()).toBe(true),
+    )
+    const panel = app.get('.fv-wf-simulation')
+    const click = (label: string) =>
+      panel
+        .findAll('button')
+        .find((b) => b.text() === label)!
+        .trigger('click')
+    const units = app.get('#units')
+    await units.setValue('6')
+    await units.trigger('blur')
+    await click('Start workflow')
+    await vi.waitFor(() => expect(panel.text()).toContain('Manager → Finance'))
+    await units.setValue('1')
+    await units.trigger('blur')
+    await panel.get('.fv-wf-saves input').setValue('Calculated')
+    await click('Approve')
+    const saved = JSON.parse(localStorage.getItem(save)!)
+    expect(JSON.parse(saved.input)).toEqual({
+      units: 6,
+      price: 100,
+      amount: 600,
+    })
+    expect(saved.snapshot.state.route).toEqual(['manager', 'finance'])
+    await click('Restart')
+    await click('Start workflow')
+    await vi.waitFor(() =>
+      expect(JSON.parse(panel.get('pre').text()).amount).toBe(100),
+    )
+    await panel.get('.fv-wf-saves input').setValue('Second')
+    await click('Approve')
+    expect(panel.get('[role=status]').text()).toBe('Approved')
+  } finally {
+    app.unmount()
+    localStorage.removeItem('formivue-workflow-simulation:standard:Second')
+    for (const key of [storage, canvas, save]) localStorage.removeItem(key)
+  }
+})
+
+test('applies a graph, reloads the project and resumes a bounded loop from the preview', async () => {
+  const { App } = await import('../app')
+  const show = HTMLDialogElement.prototype.showModal
+  const close = HTMLDialogElement.prototype.close
+  HTMLDialogElement.prototype.showModal = vi.fn()
+  HTMLDialogElement.prototype.close = vi.fn()
+  const url = location.href
+  history.replaceState(null, '', '?demo=business')
+  const open = () => mount(App, { attachTo: document.body })
+  let app = open()
+  const click = async (label: string) => {
+    const find = () => app.findAll('button').find((b) => b.text() === label)
+    await vi.waitFor(() => expect(find()).toBeDefined())
+    await find()!.trigger('click')
+  }
+  try {
+    await click('Workflow (2)')
+    await click('Edit as graph')
+    const nodes = () => app.findAll('.fv-wf-node')
+    await vi.waitFor(() => expect(nodes()).toHaveLength(3))
+    await nodes()[2].trigger('click')
+    await click('Connect to…')
+    await nodes()[1].trigger('click')
+    const selects = () => app.get('.fv-wf-link').findAll('select')
+    await selects()[2].setValue('amount')
+    await selects()[3].setValue('gte')
+    await app.get('.fv-wf-link input[type=number]').setValue('500')
+    await app
+      .get('dialog[aria-label=Workflow]')
+      .findAll('button')
+      .find((b) => b.text() === 'Apply')!
+      .trigger('click')
+    const doc = JSON.parse(
+      localStorage.getItem('formivue-document-project-business-demo')!,
+    ).extensions.workflow
+    expect(doc.version).toBe('2.0')
+    expect(doc.transitions[2].limit).toBe(1)
+    app.unmount()
+    app = open()
+    await app.get('[aria-label="Preview"]').trigger('click')
+    await vi.waitFor(() => expect(app.find('#amount').exists()).toBe(true))
+    await app.get('#amount').setValue('600')
+    await app.get('#amount').trigger('blur')
+    await app.get('#reason').setValue('Conference')
+    await click('Start workflow')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-saves input').exists()).toBe(true),
+    )
+    await app.get('.fv-wf-saves input').setValue('Loop')
+    await click('Approve')
+    await click('Approve')
+    expect(app.get('.fv-wf-simulation').text()).toContain(
+      'Manager → Finance → Manager',
+    )
+    app.unmount()
+    app = open()
+    await app.get('[aria-label="Preview"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-saves select').exists()).toBe(true),
+    )
+    await app.get('.fv-wf-saves select').setValue('Loop')
+    await click('Resume')
+    await click('Approve')
+    await click('Approve')
+    expect(app.get('.fv-wf-simulation [role=status]').text()).toBe('Approved')
+  } finally {
+    app.unmount()
+    for (const key of [
+      'formivue-document-project-business-demo',
+      'formivue-vue-schema-business-demo',
+      'formivue-workflow-simulation:standard-business-demo:Loop',
+    ])
+      localStorage.removeItem(key)
+    history.replaceState(null, '', url)
     HTMLDialogElement.prototype.showModal = show
     HTMLDialogElement.prototype.close = close
   }

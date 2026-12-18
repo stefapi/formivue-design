@@ -8,38 +8,19 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { DOMWrapper, mount } from '@vue/test-utils'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
+import { createForm } from '@formivue/core'
+import { createSchemaField, FormProvider } from '@formivue/vue'
 import { TreeNode } from '@formivue-design/core'
 import { App } from '../app'
+import { createAdvancedPlayground } from '../extensions'
+import { transformToMarkupSchemaCode } from '../widgets/MarkupSchemaWidget'
+import { chartExtension } from '@formivue-design/charts-designer'
 import {
-  AdvancedDesignerComponents,
-  AdvancedSources,
-} from '@formivue-design/shadcn-advanced-designer'
-import {
-  AdvancedMaterials,
-  AdvancedPreviewFrame,
-} from '@formivue-design/shadcn-advanced-runtime'
-import {
-  ChartDesignerComponents,
-  ChartSettingsComponents,
-  ChartSources,
-} from '@formivue-design/charts-designer'
-import { ChartMaterials } from '@formivue-design/charts-runtime'
-import { createDocumentContractRegistry } from '@formivue-design/formivue-transformer'
-import { chartDocumentContracts } from '@formivue-design/data-schema-charts'
-import { advancedDocumentContracts } from '@formivue-design/data-schema-advanced'
-
-// le loader monaco n'est pas consommé sur les vues auditées (JSONTREE/MARKUP
-// hors périmètre) — mais le module s'importe au chargement d'app : mock pour
-// garantir qu'aucun init CDN ne parte en jsdom (leçon phase 6 : le mock
-// exige que le module soit résoluble depuis le package testé —
-// @monaco-editor/loader est dep de vue-settings-form, le consommateur).
-vi.mock('@monaco-editor/loader', () => ({
-  default: {
-    init: vi.fn(() => Promise.resolve({ editor: {}, languages: {} })),
-    config: vi.fn(),
-  },
-}))
+  createExtensionRegistry,
+  transformToSchema,
+  transformToTreeNode,
+} from '@formivue-design/formivue-transformer'
 
 const delay = (ms = 80) => new Promise((r) => setTimeout(r, ms))
 
@@ -55,8 +36,11 @@ afterEach(() => {
     } catch {}
   }
   document.body.innerHTML = ''
+  localStorage.removeItem('formivue-palette-favorites')
+  localStorage.removeItem('formivue-palette-recent')
   localStorage.removeItem('formivue-vue-schema')
   localStorage.removeItem('formivue-vue-schema-advanced')
+  localStorage.removeItem('formivue-vue-schema-advanced-controls')
   localStorage.removeItem('formivue-document-project')
 })
 
@@ -123,6 +107,114 @@ describe('playground formivue-vue — a11y (V8)', () => {
     } finally {
       confirm.mockRestore()
     }
+  })
+
+  test('palette filters synonyms, previews without editing and remembers favorites and insertions', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay()
+    const tree = engine.workbench.currentWorkspace.operation.tree
+    const palette = wrapper.get('[data-slot=component-palette]')
+    const search = palette.get('input[type=search]')
+    const keys = () =>
+      palette
+        .findAll('[data-palette-key]')
+        .map((tile) => tile.attributes('data-palette-key'))
+    const tab = (label: string) =>
+      palette
+        .findAll('button')
+        .find((button) => button.text() === label)!
+        .trigger('click')
+    expect(new Set(keys()).size).toBe(keys().length)
+    await search.setValue('PIÈCE JOINTE')
+    expect(keys()).toContain('Upload')
+    await search.setValue('no-such-widget')
+    expect(palette.get('[role=status]').text()).toBe('No matching components')
+    await search.setValue('mot de passe')
+    expect(keys()).toEqual(['Password'])
+    await palette.get('[aria-label^="Add to favorites"]').trigger('click')
+    await search.setValue('')
+    await tab('Favorites')
+    expect(keys()).toEqual(['Password'])
+    expect(
+      JSON.parse(localStorage.getItem('formivue-palette-favorites')),
+    ).toEqual(['Password'])
+    const before = tree.children.length
+    await palette.get('[aria-label^="Preview"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[data-slot=palette-preview] input'),
+      ).toBeTruthy(),
+    )
+    expect(tree.children).toHaveLength(before)
+    const insert = [
+      ...document.querySelectorAll<HTMLButtonElement>('[role=dialog] button'),
+    ].find((button) => button.textContent === 'Insert')
+    insert.click()
+    await delay()
+    expect(tree.children).toHaveLength(before + 1)
+    await tab('All')
+    const source = palette.get(
+      '[data-palette-key=Input] [data-designer-source-id]',
+    )
+    await source.trigger('click', { detail: 1 })
+    await source.trigger('click', { detail: 2 })
+    await source.trigger('dblclick', { detail: 2 })
+    expect(tree.children).toHaveLength(before + 2)
+    expect(tree.children.at(-1).props['x-component']).toBe('Input')
+    await tab('Recent')
+    expect(keys()).toEqual(['Input', 'Password'])
+    await palette.get('[data-designer-source-id]').trigger('click')
+    expect(keys()).toEqual(['Input', 'Password'])
+    expect(tree.children).toHaveLength(before + 3)
+    await tab('Favorites')
+    await palette.get('[aria-label^="Remove from favorites"]').trigger('click')
+    expect(keys()).toEqual([])
+  })
+
+  test('restores saved components and previews an editable grid without altering the template', async () => {
+    localStorage.setItem(
+      'formivue-palette-favorites',
+      JSON.stringify(['FormGrid', 'missing', 'FormGrid']),
+    )
+    localStorage.setItem(
+      'formivue-palette-recent',
+      JSON.stringify(['Input', 'missing']),
+    )
+    const wrapper = mount(App, { attachTo: document.body })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay()
+    const palette = wrapper.get('[data-slot=component-palette]')
+    await palette
+      .findAll('button')
+      .find((b) => b.text() === 'Recent')!
+      .trigger('click')
+    expect(palette.findAll('[data-palette-key]')).toHaveLength(1)
+    await palette
+      .findAll('button')
+      .find((b) => b.text() === 'Favorites')!
+      .trigger('click')
+    expect(palette.findAll('[data-palette-key]')).toHaveLength(1)
+    await palette.get('[aria-label^=Preview]').trigger('click')
+    await vi.waitFor(() =>
+      expect(
+        document.querySelectorAll('[data-slot=palette-preview] input'),
+      ).toHaveLength(3),
+    )
+    const dialog = new DOMWrapper(document.querySelector('[role=dialog]'))
+    await dialog
+      .findAll('button')
+      .find((button) => button.text() === 'Insert')!
+      .trigger('click')
+    await delay()
+    const grid =
+      engine.workbench.currentWorkspace.operation.tree.children.at(-1)
+    expect(grid.props['x-component']).toBe('FormGrid')
+    expect(
+      grid.children.every((column: TreeNode) => !column.children.length),
+    ).toBe(true)
   })
 
   test('the sidebar opens the data model in place of the component palette', async () => {
@@ -214,6 +306,60 @@ describe('playground formivue-vue — a11y (V8)', () => {
     expect(wrapper.find('.data-model-view').exists()).toBe(false)
     expect(wrapper.find('.dn-viewport').exists()).toBe(true)
     expect(wrapper.find('[data-designer-source-id]').exists()).toBe(true)
+  })
+
+  test('an absent extension stays visible and preserves its JSON settings', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    mounted.push({ wrapper })
+    await delay(150)
+    const tree = (globalThis as any).engine.workbench.ensureWorkspace({
+      id: 'form',
+    }).operation.tree
+    const config = { unit: 'km', bounds: [1, 25] }
+    tree.append(
+      new TreeNode({
+        componentName: 'Field',
+        props: {
+          name: 'distance',
+          type: 'number',
+          'x-component': 'OptionalMeter',
+          'x-component-props': config,
+        },
+      }),
+    )
+    await nextTick()
+    expect(
+      wrapper.get('[data-missing-component="OptionalMeter"]').text(),
+    ).toContain('OptionalMeter')
+    const schema = JSON.parse(JSON.stringify(transformToSchema(tree)))
+    const reopened = transformToTreeNode(schema)
+    expect(
+      reopened.children?.find(
+        (child) => child.props?.['x-component'] === 'OptionalMeter',
+      )?.props?.['x-component-props'],
+    ).toEqual(config)
+    const registry = createExtensionRegistry([
+      {
+        id: 'meter',
+        materials: {
+          OptionalMeter: (props: { unit: string }) => h('output', props.unit),
+        },
+      },
+    ])
+    const { SchemaField } = createSchemaField({
+      components: registry.materials,
+    })
+    const form = createForm()
+    const runtime = mount({
+      render: () =>
+        h(
+          FormProvider,
+          { form },
+          { default: () => h(SchemaField, { schema: schema.schema }) },
+        ),
+    })
+    expect(runtime.get('output').text()).toBe('km')
+    runtime.unmount()
   })
 
   test('vue FORMIVUEDESIGN : studio complet + champs déposés + panneau rempli = 0 violation', async () => {
@@ -325,25 +471,58 @@ describe('playground formivue-vue — a11y (V8)', () => {
     engine.unmount()
   }, 30000)
 
+  test('generated markup imports only the registered materials', () => {
+    const tree = new TreeNode({ componentName: 'Form' })
+    const code = transformToMarkupSchemaCode(tree, true)
+    expect(code).toContain('RichTextMaterials')
+    expect(code).not.toContain('charts-runtime')
+    expect(code).not.toContain('ChartMaterials')
+    expect(transformToMarkupSchemaCode(tree, true, true)).toContain(
+      '...ChartMaterials',
+    )
+    for (const profile of ['classic', 'network', 'maps'] as const) {
+      const markup = transformToMarkupSchemaCode(tree, true, true, profile)
+      expect(markup).toContain('charts-runtime/classic')
+      expect(markup).toContain('...ClassicMaterials')
+      expect(markup).not.toContain("charts-runtime'")
+      expect(markup.includes('charts-runtime/network')).toBe(
+        profile === 'network',
+      )
+      expect(markup.includes('charts-runtime/maps')).toBe(profile === 'maps')
+    }
+  })
+
+  test('the advanced profile works without the chart extension', async () => {
+    const advanced = createAdvancedPlayground()
+    expect(advanced.materials.DataTable).toBeTruthy()
+    expect(advanced.documentContracts.resolve('DataTable')).toBeDefined()
+    expect(advanced.components.BarChart).toBeUndefined()
+    expect(advanced.materials.BarChart).toBeUndefined()
+    expect(advanced.documentContracts.resolve('BarChart')).toBeUndefined()
+    expect(
+      advanced.sections.some((section) => section.id === 'chart-mapping'),
+    ).toBe(false)
+    const wrapper = mount(App, { attachTo: document.body, props: { advanced } })
+    mounted.push({ wrapper, engine: (globalThis as any).engine })
+    await delay(150)
+    expect(
+      wrapper.findAll('.dn-advanced-resource [data-designer-source-id]'),
+    ).toHaveLength(36)
+    expect(wrapper.find('.dn-chart-resource').exists()).toBe(false)
+    expect(wrapper.find('a[href*="mode=charts"]').exists()).toBe(false)
+    expect(wrapper.find('a[href*="mode=live-documents"]').exists()).toBe(false)
+    expect(
+      wrapper
+        .get('nav[aria-label="Designer mode"] [aria-current="page"]')
+        .text(),
+    ).toBe('Advanced')
+  })
+
   test('advanced palette, editable steps and preview share the same materials', async () => {
     const wrapper = mount(App, {
       attachTo: document.body,
       props: {
-        advanced: {
-          components: {
-            ...AdvancedDesignerComponents,
-            ...ChartDesignerComponents,
-          },
-          settings: ChartSettingsComponents,
-          chartSources: ChartSources,
-          materials: { ...AdvancedMaterials, ...ChartMaterials },
-          previewFrame: AdvancedPreviewFrame,
-          sources: AdvancedSources,
-          documentContracts: createDocumentContractRegistry([
-            advancedDocumentContracts,
-            chartDocumentContracts,
-          ]),
-        },
+        advanced: createAdvancedPlayground([chartExtension]),
       },
     })
     const engine = (globalThis as any).engine
@@ -353,17 +532,41 @@ describe('playground formivue-vue — a11y (V8)', () => {
       wrapper
         .get('nav[aria-label="Designer mode"] [aria-current="page"]')
         .text(),
-    ).toBe('Advanced')
-    expect(wrapper.text()).toContain('Advanced inputs')
+    ).toBe('Advanced + charts')
+    for (const group of [
+      'Selection',
+      'Advanced inputs',
+      'Data',
+      'Indicators',
+      'Journeys',
+      'Advanced layouts',
+    ])
+      expect(wrapper.text()).toContain(group)
     expect(wrapper.text()).toContain('Questionnaire')
     const advancedTiles = wrapper.findAll(
       '.dn-advanced-resource [data-designer-source-id]',
     )
-    expect(advancedTiles).toHaveLength(15)
+    expect(advancedTiles).toHaveLength(36)
     const chartTiles = wrapper.findAll(
       '.dn-chart-resource [data-designer-source-id]',
     )
     expect(chartTiles).toHaveLength(20)
+    const palette = wrapper.get('[data-slot=component-palette]')
+    const keys = palette
+      .findAll('[data-palette-key]')
+      .map((tile) => tile.attributes('data-palette-key'))
+    expect(new Set(keys).size).toBe(keys.length)
+    const search = palette.get('input[type=search]')
+    await search.setValue('camembert')
+    expect(
+      palette
+        .findAll('[data-palette-key]')
+        .map((tile) => tile.attributes('data-palette-key')),
+    ).toEqual(['PieChart'])
+    expect(palette.get('.dn-resource-header').attributes('aria-expanded')).toBe(
+      'true',
+    )
+    await search.setValue('')
     expect(chartTiles.some((tile) => tile.text() === 'Sankey')).toBe(true)
     expect(
       advancedTiles.every((tile) =>
@@ -373,13 +576,20 @@ describe('playground formivue-vue — a11y (V8)', () => {
     const paletteLabels = wrapper
       .findAll('[data-designer-source-id]')
       .map((source) => source.text())
-    for (const name of ['Accordion', 'Collapse', 'Progress', 'Alert']) {
+    for (const name of ['Accordion', 'Collapse', 'Alert']) {
       expect(paletteLabels).not.toContain(name)
     }
 
     const tree = engine.workbench.ensureWorkspace({ id: 'form' }).operation.tree
-    const [resource] = AdvancedDesignerComponents.Questionnaire.Resource
-    const [questionnaire] = tree.append(resource.node.children[0])
+    const before = tree.children.length
+    const tile = palette.get(
+      '[data-palette-key=Questionnaire] [data-designer-source-id]',
+    )
+    await tile.trigger('click', { detail: 1 })
+    await tile.trigger('click', { detail: 2 })
+    await tile.trigger('dblclick', { detail: 2 })
+    expect(tree.children).toHaveLength(before + 1)
+    const questionnaire = tree.children.at(-1)
     await delay(100)
     const canvas = wrapper.get('.dn-viewport')
     expect(canvas.text()).toContain('Question 1')

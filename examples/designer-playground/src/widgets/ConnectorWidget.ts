@@ -36,11 +36,15 @@ export const ConnectorWidget = defineComponent({
           label,
           options: [
             'Select',
+            'AutoComplete',
+            'Mentions',
             'Radio',
             'Radio.Group',
             'Checkbox.Group',
             'TreeSelect',
             'Transfer',
+            'TreeTransfer',
+            'TableTransfer',
             'Cascader',
           ].includes(component),
         }))

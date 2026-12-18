@@ -7,14 +7,12 @@ import {
   type PropType,
 } from 'vue'
 import type { TreeNode } from '@formivue-design/core'
-import type { WorkflowDocument } from '@formivue/workflow'
+import type { WorkflowExecutor, WorkflowDocument } from '@formivue/workflow'
 import { transformToSchema } from '@formivue-design/formivue-transformer'
-import {
-  WorkflowBuilder,
-  createWorkflowDocument,
-  validWorkflowDraft,
-  type WorkflowField,
-} from '@formivue-design/workflow-builder'
+import type {
+  WorkflowField,
+  WorkflowResources,
+} from '@formivue-design/workflow-builder/editor'
 import '@formivue-design/workflow-builder/styles.css'
 import { localWorkflowSimulations } from '../service/workflow-simulations'
 import { scalarFields } from '../service/scalar-fields'
@@ -22,6 +20,8 @@ import { exampleLanguage, message } from '../../../shared/language'
 
 export const WorkflowWidget = defineComponent({
   props: {
+    resources: Object as PropType<WorkflowResources>,
+    execute: Function as PropType<WorkflowExecutor>,
     profile: { type: String, default: 'standard' },
     modelValue: Object as PropType<WorkflowDocument>,
     getTree: { type: Function as PropType<() => TreeNode>, required: true },
@@ -32,13 +32,22 @@ export const WorkflowWidget = defineComponent({
     const modal = ref<HTMLDialogElement>()
     const draft = shallowRef<WorkflowDocument>()
     const fields = shallowRef<WorkflowField[]>([])
+    let editor: typeof import('./workflow-editor')
+    const loading = ref(false)
     async function open() {
+      if (loading.value) return
+      loading.value = true
+      try {
+        editor ??= await import('./workflow-editor')
+      } finally {
+        loading.value = false
+      }
       fields.value = scalarFields(
         transformToSchema(props.getTree()).schema,
       ).filter((f) => !f.path.includes('*'))
       draft.value = props.modelValue
         ? JSON.parse(JSON.stringify(props.modelValue))
-        : createWorkflowDocument(exampleLanguage.value)
+        : editor.createWorkflowDocument(exampleLanguage.value)
       await nextTick()
       modal.value?.showModal()
     }
@@ -68,6 +77,7 @@ export const WorkflowWidget = defineComponent({
         button(
           title + ' (' + (props.modelValue?.steps.length ?? 0) + ')',
           open,
+          loading.value,
         ),
         draft.value &&
           h(
@@ -113,13 +123,19 @@ export const WorkflowWidget = defineComponent({
                     emit('update:modelValue', draft.value)
                     close()
                   },
-                  !validWorkflowDraft(draft.value, fields.value),
+                  !editor.validWorkflowDraft(
+                    draft.value,
+                    fields.value,
+                    props.resources,
+                  ),
                 ),
               ]),
-              h(WorkflowBuilder, {
+              h(editor.WorkflowBuilder, {
                 modelValue: draft.value,
                 fields: fields.value,
                 simulationStore,
+                execute: props.execute,
+                resources: props.resources,
                 locale: exampleLanguage.value,
                 'onUpdate:modelValue': (doc: WorkflowDocument) => {
                   draft.value = doc

@@ -1,3 +1,6 @@
+import { richTextRuntime } from '@formivue-design/rich-text-runtime'
+import { richTextDesigner } from '@formivue-design/rich-text-designer'
+import { codeEditor } from '@formivue-design/code-editor'
 import {
   createDesigner,
   GlobalRegistry,
@@ -41,6 +44,7 @@ import {
   ChartDesignerLocale,
   ChartLocales,
   ChartSchemas,
+  ChartSettingsSections,
   ChartSettingsComponents,
 } from '@formivue-design/charts-designer'
 import { ChartMaterials } from '@formivue-design/charts-runtime'
@@ -56,9 +60,9 @@ import { PreviewWidget } from '../widgets/PreviewWidget'
 import { SchemaEditorWidget } from '../widgets/SchemaEditorWidget'
 
 // Keep the real expression editor, parser and commit path. Replace Monaco's
-// browser adapter from vue-settings-form so the test can type in jsdom.
+// browser adapter from code-editor so the test can type in jsdom.
 vi.mock(
-  '../../../../design/vue-settings-form/node_modules/@monaco-editor/loader',
+  '../../../../design/code-editor/node_modules/@monaco-editor/loader',
   () => ({
     default: {
       config: vi.fn(),
@@ -105,10 +109,15 @@ vi.mock(
 
 const designerComponents = {
   ...AdvancedDesignerComponents,
+  ...richTextDesigner.components,
   ...ChartDesignerComponents,
 }
 const schemas = { ...AdvancedSchemas, ...ChartSchemas }
-const materials = { ...AdvancedMaterials, ...ChartMaterials }
+const materials = {
+  ...AdvancedMaterials,
+  ...richTextRuntime.materials,
+  ...ChartMaterials,
+}
 type Name = keyof typeof schemas
 type Values = Record<string, unknown>
 
@@ -137,6 +146,7 @@ function designerFor(
   name: Name,
   setup?: (node: TreeNode, root: TreeNode) => void,
   trusted = false,
+  settingsScope = {},
 ) {
   const engine = createDesigner({ rootComponentName: 'Form' })
   const { operation } = engine.workbench.ensureWorkspace({
@@ -195,6 +205,11 @@ function designerFor(
                 },
               ),
               h(SettingsForm, {
+                sections: [
+                  ...ChartSettingsSections,
+                  ...richTextDesigner.sections,
+                ],
+                scope: settingsScope,
                 components: {
                   DataSourceSetter,
                   ReactionsSetter,
@@ -206,7 +221,7 @@ function designerFor(
           ),
         ),
     }),
-    { attachTo: document.body },
+    { attachTo: document.body, global: { plugins: [codeEditor] } },
   )
   cleanups.push(() => {
     designer.unmount()
@@ -286,6 +301,21 @@ async function editSettings(
         { timeout: 2500 },
       )
       await editor.trigger('keydown', { key: 'Escape' })
+    } else if (definition['x-component'] === 'Checkbox.Group') {
+      const boxes = item.findAll('[role="checkbox"]')
+      expect(boxes).toHaveLength(definition.enum.length)
+      expect(
+        boxes.every((box) => box.attributes('aria-checked') === 'true'),
+      ).toBe(true)
+      expect(item.text()).toContain('Bold')
+      for (const [index, box] of boxes.entries()) {
+        const option = definition.enum[index] as { value: string }
+        if (
+          (box.attributes('aria-checked') === 'true') !==
+          (value as string[]).includes(option.value)
+        )
+          await box.trigger('click')
+      }
     } else if (definition.type === 'array') {
       if (!item.find('textarea').exists()) {
         await item.get('.dn-poly-input-controller').trigger('click')
@@ -508,9 +538,25 @@ describe('advanced settings through the designer and JSON preview', () => {
 
   test('Toggle Group enables editing multiple selected options', async () => {
     const studio = designerFor('ToggleGroup')
-    await editSettings(studio, studio.node, 'ToggleGroup', { multiple: true })
+    await editSettings(
+      studio,
+      studio.node,
+      'ToggleGroup',
+      { multiple: true },
+      true,
+    )
     expect(studio.node.props.type).toBe('array')
+    await selectSetting(
+      new DOMWrapper(
+        studio.designer
+          .get('label[for$="x-component-props.variant"]')
+          .element.closest('[data-slot="form-item"]'),
+      ),
+      'Segmented',
+    )
+    expect(studio.designer.find('[data-variant=segmented]').exists()).toBe(true)
     const view = await previewAfterImport(studio)
+    expect(view.find('[data-variant=segmented]').exists()).toBe(true)
     const choices = view.findAll('button[aria-pressed]')
     expect(choices).toHaveLength(2)
     await choices[0].trigger('click')
@@ -587,6 +633,8 @@ describe('advanced settings through the designer and JSON preview', () => {
       rowKey: 'recordId',
       pageSize: 1,
       searchable: true,
+      multiSort: true,
+      detailsText: 'More info',
       label: 'Edited results',
       previousText: 'Earlier results',
       nextText: 'More results',
@@ -624,6 +672,9 @@ describe('advanced settings through the designer and JSON preview', () => {
     const input = (key: string) =>
       designer.get<HTMLInputElement>(`input[id$="x-component-props.${key}"]`)
     await vi.waitFor(() => {
+      expect(
+        designer.get('[data-settings-section=chart-mapping]').text(),
+      ).toContain('Axes et séries')
       expect(input('height').attributes('placeholder')).toBe('240')
       expect(input('nodeWidth').attributes('placeholder')).toBe('25')
       expect(input('nodePadding').attributes('placeholder')).toBe('2')
@@ -2509,6 +2560,7 @@ describe('advanced settings through the designer and JSON preview', () => {
         true,
       )
       await editSettings(studio, studio.node, name, {
+        ...(name === 'Stepper' ? { vertical: true, showProgress: true } : {}),
         label: 'Edited flow',
         previousText: 'Back in flow',
         nextText: 'Continue flow',
@@ -2866,4 +2918,544 @@ test('a grouped ArrayTable offers a grand total default and independent calculat
   await sources()[0].setValue('')
   await flushPromises()
   expect(props().footerTotalSource).toBeUndefined()
+})
+
+test.each(['TreeTransfer', 'TableTransfer'] as const)(
+  '%s renders options on the canvas and transfers after editing and reopening JSON',
+  async (name) => {
+    const studio = designerFor(name)
+    const tree = name === 'TreeTransfer'
+    const first = tree ? 'Paris' : 'Martin'
+    const settings = {
+      sourceTitle: 'Choices',
+      targetTitle: 'Members',
+      addText: 'Include',
+      removeText: 'Exclude',
+      searchable: true,
+      searchLabel: 'Find',
+      emptyText: 'Nothing here',
+      ...(!tree
+        ? {
+            pageSize: 2,
+            columns: [
+              { key: 'label', title: 'Person' },
+              { key: 'service', title: 'Department' },
+            ],
+          }
+        : {}),
+    }
+    await editSettings(studio, studio.node, name, settings)
+    expect(
+      studio.designer.get('section[aria-label="Choices"]').text(),
+    ).toContain(first)
+    const view = await previewAfterImport(studio)
+    if (!tree) expect(view.text()).toContain('Department')
+    await view.get('input[aria-label="' + first + '"]').setValue(true)
+    await button(view, 'Include (1)').trigger('click')
+    expect(view.get('section[aria-label="Members"]').text()).toContain(first)
+  },
+)
+
+test('Descriptions selects fields on the canvas and reopens a live summary', async () => {
+  const studio = designerFor('Descriptions', (_, root) => {
+    root.prepend(
+      child('contact', 'Input', {
+        type: 'string',
+        title: 'Contact',
+        default: 'Alice',
+      }),
+    )
+  })
+  await editSettings(
+    studio,
+    studio.node,
+    'Descriptions',
+    { title: 'Review', columns: 3, bordered: false, emptyText: 'Missing' },
+    true,
+  )
+  const selector = studio.designer
+    .get('label[for$="x-component-props.fields"]')
+    .element.closest('[data-slot="form-item"]')
+  expect(selector.textContent).toContain('Contact')
+  await new DOMWrapper(selector).get('[role="checkbox"]').trigger('click')
+  await vi.waitFor(() =>
+    expect(studio.node.props['x-component-props'].fields).toEqual(['contact']),
+  )
+  expect(studio.designer.get('dl').text()).toContain('contact')
+  const view = await previewAfterImport(studio)
+  expect(view.get('dl').text()).toContain('Alice')
+})
+test('Timeline switches from workflow to ordered manual events after JSON import', async () => {
+  const studio = designerFor('Timeline')
+  await editSettings(studio, studio.node, 'Timeline', {
+    title: 'History',
+    workflow: false,
+    reverse: true,
+    events: [
+      { title: 'Start' },
+      { title: 'End', date: '2026-01-02', status: 'success' },
+    ],
+    emptyText: 'No entries',
+  })
+  expect(studio.designer.get('ol').text()).toContain('End')
+  const view = await previewAfterImport(studio)
+  expect(view.get('ol li').text()).toBe('End2026-01-02')
+})
+test('Result keeps its message and rejection status through preview', async () => {
+  const studio = designerFor('Result')
+  await editSettings(
+    studio,
+    studio.node,
+    'Result',
+    { workflow: false, title: 'Declined', description: 'Missing receipt' },
+    true,
+  )
+  await selectSetting(
+    new DOMWrapper(
+      studio.designer
+        .get('label[for$="x-component-props.status"]')
+        .element.closest('[data-slot="form-item"]'),
+    ),
+    'Rejected',
+  )
+  expect(studio.designer.get('[data-status="rejected"]').text()).toContain(
+    'Declined',
+  )
+  const view = await previewAfterImport(studio)
+  expect(view.get('[data-status="rejected"]').text()).toContain(
+    'Missing receipt',
+  )
+})
+
+test('RangeSlider edits multiple handles, marks, spacing and vertical orientation', async () => {
+  const studio = designerFor('RangeSlider')
+  await editSettings(studio, studio.node, 'RangeSlider', {
+    min: 10,
+    max: 90,
+    step: 5,
+    handles: 3,
+    minDistance: 10,
+    marks: [10, 50, 90],
+    vertical: true,
+    showValue: true,
+    showTooltip: false,
+    unit: 'kg',
+  })
+  expect(studio.designer.get('[data-slot=range-values]').text()).toContain(
+    '50 kg',
+  )
+  const view = await previewAfterImport(studio)
+  const thumbs = view.findAll('[role=slider]')
+  expect(thumbs).toHaveLength(3)
+  expect(thumbs[0].attributes('aria-orientation')).toBe('vertical')
+  expect(thumbs[1].attributes('aria-valuetext')).toBe('50 kg')
+})
+test('MultiDatePicker reopens with localized days, limits and blocked dates', async () => {
+  const studio = designerFor('MultiDatePicker')
+  await editSettings(studio, studio.node, 'MultiDatePicker', {
+    placeholder: 'Choose days',
+    min: '2026-03-01',
+    max: '2026-03-31',
+    maxCount: 3,
+    disabledDates: ['2026-03-10'],
+    locale: 'fr-FR',
+  })
+  expect(studio.designer.get('[data-slot=multi-date-picker]').text()).toContain(
+    'Choose days',
+  )
+  const view = await previewAfterImport(studio)
+  await view.get('[data-slot=multi-date-picker]').trigger('click')
+  await flushPromises()
+  expect(
+    view.get('[data-value="2026-03-10"]').attributes('aria-disabled'),
+  ).toBe('true')
+  await view.get('[data-value="2026-03-12"]').trigger('click')
+  await flushPromises()
+  expect(view.get('[data-slot=multi-date-picker]').text()).toContain(
+    '12 mars 2026',
+  )
+  expect(view.text()).toContain('1 / 3')
+})
+test('ColorPicker reopens a custom palette with opacity and clear controls', async () => {
+  const studio = designerFor('ColorPicker')
+  await editSettings(studio, studio.node, 'ColorPicker', {
+    alpha: true,
+    presets: ['#11223380', '#223344'],
+    allowClear: true,
+    opacityLabel: 'Transparency',
+    clearLabel: 'Reset color',
+  })
+  expect(studio.designer.find('button[aria-label="#11223380"]').exists()).toBe(
+    true,
+  )
+  const view = await previewAfterImport(studio)
+  await view.get('button[aria-label="#11223380"]').trigger('click')
+  expect(view.text()).toContain('Transparency')
+  expect(view.get<HTMLInputElement>('input[type=range]').element.value).toBe(
+    '128',
+  )
+  await view.get('button[aria-label="Reset color"]').trigger('click')
+  expect(view.get<HTMLInputElement>('input[type=text]').element.value).toBe('')
+})
+
+test('AutoComplete settings survive canvas export and JSON import', async () => {
+  const studio = designerFor('AutoComplete')
+  await editSettings(
+    studio,
+    studio.node,
+    'AutoComplete',
+    {
+      placeholder: 'Choose a city',
+      minChars: 2,
+      maxResults: 5,
+      emptyText: 'None',
+      remote: false,
+      debounce: 100,
+      loadingText: 'Wait',
+      retryText: 'Try again',
+    },
+    true,
+  )
+  expect(
+    studio.designer.find('input[placeholder="Choose a city"]').exists(),
+  ).toBe(true)
+  const view = await previewAfterImport(studio)
+  await view.get('input[placeholder="Choose a city"]').setValue('evry')
+  expect(view.get('[role=option]').text()).toContain('Évry')
+})
+test('Mentions filters shared source options by the configured prefixes', async () => {
+  const studio = designerFor('Mentions')
+  await editSettings(
+    studio,
+    studio.node,
+    'Mentions',
+    { placeholder: 'Write a comment', rows: 5, prefixes: ['#'] },
+    true,
+  )
+  expect(
+    studio.designer
+      .get('textarea[placeholder="Write a comment"]')
+      .attributes('rows'),
+  ).toBe('5')
+  const view = await previewAfterImport(studio)
+  const input = view.get<HTMLTextAreaElement>('textarea')
+  await input.setValue('Hello @')
+  expect(view.find('[role=listbox]').exists()).toBe(false)
+  await input.setValue('Ticket #')
+  expect(view.findAll('[role=option]')).toHaveLength(1)
+  await view.get('[role=option]').trigger('click')
+  expect(input.element.value).toBe('Ticket #DEV-42 ')
+})
+
+test('AutoComplete chooses a connector by field path and keeps its ID after export', async () => {
+  const options = vi.fn((path: string) =>
+    path === 'city' ? [{ value: 'rest-7', label: 'Cities API' }] : [],
+  )
+  const studio = designerFor(
+    'AutoComplete',
+    (node) => {
+      node.props.name = 'city'
+    },
+    false,
+    { $suggestionConnectors: options },
+  )
+  await editSettings(
+    studio,
+    studio.node,
+    'AutoComplete',
+    { remote: true },
+    true,
+  )
+  const item = studio.designer
+    .get('label[for$="x-component-props.connector"]')
+    .element.closest('[data-slot="form-item"]')
+  expect(options).toHaveBeenCalledWith('city')
+  await selectSetting(new DOMWrapper(item), 'Cities API')
+  expect(studio.node.props['x-component-props'].connector).toBe('rest-7')
+  const view = await previewAfterImport(studio)
+  expect(view.find('input[role=combobox]').exists()).toBe(true)
+})
+
+test('Statistic switches from a fixed amount to a form field after import', async () => {
+  const studio = designerFor('Statistic', (_, root) => {
+    root.prepend(
+      child('score', 'NumberPicker', {
+        type: 'number',
+        title: 'Score',
+        default: 42,
+      }),
+    )
+  })
+  await editSettings(
+    studio,
+    studio.node,
+    'Statistic',
+    { amount: 125, precision: 1, locale: 'en-US', suffix: 'pts' },
+    true,
+  )
+  expect(studio.designer.get('[data-slot=statistic]').text()).toContain('125.0')
+  await selectSetting(
+    new DOMWrapper(
+      studio.designer
+        .get('label[for$="x-component-props.sourcePath"]')
+        .element.closest('[data-slot="form-item"]'),
+    ),
+    'Score (score)',
+  )
+  expect(studio.designer.get('[data-slot=statistic]').text()).toContain(
+    '42.0pts',
+  )
+  const view = await previewAfterImport(studio)
+  expect(view.get('[data-slot=statistic]').text()).toContain('42.0pts')
+})
+test('Progress keeps its circular goal on the canvas and after import', async () => {
+  const studio = designerFor('Progress')
+  await editSettings(
+    studio,
+    studio.node,
+    'Progress',
+    { current: 15, goal: 60, circular: true, locale: 'en-US' },
+    true,
+  )
+  expect(studio.designer.find('[role=progressbar] svg').exists()).toBe(true)
+  const view = await previewAfterImport(studio)
+  expect(view.get('[role=progressbar]').text()).toBe('25%')
+})
+test('QRCode keeps the same SVG through JSON import', async () => {
+  const studio = designerFor('QRCode')
+  await editSettings(
+    studio,
+    studio.node,
+    'QRCode',
+    { content: 'Formivue 2026', size: 200, showText: true },
+    true,
+  )
+  const path = studio.designer.get('figure svg path').attributes('d')
+  const view = await previewAfterImport(studio)
+  expect(view.get('figure svg path').attributes('d')).toBe(path)
+  expect(view.get('figure').text()).toContain('Formivue 2026')
+})
+
+test('Calendar shows edited availability on canvas and after import', async () => {
+  const studio = designerFor('Calendar')
+  await editSettings(
+    studio,
+    studio.node,
+    'Calendar',
+    {
+      initialDate: '2026-03-05',
+      events: [{ title: 'Morning', date: '2026-03-05', status: 'available' }],
+      availableText: 'Open',
+      sundayFirst: true,
+    },
+    true,
+  )
+  expect(studio.designer.get('[data-slot=calendar]').text()).toContain(
+    'OpenMorning',
+  )
+  const view = await previewAfterImport(studio)
+  expect(view.get('time').attributes('datetime')).toBe('2026-03-05')
+  expect(view.get('ul').text()).toContain('OpenMorning')
+})
+test('Tour retains guidance and navigation after import', async () => {
+  const studio = designerFor('Tour')
+  await editSettings(
+    studio,
+    studio.node,
+    'Tour',
+    {
+      steps: [{ title: 'Check', description: 'Confirm the amount' }],
+      startText: 'Guide',
+      finishText: 'Done',
+    },
+    true,
+  )
+  expect(studio.designer.get('[data-slot=tour]').text()).toContain('Guide')
+  const view = await previewAfterImport(studio)
+  await view.get('[data-slot=tour] button').trigger('click')
+  expect(view.get('[data-slot=tour-step]').text()).toContain(
+    'Confirm the amount',
+  )
+  await button(view, 'Done').trigger('click')
+  expect(view.find('[data-slot=tour-step]').exists()).toBe(false)
+})
+
+test('DataTable column filters, pinned columns and details survive designer edits', async () => {
+  const studio = designerFor('DataTable')
+  await editSettings(
+    studio,
+    studio.node,
+    'DataTable',
+    {
+      columns: [
+        { key: 'name', title: 'City', fixed: 'left', filterable: true },
+        { key: 'note', title: 'Notes', detail: true },
+      ],
+      rows: [{ id: 'a', name: 'Paris', note: 'Capital' }],
+      detailsText: 'Expand',
+      multiSort: true,
+    },
+    true,
+  )
+  expect(studio.designer.get('th').attributes('style')).toContain('sticky')
+  const view = await previewAfterImport(studio)
+  expect(view.get('th input').attributes('placeholder')).toBe('City')
+  await view.get('[aria-label="Expand · Paris"]').trigger('click')
+  expect(view.get('dd').text()).toBe('Capital')
+})
+
+test.each(['Matrix', 'MatrixTable'] as const)(
+  '%s keeps configured axes after editing and reopening JSON',
+  async (name) => {
+    const studio = designerFor(name)
+    const table = name === 'MatrixTable'
+    await editSettings(studio, studio.node, name, {
+      rows: [{ id: 'a', label: 'Service' }],
+      columns: [
+        {
+          id: 'b',
+          label: 'Score',
+          ...(table ? { type: 'number', min: 0 } : {}),
+        },
+      ],
+      errorText: 'Invalid score',
+      configText: 'Invalid axes',
+      ...(table
+        ? { allowPaste: true, allowImport: true, importText: 'Load CSV' }
+        : { multiple: true }),
+    })
+    expect(studio.designer.get('table').text()).toContain('Score')
+    const view = await previewAfterImport(studio)
+    expect(view.get('table').text()).toContain('Service')
+    expect(view.get('[aria-label="Service / Score"]').attributes('type')).toBe(
+      table ? 'number' : 'checkbox',
+    )
+    if (table) expect(view.text()).toContain('Load CSV')
+  },
+)
+
+test('Signature applies capture settings on the canvas and after JSON import', async () => {
+  const studio = designerFor('Signature')
+  await editSettings(studio, studio.node, 'Signature', {
+    allowType: true,
+    allowImport: false,
+    allowExport: false,
+    lockOnConfirm: true,
+    inkColor: '#334455',
+    strokeWidth: 5,
+    locale: 'fr-FR',
+  })
+  expect(studio.designer.find('canvas[aria-label="Signez ici"]').exists()).toBe(
+    true,
+  )
+  const view = await previewAfterImport(studio)
+  expect(view.find('input[type=file]').exists()).toBe(false)
+  expect(view.text()).not.toContain('Importer')
+  await button(view, 'Saisir').trigger('click')
+  expect(view.get('input[type=text]').attributes('placeholder')).toBe(
+    'Saisissez votre nom',
+  )
+})
+
+test('RichText keeps the canvas static and opens the configured editor after JSON import', async () => {
+  const studio = designerFor('RichText')
+  await editSettings(studio, studio.node, 'RichText', {
+    placeholder: 'Compte rendu',
+    toolbar: true,
+    toolbarItems: ['bold', 'h2', 'undo', 'redo'],
+    minHeight: 180,
+    maxLength: 80,
+    showCount: true,
+    locale: 'fr-FR',
+  })
+  const buttons = 'label[for$="x-component-props.toolbarItems"]'
+  await editSettings(studio, studio.node, 'RichText', { toolbar: false }, true)
+  await vi.waitFor(() =>
+    expect(studio.designer.find(buttons).exists()).toBe(false),
+  )
+  await editSettings(studio, studio.node, 'RichText', { toolbar: true }, true)
+  await vi.waitFor(() =>
+    expect(studio.designer.find(buttons).exists()).toBe(true),
+  )
+  expect(studio.designer.get('.dn-component-tree').text()).toContain(
+    'Compte rendu',
+  )
+  expect(studio.designer.find('.ProseMirror').exists()).toBe(false)
+  const view = await previewAfterImport(studio)
+  await vi.waitFor(
+    () => expect(view.find('.ProseMirror').exists()).toBe(true),
+    { timeout: 4000 },
+  )
+  expect(view.get('.ProseMirror').attributes('style')).toContain('180px')
+  expect(view.find('button[aria-label="Gras"]').exists()).toBe(true)
+  expect(view.find('button[aria-label="Italique"]').exists()).toBe(false)
+  expect(view.find('button[aria-label="Titre 2"]').exists()).toBe(true)
+  expect(view.text()).toContain('0 / 80')
+})
+
+test('MediaUpload keeps the designer inactive and restores file settings after JSON import', async () => {
+  const studio = designerFor('MediaUpload', undefined, true)
+  await editSettings(studio, studio.node, 'MediaUpload', {
+    accept: 'image/*,.txt',
+    multiple: true,
+    maxCount: 3,
+    maxSize: 2,
+    gallery: true,
+    reorderable: true,
+    crop: true,
+    aspectRatio: 1,
+    action: '/api/media',
+    method: 'PUT',
+    name: 'attachment',
+    withCredentials: false,
+    locale: 'fr-FR',
+  })
+  expect(
+    studio.designer
+      .get('.dn-component-tree input[type=file]')
+      .attributes('disabled'),
+  ).toBeDefined()
+  const view = await previewAfterImport(studio)
+  const input = view.get('input[type=file]')
+  expect(input.attributes('accept')).toBe('image/*,.txt')
+  expect(input.attributes('disabled')).toBeUndefined()
+  Object.defineProperty(input.element, 'files', {
+    value: [new File(['draft'], 'review.txt', { type: 'text/plain' })],
+  })
+  await input.trigger('change')
+  expect(view.text()).toContain('review.txt')
+  expect(view.text()).toContain('Envoyer')
+  await button(view, 'Tout annuler').trigger('click')
+  expect(view.text()).not.toContain('review.txt')
+})
+
+test('Address restores configured inputs on the canvas and after JSON import', async () => {
+  const studio = designerFor('Address')
+  await editSettings(studio, studio.node, 'Address', {
+    placeholder: 'Votre rue',
+    autocomplete: true,
+    provider: 'local',
+    minChars: 2,
+    debounce: 100,
+    maxResults: 4,
+    showLine2: false,
+    showRegion: true,
+    showCoordinates: true,
+    allowGeolocation: true,
+    locale: 'fr-FR',
+  })
+  const canvas = studio.designer.get('.dn-component-tree')
+  expect(
+    canvas.get('input[placeholder="Votre rue"]').attributes('disabled'),
+  ).toBeDefined()
+  const view = await previewAfterImport(studio)
+  expect(view.find('[autocomplete="address-line2"]').exists()).toBe(false)
+  expect(
+    view.get('input[placeholder="Votre rue"]').attributes('disabled'),
+  ).toBeUndefined()
+  expect(view.text()).toContain('Utiliser ma position')
+  await view.get('input[aria-label="Code postal"]').setValue('06000')
+  expect(
+    view.get<HTMLInputElement>('input[aria-label="Code postal"]').element.value,
+  ).toBe('06000')
 })

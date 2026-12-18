@@ -212,6 +212,23 @@ test('applies the rules dialog to the standard designer preview and restores the
     const dialog = app.get('dialog').element
     dialog.showModal = vi.fn()
     dialog.close = () => dialog.dispatchEvent(new Event('close'))
+    const tools = app.get(
+      '.dn-main-panel-header [aria-labelledby="business-tools-title"]',
+    )
+    await vi.waitFor(() => {
+      for (const label of [
+        'Rules (0)',
+        'Simulator',
+        'Workflow (0)',
+        'Connectors (0)',
+      ]) {
+        expect(tools.text()).toContain(label)
+      }
+    })
+    await click('Simulator')
+    expect(dialog.showModal).toHaveBeenCalled()
+    expect(app.find('.fv-simulation input').exists()).toBe(true)
+    await click('Cancel')
     await click('Rules (0)')
     await click('rules.json')
     await app

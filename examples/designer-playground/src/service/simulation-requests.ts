@@ -1,5 +1,6 @@
 import type { RequestObserver } from './request-check'
 import {
+  SimulationClientsKey,
   createSimulationClients,
   createHttpRecorder,
   type SimulationHttpAdapter,
@@ -214,6 +215,7 @@ export function simulationRequests(
     })
     return {
       clients,
+      clientsKey: SimulationClientsKey,
       recorder,
       http,
       check: () => transport?.check(),
