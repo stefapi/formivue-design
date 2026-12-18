@@ -1,6 +1,7 @@
 import { componentSchema, editor } from './shared'
 
 export const ToggleGroup = componentSchema({
+  variant: editor(['buttons', 'segmented', 'cards']),
   multiple: editor('Switch', undefined, {
     'x-reactions': {
       fulfill: {

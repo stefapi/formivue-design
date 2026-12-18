@@ -17,6 +17,8 @@ function createFlowComponent(
       inheritAttrs: false,
       props: {
         sections: sectionsProp,
+        vertical: Boolean,
+        showProgress: Boolean,
         initialStep: String,
         label: { type: String, default: name },
         previousText: { type: String, default: 'Previous' },
@@ -127,23 +129,48 @@ function createFlowComponent(
                     'ol',
                     {
                       'aria-label': props.label,
-                      class: 'flex flex-wrap gap-2 text-sm',
+                      class: [
+                        'flex gap-2 text-sm',
+                        props.vertical ? 'flex-col items-start' : 'flex-wrap',
+                      ],
                     },
                     route.map((id, index) =>
                       h(
                         'li',
                         {
                           key: id,
+                          'data-state':
+                            id === flow.current && issue
+                              ? 'error'
+                              : flow.completed || index < flow.index
+                                ? 'complete'
+                                : id === flow.current
+                                  ? 'current'
+                                  : 'waiting',
+                          'aria-invalid':
+                            id === flow.current && issue ? true : undefined,
                           'aria-current':
                             id === flow.current ? 'step' : undefined,
                           class: [
                             'flex min-w-0 max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1',
-                            id === flow.current &&
-                              'bg-primary text-primary-foreground',
+                            id === flow.current && issue
+                              ? 'border-destructive text-destructive'
+                              : flow.completed || index < flow.index
+                                ? 'border-emerald-500'
+                                : id === flow.current &&
+                                  'bg-primary text-primary-foreground',
                           ],
                         },
                         [
-                          h('span', { 'aria-hidden': true }, String(index + 1)),
+                          h(
+                            'span',
+                            { 'aria-hidden': true },
+                            id === flow.current && issue
+                              ? '!'
+                              : flow.completed || index < flow.index
+                                ? '✓'
+                                : String(index + 1),
+                          ),
                           h(
                             'span',
                             { class: 'min-w-0 wrap-anywhere' },
@@ -154,7 +181,9 @@ function createFlowComponent(
                       ),
                     ),
                   )
-                : h(
+                : null,
+              name === 'Questionnaire' || props.showProgress
+                ? h(
                     ProgressRoot,
                     {
                       class: 'h-2 w-full overflow-hidden rounded-full bg-muted',
@@ -169,7 +198,8 @@ function createFlowComponent(
                           width: `${(100 * (flow.index + 1)) / route.length}%`,
                         },
                       }),
-                  ),
+                  )
+                : null,
               h('div', [
                 h(
                   'h3',

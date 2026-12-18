@@ -1,3 +1,6 @@
+import { SuggestionLoaderKey, type SuggestionLoader } from './context'
+import { WorkflowDisplayKey } from './context'
+import type { WorkflowDisplay } from './summary'
 import {
   defineComponent,
   h,
@@ -18,7 +21,14 @@ export const useAdvancedOverlayTarget = () =>
 
 export const AdvancedPreviewFrame = defineComponent({
   name: 'AdvancedPreviewFrame',
-  setup(_, { slots }) {
+  props: {
+    workflow: Object as PropType<WorkflowDisplay>,
+    suggestions: Function as PropType<SuggestionLoader>,
+  },
+  setup(props, { slots }) {
+    if (props.suggestions)
+      provide(SuggestionLoaderKey, (request) => props.suggestions!(request))
+    provide(WorkflowDisplayKey, toRef(props, 'workflow'))
     const target = ref<HTMLElement>()
     provide(overlayTargetKey, target)
     return () =>

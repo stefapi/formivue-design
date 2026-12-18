@@ -1,5 +1,5 @@
 import { TagsIcon } from '@lucide/vue'
-import { TagsInput as RuntimeTagsInput } from '@formivue-design/shadcn-advanced-runtime'
+import { TagsInput as RuntimeTagsInput } from '@formivue-design/shadcn-advanced-runtime/inputs'
 import { createMaterial } from '../shared'
 import { TagsInput as TagsInputSchema } from '../../schemas/TagsInput'
 import { TagsInput as TagsInputLocales } from '../../locales/TagsInput'

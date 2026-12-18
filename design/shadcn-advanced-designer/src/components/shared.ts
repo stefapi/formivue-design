@@ -20,7 +20,7 @@ import {
   type materialLocales,
 } from '../locales/shared'
 
-type FieldType = 'string' | 'array' | 'void'
+type FieldType = 'object' | 'string' | 'array' | 'void'
 
 interface MaterialOptions {
   name: string
@@ -249,6 +249,38 @@ export const canvasContainer = (options: CanvasContainerOptions) =>
                       : null,
                   ],
                 ),
+                child?.name === 'StepperStep' && sections.length
+                  ? h('div', { class: 'grid gap-2' }, [
+                      h(
+                        'ol',
+                        {
+                          class: [
+                            'flex gap-2 text-sm',
+                            attrs.vertical ? 'flex-col' : 'flex-wrap',
+                          ],
+                        },
+                        sections.map((s, i) =>
+                          h(
+                            'li',
+                            { class: 'rounded-md border px-2 py-1' },
+                            i +
+                              1 +
+                              ' · ' +
+                              (s.props['x-component-props']?.title ||
+                                s.props.name ||
+                                s.id),
+                          ),
+                        ),
+                      ),
+                      attrs.showProgress
+                        ? h('progress', {
+                            class: 'w-full',
+                            max: sections.length,
+                            value: 1,
+                          })
+                        : null,
+                    ])
+                  : null,
                 sections.length
                   ? h(
                       'div',

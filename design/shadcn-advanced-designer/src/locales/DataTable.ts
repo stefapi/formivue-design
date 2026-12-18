@@ -8,6 +8,12 @@ export const DataTable = materialLocales(
     rowKey: ['Row key', 'Clé de ligne', 'Clave de fila'],
     pageSize: ['Rows per page', 'Lignes par page', 'Filas por página'],
     searchable: ['Searchable', 'Recherche', 'Búsqueda'],
+    multiSort: ['Multiple sorting', 'Tri multiple', 'Ordenación múltiple'],
+    detailsText: [
+      'Details label',
+      'Libellé des détails',
+      'Etiqueta de detalles',
+    ],
     label: ['Accessible label', 'Libellé accessible', 'Etiqueta accesible'],
     previousText: ['Previous button', 'Bouton Précédent', 'Botón Anterior'],
     nextText: ['Next button', 'Bouton Suivant', 'Botón Siguiente'],

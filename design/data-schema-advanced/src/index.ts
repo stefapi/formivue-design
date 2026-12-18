@@ -3,6 +3,7 @@ import {
   isJsonObject,
   jsonPointer,
   type JsonValue,
+  type JsonObject,
 } from '@formivue/json-schema'
 import type {
   DocumentComponentContract,
@@ -10,6 +11,42 @@ import type {
   DocumentDataType,
 } from '@formivue-design/formivue-transformer'
 
+function indicator(
+  keys: string[],
+  types: DocumentDataType[],
+): DocumentComponentContract {
+  return {
+    kind: 'void',
+    migrateProps(props) {
+      const next = { ...props }
+      for (const key of keys) {
+        const path = props[key]
+        if (typeof path === 'string' && path)
+          next[key] = jsonPointer(FormPath.parse(path).segments)
+      }
+      return next
+    },
+    renameProps(props, { renameBinding }) {
+      const next = { ...props }
+      for (const key of keys) {
+        const path = props[key]
+        if (typeof path === 'string' && path)
+          next[key] = renameBinding({ path }).path
+      }
+      return next
+    },
+    compileProps(props, { resolveBinding }) {
+      const next = { ...props }
+      for (const key of keys) {
+        const path = props[key]
+        if (typeof path === 'string' && path)
+          next[key] = resolveBinding({ path }, key, types)?.segments ?? []
+      }
+      return next
+    },
+  }
+}
+const numbers: DocumentDataType[] = ['number', 'integer', 'string', 'null']
 const choices = ['string', 'number'] as const
 const scalarTypes = ['string', 'number', 'boolean', 'null'] as const
 const layouts = [
@@ -111,6 +148,38 @@ const branchStep: DocumentComponentContract = {
   },
 }
 
+function mapSteps(
+  props: JsonObject,
+  convert: (path: string, index: number) => JsonValue,
+) {
+  if (!Array.isArray(props.steps)) return props
+  return {
+    ...props,
+    steps: props.steps.map((step, index) =>
+      isJsonObject(step) && typeof step.path === 'string' && step.path
+        ? { ...step, path: convert(step.path, index) }
+        : step,
+    ),
+  }
+}
+const tour: DocumentComponentContract = {
+  kind: 'void',
+  migrateProps: (props) =>
+    mapSteps(props, (path) => jsonPointer(FormPath.parse(path).segments)),
+  renameProps: (props, { renameBinding }) =>
+    mapSteps(props, (path) => renameBinding({ path }).path),
+  compileProps: (props, { resolveBinding }) =>
+    mapSteps(
+      props,
+      (path, index) =>
+        resolveBinding({ path }, 'steps[' + index + '].path', [
+          ...scalarTypes,
+          'integer',
+          'array',
+          'object',
+        ])?.segments ?? null,
+    ),
+}
 const display = (...properties: string[]): DocumentComponentContract => ({
   kind: 'void',
   bindings: Object.fromEntries(
@@ -122,11 +191,74 @@ export const advancedDocumentContracts: DocumentContractExtension = {
   name: 'advanced',
   components: {
     ...Object.fromEntries(layouts.map((name) => [name, { kind: 'void' }])),
+    Calendar: { kind: 'void', bindings: { events: { types: ['array'] } } },
+    Tour: tour,
     Avatar: display('src', 'alt', 'fallback'),
     Badge: display('text'),
+    Statistic: indicator(['sourcePath'], numbers),
+    Progress: indicator(['sourcePath', 'goalPath'], numbers),
+    QRCode: indicator(['sourcePath'], [...numbers, 'boolean']),
+    Result: display('title', 'description', 'status'),
+    Timeline: {
+      kind: 'void',
+      bindings: {
+        ...display('title', 'emptyText').bindings,
+        events: { types: ['array'] },
+      },
+    },
+    Descriptions: {
+      ...display('title', 'emptyText'),
+      migrateProps(props) {
+        if (!Array.isArray(props.fields)) return props
+        return {
+          ...props,
+          fields: props.fields.map((path) =>
+            typeof path === 'string'
+              ? jsonPointer(FormPath.parse(path).segments)
+              : path,
+          ),
+        }
+      },
+      renameProps(props, { renameBinding }) {
+        if (!Array.isArray(props.fields)) return props
+        return {
+          ...props,
+          fields: props.fields.map((path) =>
+            typeof path === 'string' ? renameBinding({ path }).path : path,
+          ),
+        }
+      },
+      compileProps(props, { resolveBinding }) {
+        if (!Array.isArray(props.fields)) return props
+        return {
+          ...props,
+          fields: props.fields.flatMap((path, index) => {
+            if (typeof path !== 'string') return []
+            const resolved = resolveBinding({ path }, 'fields[' + index + ']', [
+              ...scalarTypes,
+              'array',
+            ])
+            return resolved ? [resolved.segments] : []
+          }),
+        }
+      },
+    },
     HoverCard: display('triggerText', 'title', 'message', 'href'),
     Combobox: { kind: 'field', types: choices },
+    AutoComplete: { kind: 'field', types: ['string'], enumFromOptions: false },
+    Mentions: { kind: 'field', types: ['string'], enumFromOptions: false },
     InputOTP: { kind: 'field', types: ['string'] },
+    RangeSlider: { kind: 'field', types: ['array'], items: ['number'] },
+    MultiDatePicker: { kind: 'field', types: ['array'], items: ['string'] },
+    ColorPicker: { kind: 'field', types: ['string'] },
+    Matrix: { kind: 'field', types: ['object'] },
+    MatrixTable: { kind: 'field', types: ['object'] },
+    Signature: { kind: 'field', types: ['string'] },
+    RichText: { kind: 'field', types: ['string'] },
+    MediaUpload: { kind: 'field', types: ['array'], items: ['object'] },
+    Address: { kind: 'field', types: ['object'] },
+    TreeTransfer: { kind: 'field', types: ['array'], items: choices },
+    TableTransfer: { kind: 'field', types: ['array'], items: choices },
     TagsInput: { kind: 'field', types: ['array'], items: ['string'] },
     ToggleGroup: (props) =>
       props.multiple === true

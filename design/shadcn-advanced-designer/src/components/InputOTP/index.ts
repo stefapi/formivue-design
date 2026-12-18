@@ -1,5 +1,5 @@
 import { KeyRoundIcon } from '@lucide/vue'
-import { InputOTP as RuntimeInputOTP } from '@formivue-design/shadcn-advanced-runtime'
+import { InputOTP as RuntimeInputOTP } from '@formivue-design/shadcn-advanced-runtime/inputs'
 import { createMaterial } from '../shared'
 import { InputOTP as InputOTPSchema } from '../../schemas/InputOTP'
 import { InputOTP as InputOTPLocales } from '../../locales/InputOTP'

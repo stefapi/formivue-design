@@ -1,27 +1,14 @@
+import { familySources } from './sources'
+import type { DnFC } from '@formivue-design/vue'
 import * as components from './components'
 
 export const AdvancedDesignerComponents = components
 
-export const AdvancedSources = {
-  inputs: [
-    components.Combobox,
-    components.TagsInput,
-    components.InputOTP,
-    components.ToggleGroup,
-  ],
-  displays: [
-    components.Badge,
-    components.Avatar,
-    components.HoverCard,
-    components.DataTable,
-  ],
-  layouts: [
-    components.Carousel,
-    components.Resizable,
-    components.ScrollArea,
-    components.Sheet,
-    components.Drawer,
-    components.Questionnaire,
-    components.Stepper,
-  ],
+const { RichText: legacyRichText, ...AdvancedBaseDesignerComponents } =
+  components
+export { AdvancedBaseDesignerComponents }
+
+export function createAdvancedSources(extraInputs: readonly DnFC[] = []) {
+  return familySources(AdvancedBaseDesignerComponents, extraInputs)
 }
+export const AdvancedSources = createAdvancedSources([legacyRichText])

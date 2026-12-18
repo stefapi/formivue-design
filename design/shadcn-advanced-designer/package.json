@@ -21,7 +21,51 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./selection": {
+      "types": "./dist/selection.d.mts",
+      "import": "./dist/selection.mjs"
+    },
+    "./inputs": {
+      "types": "./dist/inputs.d.mts",
+      "import": "./dist/inputs.mjs"
+    },
+    "./display": {
+      "types": "./dist/display.d.mts",
+      "import": "./dist/display.mjs"
+    },
+    "./data": {
+      "types": "./dist/data.d.mts",
+      "import": "./dist/data.mjs"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.mts",
+      "import": "./dist/navigation.mjs"
+    },
+    "./flow": {
+      "types": "./dist/flow.d.mts",
+      "import": "./dist/flow.mjs"
+    },
+    "./signature": {
+      "types": "./dist/signature.d.mts",
+      "import": "./dist/signature.mjs"
+    },
+    "./media": {
+      "types": "./dist/media.d.mts",
+      "import": "./dist/media.mjs"
+    },
+    "./location": {
+      "types": "./dist/location.d.mts",
+      "import": "./dist/location.mjs"
+    },
+    "./rich-text": {
+      "types": "./dist/rich-text.d.mts",
+      "import": "./dist/rich-text.mjs"
+    },
+    "./shared": {
+      "types": "./dist/shared.d.mts",
+      "import": "./dist/shared.mjs"
+    }
   },
   "sideEffects": false,
   "files": [
@@ -31,6 +75,7 @@
     "build": "tsdown --config-loader tsx"
   },
   "dependencies": {
+    "@formivue-design/data-schema-advanced": "workspace:*",
     "@formivue-design/shadcn-advanced-runtime": "workspace:*",
     "@formivue-design/formivue-vue": "workspace:*",
     "@formivue-design/core": "workspace:*",

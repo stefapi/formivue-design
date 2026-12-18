@@ -1,5 +1,5 @@
 import { BadgeIcon } from '@lucide/vue'
-import { Badge as RuntimeBadge } from '@formivue-design/shadcn-advanced-runtime'
+import { Badge as RuntimeBadge } from '@formivue-design/shadcn-advanced-runtime/display'
 import { createMaterial } from '../shared'
 import { Badge as BadgeSchema } from '../../schemas/Badge'
 import { Badge as BadgeLocales } from '../../locales/Badge'

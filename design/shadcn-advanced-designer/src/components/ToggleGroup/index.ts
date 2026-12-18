@@ -1,5 +1,5 @@
 import { ToggleRightIcon } from '@lucide/vue'
-import { ToggleGroup as RuntimeToggleGroup } from '@formivue-design/shadcn-advanced-runtime'
+import { ToggleGroup as RuntimeToggleGroup } from '@formivue-design/shadcn-advanced-runtime/selection'
 import { createMaterial } from '../shared'
 import { ToggleGroup as ToggleGroupSchema } from '../../schemas/ToggleGroup'
 import { ToggleGroup as ToggleGroupLocales } from '../../locales/ToggleGroup'
