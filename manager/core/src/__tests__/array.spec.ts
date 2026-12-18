@@ -1,4 +1,4 @@
-import { createForm } from '../'
+import { createForm, LifeCycleTypes } from '../'
 import {
   onFieldValueChange,
   onFormInitialValuesChange,
@@ -1123,4 +1123,60 @@ test('record: find form fields', () => {
   )
 
   expect(array.record).toEqual({ array: [{ a: 1 }, { a: 2 }] })
+})
+
+test('deleting a row after insertion and reordering keeps the surviving fields and layout aliases', () => {
+  const form = attach(createForm())
+  const rows = attach(
+    form.createArrayField({
+      name: 'rows',
+      value: [{ name: 'A' }, { name: 'B' }],
+    }),
+  )
+  function field(index: number) {
+    const basePath = 'rows.' + index
+    attach(form.createVoidField({ name: 'layout', basePath }))
+    return attach(
+      form.createField({ name: 'name', basePath: basePath + '.layout' }),
+    )
+  }
+  const a = field(0)
+  const b = field(1)
+  rows.insert(1, { name: 'C' })
+  const c = field(1)
+  rows.move(2, 0)
+  rows.remove(1)
+  expect(form.query('rows.0.name').take()).toBe(b)
+  expect(form.query('rows.1.name').take()).toBe(c)
+  expect(c.value).toBe('C')
+  expect(form.query('rows.2.name').take()).toBeUndefined()
+  expect(Object.values(form.fields)).not.toContain(a)
+})
+
+test('exposes row operations only during their input event', async () => {
+  const form = attach(createForm())
+  const array = attach(form.createArrayField({ name: 'items' }))
+  const events: unknown[] = []
+  form.subscribe(({ type, payload }) => {
+    if (
+      type === LifeCycleTypes.ON_FIELD_INPUT_VALUE_CHANGE &&
+      payload === array
+    )
+      events.push(array.inputOperation)
+  })
+  await array.push(1, 2)
+  await array.unshift(0)
+  await array.move(0, 2)
+  await array.remove(1)
+  await array.insert(1, 2)
+  await array.onInput([9])
+  expect(array.inputOperation).toBeUndefined()
+  expect(events).toEqual([
+    { action: 'insert', index: 0, items: [1, 2] },
+    { action: 'insert', index: 0, items: [0] },
+    { action: 'move', index: 0, to: 2 },
+    { action: 'remove', index: 1 },
+    { action: 'insert', index: 1, items: [2] },
+    undefined,
+  ])
 })

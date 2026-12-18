@@ -152,21 +152,31 @@ export const patchFieldStates = (
   target: Record<string, GeneralField>,
   patches: INodePatch<GeneralField>[],
 ) => {
-  patches.forEach(({ type, address, oldAddress, payload }) => {
-    if (type === 'remove') {
-      destroy(target, address, false)
-    } else if (type === 'update') {
-      if (payload) {
-        target[address] = payload
-        if (target[oldAddress] === payload) {
-          target[oldAddress] = undefined
-        }
-      }
-      if (address && payload) {
-        locateNode(payload, address)
-      }
-    }
-  })
+  // Address enumeration can differ from row order after insertions. Detach
+  // all old bindings before writing destinations, including layout aliases.
+  const destinations = new Set<string>()
+  for (const patch of patches) {
+    if (patch.type === 'update' && patch.payload)
+      destinations.add(patch.address)
+  }
+  for (const patch of patches) {
+    if (patch.type !== 'remove' && (!patch.payload || !patch.oldAddress))
+      continue
+    const from = patch.type === 'remove' ? patch.address : patch.oldAddress
+    const field = target[from]
+    if (!field) continue
+    const path = field.path.toString()
+    if (field.form.indexes[path] === from) delete field.form.indexes[path]
+    if (patch.type === 'remove') field.dispose()
+    if (!destinations.has(from)) delete target[from]
+  }
+  for (const { type, address, payload } of patches) {
+    if (type === 'update' && payload) target[address] = payload
+  }
+  // Resolve data paths only once every parent is in its final position.
+  for (const { type, address, payload } of patches) {
+    if (type === 'update' && payload) locateNode(payload, address)
+  }
 }
 
 export const destroy = (
@@ -349,160 +359,59 @@ export const setValidatorRule = (field: Field, name: string, value: any) => {
   }
 }
 
+function reindexArrayState(
+  field: ArrayField,
+  destination: (index: number) => number | null,
+) {
+  const prefix = field.address.toString() + '.'
+  const fields = field.form.fields
+  const patches: INodePatch<GeneralField>[] = []
+  batch(() => {
+    each(fields, (child, address) => {
+      if (!child || !address.startsWith(prefix)) return
+      const suffix = address.slice(prefix.length)
+      const part = suffix.split('.', 1)[0]
+      if (!/^\d+$/.test(part)) return
+      const index = Number(part)
+      const next = destination(index)
+      if (next === index) return
+      if (next === null) patches.push({ type: 'remove', address })
+      else
+        patches.push({
+          type: 'update',
+          oldAddress: address,
+          address: prefix + next + suffix.slice(part.length),
+          payload: child,
+        })
+    })
+    patchFieldStates(fields, patches)
+  })
+  field.form.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
+}
+
 export const spliceArrayState = (
   field: ArrayField,
   props?: ISpliceArrayStateProps,
 ) => {
-  const { startIndex, deleteCount, insertCount } = {
-    startIndex: 0,
-    deleteCount: 0,
-    insertCount: 0,
-    ...props,
-  }
-  const address = field.address.toString()
-  const addrLength = address.length
-  const form = field.form
-  const fields = form.fields
-  const fieldPatches: INodePatch<GeneralField>[] = []
-  const offset = insertCount - deleteCount
-  const isArrayChildren = (identifier: string) => {
-    return identifier.indexOf(address) === 0 && identifier.length > addrLength
-  }
-  const isAfterNode = (identifier: string) => {
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return false
-    const index = Number(number)
-    return index > startIndex + deleteCount - 1
-  }
-  const isInsertNode = (identifier: string) => {
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return false
-    const index = Number(number)
-    return index >= startIndex && index < startIndex + insertCount
-  }
-  const isDeleteNode = (identifier: string) => {
-    const preStr = identifier.substring(0, addrLength)
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return false
-    const index = Number(number)
-    return (
-      (index > startIndex &&
-        !fields[
-          `${preStr}${afterStr.replace(/^\.\d+/, `.${index + deleteCount}`)}`
-        ]) ||
-      index === startIndex
-    )
-  }
-  const moveIndex = (identifier: string) => {
-    if (offset === 0) return identifier
-    const preStr = identifier.substring(0, addrLength)
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return identifier
-    const index = Number(number) + offset
-    return `${preStr}${afterStr.replace(/^\.\d+/, `.${index}`)}`
-  }
-
-  batch(() => {
-    each(fields, (field, identifier) => {
-      if (isArrayChildren(identifier)) {
-        if (isAfterNode(identifier)) {
-          const newIdentifier = moveIndex(identifier)
-          fieldPatches.push({
-            type: 'update',
-            address: newIdentifier,
-            oldAddress: identifier,
-            payload: field,
-          })
-        }
-        if (isInsertNode(identifier) || isDeleteNode(identifier)) {
-          fieldPatches.push({ type: 'remove', address: identifier })
-        }
-      }
-    })
-    patchFieldStates(fields, fieldPatches)
+  const { startIndex = 0, deleteCount = 0, insertCount = 0 } = props ?? {}
+  reindexArrayState(field, (index) => {
+    if (index < startIndex) return index
+    if (index < startIndex + deleteCount) return null
+    return index + insertCount - deleteCount
   })
-  field.form.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
 }
 
 export const exchangeArrayState = (
   field: ArrayField,
   props: IExchangeArrayStateProps,
 ) => {
-  const { fromIndex, toIndex } = {
-    fromIndex: 0,
-    toIndex: 0,
-    ...props,
-  }
-  const address = field.address.toString()
-  const fields = field.form.fields
-  const addrLength = address.length
-  const fieldPatches: INodePatch<GeneralField>[] = []
-  const isArrayChildren = (identifier: string) => {
-    return identifier.indexOf(address) === 0 && identifier.length > addrLength
-  }
-
-  const isDown = fromIndex < toIndex
-
-  const isMoveNode = (identifier: string) => {
-    const afterStr = identifier.slice(address.length)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return false
-    const index = Number(number)
-    return isDown
-      ? index > fromIndex && index <= toIndex
-      : index < fromIndex && index >= toIndex
-  }
-
-  const isFromNode = (identifier: string) => {
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)?.[1]
-    if (number === undefined) return false
-    const index = Number(number)
-    return index === fromIndex
-  }
-
-  const moveIndex = (identifier: string) => {
-    const preStr = identifier.substring(0, addrLength)
-    const afterStr = identifier.substring(addrLength)
-    const number = afterStr.match(NumberIndexReg)[1]
-    const current = Number(number)
-    let index = current
-    if (index === fromIndex) {
-      index = toIndex
-    } else {
-      index += isDown ? -1 : 1
-    }
-
-    return `${preStr}${afterStr.replace(/^\.\d+/, `.${index}`)}`
-  }
-
-  batch(() => {
-    each(fields, (field, identifier) => {
-      if (isArrayChildren(identifier)) {
-        if (isMoveNode(identifier) || isFromNode(identifier)) {
-          const newIdentifier = moveIndex(identifier)
-          fieldPatches.push({
-            type: 'update',
-            address: newIdentifier,
-            oldAddress: identifier,
-            payload: field,
-          })
-          if (!fields[newIdentifier]) {
-            fieldPatches.push({
-              type: 'remove',
-              address: identifier,
-            })
-          }
-        }
-      }
-    })
-    patchFieldStates(fields, fieldPatches)
+  const { fromIndex = 0, toIndex = 0 } = props
+  reindexArrayState(field, (index) => {
+    if (index === fromIndex) return toIndex
+    if (index > fromIndex && index <= toIndex) return index - 1
+    if (index < fromIndex && index >= toIndex) return index + 1
+    return index
   })
-  field.form.notify(LifeCycleTypes.ON_FORM_GRAPH_CHANGE)
 }
 
 export const cleanupArrayChildren = (field: ArrayField, start: number) => {
@@ -795,8 +704,10 @@ export const setSubmitting = (target: Form | Field, submitting: boolean) => {
 
 export const setLoading = (target: Form | Field, loading: boolean) => {
   clearTimeout(target.requests.loading)
+  delete target.requests.loading
   if (loading) {
     target.requests.loading = setTimeout(() => {
+      delete target.requests.loading
       batch(() => {
         target.loading = loading
         notify(

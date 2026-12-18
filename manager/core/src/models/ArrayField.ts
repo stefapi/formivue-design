@@ -15,6 +15,11 @@ const hasIndex = (values: unknown, index: number) =>
   index >= 0 &&
   index < values.length
 
+type ArrayInputOperation =
+  | { action: 'insert'; index: number; items: unknown[] }
+  | { action: 'remove'; index: number }
+  | { action: 'move'; index: number; to: number }
+
 export class ArrayField<
   Decorator extends JSXComponent = any,
   Component extends JSXComponent = any,
@@ -46,13 +51,34 @@ export class ArrayField<
     )
   }
 
+  private operation?: ArrayInputOperation
+
+  /** Structural change associated with the synchronous input notification. */
+  get inputOperation() {
+    return this.operation
+  }
+
+  private notifyOperation(operation: ArrayInputOperation) {
+    const previous = this.operation
+    this.operation = operation
+    try {
+      return this.onInput(this.value)
+    } finally {
+      this.operation = previous
+    }
+  }
+
   push = (...items: any[]) => {
     return action(() => {
       if (!isArr(this.value)) {
         this.value = []
       }
       this.value.push(...items)
-      return this.onInput(this.value)
+      return this.notifyOperation({
+        action: 'insert',
+        index: this.value.length - items.length,
+        items,
+      })
     })
   }
 
@@ -69,7 +95,7 @@ export class ArrayField<
         return
       }
       this.spliceValue(index, 0, items)
-      return this.onInput(this.value)
+      return this.notifyOperation({ action: 'insert', index, items })
     })
   }
 
@@ -77,7 +103,7 @@ export class ArrayField<
     if (!hasIndex(this.value, index)) return
     return action(() => {
       this.spliceValue(index, 1)
-      return this.onInput(this.value)
+      return this.notifyOperation({ action: 'remove', index })
     })
   }
 
@@ -93,7 +119,7 @@ export class ArrayField<
         insertCount: items.length,
       })
       this.value.unshift(...items)
-      return this.onInput(this.value)
+      return this.notifyOperation({ action: 'insert', index: 0, items })
     })
   }
 
@@ -106,7 +132,11 @@ export class ArrayField<
       return
     return action(() => {
       this.moveValue(fromIndex, toIndex)
-      return this.onInput(this.value)
+      return this.notifyOperation({
+        action: 'move',
+        index: fromIndex,
+        to: toIndex,
+      })
     })
   }
 

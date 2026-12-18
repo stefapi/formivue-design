@@ -121,7 +121,11 @@ export default observer({
     const fieldRef = shallowRef(createField()) as Ref<GeneralField>
     watch(
       () => props.fieldProps,
-      () => (fieldRef.value = createField()),
+      () => {
+        // A removed row can still have queued child updates before Vue unmounts it.
+        if (parentRef.value?.destroyed) return
+        fieldRef.value = createField()
+      },
     )
     useAttach(fieldRef)
     provide(FieldSymbol, fieldRef)
