@@ -156,8 +156,17 @@ export const Simulation = defineComponent({
           ? props.document.steps.filter((step) => !route.includes(step.id))
           : []
       const editable = !state.value || state.value.status === 'returned'
-      const button = (label: string, onClick: () => void) =>
-        h('button', { type: 'button', disabled: busy.value, onClick }, label)
+      const button = (label: string, onClick: () => void, decision?: string) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            disabled: busy.value,
+            onClick,
+            'data-decision': decision,
+          },
+          label,
+        )
       async function submit() {
         if (busy.value) return
         const revision = session.value
@@ -230,7 +239,7 @@ export const Simulation = defineComponent({
             t(props.readValues ? 'invalidForm' : 'error'),
           ),
         state.value &&
-          h('p', { role: 'status' }, [
+          h('p', { role: 'status', 'data-status': state.value.status }, [
             t(state.value.status),
             current &&
               h(
@@ -242,7 +251,7 @@ export const Simulation = defineComponent({
               ),
           ]),
         route &&
-          h('div', [
+          h('div', { class: 'fv-wf-route' }, [
             h('strong', t('route')),
             h(
               'p',
@@ -296,7 +305,7 @@ export const Simulation = defineComponent({
           current &&
             !current.kind &&
             (['approve', 'return', 'reject'] as const).map((action) =>
-              button(t(action), () => decide(action)),
+              button(t(action), () => decide(action), action),
             ),
           state.value && button(t('reset'), reset),
         ]),
@@ -305,7 +314,7 @@ export const Simulation = defineComponent({
             'ol',
             { 'aria-label': t('history') },
             state.value.history.map((event) =>
-              h('li', [
+              h('li', { 'data-event': event.action }, [
                 event.action === 'submit'
                   ? t('requester')
                   : props.document.steps.find(
