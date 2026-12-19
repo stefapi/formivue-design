@@ -1,16 +1,36 @@
-import { defineComponent, h, type PropType } from 'vue'
+import { formatError } from './formatEditor'
+import type { LoadMonaco } from './BodyCode'
+import { createBodyEditor } from './bodyEditor'
+import { headerEditor } from './headers'
+import { ConnectorTest } from './ConnectorTest'
+import { defineComponent, h, reactive, type PropType } from 'vue'
 import {
   validateConnectorDocument,
+  connectorInputPaths,
+  connectorListPaths,
+  createConnectorSecrets,
+  type ConnectorTransport,
+  type ConnectorSecrets,
   type ConnectorDocument,
   type RestConnector,
   type ConnectorOutput,
   type ConnectorParameter,
 } from '@formivue/connectors'
 
+export { ConnectorTest }
+
 export interface ConnectorField {
   path: string
   label?: string
+  /** Hide sources that cannot precede these requests. */
+  unavailableFor?: readonly string[]
+  rowPaths?: readonly string[]
   options?: boolean
+  type?: 'string' | 'boolean' | 'number' | 'object' | 'array' | 'file'
+}
+
+function scalarField(f: ConnectorField) {
+  return f.type !== 'file' && f.type !== 'object' && f.type !== 'array'
 }
 
 export function validConnectorDraft(
@@ -23,15 +43,33 @@ export function validConnectorDraft(
     return false
   }
   const known = new Map(fields.map((field) => [field.path, field]))
-  return doc.connectors.every(
-    ({ output, parameters }) =>
-      known.has(output.field) &&
-      (output.kind === 'value' || known.get(output.field)?.options !== false) &&
-      parameters.every((p) => !('field' in p) || known.has(p.field)),
-  )
+  return doc.connectors.every((item) => {
+    const field = known.get(item.output.field)
+    return (
+      !!field &&
+      scalarField(field) &&
+      (item.output.kind === 'value' || field.options !== false) &&
+      (!item.body ||
+        item.body.kind === 'json' ||
+        !formatError(item.body, fields)) &&
+      (!item.body ||
+        connectorListPaths(item.body).every(
+          (p) => !known.get(p)?.type || known.get(p)?.type === 'array',
+        )) &&
+      connectorInputPaths(item).every((path) => {
+        const source = known.get(path)
+        return (
+          !!source &&
+          !source.unavailableFor?.includes(item.id) &&
+          (!!item.body || scalarField(source))
+        )
+      })
+    )
+  })
 }
 
 const labels = {
+  body: ['JSON body', 'Corps JSON', 'Cuerpo JSON'],
   request: ['Request', 'Requête', 'Solicitud'],
   parameters: ['Parameters', 'Paramètres', 'Parámetros'],
   response: [
@@ -61,14 +99,14 @@ const labels = {
   label: ['Label path', 'Chemin du libellé', 'Ruta de etiqueta'],
   id: ['Value path', 'Chemin de la valeur', 'Ruta del valor'],
   hint: [
-    'Use an HTTPS URL or a path starting with /. GET sends query parameters and POST sends JSON. Fixed values are stored in the project. Do not enter secrets.',
-    'Utilisez une URL HTTPS ou un chemin commençant par /. GET envoie les paramètres dans l’URL, POST dans le corps JSON. Les valeurs fixes sont enregistrées dans le projet. Ne saisissez aucun secret.',
-    'Usa HTTPS o una ruta que empiece por /. GET envía parámetros en la URL y POST en el cuerpo JSON. Los valores fijos se guardan en el proyecto. No incluyas secretos.',
+    'Use an HTTPS URL or a path starting with /. GET sends query parameters and POST sends JSON. Fixed values are stored in the project. Use session secrets for authentication.',
+    'Utilisez une URL HTTPS ou un chemin commençant par /. GET envoie les paramètres dans l’URL, POST dans le corps JSON. Les valeurs fixes sont enregistrées dans le projet. Utilisez les secrets de session pour l’authentification.',
+    'Usa HTTPS o una ruta que empiece por /. GET envía parámetros en la URL y POST en el cuerpo JSON. Los valores fijos se guardan en el proyecto. Usa secretos de sesión para autenticarte.',
   ],
   invalid: [
-    'Check the URL, fields, parameter names and JSON paths.',
-    'Vérifiez l’URL, les champs, les noms de paramètres et les chemins JSON.',
-    'Comprueba la URL, los campos, los parámetros y las rutas JSON.',
+    'Check the URL, headers, fields, parameter names and JSON paths.',
+    'Vérifiez l’URL, les en-têtes, les champs, les noms de paramètres et les chemins JSON.',
+    'Comprueba la URL, las cabeceras, los campos, los parámetros y las rutas JSON.',
   ],
 }
 
@@ -80,11 +118,23 @@ export const ConnectorBuilder = defineComponent({
       required: true,
     },
     locale: String,
+    loadMonaco: Function as PropType<LoadMonaco>,
     activeConnectorId: String,
+    transport: Function as PropType<ConnectorTransport>,
+    isSimulated: Function as PropType<(item: RestConnector) => boolean>,
+    secrets: {
+      type: Object as PropType<ConnectorSecrets>,
+      default: createConnectorSecrets,
+    },
   },
-  emits: ['update:modelValue'],
+  emits: ['update:modelValue', 'bodyValidity'],
   setup(props, { emit, slots }) {
+    const revisions = reactive(new Map<string, number>())
+    const bodies = createBodyEditor((id, valid) =>
+      emit('bodyValidity', id, valid),
+    )
     return () => {
+      bodies.prune(props.modelValue.connectors)
       const doc = props.modelValue
       const t = (key: keyof typeof labels) =>
         labels[key][
@@ -133,7 +183,12 @@ export const ConnectorBuilder = defineComponent({
       const fields = (options = false) => [
         ['', '—'],
         ...props.fields
-          .filter((f) => !options || f.options !== false)
+          .filter(
+            (f) =>
+              !f.path.startsWith('$') &&
+              scalarField(f) &&
+              (!options || f.options !== false),
+          )
           .map((f) => [
             f.path,
             f.label && f.label !== f.path ? f.label + ' · ' + f.path : f.path,
@@ -145,6 +200,13 @@ export const ConnectorBuilder = defineComponent({
           update(
             doc.connectors.map((c) => (c === item ? { ...c, ...change } : c)),
           )
+        const body = bodies.editor(
+          item,
+          props.fields.filter((f) => !f.unavailableFor?.includes(item.id)),
+          props.locale,
+          patch,
+          props.loadMonaco,
+        )
         const bind = (change: Partial<ConnectorOutput>) =>
           patch({ output: { ...output, ...change } as ConnectorOutput })
         function param(p: ConnectorParameter, i: number) {
@@ -197,7 +259,9 @@ export const ConnectorBuilder = defineComponent({
                   ['POST', 'POST'],
                 ],
                 (method) =>
-                  patch({ method: method as RestConnector['method'] }),
+                  method === 'GET'
+                    ? body.parameters('GET')
+                    : patch({ method: 'POST' }),
               ),
               button(t('remove'), () =>
                 update(doc.connectors.filter((c) => c !== item)),
@@ -205,13 +269,47 @@ export const ConnectorBuilder = defineComponent({
             ]),
             input('endpoint', item.url, (url) => patch({ url }), '/api/items'),
           ]),
+          headerEditor(
+            item,
+            props.secrets,
+            props.locale,
+            (headers) => patch({ headers }),
+            () => revisions.set(item.id, (revisions.get(item.id) ?? 0) + 1),
+          ),
           h('section', { class: 'fv-rest-parameters' }, [
-            h('h3', [t('parameters'), h('span', parameters.length)]),
-            ...parameters.map(param),
-            button(t('params'), () =>
-              patch({ parameters: [...parameters, { name: '', value: '' }] }),
-            ),
+            h('div', { class: 'fv-body-heading' }, [
+              h('h3', [
+                item.body
+                  ? item.body.kind === 'json'
+                    ? t('body')
+                    : props.locale?.startsWith('fr')
+                      ? 'Corps de la requête'
+                      : props.locale?.startsWith('es')
+                        ? 'Cuerpo de la solicitud'
+                        : 'Request body'
+                  : t('parameters'),
+                !item.body && h('span', parameters.length),
+              ]),
+              item.method === 'POST' && body.modes,
+            ]),
+            body.tree ?? [
+              ...parameters.map(param),
+              button(t('params'), () =>
+                patch({ parameters: [...parameters, { name: '', value: '' }] }),
+              ),
+            ],
           ]),
+          !body.invalid &&
+            h(ConnectorTest, {
+              secretRevision: revisions.get(item.id),
+              connector: item,
+              locale: props.locale,
+              secrets: props.secrets,
+              fields: props.fields,
+              transport: props.transport,
+              simulated: props.isSimulated?.(item),
+              onMap: (output: ConnectorOutput) => patch({ output }),
+            }),
           h('section', { class: 'fv-rest-response' }, [
             h('h3', [
               t('response'),
@@ -310,3 +408,10 @@ export const ConnectorBuilder = defineComponent({
     }
   },
 })
+export {
+  connectorBodyAdapter,
+  formDataAdapter,
+  formDataSessionAdapter,
+} from './structure'
+
+export { connectorBodySessionAdapter } from './bodySession'
