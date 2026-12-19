@@ -41,6 +41,21 @@ Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) i
 
 The playground simulates all five travel POSTs locally. Changing a URL can send a real request. The message stays in the demo.
 
+## Understand project files
+
+Open **Project JSON files** in the canvas toolbar. The selector identifies the current file. Badges show where it comes from and what powers the preview.
+
+| View     | Contents                                                                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values.                               |
+| Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                                                |
+| Business | Inspect and download `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`. Edit definitions in their respective tools. |
+| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                                                     |
+
+**Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
+
+**Download project** creates a `formivue.project.json` archive for further editing. **Export canvas** downloads only `formivue-schema.json`.
+
 ## Choose an export
 
 Keep a project archive to resume editing with its associated documents. Use `formivue-schema.json` for [rendering](./json-schema.md#render-a-designer-export). It contains layout and schema. Register the required components and configure business rules separately in the host application.

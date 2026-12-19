@@ -41,6 +41,21 @@ Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) 
 
 Les cinq POST de voyage sont simulés localement. Modifier une URL peut déclencher une requête réelle. Le message reste dans la démo.
 
+## Comprendre les fichiers du projet
+
+Ouvrez **Fichiers JSON du projet** dans la barre du canevas. Le sélecteur indique le fichier affiché. Les badges précisent son origine et la source utilisée par l’aperçu.
+
+| Vue        | Contenu                                                                                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Formulaire | `ui.json` décrit les composants et les liaisons. `data.schema.json` définit les types et les validations. `data.json` fournit les valeurs initiales.                           |
+| Canevas    | Modifier `formivue-schema.json` met directement à jour le canevas dès que le schéma est valide.                                                                                |
+| Métier     | Consultez et téléchargez `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` et `ruleBindings.json`. Modifiez les définitions dans leurs outils respectifs. |
+| Vue TSX    | Le code illustre le rendu du canevas actuel. L’application hôte fournit les données et les services métier.                                                                    |
+
+**Appliquer à l’aperçu** utilise les trois fichiers du formulaire ensemble. Une variante ou un brouillon peut différer du canevas. **Voir le JSON du canevas** affiche la version générée sans modifier le projet. Sur la base sans brouillon, **Actualiser depuis le canevas** lance la mise à jour et ouvre le modèle de données si des choix sont nécessaires.
+
+**Télécharger le projet** crée une archive `formivue.project.json` pour reprendre le travail. **Exporter le canevas** télécharge uniquement `formivue-schema.json`.
+
 ## Choisir un export
 
 Conservez une archive du projet pour reprendre l’édition avec les documents associés. Pour le [rendu](./json-schema.md#render-a-designer-export), utilisez `formivue-schema.json`. Il contient la mise en page et le schéma. Enregistrez les composants nécessaires et configurez les règles métier séparément dans l’application hôte.
