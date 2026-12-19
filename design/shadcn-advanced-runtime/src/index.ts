@@ -6,7 +6,11 @@ export { RangeSlider } from './RangeSlider'
 export { Carousel, Drawer, Resizable, ScrollArea, Sheet } from './layouts'
 export { Questionnaire, Stepper } from './flow'
 export { AdvancedPreviewFrame } from './overlay'
-export type { DataTableColumn, DataTableRow } from './DataTable'
+export type {
+  DataTableColumn,
+  DataTableColumnTree,
+  DataTableRow,
+} from './DataTable'
 export type { AdvancedOption } from './fields'
 export type { AdvancedSection } from './sections'
 

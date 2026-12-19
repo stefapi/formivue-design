@@ -1665,3 +1665,52 @@ test('Address can hide coordinates, switch providers and cancel lookups on reset
     view.unmount()
   }
 })
+
+test('grouped headers retain the right leaf when pinning, filtering and opening details', async () => {
+  const { view } = renderExport([
+    field('DataTable', 'sales', {
+      props: {
+        'x-component-props': {
+          columns: [
+            { key: 'code', title: 'Code' },
+            {
+              title: 'Sales',
+              children: [
+                {
+                  title: 'Branch',
+                  children: [
+                    {
+                      key: 'team',
+                      title: 'Team',
+                      fixed: 'left',
+                      filterable: true,
+                    },
+                    { key: 'amount', title: 'Amount' },
+                  ],
+                },
+                { key: 'note', title: 'Note', detail: true },
+              ],
+            },
+          ],
+          rows: [
+            { id: 1, team: 'West', amount: 3, code: 'A', note: 'First' },
+            { id: 2, team: 'East', amount: 2, code: 'B', note: 'Second' },
+          ],
+        },
+      },
+    }),
+  ])
+  try {
+    expect(view.findAll('thead tr')).toHaveLength(3)
+    expect(
+      view.get('thead tr:first-child th[scope=col]').attributes('rowspan'),
+    ).toBe('3')
+    expect(view.get('tbody td').attributes('style')).toContain('sticky')
+    await view.get('th input').setValue('East')
+    expect(view.get('tbody').text()).toContain('EastB2')
+    await view.get('td button').trigger('click')
+    expect(view.get('dd').text()).toBe('Second')
+  } finally {
+    view.unmount()
+  }
+})

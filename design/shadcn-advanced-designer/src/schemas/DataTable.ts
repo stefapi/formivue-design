@@ -4,10 +4,12 @@ export const DataTable = componentSchema({
   columns: jsonArray(
     {
       type: 'object',
-      required: ['key', 'title'],
+      required: ['title'],
+      anyOf: [{ required: ['key'] }, { required: ['children'] }],
       properties: {
         key: { type: 'string' },
         title: { type: 'string' },
+        children: { type: 'array', minItems: 1, items: { type: 'object' } },
         sortable: { type: 'boolean' },
         filterable: { type: 'boolean' },
         fixed: { type: 'string', enum: ['left', 'right'] },

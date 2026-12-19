@@ -1,6 +1,8 @@
 import { computed, defineComponent, h, ref, type PropType } from 'vue'
+import { columnLeaves, headerRows, type ColumnTree } from './column-headers'
 import { Button } from '@formivue-design/vue-ui'
 export type DataTableRow = Record<string, string | number | boolean | null>
+export type DataTableColumnTree = ColumnTree<DataTableColumn>
 export interface DataTableColumn {
   key: string
   title: string
@@ -13,7 +15,10 @@ export interface DataTableColumn {
 export const DataTable = defineComponent({
   name: 'DataTable',
   props: {
-    columns: { type: Array as PropType<DataTableColumn[]>, default: () => [] },
+    columns: {
+      type: Array as PropType<DataTableColumnTree[]>,
+      default: () => [],
+    },
     rows: { type: Array as PropType<DataTableRow[]>, default: () => [] },
     rowKey: { type: String, default: 'id' },
     pageSize: { type: Number, default: 10 },
@@ -31,13 +36,21 @@ export const DataTable = defineComponent({
     const sort = ref<{ key: string; ascending: boolean }[]>([])
     const filters = ref(new Map<string, string>())
     const expanded = ref(new Set<string | number>())
-    const columns = computed(() => {
-      const visible = props.columns.filter((c) => !c.detail)
+    const leaves = computed(() => columnLeaves<DataTableColumn>(props.columns))
+    const visibleLeaves = computed(() => {
+      const visible = leaves.value.filter(({ column }) => !column.detail)
       const rank = (c: DataTableColumn) =>
         c.fixed === 'left' ? -1 : c.fixed === 'right' ? 1 : 0
-      return visible.sort((a, b) => rank(a) - rank(b))
+      return visible.sort((a, b) => rank(a.column) - rank(b.column))
     })
-    const details = computed(() => props.columns.filter((c) => c.detail))
+    const columns = computed(() =>
+      visibleLeaves.value.map((leaf) => leaf.column),
+    )
+    const details = computed(() =>
+      leaves.value
+        .filter(({ column }) => column.detail)
+        .map((leaf) => leaf.column),
+    )
     const activeSort = computed(() =>
       sort.value
         .filter((entry) =>
@@ -81,7 +94,8 @@ export const DataTable = defineComponent({
           const matches = (key: string, text: string) =>
             display(row[key]).toLocaleLowerCase().includes(text)
           return (
-            (!term || props.columns.some((c) => matches(c.key, term))) &&
+            (!term ||
+              leaves.value.some(({ column }) => matches(column.key, term))) &&
             constraints.every(({ key, text }) => matches(key, text))
           )
         })
@@ -105,7 +119,7 @@ export const DataTable = defineComponent({
       Math.max(1, Math.ceil(filtered.value.length / size.value)),
     )
     const current = computed(() => Math.min(page.value, pages.value))
-    function renderHeader(column: DataTableColumn) {
+    function renderHeader(column: DataTableColumn, rowspan: number) {
       const priority = activeSort.value.findIndex(
         (entry) => entry.key === column.key,
       )
@@ -120,6 +134,7 @@ export const DataTable = defineComponent({
         {
           key: column.key,
           scope: 'col',
+          rowspan,
           'aria-sort': priority === 0 ? direction : undefined,
           style: position(column),
           class:
@@ -132,6 +147,7 @@ export const DataTable = defineComponent({
                 'button',
                 {
                   type: 'button',
+                  'aria-label': column.title ? undefined : column.key,
                   class:
                     'inline-flex items-center gap-1 rounded-sm hover:underline focus-visible:ring-2 focus-visible:ring-ring',
                   onClick: () => {
@@ -167,7 +183,8 @@ export const DataTable = defineComponent({
                 class:
                   'block mt-1 w-full min-w-16 rounded border bg-background px-2 py-1 font-normal',
                 placeholder: column.title,
-                'aria-label': props.searchLabel + ' · ' + column.title,
+                'aria-label':
+                  props.searchLabel + ' · ' + (column.title || column.key),
                 value: filters.value.get(column.key) ?? '',
                 onInput: (event: Event) => {
                   filters.value.set(
@@ -290,9 +307,11 @@ export const DataTable = defineComponent({
                 'table',
                 { class: 'w-full text-sm', 'aria-label': props.label },
                 [
-                  h('thead', { class: 'border-b bg-muted/50' }, [
-                    h('tr', columns.value.map(renderHeader)),
-                  ]),
+                  h(
+                    'thead',
+                    { class: 'border-b bg-muted/50' },
+                    headerRows(visibleLeaves.value, renderHeader),
+                  ),
                   h(
                     'tbody',
                     filtered.value.length && columns.value.length

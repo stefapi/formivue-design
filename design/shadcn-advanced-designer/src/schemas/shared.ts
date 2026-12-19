@@ -39,7 +39,10 @@ export const editor = (
   ...schema,
 })
 
-export const jsonArray = (items: ISchema, allowExpression = false): ISchema =>
+export const jsonArray = (
+  items: PropertySchema,
+  allowExpression = false,
+): ISchema =>
   editor(
     'ValueInput',
     {

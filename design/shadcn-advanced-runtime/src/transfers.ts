@@ -3,14 +3,14 @@ import { connect, mapReadPretty } from '@formivue/vue'
 import { normalizeOptionLabel } from '@formivue-design/vue-ui'
 import { ChevronRight, ArrowRight, ArrowLeft } from '@lucide/vue'
 import { labelFromField, optionsFromField, type AdvancedOption } from './fields'
-import type { DataTableColumn } from './DataTable'
+import { columnLeaves, headerRows, type ColumnTree } from './column-headers'
 
 type Key = AdvancedOption['value']
 export interface TransferOption extends AdvancedOption {
   children?: TransferOption[]
   [column: string]: unknown
 }
-type Column = Pick<DataTableColumn, 'key' | 'title'>
+type Column = { key: string; title: string }
 const dataProps = {
   options: { type: Array as PropType<TransferOption[]>, default: () => [] },
   value: { type: Array as PropType<Key[]>, default: () => [] },
@@ -111,7 +111,10 @@ function transfer(tree: boolean) {
     name: tree ? 'TreeTransfer' : 'TableTransfer',
     props: {
       ...dataProps,
-      columns: { type: Array as PropType<Column[]>, default: () => [] },
+      columns: {
+        type: Array as PropType<ColumnTree<Column>[]>,
+        default: () => [],
+      },
       pageSize: { type: Number, default: 10 },
       searchable: { type: Boolean, default: true },
       disabled: Boolean,
@@ -137,11 +140,14 @@ function transfer(tree: boolean) {
             .filter((id) => !index.has(id))
             .map((value) => ({ value })),
         ]
-        const columns = tree
-          ? []
-          : props.columns?.length
-            ? props.columns
-            : [{ key: 'label', title: '' }]
+        const leaves = columnLeaves<Column>(
+          tree
+            ? []
+            : props.columns?.length
+              ? props.columns
+              : [{ key: 'label', title: '' }],
+        )
+        const columns = leaves.map((leaf) => leaf.column)
         const panels = sides.value.map((side, i) => {
           const title = i ? props.targetTitle : props.sourceTitle
           const query = props.searchable ? normalizeOptionLabel(side.query) : ''
@@ -269,24 +275,20 @@ function transfer(tree: boolean) {
                         'table',
                         { class: 'w-full text-left', 'aria-label': title },
                         [
-                          h('thead', [
-                            h(
-                              'tr',
-                              {
-                                class: 'border-b text-xs text-muted-foreground',
-                              },
-                              [
-                                h('th', { class: 'p-2' }, [all]),
-                                ...columns.map((col) =>
-                                  h(
-                                    'th',
-                                    { scope: 'col', class: 'p-2' },
-                                    col.title,
-                                  ),
+                          h(
+                            'thead',
+                            { class: 'border-b text-xs text-muted-foreground' },
+                            headerRows(
+                              leaves,
+                              (col, rowspan) =>
+                                h(
+                                  'th',
+                                  { scope: 'col', class: 'p-2', rowspan },
+                                  col.title,
                                 ),
-                              ],
+                              all,
                             ),
-                          ]),
+                          ),
                           h(
                             'tbody',
                             visible.map(({ item, keys }) =>

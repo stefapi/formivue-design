@@ -192,3 +192,10 @@ See [provider registration](https://github.com/stefapi/formivue-design/blob/main
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Multilingual table headers
+
+DataTable and TableTransfer support nested column groups with `title` and
+`children`. In a multilingual form, open **Translate columns** below the
+columns editor or in **Translations**. Leaf keys and source titles are
+preserved. The matrix applies all changed titles in one operation.

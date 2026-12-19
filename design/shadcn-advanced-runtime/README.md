@@ -423,6 +423,13 @@ the field address. Untargeted steps and targets unavailable in the DOM use
 the guide's own block. The form remains editable. Escape in the step closes
 the guide and returns focus to the start button.
 
+DataTable and TableTransfer accept nested column groups. A group has a
+`title` and a non-empty `children` list. Give each leaf a unique `key` and
+a source `title`. Only leaves access data. DataTable computes header spans
+after pinning columns and removing detail fields from the main grid.
+For multilingual documents, set `x-i18n` on each group or leaf in
+`ui.json`. The transformer resolves the titles before rendering.
+
 DataTable combines the global search with all column filters before paging.
 With `multiSort`, click headers in priority order. Repeated clicks cycle
 through ascending, descending and unsorted. Pinned columns use 12rem each.
