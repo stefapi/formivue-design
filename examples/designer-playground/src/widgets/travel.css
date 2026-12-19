@@ -84,6 +84,19 @@
     --trip-color: #364f9d;
     --trip-tint: #edf3ff;
   }
+  &.travel-documents {
+    --trip-color: #9a4916;
+    --trip-tint: #fff3e1;
+  }
+  &.travel-tracking {
+    --trip-color: #116061;
+    --trip-tint: #def6f3;
+    & :is(input, textarea) {
+      background: #f3fbfa;
+      color: #155e60;
+      font-variant-numeric: tabular-nums;
+    }
+  }
   & [data-slot='card-header'] {
     padding: 13px 16px;
     border-radius: inherit;

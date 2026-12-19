@@ -14,7 +14,7 @@ function hint(
   ])
 }
 
-export const BusinessDemoGuide = () =>
+export const BusinessDemoGuide = ({ connected }: { connected?: boolean }) =>
   h('details', { class: 'travel-guide' }, [
     h('summary', [
       businessIcon('workflow'),
@@ -42,9 +42,9 @@ export const BusinessDemoGuide = () =>
         'connectors',
         ['2 · Travel quote', '2 · Devis de voyage', '2 · Presupuesto de viaje'],
         [
-          'Choose Madrid and run Travel quote. Justify the €720 budget and start the workflow.',
-          'Choisissez Madrid et exécutez le devis. Justifiez les 720 € et lancez le circuit.',
-          'Elige Madrid y ejecuta el presupuesto. Justifica los 720 € e inicia el circuito.',
+          'Choose Madrid, enter a contact and run Travel quote. Justify the €720 budget and start the workflow.',
+          'Choisissez Madrid, renseignez le contact et lancez le devis. Justifiez les 720 € et lancez le circuit.',
+          'Elige Madrid, añade un contacto y ejecuta el presupuesto. Justifica los 720 € e inicia el circuito.',
         ],
       ),
       hint(
@@ -65,5 +65,49 @@ export const BusinessDemoGuide = () =>
           'Reproduce los cuatro escenarios. Abre el circuito y selecciona un nodo para ver sus condiciones.',
         ],
       ),
+      ...(connected
+        ? [
+            hint(
+              'connectors',
+              ['5 · Test a POST', '5 · Tester un POST', '5 · Probar un POST'],
+              [
+                'In Connectors, select Reserve trip. Preview the JSON, test it and inspect booking.reference. Try €999 for HTTP 409.',
+                'Dans Connecteurs, ouvrez Réserver la mission. Prévisualisez le JSON, testez et inspectez booking.reference. Essayez 999 € pour obtenir HTTP 409.',
+                'En Conectores, elige Reservar viaje. Revisa el JSON, prueba y busca booking.reference. Con 999 € obtendrás HTTP 409.',
+              ],
+            ),
+            hint(
+              'workflow',
+              [
+                '6 · Issue tickets',
+                '6 · Émettre le billet',
+                '6 · Emitir billete',
+              ],
+              [
+                'Approve €720 twice. Booking feeds the XML ticket, accounting and message. At €999 the travel desk takes over.',
+                'Approuvez deux fois les 720 €. La réservation alimente le billet XML, la comptabilité et le message. À 999 €, l’assistance prend le relais.',
+                'Aprueba dos veces los 720 €. La reserva alimenta el billete XML, la contabilidad y el aviso. Con 999 € interviene asistencia.',
+              ],
+            ),
+            hint(
+              'connectors',
+              ['7 · Receipts', '7 · Justificatifs', '7 · Justificantes'],
+              [
+                'Attach a file in Preview and run Submit receipts. Inspect the masked Bearer and API key. The file stays local.',
+                'Dans l’aperçu, joignez un fichier et lancez Déposer les justificatifs. Inspectez le jeton Bearer et la clé API masqués. Le fichier reste local.',
+                'Adjunta un archivo en la vista previa y ejecuta Enviar justificantes. El token y la clave están ocultos. El archivo queda en local.',
+              ],
+            ),
+            hint(
+              'workflow',
+              ['8 · Resume', '8 · Reprendre', '8 · Reanudar'],
+              [
+                'Save at Finance, reload Preview and resume the instance. The first approval is preserved.',
+                'Enregistrez à l’étape Finance, rechargez l’aperçu et reprenez le dossier. Le premier accord est conservé.',
+                'Guarda en Finanzas, recarga la vista previa y reanuda el expediente. Se conserva la primera aprobación.',
+              ],
+            ),
+          ]
+        : []),
     ]),
   ])

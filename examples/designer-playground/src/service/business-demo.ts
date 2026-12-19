@@ -25,7 +25,7 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo-v2'
+export const businessProfile = 'business-demo-v3'
 
 function field(
   id: string,
@@ -49,6 +49,7 @@ export function installBusinessDemo(
   engine: Engine,
   model: DocumentProject,
   indicators = false,
+  posts: ConnectorDocument['connectors'] = [],
 ) {
   const initialBudget = 320
   const initialRate = 50
@@ -107,6 +108,10 @@ export function installBusinessDemo(
         ),
       },
     },
+  })
+  const result = (id: string, title: Message) => ({
+    ...field(id, title),
+    readOnly: true,
   })
   engine.setCurrentTree(
     transformToTreeNode({
@@ -270,6 +275,100 @@ export function installBusinessDemo(
                           goalPath: 'amount',
                           showValues: true,
                         },
+                      },
+                    },
+                  ],
+                ),
+              }
+            : {}),
+          ...(posts.length
+            ? {
+                documents: card(
+                  'documents',
+                  [
+                    'Services & receipts',
+                    'Services et justificatifs',
+                    'Servicios y justificantes',
+                  ],
+                  [
+                    {
+                      services: {
+                        ...field(
+                          'services',
+                          ['Services', 'Services', 'Servicios'],
+                          'Checkbox.Group',
+                        ),
+                        type: 'array',
+                        default: ['hotel', 'metro'],
+                        enum: [
+                          {
+                            value: 'hotel',
+                            label: message(['Hotel', 'Hôtel', 'Hotel']),
+                          },
+                          {
+                            value: 'metro',
+                            label: message(['Metro', 'Métro', 'Metro']),
+                          },
+                          {
+                            value: 'taxi',
+                            label: message(['Taxi', 'Taxi', 'Taxi']),
+                          },
+                        ],
+                      },
+                    },
+                    {
+                      receipts: {
+                        ...field(
+                          'receipts',
+                          ['Receipts', 'Justificatifs', 'Justificantes'],
+                          'Upload',
+                        ),
+                        type: 'array',
+                        'x-component-props': { multiple: true },
+                      },
+                    },
+                    {
+                      proofReference: result('proofReference', [
+                        'Deposit receipt',
+                        'Accusé de dépôt',
+                        'Acuse de recibo',
+                      ]),
+                    },
+                  ],
+                ),
+                tracking: card(
+                  'tracking',
+                  [
+                    'Booking & accounting · €500+',
+                    'Réservation et comptabilité · dès 500 €',
+                    'Reserva y contabilidad · desde 500 €',
+                  ],
+                  [
+                    {
+                      reservation: result('reservation', [
+                        'Reservation',
+                        'Réservation',
+                        'Reserva',
+                      ]),
+                      ticketNumber: result('ticketNumber', [
+                        'Ticket',
+                        'Billet',
+                        'Billete',
+                      ]),
+                    },
+                    {
+                      ledgerEntry: result('ledgerEntry', [
+                        'Accounting entry',
+                        'Écriture comptable',
+                        'Asiento contable',
+                      ]),
+                      notification: {
+                        ...result('notification', [
+                          'Message to traveller',
+                          'Message au voyageur',
+                          'Mensaje al viajero',
+                        ]),
+                        'x-component': 'Input.TextArea',
                       },
                     },
                   ],
@@ -473,6 +572,7 @@ export function installBusinessDemo(
         parameters: [],
         output: { kind: 'value', field: 'limit', path: 'policy.limit' },
       },
+      ...posts,
     ],
   }
   const workflow: WorkflowDocument = {
@@ -538,6 +638,36 @@ export function installBusinessDemo(
       },
       { from: 'variance', on: 'failure', to: 'director' },
     ],
+  }
+  if (posts.length) {
+    const chain = posts.filter((item) => item.id !== 'proof')
+    for (const { id, name } of chain)
+      workflow.steps.push({ id, name, kind: 'connector', ref: id })
+    workflow.steps.push({
+      id: 'support',
+      role: 'support',
+      name: message([
+        'Travel desk',
+        'Assistance voyages',
+        'Asistencia de viajes',
+      ]),
+    })
+    workflow.transitions.push(
+      {
+        from: 'finance',
+        on: 'approve',
+        to: 'booking',
+        when: { field: 'amount', operator: 'lt', value: 1000 },
+      },
+      { from: 'variance', on: 'success', to: 'booking' },
+      { from: 'director', on: 'approve', to: 'booking' },
+    )
+    chain.forEach(({ id }, index) => {
+      const next = chain[index + 1]
+      if (next)
+        workflow.transitions.push({ from: id, on: 'success', to: next.id })
+      workflow.transitions.push({ from: id, on: 'failure', to: 'support' })
+    })
   }
   model.generate(engine.getCurrentTree())
   model.setExtensions({ rules, ruleScenarios, connectors, workflow })

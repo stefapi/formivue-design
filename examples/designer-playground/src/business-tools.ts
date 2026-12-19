@@ -1,3 +1,8 @@
+import {
+  travelInput,
+  travelConnectors,
+  seedTravelSecrets,
+} from './service/travel-connectors'
 import { approvalDemo, orderConnectors } from './service/structure-demo'
 import './business-tools.css'
 import { defineAsyncComponent } from 'vue'
@@ -24,6 +29,9 @@ const RulesWidget = defineAsyncComponent(() =>
 )
 
 export default {
+  travelInput,
+  travelConnectors,
+  seedTravelSecrets,
   approvalDemo,
   orderConnectors,
   ConnectorWidget,

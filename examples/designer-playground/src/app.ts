@@ -332,6 +332,9 @@ export const App = defineComponent({
     const approval = url.searchParams.get('demo') === 'approval'
     const structures = approval || url.searchParams.get('demo') === 'structures'
     const demo = structures || url.searchParams.get('demo') === 'variants'
+    const legacyBusiness = ['1', '2'].find(
+      (version) => url.searchParams.get('legacy') === version,
+    )
     const business = url.searchParams.get('demo') === 'business'
     // The former advanced mode included charts. Keep its saved projects in
     // the complete mode and isolate the new controls-only workspace.
@@ -343,9 +346,11 @@ export const App = defineComponent({
       template
         ? 'template-' + template.id
         : business
-          ? url.searchParams.get('legacy') === '1'
+          ? legacyBusiness === '1'
             ? 'business-demo'
-            : businessProfile
+            : legacyBusiness === '2' || !businessTools
+              ? 'business-demo-v2'
+              : businessProfile
           : demo
             ? structures
               ? (approval ? 'approval-demo-' : 'structures-demo-') +
@@ -569,6 +574,7 @@ export const App = defineComponent({
             model,
             hasMaterial(materials, 'Statistic') &&
               hasMaterial(materials, 'Progress'),
+            businessTools && !legacyBusiness ? tools.travelConnectors() : [],
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
@@ -596,6 +602,8 @@ export const App = defineComponent({
       } catch (error) {
         restoreError.value = documentError(error)
       }
+      if (business && businessTools && !legacyBusiness)
+        tools.seedTravelSecrets(secrets, workflowActions.value.connectors)
       rules.connect(engine.getCurrentTree())
       if (demo) openDataModel()
     })
@@ -871,6 +879,10 @@ export const App = defineComponent({
                             h(tools.WorkflowWidget, {
                               key: 'workflow-' + rulesSession.value,
                               profile: workflowProfile,
+                              initialValues:
+                                business && !legacyBusiness
+                                  ? tools.travelInput()
+                                  : undefined,
                               resources: tools.workflowResources(
                                 workflowActions.value,
                               ),
@@ -951,7 +963,10 @@ export const App = defineComponent({
                     default: () =>
                       h(WorkspacePanel, null, {
                         default: () => [
-                          business && h(BusinessDemoGuide),
+                          business &&
+                            h(BusinessDemoGuide, {
+                              connected: !!businessTools && !legacyBusiness,
+                            }),
                           template &&
                             h(
                               'p',
