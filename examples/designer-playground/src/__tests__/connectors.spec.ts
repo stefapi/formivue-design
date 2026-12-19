@@ -324,3 +324,69 @@ test('suggestion sources reject stale parent values and never overwrite free tex
   expect(await load(request)).toEqual([{ label: 'Évry', value: 1 }])
   expect(city.value).toBe('Free text')
 })
+
+test('filters connector drafts, focuses the editor and keeps hidden mappings intact', async () => {
+  const { ConnectorWorkspace } = await import('../widgets/ConnectorWorkspace')
+  const original: ConnectorDocument = {
+    version: '1.0',
+    connectors: [connector],
+  }
+  const view = mount(ConnectorWorkspace, {
+    attachTo: document.body,
+    props: {
+      modelValue: original,
+      fields: [
+        { path: 'city', label: 'Destination', options: true },
+        { path: 'country', label: 'Pays', options: false },
+      ],
+      'onUpdate:modelValue': (modelValue: ConnectorDocument) =>
+        view.setProps({ modelValue }),
+    },
+  })
+  const network = vi.spyOn(globalThis, 'fetch')
+  const name = () => view.get<HTMLInputElement>('.fv-rest-request input')
+  const search = () => view.get<HTMLInputElement>('input[type=search]')
+  try {
+    await name().setValue('Cités')
+    await view.get('.connector-add').trigger('click')
+    await flushPromises()
+    expect(view.findAll('fieldset')).toHaveLength(1)
+    expect(name().element).toBe(document.activeElement)
+    expect(view.find('[role=alert]').exists()).toBe(true)
+    await search().setValue('cites')
+    expect(view.findAll('.connector-links button')).toHaveLength(1)
+    await search().trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+    expect(name().element.value).toBe('Cités')
+    expect(name().element).toBe(document.activeElement)
+    expect(view.get('.fv-rest-binding').text()).toContain('cities → city')
+    await view.get('.connector-issue').trigger('click')
+    expect(search().element.value).toBe('')
+    await view.get('.fv-rest-request button').trigger('click')
+    expect(view.props('modelValue').connectors).toEqual([
+      { ...connector, name: 'Cités' },
+    ])
+    expect(connector.name).toBe('Cities')
+    await search().setValue('destination')
+    expect(view.findAll('.connector-links button')).toHaveLength(1)
+    await search().setValue('absent')
+    expect(view.find('.connector-links [role=status]').exists()).toBe(true)
+    await search().trigger('keydown', { key: 'Escape' })
+    expect(search().element.value).toBe('')
+    await view.get('.fv-rest-request button').trigger('click')
+    await view.get('.connector-example').trigger('click')
+    expect(view.props('modelValue').connectors[0]).toMatchObject({
+      url: '/formivue-cities.json',
+      output: connector.output,
+    })
+    await view.get('.fv-rest-parameters > button').trigger('click')
+    await flushPromises()
+    expect(document.activeElement).toBe(
+      view.get('.fv-rest-param input').element,
+    )
+    expect(network).not.toHaveBeenCalled()
+  } finally {
+    view.unmount()
+    network.mockRestore()
+  }
+})
