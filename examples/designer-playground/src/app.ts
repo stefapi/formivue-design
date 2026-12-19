@@ -10,6 +10,7 @@
 // sans CSS.
 import './studio.css'
 import './form-surface.css'
+import { SettingsTools } from './widgets/SettingsTools'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
   computed,
@@ -1123,9 +1124,10 @@ export const App = defineComponent({
                 ),
                 h(
                   SettingsPanel,
-                  { title: 'panels.PropertySettings' },
+                  { title: 'advancedPanes.settings' },
                   {
-                    default: () =>
+                    default: () => [
+                      h(SettingsTools),
                       h(SettingsForm, {
                         profile: props.profile,
                         sections: props.advanced?.sections,
@@ -1139,6 +1141,7 @@ export const App = defineComponent({
                           ...props.advanced?.settings,
                         },
                       }),
+                    ],
                   },
                 ),
               ],

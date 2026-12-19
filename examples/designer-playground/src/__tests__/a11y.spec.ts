@@ -516,6 +516,31 @@ describe('playground formivue-vue — a11y (V8)', () => {
     ).toBeDefined()
     await runAxe()
 
+    // Search includes collapsed sections and focuses the actual editor.
+    const inspector = wrapper.get('.dn-settings-panel')
+    const search = inspector.get('input[type="search"]')
+    await inspector.get('[title="Collapse sections"]').trigger('click')
+    const general = inspector.get('[data-settings-section="general"] > button')
+    expect(general.attributes('aria-expanded')).toBe('false')
+    await search.setValue('title')
+    expect(inspector.get('.settings-matches button').text()).toContain('Title')
+    await search.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(
+      inspector.get('.settings-matches button').element,
+    )
+    await inspector.get('.settings-matches button').trigger('click')
+    await nextTick()
+    expect(general.attributes('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(
+      inspector.get('[id="settings-general.title"]').element,
+    )
+    expect(inspector.find('.settings-matches').exists()).toBe(false)
+    await inspector.get('[title="Expand sections"]').trigger('click')
+    await search.setValue('xyzzy')
+    expect(inspector.get('[role="status"]').text()).toBe('No matching settings')
+    await search.trigger('keydown', { key: 'Escape' })
+    expect(inspector.find('.settings-matches').exists()).toBe(false)
+
     // vue PREVIEW : bindings réelles (panneau + canvas coupés par le
     // workbench.type — réaction observée, pas supposée)
     const previewBtn = document

@@ -113,7 +113,7 @@ const synonyms: Record<string, string> = {
   ChoroplethMap: 'regions territoires zones choroplethe',
   FlowMap: 'flux trajet routes flujos',
 }
-const normalize = (text: string) =>
+export const normalize = (text: string) =>
   text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
