@@ -191,9 +191,10 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
   const addFiles = (list: FileList | File[] | null | undefined) => {
     if (!list?.length || props.disabled) return
     sync()
-    const raws = Array.from(list)
-    const accepted = props.multiple ? raws : raws.slice(0, 1)
+    const accepted = props.multiple ? Array.from(list) : [list[0]]
     const entries = accepted.map<IUploadFile>((raw) => ({
+      // Retain the local file across progress updates, outside the JSON document.
+      [Symbol.for('formivue.upload.file')]: raw,
       uid: createUid(),
       name: raw.name,
       size: raw.size,
@@ -258,9 +259,8 @@ const useUploader = (props: any, emit: (e: 'update:value', v: any) => void) => {
     const index = files.findIndex((file) => file.uid === uid)
     const to = index + offset
     if (index < 0 || to < 0 || to >= files.length) return
-    const next = files.slice()
-    next.splice(to, 0, ...next.splice(index, 1))
-    commit(next)
+    files.splice(to, 0, ...files.splice(index, 1))
+    commit(files)
   }
   return { addFiles, remove, openDialog, renderInput, move }
 }

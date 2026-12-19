@@ -1378,6 +1378,9 @@ describe('MediaUpload', () => {
         size: 4,
         type: 'image/png',
       })
+      expect(
+        form.values.files[0][Symbol.for('formivue.upload.file')].size,
+      ).toBe(4)
       expect(form.values.files[0].status).toBe('uploading')
       await expect(form.validate()).rejects.toBeTruthy()
       sent[0].finish()
@@ -1412,6 +1415,14 @@ describe('MediaUpload', () => {
         .get('button[aria-label="Move earlier note.txt"]')
         .trigger('click')
       await click('Add files')
+      expect(form.values.files[0][Symbol.for('formivue.upload.file')]).toBe(
+        note,
+      )
+      expect(
+        JSON.parse(JSON.stringify(form.values.files))[0][
+          Symbol.for('formivue.upload.file')
+        ],
+      ).toBeUndefined()
       expect(form.values.files.map((f) => f.name)).toEqual([
         'note.txt',
         'photo.png',
