@@ -3,7 +3,10 @@ import { Popover } from '@formivue-design/vue-ui'
 import { defineComponent, h, ref, type PropType } from 'vue'
 import { useObserver } from '@formivue/reactive-vue'
 import type { TreeNode } from '@formivue-design/core'
-import type { ConnectorDocument } from '@formivue/connectors'
+import {
+  connectorInputPaths,
+  type ConnectorDocument,
+} from '@formivue/connectors'
 import { mapRulePaths, type RuleDocument } from '@formivue/rules'
 import { suggestionSource } from '../service/suggestions'
 import { message } from '../../../shared/language'
@@ -40,8 +43,7 @@ export function fieldDetails(node: TreeNode, context: Context) {
   const related =
     connectors?.connectors.filter(
       (item) =>
-        item.output.field === path ||
-        item.parameters.some((p) => 'field' in p && p.field === path),
+        item.output.field === path || connectorInputPaths(item).includes(path),
     ) ?? []
   const errors = (issues ?? [])
     .filter((issue) =>

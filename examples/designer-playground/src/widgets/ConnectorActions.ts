@@ -1,11 +1,18 @@
-import { defineComponent, h, ref, watch, type PropType } from 'vue'
+import { playgroundTransport, isOrderDemo } from '../service/structure-demo'
+import { ConnectorTest } from '@formivue-design/connector-builder'
+import { ConnectorSecretsKey } from '../service/connector-secrets'
+import {
+  createConnectorSecrets,
+  connectorInputPaths,
+} from '@formivue/connectors'
+import { inject, defineComponent, h, ref, watch, type PropType } from 'vue'
 import type { Form } from '@formivue/core'
 import type {
   ConnectorDocument,
   ConnectorTransport,
   RestConnector,
 } from '@formivue/connectors'
-import { message } from '../../../shared/language'
+import { exampleLanguage, message } from '../../../shared/language'
 import { formConnectors } from '../service/form-connectors'
 
 export const ConnectorActions = defineComponent({
@@ -15,6 +22,8 @@ export const ConnectorActions = defineComponent({
     transport: Function as PropType<ConnectorTransport>,
   },
   setup(props) {
+    const secrets =
+      inject(ConnectorSecretsKey, undefined) ?? createConnectorSecrets()
     let session: ReturnType<typeof formConnectors>
     type Status = 'loading' | 'done' | 'failed' | 'stale'
     const statuses = ref(new Map<string, Status>())
@@ -23,7 +32,8 @@ export const ConnectorActions = defineComponent({
       (_, __, cleanup) => {
         session = formConnectors(
           props.form,
-          props.transport ?? ((url, init) => fetch(url, init)),
+          props.transport ?? playgroundTransport,
+          secrets.resolve,
         )
         statuses.value.clear()
         cleanup(session.dispose)
@@ -61,9 +71,8 @@ export const ConnectorActions = defineComponent({
         { class: 'mb-3 grid gap-2 text-sm' },
         props.document.connectors.map((item) => {
           const status = statuses.value.get(item.id)
-          const sources = item.parameters.flatMap((p) =>
-            'field' in p ? [p.field] : [],
-          )
+          const sources = connectorInputPaths(item)
+          if (sources.some((key) => key.startsWith('$'))) return null
           return h(
             'div',
             { key: item.id, class: 'flex flex-wrap items-center gap-2' },
@@ -87,6 +96,15 @@ export const ConnectorActions = defineComponent({
                   ' → ' +
                   item.output.field,
               ),
+              h(ConnectorTest, {
+                key: item.id,
+                connector: item,
+                secrets,
+                transport: props.transport ?? playgroundTransport,
+                simulated: !props.transport && isOrderDemo(item),
+                locale: exampleLanguage.value,
+                read: (path: string) => props.form.getValuesIn(path),
+              }),
               status &&
                 h(
                   'span',

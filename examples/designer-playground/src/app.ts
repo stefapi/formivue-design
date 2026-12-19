@@ -59,9 +59,11 @@ import {
   type WorkflowDocument,
 } from '@formivue/workflow/document'
 import {
+  createConnectorSecrets,
   validateConnectorDocument,
   type ConnectorDocument,
 } from '@formivue/connectors'
+import { ConnectorSecretsKey } from './service/connector-secrets'
 import tools from './business-tools'
 import type { Form as PreviewForm } from '@formivue/core'
 import type { FooterDefinition, RuleDocument } from '@formivue/rules'
@@ -72,6 +74,7 @@ import { useObserver } from '@formivue/reactive-vue'
 
 import {
   SettingsForm,
+  useCodeEditor,
   type SettingsProfile,
 } from '@formivue-design/vue-settings-form'
 import {
@@ -294,6 +297,8 @@ export const App = defineComponent({
   },
   setup(props) {
     useObserver()
+    const loader = useCodeEditor()?.loader
+    const loadMonaco = loader ? () => loader.init() : undefined
     const businessTools = tools && hasBusinessTools(props.bundle)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
@@ -324,7 +329,9 @@ export const App = defineComponent({
     const template = projectTemplates(message).find(
       (item) => item.id === url.searchParams.get('demo'),
     )
-    const demo = url.searchParams.get('demo') === 'variants'
+    const approval = url.searchParams.get('demo') === 'approval'
+    const structures = approval || url.searchParams.get('demo') === 'structures'
+    const demo = structures || url.searchParams.get('demo') === 'variants'
     const business = url.searchParams.get('demo') === 'business'
     // The former advanced mode included charts. Keep its saved projects in
     // the complete mode and isolate the new controls-only workspace.
@@ -340,7 +347,10 @@ export const App = defineComponent({
             ? 'business-demo'
             : businessProfile
           : demo
-            ? 'variants-demo'
+            ? structures
+              ? (approval ? 'approval-demo-' : 'structures-demo-') +
+                (props.bundle ?? 'default')
+              : 'variants-demo'
             : '',
     ]
       .filter(Boolean)
@@ -368,6 +378,9 @@ export const App = defineComponent({
     })
     const projectConnectors = () =>
       model.extensions.value?.connectors as ConnectorDocument | undefined
+    const secrets = createConnectorSecrets()
+    provide(ConnectorSecretsKey, secrets)
+    onUnmounted(secrets.clear)
     provide(SuggestionSourcesKey, projectConnectors)
     const settingsScope = {
       $suggestionConnectors: (path: string) =>
@@ -436,6 +449,8 @@ export const App = defineComponent({
         : { ...doc, steps: doc.steps.map(projectPath) }
     })
     const workflowActions = computed(() => ({
+      context: { locale: exampleLocale.value },
+      resolve: secrets.resolve,
       rules: model.extensions.value?.rules as RuleDocument | undefined,
       connectors: model.extensions.value?.connectors as
         ConnectorDocument | undefined,
@@ -502,6 +517,7 @@ export const App = defineComponent({
         engine.setCurrentTree(archive.canvas)
         engine.workbench.currentWorkspace.operation.selection.clear()
       })
+      secrets.clear()
       rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
       rules.connect(engine.getCurrentTree())
@@ -556,8 +572,16 @@ export const App = defineComponent({
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
-        const project = createVariantsDemo(engine, documentOptions)
-        if (!model.project.value) model.install(project)
+        const project = createVariantsDemo(engine, documentOptions, structures)
+        if (!model.project.value) {
+          model.install(project)
+          if (approval && businessTools) {
+            const sample = tools.approvalDemo()
+            model.setExtension('connectors', sample.connectors)
+            model.setExtension('workflow', sample.workflow)
+          } else if (structures && businessTools)
+            model.setExtension('connectors', tools.orderConnectors())
+        }
         saveSchema(engine, workspace.advanced, profile)
       } else if (restored && !model.project.value && !model.files.value) {
         try {
@@ -835,6 +859,8 @@ export const App = defineComponent({
                             }),
                             h(tools.ConnectorWidget, {
                               key: 'connectors-' + rulesSession.value,
+                              workflow: model.extensions.value?.workflow as
+                                WorkflowDocument | undefined,
                               modelValue: model.extensions.value?.connectors as
                                 ConnectorDocument | undefined,
                               getTree: () => engine.getCurrentTree(),
@@ -996,6 +1022,7 @@ export const App = defineComponent({
                                       h(
                                         DataModelWidget,
                                         {
+                                          loadMonaco,
                                           tree,
                                           model,
                                           options: documentOptions,
@@ -1059,6 +1086,7 @@ export const App = defineComponent({
                                       h(
                                         DocumentEditorWidget,
                                         {
+                                          loadMonaco,
                                           tree,
                                           locale: exampleLocale.value,
                                           showVisualSchema: false,

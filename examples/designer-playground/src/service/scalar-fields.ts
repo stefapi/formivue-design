@@ -6,13 +6,24 @@ interface ScalarField {
   component: string
   type: 'string' | 'boolean' | 'number'
 }
-export function scalarFields(schema: ISchema, prefix = ''): ScalarField[] {
+export function scalarFields(
+  schema: ISchema,
+  prefix = '',
+  onContainer?: (
+    path: string,
+    type: 'object' | 'array',
+    component: string,
+  ) => void,
+): ScalarField[] {
   return Object.entries(schema?.properties ?? {}).flatMap(
     ([name, child]): ScalarField[] => {
-      if (child.type === 'void') return scalarFields(child, prefix)
+      if (child.type === 'void') return scalarFields(child, prefix, onContainer)
       const path = prefix + name
       if (!isRulePath(path)) return []
-      if (child.type === 'object') return scalarFields(child, path + '.')
+      if (child.type === 'array' || child.type === 'object')
+        onContainer?.(path, child.type, String(child['x-component'] ?? ''))
+      if (child.type === 'object')
+        return scalarFields(child, path + '.', onContainer)
       if (child.type === 'array') {
         const item = child.items
         return item && typeof item === 'object' && !Array.isArray(item)

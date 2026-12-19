@@ -1,5 +1,11 @@
+import { playgroundTransport, isOrderDemo } from '../service/structure-demo'
+import { useCodeEditor } from '@formivue-design/vue-settings-form'
 import { defineComponent, h, nextTick, ref, type PropType } from 'vue'
-import type { ConnectorDocument, RestConnector } from '@formivue/connectors'
+import type {
+  ConnectorDocument,
+  RestConnector,
+  ConnectorSecrets,
+} from '@formivue/connectors'
 import {
   ConnectorBuilder,
   validConnectorDraft,
@@ -13,10 +19,13 @@ import './connectors.css'
 export const ConnectorWorkspace = defineComponent({
   props: {
     modelValue: { type: Object as PropType<ConnectorDocument>, required: true },
+    secrets: Object as PropType<ConnectorSecrets>,
+    invalidBodies: Object as PropType<Set<string>>,
     fields: { type: Array as PropType<ConnectorField[]>, required: true },
   },
-  emits: ['update:modelValue'],
+  emits: ['update:modelValue', 'bodyValidity'],
   setup(props, { emit }) {
+    const loader = useCodeEditor()?.loader
     const query = ref('')
     const active = ref<string>()
     const root = ref<HTMLElement>()
@@ -47,10 +56,12 @@ export const ConnectorWorkspace = defineComponent({
         return {
           item,
           target,
-          valid: validConnectorDraft(
-            { version: '1.0', connectors: [item] },
-            props.fields,
-          ),
+          valid:
+            !props.invalidBodies?.has(item.id) &&
+            validConnectorDraft(
+              { version: '1.0', connectors: [item] },
+              props.fields,
+            ),
         }
       })
       const matches = entries.filter(({ item, target }) =>
@@ -277,9 +288,15 @@ export const ConnectorWorkspace = defineComponent({
           ConnectorBuilder,
           {
             modelValue: props.modelValue,
+            loadMonaco: loader ? () => loader.init() : undefined,
             fields: props.fields,
+            secrets: props.secrets,
+            transport: playgroundTransport,
+            isSimulated: isOrderDemo,
             locale: exampleLanguage.value,
             activeConnectorId: current?.id,
+            onBodyValidity: (id: string, valid: boolean) =>
+              emit('bodyValidity', id, valid),
             'onUpdate:modelValue': update,
           },
           { navigation },

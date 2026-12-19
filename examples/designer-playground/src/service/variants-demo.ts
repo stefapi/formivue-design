@@ -26,6 +26,7 @@ const field = (
 export function createVariantsDemo(
   engine: Engine,
   options: CompileFormDocumentOptions,
+  structures = false,
 ) {
   engine.setCurrentTree(
     transformToTreeNode({
@@ -63,6 +64,32 @@ export function createVariantsDemo(
     undefined,
     options,
   )
+  if (structures) {
+    initial.dataSchema.properties!.delivery = {
+      type: 'object',
+      properties: {
+        city: { type: 'string', examples: ['Lyon', 'Madrid'] },
+        express: { type: 'boolean', examples: [false, true] },
+        parcels: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              sku: { type: 'string' },
+              quantity: { type: 'integer', minimum: 1 },
+            },
+          },
+        },
+      },
+    }
+    initial.data.delivery = {
+      city: 'Lyon',
+      parcels: [
+        { sku: 'A-10', quantity: 2 },
+        { sku: 'B-20', quantity: 1 },
+      ],
+    }
+  }
   const project = createFormDocumentProject(initial, options)
   const customer = message(['Customer API', 'API client', 'API de clientes'])
   const backOffice = message(['Back office', 'Back-office', 'Administración'])

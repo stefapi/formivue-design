@@ -1,8 +1,10 @@
 import { createForm, isField, type Form } from '@formivue/core'
 import {
+  createConnectorReader,
   executeConnector,
   type ConnectorDocument,
   type ConnectorTransport,
+  type ResolveHeader,
 } from '@formivue/connectors'
 import {
   createRuleEngine,
@@ -12,13 +14,17 @@ import {
 import type { WorkflowExecutor } from '@formivue/workflow'
 import { message } from '../../../shared/language'
 
+import { isOrderDemo, playgroundTransport } from './structure-demo'
+
 interface Resources {
+  context?: Record<string, unknown>
   rules?: RuleDocument
   connectors?: ConnectorDocument
   preview?: Form
   footers?: readonly FooterDefinition[]
   path?: (path: string) => string
   transport?: ConnectorTransport
+  resolve?: ResolveHeader
 }
 
 export function workflowResources({ rules, connectors }: Resources) {
@@ -31,6 +37,8 @@ export function workflowResources({ rules, connectors }: Resources) {
 // Only the playground owns network authorization. Imported definitions
 // cannot silently submit form data from the simulator.
 const browserTransport: ConnectorTransport = (url, init) => {
+  if (init.method === 'POST' && isOrderDemo({ url, method: init.method }))
+    return playgroundTransport(url, init)
   const fixture =
     init.method === 'GET' &&
     [
@@ -80,7 +88,7 @@ export function workflowExecutor(resources: Resources): WorkflowExecutor {
     path = (key) => key,
   } = resources
   const catalog = workflowResources(resources)
-  return async (step, values, signal) => {
+  return async (step, values, signal, execution) => {
     signal.throwIfAborted()
     const original = JSON.stringify(values)
     const unchanged = () =>
@@ -109,11 +117,23 @@ export function workflowExecutor(resources: Resources): WorkflowExecutor {
         throw new Error('Unavailable connector target')
       const result = await executeConnector(
         connector,
-        (key) => form.getValuesIn(path(key)),
+        createConnectorReader((key) => form.getValuesIn(path(key)), {
+          context: execution && {
+            ...resources.context,
+            requester: execution.requester,
+            workflow: execution.workflow,
+            stepId: execution.stepId,
+          },
+          steps: execution?.steps,
+        }),
         transport,
         signal,
+        resources.resolve,
       )
       signal.throwIfAborted()
+      execution?.publish(
+        result.kind === 'options' ? result.options : result.value,
+      )
       if (result.kind === 'options') {
         if (isField(field) && unchanged()) field.setDataSource(result.options)
       } else {

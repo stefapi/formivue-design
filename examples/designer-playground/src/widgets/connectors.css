@@ -50,7 +50,7 @@ dialog.business-dialog.connectors-dialog {
     min-width: 0;
   }
   & .connector-nav,
-  & fieldset section {
+  & fieldset > section {
     background: white;
     border: 1px solid #dfe3ef;
     border-radius: 14px;
@@ -165,7 +165,7 @@ dialog.business-dialog.connectors-dialog {
       color: #a02444;
     }
   }
-  & fieldset {
+  & > fieldset {
     grid-area: edit;
     border: 0;
     padding: 0;
@@ -179,7 +179,7 @@ dialog.business-dialog.connectors-dialog {
       overflow: hidden;
       padding: 0;
     }
-    & section {
+    & > section {
       gap: 12px;
     }
     & h3::before {
@@ -287,7 +287,7 @@ dialog.business-dialog.connectors-dialog {
   }
   @media (width < 44rem) {
     & .connector-nav,
-    & fieldset section {
+    & fieldset > section {
       padding: 12px;
     }
     & fieldset {
@@ -308,5 +308,65 @@ dialog.business-dialog.connectors-dialog {
         flex-wrap: wrap;
       }
     }
+  }
+}
+.connector-workspace .fv-rest-editor fieldset {
+  & .fv-rest-headers small,
+  & .fv-rest-test small {
+    font-size: 12px;
+    color: var(--soft);
+  }
+  & .fv-rest-presets button {
+    min-height: 31px;
+  }
+  & .fv-rest-presets button:disabled {
+    opacity: 0.45;
+  }
+  & .fv-header-row {
+    padding: 10px;
+    background: #f6f7fc;
+    border-radius: 10px;
+    grid-template-columns: 1fr 0.65fr 1.4fr auto;
+    & label {
+      overflow-wrap: anywhere;
+    }
+    &:not(:has(input[type='password'])) {
+      grid-template-columns: 1fr 2fr auto;
+    }
+  }
+  & .fv-rest-test {
+    background: #f3fbf9;
+    border-color: #c5eadd;
+  }
+  & .fv-rest-testbar button:first-child {
+    background: var(--teal);
+    color: white;
+    border-color: transparent;
+    min-width: 90px;
+  }
+  & .fv-rest-testbar button:first-child:hover {
+    color: white;
+    background: #076355;
+  }
+  @media (width < 44rem) {
+    & .fv-header-row,
+    & .fv-header-row:not(:has(input[type='password'])) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+[data-studio-preview] .fv-rest-test {
+  & label {
+    font-size: 12px;
+    color: #47506b;
+  }
+  & .fv-rest-testbar button:first-child {
+    background: #e5f8f2;
+    color: #08695f;
+    border-color: #c5eadd;
+  }
+  & .fv-rest-testbar button:first-child:hover {
+    color: #075849;
+    background: #c9f0e5;
   }
 }

@@ -2,12 +2,34 @@ import { isField, type Form, type Field } from '@formivue/core'
 import {
   executeConnector,
   type ConnectorTransport,
+  type ResolveHeader,
   type RestConnector,
 } from '@formivue/connectors'
 
+// A field can hold an array or object mutated in place during the request.
+export function trackConnectorInputs(form: Form) {
+  const before = new Map<string, string>()
+  return {
+    read(path: string) {
+      const source = form.query(path).take()
+      if (!isField(source)) throw new Error('Unavailable field')
+      before.set(path, JSON.stringify(source.value))
+      return source.value
+    },
+    changed: () =>
+      [...before].some(
+        ([path, value]) => JSON.stringify(form.getValuesIn(path)) !== value,
+      ),
+  }
+}
+
 // Own the form lifecycle here. Neither the REST client nor the editor
 // depends on fields, Vue providers, the designer or the simulator.
-export function formConnectors(form: Form, transport: ConnectorTransport) {
+export function formConnectors(
+  form: Form,
+  transport: ConnectorTransport,
+  resolve?: ResolveHeader,
+) {
   const pending = new Map<string, AbortController>()
   const originals = new Map<
     Field,
@@ -18,7 +40,7 @@ export function formConnectors(form: Form, transport: ConnectorTransport) {
     const { field } = connector.output
     const target: unknown = form.query(field).take()
     if (disposed || !isField(target)) throw new Error('Unavailable target')
-    const values = new Map<string, unknown>()
+    const inputs = trackConnectorInputs(form)
     const before = target.value
     const controller = new AbortController()
     pending.get(field)?.abort()
@@ -26,23 +48,17 @@ export function formConnectors(form: Form, transport: ConnectorTransport) {
     try {
       const result = await executeConnector(
         connector,
-        (path) => {
-          const source = form.query(path).take()
-          if (!isField(source)) throw new Error('Unavailable field')
-          values.set(path, source.value)
-          return source.value
-        },
+        inputs.read,
         transport,
         controller.signal,
+        resolve,
       )
       if (
         controller.signal.aborted ||
         disposed ||
         target !== form.query(field).take() ||
         (result.kind === 'value' && !Object.is(target.value, before)) ||
-        [...values].some(
-          ([key, value]) => !Object.is(form.getValuesIn(key), value),
-        )
+        inputs.changed()
       )
         return false
       if (result.kind === 'options') {

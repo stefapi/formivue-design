@@ -8,18 +8,35 @@ pnpm install --frozen-lockfile
 pnpm start:playground
 ```
 
-| View                          | URL                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------- |
-| Standard designer             | [Open the playground](http://127.0.0.1:3004/)                              |
-| Advanced controls and layouts | [Open Advanced mode](http://127.0.0.1:3004/?mode=advanced)                 |
-| Advanced controls and charts  | [Open Advanced + charts](http://127.0.0.1:3004/?mode=charts)               |
-| Data model and variants       | [Open the variants demo](http://127.0.0.1:3004/?demo=variants)             |
-| Live document updates         | [Open the live documents demo](http://127.0.0.1:3004/?mode=live-documents) |
+| View                          | URL                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| Standard designer             | [Open the playground](http://127.0.0.1:3004/)                                 |
+| Advanced controls and layouts | [Open Advanced mode](http://127.0.0.1:3004/?mode=advanced)                    |
+| Advanced controls and charts  | [Open Advanced + charts](http://127.0.0.1:3004/?mode=charts)                  |
+| Data model and variants       | [Open the variants demo](http://127.0.0.1:3004/?demo=variants)                |
+| Tree and JSON                 | [Open the order demo](http://127.0.0.1:3004/?demo=structures&bundle=business) |
+| Live document updates         | [Open the live documents demo](http://127.0.0.1:3004/?mode=live-documents)    |
 
 The toolbar switches between separate browser-local workspaces. Projects
 saved in Advanced mode before the split are available under **Advanced + charts**.
 The variants demo also supports `?mode=advanced&demo=variants` and
 `?mode=charts&demo=variants`.
+
+## Tree and JSON
+
+Try the [approval demo](http://127.0.0.1:3004/?demo=approval&bundle=business) in Business or Full. Start the workflow in Preview, resume at manager approval and approve. The local confirmation POST combines the first receipt, reviewer, requester, locale and amount. Try a zero amount in the simulator for manual review.
+
+Open `?demo=structures` with `bundle=light`, `standard`, `business` or `full`.
+Each profile keeps its own order workspace. Search for `delivery` in the
+schema, insert the missing `express` example in test data and reorder
+`parcels`. Full offers Monaco on demand.
+
+Business and Full add three POST connectors. In the connector panel, enter
+`ACME-01` and `40` for `account` and `amount`. Compare JSON, URL-encoded and
+multipart results. The playground simulates POSTs to `/__formivue_demo__/order`
+and `/__formivue_demo__/confirm` in the connector panel and form preview. Other URLs can make
+real requests. See the [English](../../manager/vue/docs/guide/structure-editor.md)
+and [French](../../manager/vue/docs/fr/guide/structure-editor.md) walkthroughs.
 
 ## Save and export
 
@@ -183,6 +200,52 @@ Badges count rules, connectors and workflow steps. **Rules** opens the rule edit
 directly to test the current form and replay scenarios. **Connectors** configures
 REST requests and field mappings. **Workflow** opens the approval editor,
 where you can simulate decisions and save or resume an instance.
+
+### Testing a connector
+
+Under **HTTP headers**, add Bearer, Basic, X-API-Key or a custom secret
+with an optional prefix. Basic takes a Base64 payload. Public header values
+are saved with the document. Session secrets stay in memory and must be
+entered again after a reload or project import.
+
+For POST, choose **Visual JSON** to start with the existing parameters.
+Try adding a `budget` object with a `montant` property bound to the
+`amount` field and a `devise` text property set to `EUR`. Add an array
+and use the arrows to reorder its items. Switch modes to compare both
+drafts before applying. Only the active mode is saved. Resolve any errors
+shown beside the affected rows before testing or applying.
+
+Switch to **JSON source** to edit the same body as text. For example,
+paste `{"budget":{"montant":"{{amount}}","devise":"EUR"}}`. Type `{{` for
+path suggestions or use **+ Variable**. Choose **Format** to indent the
+JSON, then return to **Visual JSON** to see the amount field binding.
+The optional **Monaco** button loads the code editor on demand when the
+active profile provides it. Both editors report errors before sending.
+
+With an ArrayTable in the form, choose **Map list** in **Visual JSON**.
+Choose the array as the source, then define **Each row** using **Row field**,
+**Formula** and **Condition**. Add an alternative value or omit a row
+when the condition is false. Supply a JSON array in the list test input.
+The **Lists, formulas and conditions** guide shows the equivalent source syntax.
+
+For other POST formats, choose **Text**, **XML**, **URL-encoded** or
+**Multipart** under **Other formats**. To send a file, add an Upload,
+Upload.Dragger or MediaUpload field to the canvas. Leave its own upload
+action empty for a local selection. Bind it using **+ Add file** in a
+multipart connector. The panel accepts temporary sample files. At runtime,
+select files in the form. Save the canvas and the connector configuration.
+Local files are excluded from project JSON and must be reselected after reload.
+
+Choose **Preview** in the connector panel to inspect the resolved request
+and body locally. **Test** sends a real request and opens **Response** with
+the status, duration and JSON diagnostics. Session credentials and common
+sensitive properties are masked in the report. Use synthetic data for tests.
+Switch tabs without sending again, then select a scalar JSON path or an
+array and its label and value paths. **Apply** keeps the configuration and
+makes session credentials available to preview, suggestions and workflows.
+In **Preview**, **Test** reads the live fields and shows the JSON. **Run**
+also updates the target. Both **Test** and **Run** send a request. POST may change
+server data. Cross-origin APIs must allow the origin and configured headers.
 
 ### Travel request example
 

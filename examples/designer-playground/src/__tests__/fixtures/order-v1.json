@@ -1,0 +1,156 @@
+{
+  "format": "formivue.designer-project",
+  "version": 1,
+  "canvas": {
+    "id": "checkout",
+    "componentName": "Form",
+    "sourceName": "",
+    "props": {},
+    "hidden": false,
+    "children": [
+      {
+        "id": "field-account",
+        "componentName": "Field",
+        "sourceName": "",
+        "props": {
+          "name": "account",
+          "type": "string",
+          "x-component": "Input",
+          "x-decorator": "FormItem",
+          "default": "ACME-01"
+        },
+        "hidden": false,
+        "children": []
+      },
+      {
+        "id": "field-note",
+        "componentName": "Field",
+        "sourceName": "",
+        "props": {
+          "name": "note",
+          "type": "string",
+          "x-component": "Input",
+          "x-decorator": "FormItem",
+          "default": "Standard"
+        },
+        "hidden": false,
+        "children": []
+      }
+    ]
+  },
+  "state": {
+    "version": 1,
+    "selected": "",
+    "drafts": {
+      "Customer API": {
+        "files": {
+          "ui": "{\n  \"version\": 1,\n  \"form\": {},\n  \"nodes\": [\n    {\n      \"id\": \"field-account\",\n      \"key\": \"account\",\n      \"kind\": \"field\",\n      \"component\": \"Input\",\n      \"bind\": \"/customer_id\",\n      \"field\": {\n        \"x-decorator\": \"FormItem\"\n      }\n    },\n    {\n      \"id\": \"field-note\",\n      \"key\": \"note\",\n      \"kind\": \"field\",\n      \"component\": \"Input\",\n      \"bind\": \"/note\",\n      \"field\": {\n        \"x-decorator\": \"FormItem\"\n      }\n    }\n  ]\n}",
+          "dataSchema": "{\"type\":\"object\",\"properties\":",
+          "data": "{\n  \"note\": \"Standard\",\n  \"customer_id\": \"ACME-01\"\n}"
+        },
+        "renames": [
+          {
+            "path": ["account"],
+            "key": "customer_id"
+          }
+        ]
+      }
+    },
+    "project": {
+      "base": {
+        "ui": {
+          "version": 1,
+          "form": {},
+          "nodes": [
+            {
+              "id": "field-account",
+              "key": "account",
+              "kind": "field",
+              "component": "Input",
+              "bind": "/account",
+              "field": {
+                "x-decorator": "FormItem"
+              }
+            },
+            {
+              "id": "field-note",
+              "key": "note",
+              "kind": "field",
+              "component": "Input",
+              "bind": "/note",
+              "field": {
+                "x-decorator": "FormItem"
+              }
+            }
+          ]
+        },
+        "dataSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "data": {
+          "account": "ACME-01",
+          "note": "Standard"
+        }
+      },
+      "variants": [
+        {
+          "name": "Customer API",
+          "dataSchema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          },
+          "data": {
+            "account": "ACME-01",
+            "note": "Standard"
+          },
+          "renames": []
+        }
+      ]
+    },
+    "extensions": {
+      "connectors": {
+        "version": "1.0",
+        "connectors": [
+          {
+            "id": "quote",
+            "name": "Legacy order",
+            "method": "POST",
+            "url": "/order",
+            "parameters": [
+              {
+                "name": "client",
+                "field": "account"
+              },
+              {
+                "name": "channel",
+                "value": "web"
+              }
+            ],
+            "output": {
+              "kind": "value",
+              "field": "note",
+              "path": "result.note"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

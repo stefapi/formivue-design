@@ -23,6 +23,7 @@ import {
   SuggestionSourcesKey,
   previewSuggestions,
 } from '../service/suggestions'
+import { ConnectorSecretsKey } from '../service/connector-secrets'
 import { missingBindings } from '../service/compatibility'
 import { message } from '../../../shared/language'
 import { PreviewToolsKey } from '../service/preview-tools'
@@ -108,7 +109,12 @@ export const PreviewWidget = observer(
       })
       const sources = inject(SuggestionSourcesKey, undefined)
       const suggestions = sources
-        ? previewSuggestions(sources, current, requests?.http?.fetch)
+        ? previewSuggestions(
+            sources,
+            current,
+            requests?.http?.fetch,
+            inject(ConnectorSecretsKey, undefined)?.resolve,
+          )
         : undefined
       const compiledSchema = () =>
         props.document?.schema ?? props.draft?.compiled?.schema

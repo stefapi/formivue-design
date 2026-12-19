@@ -1,3 +1,4 @@
+import { approvalDemo, orderConnectors } from './service/structure-demo'
 import './business-tools.css'
 import { defineAsyncComponent } from 'vue'
 import {
@@ -23,6 +24,8 @@ const RulesWidget = defineAsyncComponent(() =>
 )
 
 export default {
+  approvalDemo,
+  orderConnectors,
   ConnectorWidget,
   ConnectorActions,
   WorkflowSimulation,

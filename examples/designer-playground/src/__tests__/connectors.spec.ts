@@ -390,3 +390,138 @@ test('filters connector drafts, focuses the editor and keeps hidden mappings int
     network.mockRestore()
   }
 })
+
+test('preview tests use current fields and session headers without applying the response', async () => {
+  const form = createForm()
+  form.createField({ name: 'country', value: 'ES' })
+  const city = form.createField({ name: 'city', value: 'paris' })
+  const transport = vi.fn(async () => new Response('{"city":"madrid"}'))
+  const view = mount(ConnectorActions, {
+    props: {
+      form,
+      transport,
+      document: {
+        version: '1.0',
+        connectors: [
+          {
+            ...connector,
+            headers: [{ name: 'X-API-Key', secret: true }],
+            output: { kind: 'value', field: 'city', path: 'city' },
+          },
+        ],
+      },
+    },
+  })
+  try {
+    await view.get('input[type=password]').setValue('example-only')
+    await view.get('.fv-rest-testbar button').trigger('click')
+    await flushPromises()
+    expect(view.get('pre').text()).toContain('madrid')
+    expect(city.value).toBe('paris')
+    expect(transport).toHaveBeenCalledWith(
+      '/cities?country=ES',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'X-API-Key': 'example-only' }),
+      }),
+    )
+    await view.get('button').trigger('click')
+    await flushPromises()
+    expect(city.value).toBe('madrid')
+    transport.mockResolvedValueOnce(new Response('oops', { status: 403 }))
+    await view.get('.fv-rest-testbar button').trigger('click')
+    await flushPromises()
+    expect(view.get('[role=alert]').text()).toBe('HTTP 403')
+    expect(view.find('pre').exists()).toBe(false)
+  } finally {
+    view.unmount()
+    form.onUnmount()
+  }
+})
+
+test('ignores a custom POST response after a row changes in place', async () => {
+  const form = createForm()
+  form.createArrayField({ name: 'rows', value: [{ amount: 10 }] })
+  const target = form.createField({ name: 'total', value: 0 })
+  let finish: (response: Response) => void
+  const send = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+    () =>
+      new Promise<Response>((resolve) => {
+        finish = resolve
+      }),
+  )
+  const session = formConnectors(form, send)
+  try {
+    const pending = session.run({
+      ...connector,
+      method: 'POST',
+      parameters: [],
+      body: { kind: 'json', value: { kind: 'field', path: 'rows' } },
+      output: { kind: 'value', field: 'total', path: 'result' },
+    })
+    expect(send.mock.calls[0][1].body).toBe('[{"amount":10}]')
+    form.setValuesIn('rows.0.amount', 20)
+    finish!(new Response('{"result":10}'))
+    expect(await pending).toBe(false)
+    expect(target.value).toBe(0)
+  } finally {
+    session.dispose()
+    form.onUnmount()
+  }
+})
+
+test('POST reads the current ArrayField order and relative values after moves and deletions', async () => {
+  const form = createForm()
+  const rows = form.createArrayField({
+    name: 'lines',
+    value: [
+      { id: 'a', qty: 1 },
+      { id: 'b', qty: 2 },
+      { id: 'c', qty: 3 },
+    ],
+  })
+  const target = form.createField({ name: 'response', value: 0 })
+  const sent: unknown[] = []
+  const session = formConnectors(form, async (_url, init) => {
+    sent.push(JSON.parse(String(init.body)))
+    return new Response('{"count":2}')
+  })
+  try {
+    await rows.move(2, 0)
+    await rows.remove(1)
+    await session.run({
+      ...connector,
+      method: 'POST',
+      parameters: [],
+      output: { kind: 'value', field: 'response', path: 'count' },
+      body: {
+        kind: 'json',
+        value: {
+          kind: 'map',
+          source: { kind: 'field', path: 'lines' },
+          template: {
+            kind: 'object',
+            properties: {
+              sku: { kind: 'row', path: 'id' },
+              total: {
+                kind: 'formula',
+                op: 'multiply',
+                left: { kind: 'row', path: 'qty' },
+                right: { kind: 'literal', value: 10 },
+              },
+            },
+          },
+        },
+      },
+    })
+    expect(sent).toEqual([
+      [
+        { sku: 'c', total: 30 },
+        { sku: 'b', total: 20 },
+      ],
+    ])
+    expect(target.value).toBe(2)
+  } finally {
+    session.dispose()
+    form.onUnmount()
+  }
+})

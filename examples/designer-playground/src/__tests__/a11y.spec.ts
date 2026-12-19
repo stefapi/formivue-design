@@ -360,19 +360,22 @@ describe('playground formivue-vue — a11y (V8)', () => {
       },
     }
     await source().setValue(JSON.stringify(nested))
-    const find = wrapper.get('.schema-builder-search input')
+    const find = wrapper.get('.schema-builder .fv-structure-search input')
     await find.setValue('nonexistent')
-    expect(wrapper.get('.schema-builder-results').text()).toContain(
-      'No matching fields',
+    expect(wrapper.get('.schema-builder [role=status]').text()).toContain(
+      'No results',
     )
     await find.trigger('keydown', { key: 'Escape' })
-    expect(wrapper.find('.schema-builder-results').exists()).toBe(false)
+    expect(wrapper.get('.schema-builder [role=status]').text()).toBe('')
     await find.setValue('regle')
     const field = '[data-field-name="/properties/orders/items/properties/a~1b"]'
     expect(wrapper.find(field).exists()).toBe(false)
     await find.trigger('keydown', { key: 'Enter' })
     await nextTick()
-    expect(document.activeElement).toBe(wrapper.get(field).element)
+    expect(wrapper.get(field).element).toBeDefined()
+    expect(document.activeElement).toBe(
+      wrapper.get('.schema-builder [aria-selected=true]').element,
+    )
     expect(JSON.parse(source().element.value)).toEqual(nested)
     await source().setValue('{')
     expect(source().element.value).toBe('{')
@@ -383,6 +386,7 @@ describe('playground formivue-vue — a11y (V8)', () => {
         properties: { customer: { type: 'integer', minimum: 0 } },
       }),
     )
+    await wrapper.findAll('.schema-builder [role=treeitem]')[1].trigger('click')
     expect(
       wrapper.get<HTMLSelectElement>('[data-field-type="/properties/customer"]')
         .element.value,

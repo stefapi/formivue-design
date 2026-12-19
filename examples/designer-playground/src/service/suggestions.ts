@@ -1,9 +1,12 @@
+import { trackConnectorInputs } from './form-connectors'
 import type { InjectionKey } from 'vue'
 import { isField, type Form } from '@formivue/core'
 import {
   executeConnector,
+  connectorInputPaths,
   type ConnectorDocument,
   type ConnectorTransport,
+  type ResolveHeader,
 } from '@formivue/connectors'
 import type { SuggestionLoader } from '@formivue-design/shadcn-advanced-runtime'
 import { normalizeOptionLabel } from '@formivue-design/vue-ui'
@@ -17,7 +20,10 @@ export const SuggestionSourcesKey: InjectionKey<ProjectSources> = Symbol(
 export function sourcesFor(doc: ConnectorDocument | undefined, path: string) {
   return (
     doc?.connectors.filter(
-      (item) => item.output.kind === 'options' && item.output.field === path,
+      (item) =>
+        item.output.kind === 'options' &&
+        item.output.field === path &&
+        !connectorInputPaths(item).some((key) => key.startsWith('$')),
     ) ?? []
   )
 }
@@ -40,6 +46,7 @@ export function previewSuggestions(
   sources: ProjectSources,
   current: () => Form,
   transport?: ConnectorTransport,
+  resolve?: ResolveHeader,
 ): SuggestionLoader {
   const accepted = new Set<string>()
   return async ({ field, query, prefix, connector, signal }) => {
@@ -49,7 +56,7 @@ export function previewSuggestions(
     if (!source || !isField(target))
       throw new Error('Unavailable suggestion source')
     const definition = JSON.stringify(source)
-    const inputs = new Map<string, unknown>()
+    const inputs = trackConnectorInputs(form)
     const request: ConnectorTransport =
       transport ??
       ((url, init) => {
@@ -61,9 +68,11 @@ export function previewSuggestions(
             'Autoriser ce connecteur à envoyer les recherches et les paramètres configurés pendant cette prévisualisation ?',
             '¿Permitir que este conector envíe búsquedas y parámetros configurados durante esta vista previa?',
           ])
-          const params = source.parameters.map(
-            (p) => p.name + ' ← ' + ('field' in p ? p.field : p.value),
-          )
+          const params = source.body
+            ? connectorInputPaths(source).map((path) => 'JSON ← ' + path)
+            : source.parameters.map(
+                (p) => p.name + ' ← ' + ('field' in p ? p.field : p.value),
+              )
           if (
             !window.confirm(
               [prompt, source.method + ' ' + source.url, ...params].join('\n'),
@@ -74,9 +83,7 @@ export function previewSuggestions(
         }
         return fetch(url, init)
       })
-    const dynamic = source.parameters.some(
-      (p) => 'field' in p && p.field === field,
-    )
+    const dynamic = connectorInputPaths(source).includes(field)
     const result = await executeConnector(
       {
         ...source,
@@ -86,13 +93,11 @@ export function previewSuggestions(
       },
       (path) => {
         if (path === field) return query
-        const item = form.query(path).take()
-        if (!isField(item)) throw new Error('Missing parameter')
-        inputs.set(path, item.value)
-        return item.value
+        return inputs.read(path)
       },
       request,
       signal,
+      resolve,
     )
     if (
       result.kind !== 'options' ||
@@ -101,9 +106,7 @@ export function previewSuggestions(
       !sourcesFor(sources(), field).some(
         (item) => JSON.stringify(item) === definition,
       ) ||
-      [...inputs].some(
-        ([key, value]) => !Object.is(form.getValuesIn(key), value),
-      )
+      inputs.changed()
     )
       throw new Error('Stale suggestions')
     const needle = normalizeOptionLabel(query)
