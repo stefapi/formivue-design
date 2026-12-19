@@ -32,7 +32,7 @@ Select **Add a component** to start on an empty canvas. The studio menu contains
 
 Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=4`, `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
 
-In **Preview**, use **Form language** to switch between English, French and Spanish. Edit the traveller and change the hotel quantity to 3. Expenses stay at €345 when you switch languages. The designer and workflow keep their own language. [How the JSON translations work](./document-languages.md).
+In **Preview**, use **Form language** to switch between English, French and Spanish. Edit the traveller and change the hotel quantity to 3. Expenses stay at €345 when you switch languages. The designer and workflow keep their own language. [How the JSON translations work](./document-languages.md). [Translation workshop](./document-languages.md#translation-workshop).
 
 [Component reactions](./reactions.md) covers the required contact, dependent office list and per-line expense calculations.
 

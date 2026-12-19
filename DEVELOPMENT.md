@@ -454,8 +454,9 @@ The `size:check` command compares results with [the reference measurements](scri
 It allows 5% growth per byte metric and no increase in the external package
 count. Review changes to the reference explicitly when accepting a new budget.
 Use the same Node and pnpm versions and compare each demo to its own baseline.
-The designer build disables final minification. The structure, data model,
-schema and connector editors publish minified ESM with source maps.
+The playground minifies JavaScript and CSS for standalone and profile builds.
+The structure, data model, schema, translation and connector editors publish
+minified ESM with source maps.
 
 The shared editor adds one bundled dependency, `jsonc-parser`, to all four
 profiles. Its token checks prevent duplicate properties and lossy numbers

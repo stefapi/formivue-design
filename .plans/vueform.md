@@ -563,3 +563,234 @@ externe, sélecteur de langue ou nouveau package.
 | Standard |              880 668 |           932 131 |      36 |
 | Business |            1 308 311 |         1 351 139 |      70 |
 | Full     |            2 527 773 |         2 544 846 |     109 |
+
+## Édition graphique des traductions du formulaire
+
+Cette série prolonge les cinq lots JSON. Elle ouvre la saisie dans les deux
+éditeurs en conservant la langue du designer et les seuls supports existants,
+`data.schema.json` et `ui.json`. La prévisualisation reste pilotée par
+`ui.i18n`. Le choix de sa langue ne modifie aucun texte source.
+
+| Lot | État       | Périmètre et critère de sortie                                                                                                                                                                                                            |
+| --- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01  | Implémenté | [Audit des propriétés](./edition-traductions.md) et [contrat TypeScript partagé](../design/formivue-transformer/src/document-translation-editor.ts). Tester les cibles, les protections et les trois états locaux jusqu’à la compilation. |
+| 02  | Implémenté | Configurer graphiquement les langues de `ui.i18n`, leur ordre, les variantes régionales, la langue par défaut et le repli. Désactiver puis réactiver une langue sans perdre ses textes.                                                   |
+| 03  | Implémenté | Créer la sous-librairie Vue `@formivue-design/i18n-editor`, chargée à la demande. Éditer une propriété dans plusieurs langues avec navigation clavier, validation, application ou annulation du brouillon.                                |
+| 04  | Implémenté | Ajouter un bouton par propriété éligible et une section Traductions au panneau de propriétés. Conserver le panneau monolingue et expliquer les propriétés protégées.                                                                      |
+| 05  | Implémenté | Intégrer la saisie rapide et un onglet Traductions aux réglages du modèle de données. Repérer et filtrer les champs incomplets dans l’arbre, y compris les objets et tableaux.                                                            |
+| 06  | Implémenté | Afficher la provenance de chaque texte effectif, modèle, UI, référence, composition `allOf`, langue de repli ou source. Naviguer vers la définition et tester Hériter, Personnaliser et Masquer sans modifier une ressource externe.      |
+| 07  | Implémenté | Éditer les libellés des branches `oneOf` avec `const` et des options imbriquées dans une matrice par langue. Préserver les valeurs et leur association lors des déplacements et suppressions.                                             |
+| 08  | Implémenté | Intégrer les colonnes, leurs groupes et les composants avancés compatibles. Vérifier les titres de colonnes liés au modèle et les emplacements réservés par les extensions.                                                               |
+| 09  | Implémenté | Synchroniser arbre, JSON et aperçu en une transaction annulable. Préserver les suppressions explicites lors des exports de variantes et signaler les conflits avec un brouillon non appliqué.                                             |
+| 10  | Implémenté | Créer le gestionnaire global avec navigation vers la propriété et filtres par langue, origine et état. Distinguer couverture explicite, textes hérités, replis, masquages et absences.                                                    |
+| 11  | Implémenté | Ajouter édition en masse et échange CSV. Prévisualiser les changements, signaler doublons et cibles disparues, puis appliquer le lot validé en une seule opération.                                                                       |
+| 12  | Implémenté | Livrer la démonstration métier et les guides français et anglais. Vérifier le clavier, les lecteurs d’écran, les archives, les projets monolingues et les budgets des quatre profils.                                                     |
+
+### Lot 02 · Langues du formulaire
+
+- Le [réglage Langues](../design/vue-settings-form/src/components/FormLanguages.ts)
+  est disponible dans la rubrique Général du formulaire pour tous les profils
+  de propriétés. Le brouillon local est initialisé à chaque ouverture et
+  validé par `readDocumentI18n` avant une écriture unique dans `form.i18n`.
+  La transformation habituelle l’exporte dans `ui.i18n`.
+- Une configuration active garde au moins une langue. Le réordonnancement
+  ne change pas la langue par défaut. Si celle-ci est désactivée, la première
+  langue restante prend sa place. La suppression du repli explicite rétablit
+  le repli sur la langue par défaut. Les annotations `x-i18n` restent intactes.
+- [Test du panneau jusqu’à la prévisualisation](../examples/designer-playground/src/__tests__/advanced-settings.spec.ts)
+  et [contrôle d’accessibilité de la boîte de dialogue](../design/vue-settings-form/src/__tests__/a11y.spec.ts).
+  L’aperçu d’un document déjà appliqué conserve son cycle de publication.
+
+### Lot 03 · Saisie rapide et brouillons
+
+- [Sous-librairie Vue](../design/i18n-editor/README.md) et
+  [éditeur rapide](../design/i18n-editor/src/index.ts). Le bouton indique le
+  nombre de traductions explicites non vides. La boîte de dialogue est chargée
+  à la première ouverture. La langue des commandes est indépendante des langues
+  du formulaire. Les intégrations aux deux panneaux suivent aux lots 04 et 05.
+- Une ouverture crée un [brouillon local](../design/i18n-editor/src/draft.ts)
+  par propriété. Chaque langue active garde son texte pendant les changements
+  de mode. Réinitialiser restaure les valeurs initiales. Annuler ou Échap
+  abandonne le brouillon. Une validation émet le nouveau propriétaire une fois.
+- Entrée et Maj+Entrée parcourent les champs simples en sautant les textes
+  masqués. Ctrl+Entrée ou Cmd+Entrée applique les modifications valides.
+  Un remplacement du propriétaire ou une modification concurrente du texte
+  bloque l’écriture et laisse la saisie visible. La réconciliation entre
+  documents et l’historique restent au lot 09.
+- [Tests du package compilé](../design/i18n-editor/src/__tests__/editor.spec.ts)
+  sur les quatre propriétaires, les changements de mode, la conservation
+  des autres traductions, le clavier, la validation et l’accessibilité.
+
+### Lot 04 · Traductions dans le panneau de propriétés
+
+- Le [panneau](../design/vue-settings-form/src/translations.ts) charge
+  l’éditeur rapide pour les propriétés textuelles visibles d’un formulaire
+  configuré avec au moins deux langues. Le bouton de chaque réglage et la
+  rubrique repliable Traductions ouvrent le même éditeur. Le compteur indique
+  les traductions locales non vides parmi les langues actives.
+- Les titres et descriptions du champ ciblent `field`, les textes propres
+  au composant ciblent `props`. Le [transformateur](../design/formivue-transformer/src/document-migration.ts)
+  sépare puis réunit les annotations du canevas sans recopier une traduction
+  du modèle dans la vue. L’application utilise une seule mutation du nœud.
+- Les propriétés réservées par le registre, les expressions et les textes
+  pilotés par des réactions déclaratives sont en lecture seule. La rubrique
+  indique le motif. Les listes et colonnes restent prévues aux lots 07 et 08.
+- [Tests du playground](../examples/designer-playground/src/__tests__/advanced-settings.spec.ts)
+  sur les deux accès, les propriétés protégées, le passage à une langue,
+  l’héritage après suppression, la sérialisation et l’aperçu.
+
+### Lot 05 · Traductions dans le modèle de données
+
+- Le [panneau du modèle](../design/data-model/src/ui/DataModelWidget.ts)
+  et l’éditeur de documents lisent les langues du brouillon UI actif.
+  À partir de deux langues, les boutons de l’onglet Général et l’onglet
+  Traductions ouvrent la même [saisie rapide](../design/data-schema-editor/src/translations.ts).
+  L’application actualise uniquement `x-i18n` sur le schéma ciblé.
+- Dans le [constructeur](../design/data-schema-editor/src/builder.ts), le
+  compteur indique les langues dont chaque texte présent (titre, description)
+  est traduit localement ou masqué. Le filtre des traductions manquantes
+  se combine avec la recherche, conserve les ancêtres et déplie les résultats.
+- [Tests de l’éditeur](../design/data-schema-editor/src/__tests__/translations.spec.ts)
+  sur les chemins échappés, objets et tableaux, les langues inactives,
+  le retour au monolingue et les deux accès. Le [test du projet](../design/data-model/src/__tests__/document-project.spec.ts)
+  vérifie la synchronisation avec le brouillon JSON.
+
+### Lot 06 · Provenance et héritage
+
+- Le [résolveur de langues](../manager/json-schema/src/document-i18n.ts)
+  renvoie la langue et la couche qui fournissent le texte. Le
+  [transformateur](../design/formivue-transformer/src/document-translation-editor.ts)
+  suit la liaison et les mêmes références et compositions que la compilation.
+  La provenance reste une information d’affichage, absente des documents.
+- La [saisie rapide](../design/i18n-editor/src/dialog.ts) recalcule le texte
+  de chaque langue à partir du brouillon entier. Les réglages du modèle et
+  de la vue permettent d’ouvrir une définition locale. Les ressources externes
+  enregistrées sont consultées en lecture seule, sans requête réseau.
+- [Tests de résolution](../design/formivue-transformer/src/__tests__/document-translation-editor.spec.ts)
+  par comparaison avec la compilation, y compris les langues parentes,
+  le repli, les références de lignes et `allOf`. Les
+  [tests du modèle](../design/data-schema-editor/src/__tests__/translations.spec.ts)
+  couvrent la navigation aller-retour et le masquage d’un texte externe.
+
+### Lot 07 · Matrice des choix et options
+
+- La [matrice multilingue](../design/i18n-editor/src/matrix.ts) présente les
+  langues actives en colonnes, avec un brouillon par propriétaire et un seul
+  événement d’application. Le chemin des parents et la valeur JSON permettent
+  de distinguer des libellés identiques. Une modification concurrente de la
+  liste ou de la configuration des langues bloque l’application.
+- Le modèle expose les titres des branches `oneOf` avec `const` dans Validation
+  et Traductions. Une branche référencée reçoit sa propre surcharge.
+  Le [transformateur](../design/formivue-transformer/src/document-translation-editor.ts)
+  retrouve la branche d’une option par sa valeur typée et respecte le libellé
+  UI explicite après suppression de la dernière traduction.
+- La rubrique Traductions couvre les options du champ et du composant. Dans
+  [DataSourceSetter](../design/formivue-setters/src/components/DataSourceSetter),
+  les annotations suivent chaque nœud du brouillon et la clé `x-i18n`
+  est réservée. Annuler la configuration abandonne aussi la traduction.
+- [Tests de la matrice](../design/i18n-editor/src/__tests__/matrix.spec.ts),
+  du [tri et des suppressions](../design/formivue-setters/src/__tests__/datasource.spec.ts)
+  et du [passage du canevas aux documents](../examples/designer-playground/src/__tests__/advanced-settings.spec.ts).
+
+### Lot 08 · Colonnes, groupes et composants avancés
+
+- Les [propriétés](../design/vue-settings-form/src/translations.ts) proposent
+  la matrice depuis le réglage des colonnes et la rubrique Traductions.
+  Les groupes et feuilles portent chacun leur `x-i18n`. Les axes `id/label`,
+  compteurs de colonnes et données de lignes sont exclus. Les collections
+  réservées par le registre ou pilotées par une réaction sont protégées.
+- Le [compilateur](../design/formivue-transformer/src/documents.ts) expose
+  les chemins de lignes et les alias résolus à l’éditeur. Seules les feuilles
+  héritent du modèle. La suppression de la dernière annotation rétablit
+  le titre UI explicite. Les renommages conservent les groupes et leurs textes.
+- [DataTable et TableTransfer](../design/shadcn-advanced-runtime/src/column-headers.ts)
+  rendent des en-têtes multiniveaux avec des portées et des cellules fusionnées.
+  ArrayTable.Column garde son réglage individuel `props.title`.
+- Tests de [saisie et aperçu](../examples/designer-playground/src/__tests__/advanced-settings.spec.ts),
+  de [liaison et renommage](../examples/designer-playground/src/__tests__/documents.spec.ts)
+  et de [rendu](../design/shadcn-advanced-runtime/src/__tests__/schema-flow.spec.ts).
+
+### Lot 09 · Synchronisation et historique des traductions
+
+- La [session du projet](../design/data-model/src/document-project.ts) relie le
+  canevas aux fichiers et à l’aperçu. Chaque application de traductions crée
+  une étape dans [l’historique](../design/core/src/models/History.ts).
+  Les sauts vérifient toutes les étapes traversées avant de restaurer la cible.
+- La [projection](../design/data-model/src/document-translations.ts) associe
+  les composants par identifiant et les champs par liaison. Elle répercute
+  les suppressions dans la UI commune sans remplacer les liaisons des variantes.
+  Les traductions du modèle restent propres à la variante active.
+- Un brouillon concurrent ou une réconciliation en cours bloque la publication.
+  Les modifications structurelles suivent le parcours de génération existant.
+- [Tests de synchronisation](../design/data-model/src/__tests__/translation-sync.spec.ts)
+  et [test du panneau de propriétés](../examples/designer-playground/src/__tests__/advanced-settings.spec.ts)
+  avec saisie conservée après un conflit et nouvelle tentative.
+
+### Lot 10 · Gestionnaire global des traductions
+
+- Le [rapport de traduction](../design/formivue-transformer/src/document-translation-report.ts)
+  parcourt les propriétaires du modèle et de la UI de la variante sélectionnée.
+  Il réutilise la résolution de l’éditeur pour les références, les compositions,
+  les choix, les groupes et les colonnes liés aux données. Chaque langue a
+  cinq compteurs exclusifs. Traductions explicites et masquages locaux
+  composent la couverture.
+- Le [gestionnaire](../design/data-model/src/ui/TranslationManager.ts)
+  associe cartes par langue, recherche, filtres d’origine et d’état, pagination
+  et accès à la définition locale. Le calcul se lance à l’ouverture.
+- Dans le [playground](../examples/designer-playground/src/app.ts), le globe
+  ouvre le gestionnaire. Un résultat ouvre la saisie de la langue choisie
+  dans les propriétés, la matrice ou le modèle. Un brouillon actif redirige
+  les résultats UI vers la source JSON pour éviter les écritures concurrentes.
+- Tests du [rapport](../design/formivue-transformer/src/__tests__/translation-report.spec.ts)
+  et des [parcours de navigation](../examples/designer-playground/src/__tests__/translation-manager.spec.ts).
+
+### Lot 11 · Édition en masse et échange CSV
+
+- Dans le [gestionnaire](../design/data-model/src/ui/translation-batch.ts),
+  la saisie et l’export portent sur tous les résultats filtrés. Les actions
+  groupées permettent de remplir les lignes, copier les sources, rétablir
+  l’héritage ou masquer les textes. L’import prévisualise le fichier complet.
+- Le [format CSV](../design/data-model/src/translation-csv.ts) accepte
+  les virgules et points-virgules, les guillemets et les textes multilignes.
+  L’export UTF-8 protège les débuts de cellules interprétables par un tableur.
+- La [préparation du lot](../design/data-model/src/translation-batch.ts)
+  confronte chaque ligne à l’inventaire courant, signale les doublons, cibles
+  disparues, valeurs périmées et propriétés protégées. Elle recalcule les
+  effets indirects sur les textes hérités et de repli.
+- La [session](../design/data-model/src/document-project.ts) vérifie la variante,
+  le canevas et les brouillons avant validation et publication. Une transaction
+  met à jour les documents et l’aperçu avec une seule étape d’historique.
+- [Tests du moteur et du CSV](../design/data-model/src/__tests__/translation-batch.spec.ts)
+  et [parcours du playground](../examples/designer-playground/src/__tests__/translation-manager.spec.ts).
+
+### Lot 12 · Atelier métier et vérifications
+
+- Le [guide de la demande de déplacement](../examples/designer-playground/src/widgets/BusinessDemoGuide.ts)
+  ouvre un projet local séparé avec `?demo=business&bundle=business&translations=1`.
+  Quatre raccourcis illustrent l’héritage, le repli, le masquage et le traitement en masse.
+- Les guides [français](../manager/vue/docs/fr/guide/document-languages.md#atelier-de-traduction)
+  et [anglais](../manager/vue/docs/guide/document-languages.md#translation-workshop)
+  décrivent la manipulation et la recette manuelle avec NVDA ou VoiceOver.
+- [Accessibilité](../examples/designer-playground/src/__tests__/a11y.spec.ts) — axe-core,
+  focus de la recherche, des titres d’étape et du bouton de retour, fermeture avec Échap.
+  La restitution vocale sur un poste équipé reste à vérifier manuellement.
+- [Atelier et projets monolingues](../examples/designer-playground/src/__tests__/translation-manager.spec.ts) —
+  validation au clavier, conservation de `rail`, annulation et absence de modification
+  en consultant un formulaire avec une langue ou sans configuration.
+- [Archives de variantes](../design/data-model/src/__tests__/translation-batch.spec.ts) —
+  réouverture après édition groupée, conservation des langues inactives,
+  réimport CSV sans changement et contrôle de la base.
+  [Rendu des documents archivés](../examples/designer-playground/src/__tests__/document-languages.spec.ts)
+  dans les quatre profils.
+
+Mesures de `pnpm build:profiles` et `pnpm size:profiles`, en octets gzip.
+Les plafonds proviennent de [la référence existante](../scripts/size-baseline.json)
+avec la tolérance de 5 % du contrôle de taille. Les limites de dépendances,
+de chargement initial, de taille brute et du plus gros fichier JavaScript sont respectées.
+
+| Profil   | Total gzip | Plafond gzip | Packages |
+| -------- | ---------: | -----------: | -------: |
+| Light    |    638 279 |      816 348 |       35 |
+| Standard |    714 975 |      932 131 |       36 |
+| Business |  1 001 951 |    1 351 139 |       70 |
+| Full     |  1 968 203 |    2 544 846 |      109 |

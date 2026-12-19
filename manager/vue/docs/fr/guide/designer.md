@@ -32,7 +32,7 @@ Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le men
 
 Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
 
-Dans **Prévisualisation**, utilisez **Langue du formulaire** pour passer du français à l’anglais ou à l’espagnol. Modifiez le nom du voyageur et passez à trois nuits d’hôtel. Les frais restent à 345 € lorsque vous changez de langue. Le designer et le circuit de validation conservent leur langue. [Comprendre les traductions JSON](./document-languages.md).
+Dans **Prévisualisation**, utilisez **Langue du formulaire** pour passer du français à l’anglais ou à l’espagnol. Modifiez le nom du voyageur et passez à trois nuits d’hôtel. Les frais restent à 345 € lorsque vous changez de langue. Le designer et le circuit de validation conservent leur langue. [Comprendre les traductions JSON](./document-languages.md). [Atelier de traduction](./document-languages.md#atelier-de-traduction).
 
 [Réactions des composants](./reactions.md) détaille le contact obligatoire, les bureaux liés à la destination et le calcul des frais par ligne.
 

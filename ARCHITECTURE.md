@@ -57,6 +57,7 @@ flowchart LR
 | Designer data model projects, drafts, reconciliation, preview sessions and document editors | `design/data-model`                                            |
 | Structure sessions, JSON token checks, optional Vue tree and source editor                  | `design/structure-editor`                                      |
 | Visual JSON Schema and test data controls                                                   | `design/data-schema-editor`                                    |
+| Quick translation dialog and local drafts for model and UI properties                       | `design/i18n-editor`                                           |
 | Document contracts for advanced controls and charts                                         | `design/data-schema-advanced`, `design/data-schema-charts`     |
 | Same-origin preview iframe for trusted content                                              | `design/vue-sandbox`                                           |
 
