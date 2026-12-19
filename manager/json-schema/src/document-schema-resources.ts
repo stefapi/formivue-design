@@ -1,3 +1,4 @@
+import { readDocumentTranslations } from './document-i18n'
 import {
   isJsonObject,
   jsonPointer,
@@ -78,6 +79,10 @@ export function dataSchemaResources(
   additional: DataSchemaRegistry = {},
 ) {
   const base = 'https://formivue.invalid/'
+  const translations = new WeakMap<
+    object,
+    ReturnType<typeof readDocumentTranslations>
+  >()
   const anchors = new Map<string, DataSchemaLocation>()
   const resources = new Map<string, DataSchemaLocation>()
   const locations = new WeakMap<object, DataSchemaLocation>()
@@ -103,6 +108,15 @@ export function dataSchemaResources(
       if (!path.length || id)
         resources.set(location.uri.replace(/#$/u, ''), location)
       if (!isJsonObject(schema)) continue
+      if (schema['x-i18n'] !== undefined)
+        translations.set(
+          schema,
+          readDocumentTranslations(schema['x-i18n'], undefined, [
+            'dataSchema',
+            ...path,
+            'x-i18n',
+          ]),
+        )
       locations.set(schema, location)
       for (const key of ['$anchor', '$dynamicAnchor'])
         if (typeof schema[key] === 'string') {
@@ -147,5 +161,5 @@ export function dataSchemaResources(
     }
   }
 
-  return { resolve, absolute, locations, dynamic }
+  return { resolve, absolute, locations, dynamic, translations }
 }

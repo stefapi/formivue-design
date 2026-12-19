@@ -1,3 +1,4 @@
+import { readDocumentTranslations } from './document-i18n'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { dialectValidator, needsDialectEvaluation } from './document-dialect'
@@ -63,6 +64,11 @@ export function compileDataValidator(
         )
       for (const path of dataSchemaLocations(document)) {
         const node = valueAt(document, path)
+        if (isJsonObject(node) && node['x-i18n'] !== undefined)
+          readDocumentTranslations(node['x-i18n'], undefined, [
+            ...path,
+            'x-i18n',
+          ])
         if (!path.length || !isJsonObject(node) || typeof node.$id === 'string')
           continue
         for (const keyword of ['$schema', '$vocabulary'])

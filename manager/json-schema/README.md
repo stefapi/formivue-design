@@ -46,6 +46,41 @@ before rendering with [`@formivue/vue`](https://github.com/stefapi/formivue-desi
 [JSON Schema guide](https://github.com/stefapi/formivue-design/blob/main/manager/vue/docs/guide/json-schema.md) for rendering and
 document imports.
 
+## Document translations
+
+A schema or subschema can carry an optional `x-i18n` object keyed by locale.
+Only literal `title` and `description` strings are allowed. A `oneOf` entry
+can translate its title while its `const` stays unchanged. `compileDataValidator`
+checks these annotations at schema locations, including registered resources.
+Defaults, examples and instance values are not scanned for translations.
+
+```ts
+import {
+  createDocumentI18n,
+  readDocumentTranslations,
+} from '@formivue/json-schema'
+
+const labels = readDocumentTranslations({
+  en: { title: 'Customer' },
+  es: { title: 'Cliente' },
+})
+const language = createDocumentI18n(
+  { defaultLocale: 'fr', locales: ['fr', 'en', 'es'] },
+  'en-GB',
+)
+language.resolve('Client', labels.title) // Customer
+```
+
+The optional settings come from `ui.i18n`. The requested locale defaults to
+`defaultLocale`. Resolution tries the requested tag and its parents, then
+`fallbackLocale` (by default `defaultLocale`) and its parents. Only tags listed
+in `locales` participate when settings are present. At each tag, the first
+provided layer with a string wins, including an empty string. The original
+text is the final fallback. Without settings or a request it is used directly.
+Invalid settings and translations throw `DocumentValidationError` with code
+`invalid_document_i18n` and a JSON Pointer. None of these helpers change the
+input documents or global language settings.
+
 ## Declarative reactions
 
 Place a versioned document on the field that owns the triggers. This example
