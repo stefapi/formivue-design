@@ -187,38 +187,29 @@ where you can simulate decisions and save or resume an instance.
 ### Travel request example
 
 Open **Business example** or [launch the travel request](http://127.0.0.1:3004/?demo=business).
-The example has its own saved canvas, project and workflow simulations in each
-designer mode. Expand **Travel request · Test guide** above the canvas.
+The example stores its canvas, project and simulations separately in each
+designer mode. Earlier saved projects remain available with
+`?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
 
-1. Inspect both GET mappings in **Connectors**. In **Preview**, choose Madrid to show
-   the contact field. Lyon, Madrid and Paris are available immediately. Run
-   **Destinations** to refresh the list from the local JSON file.
-2. Run **Travel quote** to replace the €320 budget with €720. Justification
-   becomes required at €500. Check the two conditions in **Rules**.
-3. Open **Simulator** and choose **Replay all**. One scenario moves from €320
-   to €500 and back to €499. The other checks a €720 trip to Madrid.
-4. In **Preview**, enter a justification for €720 and choose **Start workflow**.
-   Approve as manager. The designer saves the submitted values, comment and
-   decision history automatically. Reopen **Preview**, select that instance
-   and click **Resume** to restore the form and continue at Finance. Return
-   the request, change the budget to €499 and resubmit for manager review only.
+1. In **Preview**, choose Paris and Flight to require a reason. Switch back to
+   Train and adjust the advance rate. The budget must be between €1 and €10,000.
+   The linked indicators show the advance, difference from policy and advance share.
+2. Select Madrid to show the contact field. Run **Travel quote**. The GET
+   request includes destination and transport. The local fixture always returns
+   €720. Justification is mandatory from €500. Run **Destinations** to refresh
+   the options or **Travel policy** to reload the €1,200 limit.
+3. Enter a justification and start the workflow. Approve as Manager to reach
+   Finance. Reopen **Preview** and resume the instance to inspect its history.
+   Return it for changes and try €499 to finish with Manager approval alone.
+4. Try €1,500. From €1,000, Finance approval triggers a policy lookup and a
+   rule that computes the difference. Director review is required above the
+   limit or if either automatic step fails. At exactly €1,200 the check passes.
+5. In **Simulator**, replay all four scenarios. Open **Workflow** to inspect
+   transitions and test other inputs. New workflows open as graphs. Existing
+   sequential workflows can be converted with **Edit as graph**.
 
-To try a loop, open **Workflow** and choose **Edit as graph**. Select Finance,
-choose **Connect to…** and select Manager. On the new link, choose **Return
-for changes** and leave the pass limit at one. With a €720 request, Finance
-can now send the request to Manager once before a subsequent return sends
-it back to the requester. Test the draft before applying it.
-
-To automate the quote, select **Start** in the graph and add **REST connector**.
-Choose **Travel quote**, then add **Business rule** and choose **Justify
-expenses from €500**. Apply the graph. In **Preview**, enter a justification
-and start the workflow. The quote sets the budget to €720 before manager
-review. Approve to reach Finance. Resume the save to inspect both automatic
-outcomes without repeating the request. The playground asks for confirmation
-before sending workflow requests outside the two local GET fixtures.
-
-Both GET requests use static JSON served by the playground. No credentials or
-external API are needed. **Exit example** returns to the regular designer.
+All three GET requests use local JSON fixtures. No credentials or external
+API are needed. **Exit example** returns to the regular designer.
 
 ## Data model workflow
 
