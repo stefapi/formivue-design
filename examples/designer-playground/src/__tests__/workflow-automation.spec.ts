@@ -92,7 +92,7 @@ test('links the project connector and rule from the graph and restores results w
   }
   let name = ''
   try {
-    await click('Workflow (5)')
+    await click('Workflow (10)')
     await vi.waitFor(() => expect(app.find('.fv-wf-node').exists()).toBe(true))
     await app.get('.fv-wf-node').trigger('click')
     await click('+ REST connector')
@@ -144,9 +144,9 @@ test('links the project connector and rule from the graph and restores results w
     HTMLDialogElement.prototype.showModal = show
     HTMLDialogElement.prototype.close = close
     localStorage.removeItem(
-      'formivue-workflow-simulation:standard-business-demo-v2:' + name,
+      'formivue-workflow-simulation:standard-business-demo-v3:' + name,
     )
-    localStorage.removeItem('formivue-document-project-business-demo-v2')
-    localStorage.removeItem('formivue-vue-schema-business-demo-v2')
+    localStorage.removeItem('formivue-document-project-business-demo-v3')
+    localStorage.removeItem('formivue-vue-schema-business-demo-v3')
   }
 })

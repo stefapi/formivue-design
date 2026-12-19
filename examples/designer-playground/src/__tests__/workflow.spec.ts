@@ -294,7 +294,7 @@ test('applies a graph, reloads the project and resumes a bounded loop from the p
   HTMLDialogElement.prototype.showModal = vi.fn()
   HTMLDialogElement.prototype.close = vi.fn()
   const url = location.href
-  history.replaceState(null, '', '?demo=business')
+  history.replaceState(null, '', '?demo=business&legacy=2')
   const open = () => mount(App, { attachTo: document.body })
   let app = open()
   const click = async (label: string) => {
