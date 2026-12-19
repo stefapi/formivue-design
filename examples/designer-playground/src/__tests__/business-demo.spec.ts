@@ -552,6 +552,38 @@ test('project files expose saved extensions and compare the canvas without overw
     }
     await action('Vue TSX')
     await vi.waitFor(() => expect(app.text()).toContain('Vue TSX generated'))
+    const snapshot = JSON.parse(
+      JSON.stringify(engine.getCurrentTree().serialize()),
+    )
+    const original = file().element.value
+    expect(original).toContain('Updated mission')
+    expect(file().element.readOnly).toBe(false)
+    await file().setValue(original.replace('Updated mission', 'Mission TSX'))
+    await action('Apply TSX')
+    expect(app.get('.vue-source span').text()).toBe('Synced with canvas')
+    expect(engine.getCurrentTree().children[0].props.title).toBe('Mission TSX')
+    expect(engine.getCurrentTree().children[0].id).toBe(card.id)
+    snapshot.children[0].props.title = 'Mission TSX'
+    expect(
+      JSON.parse(JSON.stringify(engine.getCurrentTree().serialize())),
+    ).toEqual(snapshot)
+    engine.getCurrentTree().children[0].setProps({ title: 'From canvas' })
+    await vi.waitFor(() =>
+      expect(file().element.value).toContain('From canvas'),
+    )
+    await file().setValue('incomplete')
+    await action('Apply TSX')
+    expect(app.find('.vue-source [role=alert]').exists()).toBe(true)
+    await action('Form')
+    await vi.waitFor(() => expect(app.find(select).exists()).toBe(true))
+    engine.getCurrentTree().children[0].setProps({ title: 'Updated mission' })
+    await action('Vue TSX')
+    await vi.waitFor(() => expect(file().element.value).toBe('incomplete'))
+    expect(app.get('.vue-source [role=alert]').text()).toContain(
+      'Canvas changed',
+    )
+    await action('Discard draft')
+    expect(file().element.value).toContain('Updated mission')
     await action('Form')
     await vi.waitFor(() => expect(app.find(select).exists()).toBe(true))
     const ui = JSON.parse(file().element.value)
