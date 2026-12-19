@@ -504,3 +504,72 @@ test('guide shortcuts select editable travel reactions', async () => {
       if (key.includes('business-demo-v4')) localStorage.removeItem(key)
   }
 })
+
+test('project files expose saved extensions and compare the canvas without overwriting JSON drafts', async () => {
+  const url = location.href
+  history.replaceState(null, '', '?demo=business')
+  const app = mount(App, { attachTo: document.body })
+  const engine = (globalThis as any).engine
+  const project = 'formivue-document-project-business-demo-v4'
+  try {
+    const { extensions } = JSON.parse(localStorage.getItem(project)!)
+    const select = 'select[aria-label="JSON document"]'
+    const file = () => app.get<HTMLTextAreaElement>('.project-files textarea')
+    const action = async (label: string) => {
+      const button = app
+        .findAll('.project-files button')
+        .find((b) => b.text() === label)
+      expect(button, label).toBeDefined()
+      await button!.trigger('click')
+    }
+    engine.workbench.setWorkbenchType('JSONTREE')
+    await vi.waitFor(() => expect(app.find(select).exists()).toBe(true))
+    expect(app.text()).toContain('Matches canvas')
+    engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+    await vi.waitFor(() => expect(app.find(select).exists()).toBe(false))
+    const card = engine.getCurrentTree().children[0]
+    card.setProps({ ...card.props, title: 'Updated mission' })
+    engine.workbench.setWorkbenchType('JSONTREE')
+    await vi.waitFor(() => expect(app.text()).toContain('ui.json differs'))
+    await action('Sync from canvas')
+    await vi.waitFor(() =>
+      expect(file().element.value).toContain('Updated mission'),
+    )
+    expect(app.text()).toContain('Matches canvas')
+    await app.get(select).setValue('data')
+    await file().setValue('{"unfinished":')
+    for (const key of [
+      'rules',
+      'connectors',
+      'workflow',
+      'ruleBindings',
+      'ruleScenarios',
+    ]) {
+      await app.get(select).setValue(key)
+      expect(file().element.readOnly).toBe(true)
+      expect(JSON.parse(file().element.value)).toEqual(extensions[key])
+      expect(file().element.value).not.toContain('demo-travel-')
+    }
+    await action('Vue TSX')
+    await vi.waitFor(() => expect(app.text()).toContain('Vue TSX generated'))
+    await action('Form')
+    await vi.waitFor(() => expect(app.find(select).exists()).toBe(true))
+    const ui = JSON.parse(file().element.value)
+    ui.nodes[0].key = 'otherKey'
+    await file().setValue(JSON.stringify(ui))
+    expect(app.text()).toContain('ui.json differs')
+    await action('View canvas JSON')
+    expect(file().element.readOnly).toBe(true)
+    expect(JSON.parse(file().element.value).nodes[0].key).not.toBe('otherKey')
+    await action('Back to files')
+    expect(JSON.parse(file().element.value)).toEqual(ui)
+    await app.get(select).setValue('data')
+    expect(file().element.value).toBe('{"unfinished":')
+  } finally {
+    app.unmount()
+    engine.unmount()
+    history.replaceState(null, '', url)
+    for (const key of Object.keys(localStorage))
+      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+  }
+})

@@ -291,7 +291,11 @@ export const ActionsWidget = observer(
               },
               {
                 default: () =>
-                  message(['Export JSON', 'Exporter JSON', 'Exportar JSON']),
+                  message([
+                    'Export canvas',
+                    'Exporter le canevas',
+                    'Exportar lienzo',
+                  ]),
               },
             ),
             saved.value !== undefined

@@ -9,6 +9,7 @@
 // styles : entrée Tailwind fournie par main.ts (V6) — l'app elle-même est testable
 // sans CSS.
 import './studio.css'
+import { ProjectFiles, type FileKey } from './widgets/ProjectFiles'
 import './form-surface.css'
 import './properties.css'
 import './reactions.css'
@@ -85,6 +86,7 @@ import {
   KeyCode,
   type IResource,
   type TreeNode,
+  type ITreeNode,
 } from '@formivue-design/core'
 import {
   DataSourceSetter,
@@ -307,6 +309,7 @@ export const App = defineComponent({
     const materials = { ...Materials, ...props.advanced?.materials }
     const quickActions = ref<{ openInsert: () => void }>()
     const expanded = ref(false)
+    const selectedFile = ref<FileKey>('ui')
     const menuOpen = ref(false)
     const menuButton = ref<HTMLButtonElement>()
     const dismissMenu = (event: Event) => {
@@ -711,6 +714,95 @@ export const App = defineComponent({
       { title: 'sources.Displays', sources: [Text] },
       ...(props.advanced?.palette ?? []),
     ]
+    const filePanels = () =>
+      (['JSONTREE', 'MARKUP'] as const).map((type) =>
+        h(
+          ViewPanel,
+          { type, key: type, scrollable: false },
+          {
+            default: ({
+              tree,
+              onChange,
+            }: {
+              tree: TreeNode
+              onChange: (tree: ITreeNode) => void
+            }) =>
+              h(
+                ProjectFiles,
+                {
+                  tree,
+                  model,
+                  selection: selectedFile.value,
+                  onSelect: (key: FileKey) => {
+                    selectedFile.value = key
+                  },
+                  applied: preview.document.value?.exportDocuments(),
+                  options: documentOptions,
+                  markup: type === 'MARKUP',
+                  business: !!businessTools,
+                  onSwitch: (vue: boolean) =>
+                    engine.workbench.setWorkbenchType(
+                      vue ? 'MARKUP' : 'JSONTREE',
+                    ),
+                  onGenerate: () => {
+                    model.generate(tree)
+                    saveSchema(engine, workspace.advanced, profile)
+                  },
+                  onModel: openDataModel,
+                },
+                {
+                  form: ({ part }: { part: 'ui' | 'dataSchema' | 'data' }) =>
+                    h(DocumentEditorWidget, {
+                      class: 'studio-documents',
+                      activePart: part,
+                      hasDraft: model.hasDraft.value,
+                      loadMonaco,
+                      tree,
+                      locale: exampleLocale.value,
+                      showVisualSchema: false,
+                      ...documentOptions,
+                      documents: preview.document.value?.exportDocuments(),
+                      draft: model.files.value,
+                      onDraft: model.edit,
+                      onModel: openDataModel,
+                      onReload: () => {
+                        if (
+                          model.hasDraft.value &&
+                          window.confirm(
+                            message([
+                              'Discard edits to the three form files?',
+                              'Abandonner les modifications des trois fichiers du formulaire ?',
+                              '¿Descartar cambios en los tres archivos del formulario?',
+                            ]),
+                          )
+                        )
+                          model.resetDraft()
+                      },
+                      onApply: model.apply,
+                      onCanvas: () => {
+                        model.clearPreview()
+                        preview.clear()
+                      },
+                    }),
+                  legacy: () =>
+                    h(SchemaEditorWidget, {
+                      tree,
+                      onChange,
+                      trusted: trusted.value,
+                    }),
+                  vue: () =>
+                    h(MarkupSchemaWidget, {
+                      tree,
+                      advanced,
+                      charts,
+                      chartProfile: props.chartProfile,
+                      bundle: props.bundle,
+                    }),
+                },
+              ),
+          },
+        ),
+      )
     const addSource = ({ node }: IResource) => {
       const workspace = engine.workbench.currentWorkspace
       if (!workspace || !node) return
@@ -1115,10 +1207,12 @@ export const App = defineComponent({
                                             )
                                           },
                                           onImport: openArchive,
-                                          onJson: () =>
+                                          onJson: () => {
+                                            selectedFile.value = 'ui'
                                             engine.workbench.setWorkbenchType(
                                               'JSONTREE',
-                                            ),
+                                            )
+                                          },
                                           onNavigate: navigateToCanvas,
                                         },
                                         {
@@ -1149,69 +1243,7 @@ export const App = defineComponent({
                                       }),
                                   },
                                 ),
-                                h(
-                                  ViewPanel,
-                                  { type: 'JSONTREE', scrollable: false },
-                                  {
-                                    default: ({
-                                      tree,
-                                      onChange,
-                                    }: {
-                                      tree: any
-                                      onChange: any
-                                    }) =>
-                                      h(
-                                        DocumentEditorWidget,
-                                        {
-                                          class: 'studio-documents',
-                                          loadMonaco,
-                                          tree,
-                                          locale: exampleLocale.value,
-                                          showVisualSchema: false,
-                                          trusted: trusted.value,
-                                          contracts: documentOptions.contracts,
-                                          hasComponent:
-                                            documentOptions.hasComponent,
-                                          documents:
-                                            preview.document.value?.exportDocuments(),
-                                          draft: model.files.value,
-                                          onDraft: model.edit,
-                                          onModel: openDataModel,
-                                          onReload: model.project.value
-                                            ? model.resetDraft
-                                            : undefined,
-                                          onApply: model.apply,
-                                          onCanvas: () => {
-                                            model.clearPreview()
-                                            preview.clear()
-                                          },
-                                        },
-                                        {
-                                          legacy: () => [
-                                            h(SchemaEditorWidget, {
-                                              tree,
-                                              onChange,
-                                              trusted: trusted.value,
-                                            }),
-                                          ],
-                                        },
-                                      ),
-                                  },
-                                ),
-                                h(
-                                  ViewPanel,
-                                  { type: 'MARKUP', scrollable: false },
-                                  {
-                                    default: ({ tree }: { tree: any }) =>
-                                      h(MarkupSchemaWidget, {
-                                        tree,
-                                        advanced,
-                                        charts,
-                                        chartProfile: props.chartProfile,
-                                        bundle: props.bundle,
-                                      }),
-                                  },
-                                ),
+                                ...filePanels(),
                                 h(
                                   ViewPanel,
                                   { type: 'PREVIEW', scrollable: !advanced },
