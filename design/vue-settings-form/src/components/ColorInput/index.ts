@@ -513,7 +513,10 @@ export const ColorInput = defineComponent({
             ...attrs,
             class: 'pl-8!',
             value: props.value,
-            placeholder: 'Color',
+            placeholder:
+              GlobalRegistry.getDesignerMessage(
+                'SettingComponents.ColorInput.color',
+              ) || 'Color',
             onChange: (value: string) => {
               props.onChange?.(value)
             },

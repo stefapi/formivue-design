@@ -54,3 +54,29 @@ export const CanvasWelcome = ({ onInsert }: { onInsert: () => void }) =>
       ]),
     ]),
   ])
+
+export const EmptyPreview = ({ onReturn }: { onReturn: () => void }) =>
+  h('div', { class: 'canvas-welcome empty-preview' }, [
+    h('img', { src: illustration, alt: '' }),
+    h(
+      'h2',
+      message([
+        'No fields to preview',
+        'Aucun champ à prévisualiser',
+        'No hay campos para previsualizar',
+      ]),
+    ),
+    h(
+      'p',
+      message([
+        'Add a component to the canvas to try your form here.',
+        'Ajoutez un composant au canevas pour tester votre formulaire ici.',
+        'Añada un componente al lienzo para probar el formulario aquí.',
+      ]),
+    ),
+    h(
+      'button',
+      { type: 'button', class: 'canvas-add', onClick: onReturn },
+      message(['Back to canvas', 'Retour au canevas', 'Volver al lienzo']),
+    ),
+  ])

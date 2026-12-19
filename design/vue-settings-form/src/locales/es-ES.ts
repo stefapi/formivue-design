@@ -20,6 +20,7 @@ export default {
         helpDocument: 'Documentos de ayuda',
       },
       ColorInput: {
+        color: 'Color',
         pickAColor: 'Elegir un color',
         saturationBrightness: 'Saturación y brillo',
         hue: 'Tono',

@@ -1,6 +1,6 @@
 /* Studio inspector only. Leave settings embedded in other apps untouched. */
 [data-playground-pane] .dn-settings-panel {
-  @media (width >= 64rem) {
+  @media (width >= 70rem) {
     width: clamp(310px, 24vw, 374px);
   }
   & .dn-settings-panel-header {
@@ -367,7 +367,7 @@
   }
 }
 
-@media (width < 64rem) {
+@media (width < 70rem) {
   [data-playground-pane]
     .dn-settings-panel
     .dn-settings-panel-header-actions

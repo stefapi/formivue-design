@@ -97,6 +97,7 @@ dialog.business-dialog {
 }
 .business-heading .rule-modes[data-mode='edit'] button:first-child,
 .business-heading .rule-modes[data-mode='json'] button:nth-child(2),
+.business-heading .rule-modes[data-mode='reactions'] button:nth-child(3),
 .business-heading .rule-modes[data-mode='preview'] button:last-child {
   background: white;
   color: #4631bb;
@@ -285,7 +286,7 @@ dialog.business-dialog {
 }
 
 /* Keep the native modal in the top layer if the rail disappears on resize. */
-@media (width < 64rem) {
+@media (width < 70rem) {
   [data-playground-pane]:not([data-playground-pane='palette'])
     .dn-main-panel
     > .dn-composite-panel:has(.business-dialog[open]) {

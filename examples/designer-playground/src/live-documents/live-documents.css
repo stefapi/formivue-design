@@ -464,6 +464,20 @@
   .dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .demo-nav {
+    padding-block: 0.6rem;
+  }
+  .demo-brand {
+    flex: none;
+  }
+  .demo-nav-actions {
+    gap: 0.4rem;
+  }
+  .published-card :is(th, td) {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.81rem;
+  }
   .demo-brand span {
     display: none;
   }

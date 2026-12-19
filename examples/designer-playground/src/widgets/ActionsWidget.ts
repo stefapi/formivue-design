@@ -151,6 +151,7 @@ export const ActionsWidget = observer(
               }),
             ),
             h(TemplateLibrary, {
+              class: 'studio-templates',
               title: message(['Templates', 'Modèles', 'Plantillas']),
               description: message([
                 'Open a sample in a new tab. Each template keeps your saved changes separately.',
@@ -192,63 +193,69 @@ export const ActionsWidget = observer(
                   ]),
             ),
           ]),
-          h('div', { class: 'studio-preferences' }, [
-            slots.trust?.(),
-            fixedBundle
-              ? h(
-                  'span',
-                  {
-                    'data-fixed-profile': fixedBundle,
-                    class: 'rounded border px-2 py-1 text-xs',
-                  },
-                  fixedBundle[0].toUpperCase() + fixedBundle.slice(1),
-                )
-              : h(
-                  'select',
-                  {
-                    'aria-label': message([
-                      'Extension profile',
-                      'Profil des extensions',
-                      'Perfil de extensiones',
-                    ]),
-                    class:
-                      'h-8 rounded border border-input bg-background px-2 text-xs',
-                    value: props.bundle ?? '',
-                    onChange: (event: Event) => {
-                      const next = (event.target as HTMLSelectElement).value
-                      const url = new URL(window.location.href)
-                      if (next) url.searchParams.set('bundle', next)
-                      else url.searchParams.delete('bundle')
-                      saveBeforeNavigation()
-                      window.location.assign(url.href)
+          h('div', { class: 'studio-preferences', id: 'studio-preferences' }, [
+            h('label', [
+              message(['Extensions', 'Extensions', 'Extensiones']),
+              fixedBundle
+                ? h(
+                    'span',
+                    {
+                      'data-fixed-profile': fixedBundle,
+                      class: 'rounded border px-2 py-1 text-xs',
                     },
-                  },
-                  [
-                    h(
-                      'option',
-                      { value: '' },
-                      message([
-                        'Mode defaults',
-                        'Profil du mode',
-                        'Perfil del modo',
+                    fixedBundle[0].toUpperCase() + fixedBundle.slice(1),
+                  )
+                : h(
+                    'select',
+                    {
+                      'aria-label': message([
+                        'Extension profile',
+                        'Profil des extensions',
+                        'Perfil de extensiones',
                       ]),
-                    ),
-                    ...bundles
-                      .filter(
-                        (name) =>
-                          name !== 'full' ||
-                          (props.chartsAvailable && fullAvailable),
-                      )
-                      .map((name) =>
-                        h(
-                          'option',
-                          { value: name },
-                          name[0].toUpperCase() + name.slice(1),
-                        ),
+                      class:
+                        'h-8 rounded border border-input bg-background px-2 text-xs',
+                      value: props.bundle ?? '',
+                      onChange: (event: Event) => {
+                        const next = (event.target as HTMLSelectElement).value
+                        const url = new URL(window.location.href)
+                        if (next) url.searchParams.set('bundle', next)
+                        else url.searchParams.delete('bundle')
+                        saveBeforeNavigation()
+                        window.location.assign(url.href)
+                      },
+                    },
+                    [
+                      h(
+                        'option',
+                        { value: '' },
+                        message([
+                          'Mode defaults',
+                          'Profil du mode',
+                          'Perfil del modo',
+                        ]),
                       ),
-                  ],
-                ),
-            h(LanguagePicker),
+                      ...bundles
+                        .filter(
+                          (name) =>
+                            name !== 'full' ||
+                            (props.chartsAvailable && fullAvailable),
+                        )
+                        .map((name) =>
+                          h(
+                            'option',
+                            { value: name },
+                            name[0].toUpperCase() + name.slice(1),
+                          ),
+                        ),
+                    ],
+                  ),
+            ]),
+            h('label', [
+              message(['Language', 'Langue', 'Idioma']),
+              h(LanguagePicker),
+            ]),
+            slots.trust?.(),
           ]),
           h('div', { class: 'studio-files' }, [
             h(

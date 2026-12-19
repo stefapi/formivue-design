@@ -145,7 +145,7 @@ import {
   DocumentEditorWidget,
 } from '@formivue-design/data-model/ui'
 import { WorkspaceActions } from './widgets/WorkspaceActions'
-import { CanvasWelcome } from './widgets/CanvasWelcome'
+import { CanvasWelcome, EmptyPreview } from './widgets/CanvasWelcome'
 import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
 import {
@@ -308,6 +308,30 @@ export const App = defineComponent({
     const quickActions = ref<{ openInsert: () => void }>()
     const expanded = ref(false)
     const menuOpen = ref(false)
+    const menuButton = ref<HTMLButtonElement>()
+    const dismissMenu = (event: Event) => {
+      if (!menuOpen.value) return
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        menuButton.value?.focus()
+      } else if (
+        event.target instanceof Element &&
+        event.target.closest('.studio-menu, .studio-preferences, .studio-modes')
+      )
+        return
+      menuOpen.value = false
+    }
+    onMounted(() => {
+      document.addEventListener('pointerdown', dismissMenu)
+      document.addEventListener('focusin', dismissMenu)
+      document.addEventListener('keydown', dismissMenu, true)
+    })
+    onUnmounted(() => {
+      document.removeEventListener('pointerdown', dismissMenu)
+      document.removeEventListener('focusin', dismissMenu)
+      document.removeEventListener('keydown', dismissMenu, true)
+    })
     const trusted = ref(false)
     const rulesSession = ref(0)
     const restoreError = ref('')
@@ -339,6 +363,11 @@ export const App = defineComponent({
       (version) => url.searchParams.get('legacy') === version,
     )
     const business = url.searchParams.get('demo') === 'business'
+    const reactionsDemo =
+      business &&
+      !!businessTools &&
+      !legacyBusiness &&
+      url.searchParams.get('legacy') !== '3'
     // The former advanced mode included charts. Keep its saved projects in
     // the complete mode and isolate the new controls-only workspace.
     const profile = [
@@ -365,11 +394,6 @@ export const App = defineComponent({
     ]
       .filter(Boolean)
       .join('-')
-    const reactionsDemo =
-      business &&
-      !!businessTools &&
-      !legacyBusiness &&
-      url.searchParams.get('legacy') !== '3'
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
       extensionValidators: {
@@ -397,6 +421,11 @@ export const App = defineComponent({
     provide(ConnectorSecretsKey, secrets)
     onUnmounted(secrets.clear)
     provide(SuggestionSourcesKey, projectConnectors)
+    if (businessTools)
+      provide(
+        tools.ReactionWorkflowKey,
+        () => model.extensions.value?.workflow as WorkflowDocument | undefined,
+      )
     const settingsScope = {
       $suggestionConnectors: (path: string) =>
         sourcesFor(projectConnectors(), path).map(({ id, name }) => ({
@@ -417,15 +446,12 @@ export const App = defineComponent({
       })
     const rules = createProjectRules(model)
     if (businessTools)
+      provide(tools.ReactionRulesKey, () => rules.previewRules.value)
+    if (businessTools)
       provide(
         SelectionToolsKey,
         (node) =>
           node.componentName === 'Field' &&
-    if (businessTools)
-      provide(
-        tools.ReactionWorkflowKey,
-        () => model.extensions.value?.workflow as WorkflowDocument | undefined,
-      )
           h(tools.FieldTools, {
             key: node.id,
             node,
@@ -445,8 +471,6 @@ export const App = defineComponent({
     const workflowProfile = [
       workspace.advanced ? 'advanced' : 'standard',
       profile,
-    if (businessTools)
-      provide(tools.ReactionRulesKey, () => rules.previewRules.value)
     ]
       .filter(Boolean)
       .join('-')
@@ -479,6 +503,7 @@ export const App = defineComponent({
     }))
     const workflowFooter = ({
       onSnapshot,
+      publish,
       form,
       footers,
       key,
@@ -487,6 +512,7 @@ export const App = defineComponent({
     }: {
       key: string
       onSnapshot: (snapshot: WorkflowDisplay) => void
+      publish: (values: ReturnType<typeof tools.projectPublication>) => void
       form: PreviewForm
       footers: FooterDefinition[]
       readValues: () => Promise<object>
@@ -496,32 +522,6 @@ export const App = defineComponent({
       h('div', { class: 'fv-workflow', key }, [
         h(tools.WorkflowSimulation, {
           onSnapshot,
-          document: previewWorkflow.value,
-          locale: exampleLocale.value,
-          store: workflowStore,
-          execute: tools.workflowExecutor({
-            ...workflowActions.value,
-            rules: rules.previewRules.value,
-            preview: form,
-      publish,
-            footers,
-            path: rules.previewPath.value,
-          }),
-          readValues,
-          restoreValues,
-        }),
-      ])
-    const panes = ['workspace', 'palette', 'dataModel', 'settings'] as const
-      publish: (values: ReturnType<typeof tools.projectPublication>) => void
-    const activePane = ref<'workspace' | 'palette' | 'settings'>('workspace')
-    const sidebarTab = ref('components')
-    // useMemo(() => createDesigner(...), []) d'ère → création au setup
-    const engine = createDesigner({
-      shortcuts: [
-        new Shortcut({
-          codes: [
-            [KeyCode.Meta, KeyCode.S],
-            [KeyCode.Control, KeyCode.S],
           onPublication: (
             data?: import('@formivue/workflow').WorkflowPublication,
           ) =>
@@ -534,6 +534,30 @@ export const App = defineComponent({
                   )
                 : {},
             ),
+          document: previewWorkflow.value,
+          locale: exampleLocale.value,
+          store: workflowStore,
+          execute: tools.workflowExecutor({
+            ...workflowActions.value,
+            rules: rules.previewRules.value,
+            preview: form,
+            footers,
+            path: rules.previewPath.value,
+          }),
+          readValues,
+          restoreValues,
+        }),
+      ])
+    const panes = ['workspace', 'palette', 'dataModel', 'settings'] as const
+    const activePane = ref<'workspace' | 'palette' | 'settings'>('workspace')
+    const sidebarTab = ref('components')
+    // useMemo(() => createDesigner(...), []) d'ère → création au setup
+    const engine = createDesigner({
+      shortcuts: [
+        new Shortcut({
+          codes: [
+            [KeyCode.Meta, KeyCode.S],
+            [KeyCode.Control, KeyCode.S],
           ],
           handler(ctx) {
             saveSchema(ctx.engine, workspace.advanced, profile)
@@ -606,6 +630,7 @@ export const App = defineComponent({
             hasMaterial(materials, 'Statistic') &&
               hasMaterial(materials, 'Progress'),
             businessTools && !legacyBusiness ? tools.travelConnectors() : [],
+            reactionsDemo,
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
@@ -630,7 +655,6 @@ export const App = defineComponent({
       try {
         model.restoreReconciliation(engine.getCurrentTree())
         model.restorePreview()
-            reactionsDemo,
       } catch (error) {
         restoreError.value = documentError(error)
       }
@@ -693,6 +717,8 @@ export const App = defineComponent({
       const { tree, selection } = workspace.operation
       const [added] = tree.append(...node.children)
       if (!added) return
+      if (engine.workbench.type !== 'FORMIVUEDESIGN')
+        engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
       selection.select(added.id)
       menuOpen.value = false
       activePane.value = 'workspace'
@@ -737,6 +763,8 @@ export const App = defineComponent({
                   {
                     type: 'button',
                     class: 'studio-menu',
+                    ref: menuButton,
+                    'aria-controls': 'studio-preferences',
                     title: message([
                       'Studio menu',
                       'Menu du studio',
@@ -998,6 +1026,8 @@ export const App = defineComponent({
                           business &&
                             h(BusinessDemoGuide, {
                               connected: !!businessTools && !legacyBusiness,
+                              reactions: reactionsDemo,
+                              onNavigate: navigateToCanvas,
                             }),
                           template &&
                             h(
@@ -1026,8 +1056,6 @@ export const App = defineComponent({
                             ],
                           }),
                           !businessTools &&
-                              reactions: reactionsDemo,
-                              onNavigate: navigateToCanvas,
                             (model.extensions.value?.workflow ||
                               model.extensions.value?.connectors) &&
                             h(
@@ -1135,6 +1163,7 @@ export const App = defineComponent({
                                       h(
                                         DocumentEditorWidget,
                                         {
+                                          class: 'studio-documents',
                                           loadMonaco,
                                           tree,
                                           locale: exampleLocale.value,
@@ -1187,22 +1216,32 @@ export const App = defineComponent({
                                   ViewPanel,
                                   { type: 'PREVIEW', scrollable: !advanced },
                                   {
-                                    default: ({ tree }: { tree: any }) =>
-                                      h(
-                                        PreviewWidget,
-                                        {
-                                          tree,
-                                          studioPreview: true,
-                                          trusted: trusted.value,
-                                          materials: props.advanced?.materials,
-                                          frame: props.advanced?.previewFrame,
-                                          document: preview.document.value,
-                                          rules: rules.previewRules.value,
-                                        },
-                                        businessTools && previewWorkflow.value
-                                          ? { footer: workflowFooter }
-                                          : undefined,
-                                      ),
+                                    default: ({ tree }: { tree: TreeNode }) =>
+                                      !tree.children.length &&
+                                      !preview.document.value &&
+                                      !previewWorkflow.value &&
+                                      !projectConnectors()?.connectors.length
+                                        ? h(EmptyPreview, {
+                                            onReturn: () => navigateToCanvas(),
+                                          })
+                                        : h(
+                                            PreviewWidget,
+                                            {
+                                              tree,
+                                              studioPreview: true,
+                                              trusted: trusted.value,
+                                              materials:
+                                                props.advanced?.materials,
+                                              frame:
+                                                props.advanced?.previewFrame,
+                                              document: preview.document.value,
+                                              rules: rules.previewRules.value,
+                                            },
+                                            businessTools &&
+                                              previewWorkflow.value
+                                              ? { footer: workflowFooter }
+                                              : undefined,
+                                          ),
                                   },
                                 ),
                               ],

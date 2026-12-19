@@ -140,6 +140,12 @@ export const DocumentEditorWidget = defineComponent({
 
     return () => {
       const selected = part.value
+      const importLabel =
+        selected === 'legacy'
+          ? ''
+          : message(['Import {file}', 'Importer {file}', 'Importar {file}'], {
+              file: files[selected],
+            })
       return h('section', { class: 'flex h-full min-h-0 flex-col gap-3 p-3' }, [
         h('div', { class: 'flex flex-wrap items-center gap-2' }, [
           props.onModel &&
@@ -233,30 +239,38 @@ export const DocumentEditorWidget = defineComponent({
                   { size: 'small', onClick: () => download(selected) },
                   () => message(['Download', 'Télécharger', 'Descargar']),
                 ),
-                h('input', {
-                  key: selected,
-                  type: 'file',
-                  accept: '.json,application/json',
-                  'aria-label': message(
-                    ['Import {file}', 'Importer {file}', 'Importar {file}'],
-                    { file: files[selected] },
-                  ),
-                  class: 'max-w-52 text-sm',
-                  onChange: async (event: Event) => {
-                    const input = event.target as HTMLInputElement
-                    const file = input.files?.[0]
-                    if (!file) return
-                    try {
-                      const source = await file.text()
-                      if (!mounted) return
-                      write(selected, source)
-                      error.value = ''
-                    } catch (cause) {
-                      error.value = documentError(cause)
-                    }
-                    input.value = ''
+                h(
+                  'label',
+                  {
+                    class:
+                      'relative inline-flex cursor-pointer items-center rounded border px-3 py-1 text-sm focus-within:ring-2',
                   },
-                }),
+                  [
+                    importLabel,
+                    h('input', {
+                      key: selected,
+                      type: 'file',
+                      accept: '.json,application/json',
+                      'aria-label': importLabel,
+                      class:
+                        'absolute inset-0 h-full w-full cursor-pointer opacity-0',
+                      onChange: async (event: Event) => {
+                        const input = event.target as HTMLInputElement
+                        const file = input.files?.[0]
+                        if (!file) return
+                        try {
+                          const source = await file.text()
+                          if (!mounted) return
+                          write(selected, source)
+                          error.value = ''
+                        } catch (cause) {
+                          error.value = documentError(cause)
+                        }
+                        input.value = ''
+                      },
+                    }),
+                  ],
+                ),
                 h(
                   Button,
                   {

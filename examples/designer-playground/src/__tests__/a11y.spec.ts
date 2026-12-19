@@ -192,6 +192,21 @@ describe('playground formivue-vue — a11y (V8)', () => {
       )
       expect(wrapper.get('.canvas-welcome').element).toBe(welcome.element)
     }
+    await menu.trigger('click')
+    const picker = wrapper.get('.studio-preferences select')
+    ;(picker.element as HTMLSelectElement).focus()
+    await picker.trigger('keydown', { key: 'Escape' })
+    expect(menu.attributes('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(menu.element)
+    await menu.trigger('click')
+    await welcome.trigger('pointerdown')
+    expect(menu.attributes('aria-expanded')).toBe('false')
+    engine.workbench.setWorkbenchType('PREVIEW')
+    await vi.waitFor(() =>
+      expect(wrapper.find('.empty-preview button').exists()).toBe(true),
+    )
+    await wrapper.get('.empty-preview button').trigger('click')
+    expect(engine.workbench.type).toBe('FORMIVUEDESIGN')
   })
 
   test('palette filters synonyms, previews without editing and remembers favorites and insertions', async () => {
