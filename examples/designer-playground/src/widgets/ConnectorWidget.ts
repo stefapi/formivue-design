@@ -11,13 +11,13 @@ import type { TreeNode } from '@formivue-design/core'
 import type { ConnectorDocument } from '@formivue/connectors'
 import { transformToSchema } from '@formivue-design/formivue-transformer'
 import {
-  ConnectorBuilder,
   validConnectorDraft,
   type ConnectorField,
 } from '@formivue-design/connector-builder'
 import '@formivue-design/connector-builder/styles.css'
+import { ConnectorWorkspace } from './ConnectorWorkspace'
 import { scalarFields } from '../service/scalar-fields'
-import { exampleLanguage, message } from '../../../shared/language'
+import { message } from '../../../shared/language'
 
 export const ConnectorWidget = defineComponent({
   props: {
@@ -107,19 +107,10 @@ export const ConnectorWidget = defineComponent({
                   !validConnectorDraft(draft.value, fields.value),
                 ),
               ]),
-              h(
-                'p',
-                { class: 'mt-3 text-sm' },
-                message([
-                  'Local example for a Select field: GET /formivue-cities.json · cities → name / id',
-                  'Exemple local pour un champ Select · GET /formivue-cities.json · cities → name / id',
-                  'Ejemplo local para Select · GET /formivue-cities.json · cities → name / id',
-                ]),
-              ),
-              h(ConnectorBuilder, {
+              h(ConnectorWorkspace, {
                 modelValue: draft.value,
                 fields: fields.value,
-                locale: exampleLanguage.value,
+
                 'onUpdate:modelValue': (doc: ConnectorDocument) => {
                   draft.value = doc
                 },

@@ -102,19 +102,11 @@ dialog.business-dialog {
   color: #4631bb;
   opacity: 1;
 }
-.business-dialog > p:not([role='alert']),
-.business-dialog .fv-rest-editor > p:not([role='alert']) {
+.business-dialog > p:not([role='alert']) {
   color: var(--soft);
   font-size: 13px;
   line-height: 1.55;
   margin: 16px 0 0;
-}
-.business-dialog .fv-rest-editor > p:not([role='alert']) {
-  background: #e8edfb;
-  border-radius: 10px;
-  padding: 12px 16px;
-  margin: 0;
-  color: #3c4b73;
 }
 .business-dialog
   :is(.fv-rest-editor, .fv-workflow, .fv-rule-builder, .fv-trace) {
@@ -182,7 +174,6 @@ dialog.business-dialog {
 .business-dialog
   :is(
     .fv-rule-builder > section,
-    .fv-rest-editor fieldset,
     .fv-wf-steps > li,
     .fv-trace,
     .fv-rule-debugger > .fv-simulation,
@@ -193,13 +184,6 @@ dialog.business-dialog {
   border-radius: 14px;
   box-shadow: 0 3px 9px #20264406;
   padding: 18px;
-}
-.business-dialog .fv-rest-editor legend {
-  color: var(--teal);
-  font-size: 15px;
-  padding: 3px 12px;
-  background: #dff7f0;
-  border-radius: 8px;
 }
 .business-dialog .fv-trace.fv-scenarios,
 .business-dialog .fv-rule-debugger .fv-trace {
@@ -236,12 +220,7 @@ dialog.business-dialog {
 .business-dialog .fv-scenarios {
   margin-block: 16px;
 }
-.business-dialog .fv-trace article header button:last-child,
-.business-dialog
-  .fv-rest-editor
-  fieldset
-  > .fv-rest-row:first-of-type
-  > button:last-child {
+.business-dialog .fv-trace article header button:last-child {
   color: #b43253;
   background: #fff6f8;
   border-color: #f6d5de;
@@ -300,8 +279,7 @@ dialog.business-dialog {
   .business-dialog .fv-rule-builder .fv-row > :is(input, select) {
     flex: 1 1 120px;
   }
-  .business-dialog .fv-wf-row label,
-  .business-dialog .fv-rest-row label {
+  .business-dialog .fv-wf-row label {
     flex-basis: 100%;
   }
 }
