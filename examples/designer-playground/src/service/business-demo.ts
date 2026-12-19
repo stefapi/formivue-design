@@ -14,6 +14,11 @@ import type { RuleScenario } from '@formivue/rules-inspector'
 import type { WorkflowDocument } from '@formivue/workflow'
 import { message, type Message } from '../../../shared/language'
 
+import {
+  travelText,
+  travelOption,
+  travelLanguageSettings,
+} from './travel-language'
 import { policy } from '../../public/travel-policy.json'
 import { cities } from '../../public/formivue-cities.json'
 
@@ -32,17 +37,19 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo-v4'
+export const businessProfile = 'business-demo-v5'
 
 function field(
   id: string,
   title: Message,
   component = 'Input',
   value?: string | number,
+  placeholder?: Message,
 ) {
   return {
     type: component === 'NumberPicker' ? 'number' : 'string',
     title: message(title),
+    ...travelText(title, 'model', placeholder),
     'x-designable-id': 'travel-' + id,
     'x-component': component,
     'x-decorator': 'FormItem',
@@ -61,6 +68,11 @@ export function installBusinessDemo(
 ) {
   const initialBudget = 320
   const initialRate = 50
+  const share: Message = [
+    'Advance share',
+    'Part versée en avance',
+    'Porcentaje anticipado',
+  ]
   const amount = ['Budget (€)', 'Budget (€)', 'Presupuesto (€)'] as const
   const advance = ['Cash advance (€)', 'Avance (€)', 'Anticipo (€)'] as const
   const limit = ['Policy limit (€)', 'Plafond (€)', 'Límite (€)'] as const
@@ -73,6 +85,7 @@ export function installBusinessDemo(
     field(id, title, 'NumberPicker', value)
   const indicator = (sourcePath: string, title: Message) => ({
     type: 'void',
+    ...travelText(title, 'component'),
     'x-component': 'Statistic',
     'x-component-props': {
       title: message(title),
@@ -89,6 +102,7 @@ export function installBusinessDemo(
   ) => ({
     type: 'void',
     'x-designable-id': 'travel-' + id,
+    ...travelText(title, 'component'),
     'x-component': 'Card',
     'x-component-props': {
       title: message(title),
@@ -123,6 +137,7 @@ export function installBusinessDemo(
   })
   engine.setCurrentTree(
     transformToTreeNode({
+      form: { i18n: travelLanguageSettings() },
       schema: {
         type: 'object',
         properties: {
@@ -185,14 +200,8 @@ export function installBusinessDemo(
                   ),
                   required: true,
                   enum: [
-                    {
-                      value: 'rail',
-                      label: message(['Train', 'Train', 'Tren']),
-                    },
-                    {
-                      value: 'air',
-                      label: message(['Flight', 'Avion', 'Avión']),
-                    },
+                    travelOption('rail', ['Train', 'Train', 'Tren']),
+                    travelOption('air', ['Flight', 'Avion', 'Avión']),
                   ],
                 },
                 flightReason: {
@@ -226,6 +235,12 @@ export function installBusinessDemo(
                     'reason',
                     ['Justification', 'Justification', 'Justificación'],
                     'Input.TextArea',
+                    undefined,
+                    [
+                      'Explain the purpose of this trip',
+                      'Précisez l’objectif de la mission',
+                      'Indica el motivo del viaje',
+                    ],
                   ),
                   minLength: 5,
                   maxLength: 500,
@@ -284,13 +299,10 @@ export function installBusinessDemo(
                     {
                       usage: {
                         type: 'void',
+                        ...travelText(share, 'component'),
                         'x-component': 'Progress',
                         'x-component-props': {
-                          title: message([
-                            'Advance share',
-                            'Part versée en avance',
-                            'Porcentaje anticipado',
-                          ]),
+                          title: message(share),
                           sourcePath: 'advance',
                           goalPath: 'amount',
                           showValues: true,
@@ -332,18 +344,9 @@ export function installBusinessDemo(
                         type: 'array',
                         default: ['hotel', 'metro'],
                         enum: [
-                          {
-                            value: 'hotel',
-                            label: message(['Hotel', 'Hôtel', 'Hotel']),
-                          },
-                          {
-                            value: 'metro',
-                            label: message(['Metro', 'Métro', 'Metro']),
-                          },
-                          {
-                            value: 'taxi',
-                            label: message(['Taxi', 'Taxi', 'Taxi']),
-                          },
+                          travelOption('hotel', ['Hotel', 'Hôtel', 'Hotel']),
+                          travelOption('metro', ['Metro', 'Métro', 'Metro']),
+                          travelOption('taxi', ['Taxi', 'Taxi', 'Taxi']),
                         ],
                       },
                     },

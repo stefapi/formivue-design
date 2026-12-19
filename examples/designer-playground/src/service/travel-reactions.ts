@@ -1,3 +1,4 @@
+import { travelText, travelTitle } from './travel-language'
 import type { ISchema } from '@formivue/vue'
 import type { Expression } from '@formivue/shared/expressions'
 import type { ReactionEntry } from '@formivue/json-schema'
@@ -86,12 +87,13 @@ export function expenseFields(): Record<string, ISchema> {
     return {
       type: 'void',
       'x-component': 'ArrayTable.Column',
-      'x-component-props': { title },
+      ...travelTitle(label),
       properties: {
         [key]: {
           type: 'number',
           'x-component': 'NumberPicker',
           'x-designable-id': 'travel-' + key,
+          ...travelText(label, 'aria-label'),
           'x-component-props': {
             'aria-label': title,
             ...(key === 'unitPrice' && { step: 0.01 }),
@@ -101,9 +103,20 @@ export function expenseFields(): Record<string, ISchema> {
       },
     }
   }
+  const addition: Message = [
+    'Add expense',
+    'Ajouter une dépense',
+    'Añadir gasto',
+  ]
+  const total: Message = [
+    'Estimated expenses (€)',
+    'Frais estimés (€)',
+    'Gastos estimados (€)',
+  ]
   const action = (component: string, title: Message): ISchema => ({
     type: 'void',
     'x-component': 'ArrayTable.' + component,
+    ...travelText(title, 'aria-label'),
     'x-component-props': { 'aria-label': message(title) },
   })
   return {
@@ -153,9 +166,7 @@ export function expenseFields(): Record<string, ISchema> {
           actions: {
             type: 'void',
             'x-component': 'ArrayTable.Column',
-            'x-component-props': {
-              title: message(['Actions', 'Actions', 'Acciones']),
-            },
+            ...travelTitle(['Actions', 'Actions', 'Acciones']),
             properties: {
               up: action('MoveUp', [
                 'Move up',
@@ -179,13 +190,10 @@ export function expenseFields(): Record<string, ISchema> {
       properties: {
         add: {
           type: 'void',
+          ...travelText(addition, 'component'),
           'x-component': 'ArrayTable.Addition',
           'x-component-props': {
-            title: message([
-              'Add expense',
-              'Ajouter une dépense',
-              'Añadir gasto',
-            ]),
+            title: message(addition),
             defaultValue: { expense: '', quantity: 1, unitPrice: 0 },
           },
         },
@@ -196,11 +204,8 @@ export function expenseFields(): Record<string, ISchema> {
       'x-designable-id': 'travel-expenseTotal',
       'x-component': 'NumberPicker',
       'x-decorator': 'FormItem',
-      title: message([
-        'Estimated expenses (€)',
-        'Frais estimés (€)',
-        'Gastos estimados (€)',
-      ]),
+      title: message(total),
+      ...travelText(total),
       ...computedAmount({
         kind: 'aggregate',
         op: 'sum',
