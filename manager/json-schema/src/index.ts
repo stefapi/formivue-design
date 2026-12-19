@@ -5,3 +5,12 @@ export * from './document-data'
 export * from './document-patch'
 export * from './document-state'
 export * from './document-schema-resources'
+export * from './declarative'
+export { setReactionContext } from './reaction-context'
+export {
+  createReactionSources,
+  type ReactionSource,
+  type ReactionSourceState,
+} from './reaction-sources'
+export * from './reaction-simulation'
+export * from './reaction-rename'

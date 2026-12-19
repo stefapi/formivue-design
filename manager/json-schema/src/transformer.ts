@@ -1,3 +1,4 @@
+import { declarativeRuntime } from './declarative-runtime'
 import { untracked, autorun, observable } from '@formivue/reactive'
 import {
   isArr,
@@ -273,6 +274,7 @@ export const transformFieldProps = (
     name: schema.name,
     reactions: [getBaseReactions(schema, options)].concat(
       getUserReactions(schema, options),
+      declarativeRuntime(schema['x-declarative-reactions'], FieldEffects),
     ),
   }
 }

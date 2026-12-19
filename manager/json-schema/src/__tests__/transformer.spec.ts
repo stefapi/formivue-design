@@ -453,3 +453,20 @@ test('userReactions with primary type record', () => {
   expect(field0.title).toEqual(1)
   expect(field1.title).toEqual(2)
 })
+
+// Compatibility baseline for the designer. A literal false currently behaves
+// like an absent guard, unlike a truthy expression string returning false.
+test.each([
+  [false, 'then'],
+  ['{{false}}', 'else'],
+  ['{{true}}', 'then'],
+] as const)('legacy when %j selects %s', (when, expected) => {
+  const { field1 } = getFormAndFields({
+    'x-reactions': {
+      when,
+      fulfill: { state: { title: 'then' } },
+      otherwise: { state: { title: 'else' } },
+    },
+  })
+  expect(field1.title).toBe(expected)
+})

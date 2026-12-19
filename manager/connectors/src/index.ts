@@ -13,6 +13,7 @@ import {
 export type { ConnectorInspection, ConnectorPreview } from './diagnostics'
 import { check, record, text, safe, path, scalar } from './validation'
 import {
+  connectorInputPaths,
   validateConnectorBody,
   resolveConnectorBody,
   type ConnectorBody,
@@ -494,3 +495,25 @@ export function createConnectorSecrets() {
   return { resolve, set, clear: () => values.clear() }
 }
 export type ConnectorSecrets = ReturnType<typeof createConnectorSecrets>
+
+// A host explicitly chooses the connector, transport and secret resolver.
+// Keep the REST adapter independent of the form and of Vue.
+export function connectorReactionSource(
+  connector: RestConnector,
+  transport: ConnectorTransport,
+  resolve?: ResolveHeader,
+) {
+  validateConnector(connector)
+  const definition = JSON.stringify(connector)
+  const inputs = connectorInputPaths(connector)
+  return {
+    id: connector.id,
+    method: connector.method,
+    output: { ...connector.output },
+    inputs,
+    execute(read: (path: string) => unknown, signal: AbortSignal) {
+      check(definition === JSON.stringify(connector), 'Connector changed')
+      return executeConnector(connector, read, transport, signal, resolve)
+    },
+  }
+}

@@ -280,6 +280,7 @@ export type ISchema<
   // Component props
   ['x-component-props']?: ComponentProps
   // Component reactions
+  ['x-declarative-reactions']?: import('./declarative').DeclarativeReactions
   ['x-reactions']?: SchemaReactions<ReactionField>
   // Content
   ['x-content']?: any

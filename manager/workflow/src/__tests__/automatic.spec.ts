@@ -146,6 +146,11 @@ test('commits detached results only on success and scopes them to one submission
     restoreWorkflow({ ...saved, results: { calc: 'invalid' } }),
   ).toThrow()
   const restored = restoreWorkflow(saved)
+  expect(restored.publication.steps).toEqual({
+    load: { status: 'success', value: { total: 0 } },
+    calc: { status: 'failure' },
+  })
+  restored.publication.steps.load.value = 12
   saved.results.load = 5
   const seen = []
   await restored.runAutomatic({}, (_, data, _signal, context) => {
@@ -159,6 +164,11 @@ test('commits detached results only on success and scopes them to one submission
     },
   ])
   restored.decide('manager', 'return', { id: 'joe', roles: ['manager'] })
+  expect(restored.publication.steps.manager).toEqual({
+    status: 'return',
+    actor: 'joe',
+  })
   restored.submit('Ada')
+  expect(restored.publication.steps).toEqual({})
   expect(restored.snapshot().results).toBeUndefined()
 })

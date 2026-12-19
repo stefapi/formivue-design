@@ -3,6 +3,7 @@ import {
   text,
   applies,
   type WorkflowActor,
+  type WorkflowExecution,
   type WorkflowDecision,
   type WorkflowStatus,
   type WorkflowState,
@@ -14,6 +15,13 @@ import type { WorkflowStep, AutomaticOutcome } from './definition'
 export type { AutomaticOptions } from './automatic'
 import { validateWorkflowDocument, graphRouter } from './graph'
 export * from './document'
+export interface WorkflowPublication extends Pick<
+  WorkflowExecution,
+  'workflow' | 'requester' | 'steps'
+> {
+  status: WorkflowStatus
+  stepId?: string
+}
 export interface WorkflowSnapshot {
   version: '1.0' | '2.0'
   results?: Record<string, unknown>
@@ -242,25 +250,27 @@ function instance(
     follow(step.id, outcome)
     return state()
   }
+  // The same detached projection feeds automation and host publications.
+  const execution = () => ({
+    requester,
+    workflow: definition.name,
+    steps: Object.fromEntries(
+      Array.from(outcomes, ([id, outcome]) => [
+        id,
+        {
+          ...outcome,
+          ...(results.has(id)
+            ? { value: JSON.parse(JSON.stringify(results.get(id))) }
+            : {}),
+        },
+      ]),
+    ),
+  })
   const runAutomatic = automaticRunner(
     automaticStep,
     graph?.evaluate,
     complete,
-    () => ({
-      requester,
-      workflow: definition.name,
-      steps: Object.fromEntries(
-        Array.from(outcomes, ([id, outcome]) => [
-          id,
-          {
-            ...outcome,
-            ...(results.has(id)
-              ? { value: JSON.parse(JSON.stringify(results.get(id))) }
-              : {}),
-          },
-        ]),
-      ),
-    }),
+    execution,
   )
   // Reconstruct private cursors from the recorded transitions. Never evaluate
   // conditions against today's data or trust a supplied status/current step.
@@ -329,6 +339,10 @@ function instance(
     }
   }
   return {
+    get publication(): WorkflowPublication | undefined {
+      if (status === 'draft') return undefined
+      return { ...execution(), status, stepId: state().current?.id }
+    },
     snapshot(): WorkflowSnapshot {
       return {
         version: definition.version,

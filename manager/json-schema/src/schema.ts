@@ -160,6 +160,7 @@ export class Schema<
   // Component props
   ['x-component-props']?: ComponentProps;
 
+  ['x-declarative-reactions']?: import('./declarative').DeclarativeReactions;
   ['x-reactions']?: SchemaReaction<ReactionField>[];
 
   ['x-content']?: any;
@@ -473,6 +474,10 @@ export class Schema<
     each(this, (value, key) => {
       if (isFn(value) && !key.includes('x-')) return
       if (key === 'parent' || key === 'root') return
+      if (key === 'x-declarative-reactions') {
+        schema[key] = this['x-declarative-reactions']
+        return
+      }
       if (!SchemaNestedMap[key]) {
         schema[key] = value ? compile(value, scope) : value
       } else {
