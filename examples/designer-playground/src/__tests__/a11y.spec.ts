@@ -347,6 +347,33 @@ describe('playground formivue-vue — a11y (V8)', () => {
       type: 'string',
     })
     const valid = source().element.value
+    const nested = {
+      type: 'object',
+      properties: {
+        orders: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { 'a/b': { type: 'number', title: 'Montant réglé' } },
+          },
+        },
+      },
+    }
+    await source().setValue(JSON.stringify(nested))
+    const find = wrapper.get('.schema-builder-search input')
+    await find.setValue('nonexistent')
+    expect(wrapper.get('.schema-builder-results').text()).toContain(
+      'No matching fields',
+    )
+    await find.trigger('keydown', { key: 'Escape' })
+    expect(wrapper.find('.schema-builder-results').exists()).toBe(false)
+    await find.setValue('regle')
+    const field = '[data-field-name="/properties/orders/items/properties/a~1b"]'
+    expect(wrapper.find(field).exists()).toBe(false)
+    await find.trigger('keydown', { key: 'Enter' })
+    await nextTick()
+    expect(document.activeElement).toBe(wrapper.get(field).element)
+    expect(JSON.parse(source().element.value)).toEqual(nested)
     await source().setValue('{')
     expect(source().element.value).toBe('{')
     expect(wrapper.find('.schema-builder').exists()).toBe(false)
