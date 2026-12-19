@@ -343,3 +343,16 @@ dialog.business-dialog {
     flex-basis: 100%;
   }
 }
+
+/* Keep the native modal in the top layer if the rail disappears on resize. */
+@media (width < 64rem) {
+  [data-playground-pane]:not([data-playground-pane='palette'])
+    .dn-main-panel
+    > .dn-composite-panel:has(.business-dialog[open]) {
+    display: flex;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+}
