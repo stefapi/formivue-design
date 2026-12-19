@@ -107,3 +107,31 @@
 .fv-value-source [role='alert'] {
   color: var(--destructive, #b42342);
 }
+
+.schema-translation-input {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem;
+}
+.schema-translation-input > button {
+  min-height: 2rem;
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+.schema-translation-badge {
+  flex: none;
+  margin-inline: 0.375rem;
+  padding: 0.125rem 0.4rem;
+  border-radius: 0.5rem;
+  background: #e0f6ee;
+  color: #14594b;
+  font:
+    600 0.75rem/1.35 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.schema-translation-badge[data-translation-state='incomplete'] {
+  background: #fff0d6;
+  color: #80420c;
+}

@@ -8,6 +8,14 @@ where each schema is used, including through local anchors and references.
 The `navigate` event returns a stable component ID. The `inspector` slot is
 available for application actions such as variant renaming.
 
+Pass `:i18n="ui.i18n"` to enable title and description translations for
+forms with two or more locales. In builder mode, open **Translations** on the
+selected node or use **Translate** in **General**. Applying a draft emits
+`update:modelValue` with the updated schema. The tree counts locales where
+all existing texts are explicitly translated or hidden. Filter missing
+translations across all languages or for one locale. The `locale` prop
+controls the editor interface independently.
+
 ## Installation
 
 ```sh
@@ -18,6 +26,7 @@ In your Tailwind CSS 4 entry, register the package sources and the [shared UI th
 
 ```css
 @source '../node_modules/@formivue-design/data-schema-editor/dist';
+@source '../node_modules/@formivue-design/i18n-editor/dist';
 ```
 
 ## Quick start

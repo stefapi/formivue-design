@@ -33,6 +33,11 @@ Vue rendering registry. See the
 [document contract guide](https://github.com/stefapi/formivue-design/blob/main/design/formivue-transformer/README.md#component-contracts)
 for how to combine extensions.
 
+DataTable resolves and validates leaf keys across all nested column groups.
+Use `bindings.rows.columnPaths` for row-relative aliases. Renaming a field
+updates its leaf key or the corresponding alias path while preserving
+group titles and translations.
+
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-advanced) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

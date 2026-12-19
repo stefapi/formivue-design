@@ -4,6 +4,7 @@ import {
   pointerSegments,
   valueAt,
   isJsonObject,
+  type DocumentI18nConfig,
 } from '@formivue/json-schema'
 import { Button } from '@formivue-design/vue-ui'
 import {
@@ -17,6 +18,7 @@ import {
   type TreeResult,
 } from '@formivue-design/structure-editor/vue'
 import {
+  computed,
   defineComponent,
   h,
   nextTick,
@@ -26,6 +28,7 @@ import {
   type PropType,
   type VNode,
 } from 'vue'
+import { localTexts, translationBadge, type LocalTexts } from './translations'
 import { dataSchemaSessionAdapter, type SchemaValue } from './schemaSession'
 import type { SchemaDetails } from './structure'
 import { labels, typeNames, types, type Message } from './keywords'
@@ -60,6 +63,7 @@ export const SchemaBuilder = defineComponent({
     t: { type: Function as PropType<Translate>, required: true },
     selected: String,
     searchable: Boolean,
+    i18n: Object as PropType<DocumentI18nConfig>,
     locale: String,
     linked: { type: Object as PropType<ReadonlySet<string>>, required: true },
     componentLabel: Function as PropType<
@@ -67,8 +71,10 @@ export const SchemaBuilder = defineComponent({
     >,
   },
   emits: {
-    inspect: (pointer: string, trigger?: HTMLElement) =>
-      typeof pointer === 'string' && (!trigger || !!trigger.focus),
+    inspect: (pointer: string, trigger?: HTMLElement, translations = false) =>
+      typeof pointer === 'string' &&
+      (!trigger || !!trigger.focus) &&
+      typeof translations === 'boolean',
     'update:modelValue': (schema: Model) => !!schema,
   },
   setup(props, { emit }) {
@@ -88,6 +94,66 @@ export const SchemaBuilder = defineComponent({
     )
     const view = shallowRef(session.root)
     const selected = ref(view.value.id)
+    const languageFilter = ref('')
+    const summaries = computed(() => {
+      const index = new Map<string, LocalTexts>()
+      const config = props.i18n
+      if (config) {
+        function visit(node: StructureNode<SchemaDetails>) {
+          const schema = valueAt(
+            props.modelValue,
+            pointerSegments(node.details.pointer),
+          )
+          index.set(node.id, localTexts(schema, config))
+          node.children.forEach(visit)
+        }
+        visit(view.value)
+      }
+      return index
+    })
+    const filterNode = computed(() => {
+      const tag = languageFilter.value
+      if (
+        !props.i18n ||
+        !tag ||
+        (tag !== '*' && !props.i18n.locales.includes(tag))
+      )
+        return
+      return (node: StructureNode) => {
+        const missing = summaries.value.get(node.id)?.missing
+        return tag === '*' ? !!missing?.length : !!missing?.includes(tag)
+      }
+    })
+    function filterControl() {
+      if (!props.i18n) return null
+      const missing = t([
+        'Missing translations',
+        'Traductions manquantes',
+        'Traducciones pendientes',
+      ])
+      return h(
+        'select',
+        {
+          class: fieldControl,
+          'aria-label': missing,
+          value: filterNode.value ? languageFilter.value : '',
+          onChange: (event: Event) => {
+            languageFilter.value = from(event)
+          },
+        },
+        [
+          h(
+            'option',
+            { value: '' },
+            t(['All fields', 'Tous les champs', 'Todos los campos']),
+          ),
+          h('option', { value: '*' }, missing),
+          ...props.i18n.locales.map((tag) =>
+            h('option', { key: tag, value: tag }, missing + ' · ' + tag),
+          ),
+        ],
+      )
+    }
     const byPointer = new Map<string, StructureNode<SchemaDetails>>()
     function refresh(error?: { id: string; message: string }) {
       const tree = session.root
@@ -167,6 +233,7 @@ export const SchemaBuilder = defineComponent({
             ? { kind: 'fixed', name: 'items', optional: true }
             : { kind: 'property', collection, name },
       })
+      if (result.status === 'valid') languageFilter.value = ''
       if (result.status === 'valid')
         nextTick(() => {
           const panel = root.value?.querySelector('.fv-structure-properties')
@@ -266,6 +333,21 @@ export const SchemaBuilder = defineComponent({
         pointer ? t(settings) : label,
       )
     }
+    function translationsButton(pointer: string, name: string) {
+      const label = t(['Translations', 'Traductions', 'Traducciones'])
+      return h(
+        'button',
+        {
+          type: 'button',
+          class: 'schema-builder-settings',
+          'aria-haspopup': 'dialog',
+          'aria-label': label + ' · ' + name,
+          onClick: (event: MouseEvent) =>
+            emit('inspect', pointer, event.currentTarget as HTMLElement, true),
+        },
+        label,
+      )
+    }
     function controls({ node, can, field }: StructurePropertyContext) {
       const { id, slot } = node
       const details = node.details as SchemaDetails
@@ -280,6 +362,14 @@ export const SchemaBuilder = defineComponent({
             '',
             t(['Schema settings', 'Réglages du schéma', 'Ajustes del esquema']),
           ),
+          ...(props.i18n
+            ? [
+                translationsButton(
+                  '',
+                  t(['Root schema', 'Schéma racine', 'Esquema raíz']),
+                ),
+              ]
+            : []),
         ]
       const name =
         slot.kind === 'property'
@@ -385,6 +475,9 @@ export const SchemaBuilder = defineComponent({
             return addButton(label, () => add(pointer, key), describe(label))
           }),
           settingsButton(pointer, describe(settings)),
+          props.i18n &&
+            typeof schema !== 'boolean' &&
+            translationsButton(pointer, name),
           can('remove') &&
             h(
               'button',
@@ -420,6 +513,7 @@ export const SchemaBuilder = defineComponent({
               t(['Fields', 'Champs', 'Campos']),
             ),
             h('div', { class: 'flex flex-wrap items-center gap-2' }, [
+              filterControl(),
               addButton(addField, () => add('', 'properties')),
               addButton(
                 [
@@ -435,6 +529,7 @@ export const SchemaBuilder = defineComponent({
             StructureTree,
             {
               root: view.value,
+              filterNode: filterNode.value,
               selectedId: selected.value,
               'onUpdate:selectedId': (id: string) => (selected.value = id),
               dispatch: send,
@@ -442,7 +537,12 @@ export const SchemaBuilder = defineComponent({
               searchable: props.searchable,
               label: t(['Root schema', 'Schéma racine', 'Esquema raíz']),
             },
-            { properties: controls },
+            {
+              properties: controls,
+              badge: ({ node }: { node: StructureNode }) =>
+                props.i18n &&
+                translationBadge(summaries.value.get(node.id), props.i18n, t),
+            },
           ),
         ],
       )

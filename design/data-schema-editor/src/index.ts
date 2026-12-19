@@ -13,9 +13,13 @@ import {
   jsonPointer,
   valueAt,
   type JsonValue,
+  type DocumentI18nConfig,
+  type DataSchemaRegistry,
 } from '@formivue/json-schema'
 import {
   computed,
+  onMounted,
+  watch,
   Comment,
   defineComponent,
   h,
@@ -40,6 +44,14 @@ import {
   replaceSubschema,
   setRequiredProperty,
 } from './schema-rules'
+import {
+  activeLanguages,
+  ChoiceMatrix,
+  localTexts,
+  translationBadge,
+  translationButton,
+  translationCards,
+} from './translations'
 import { SchemaBuilder } from './builder'
 import { FieldSettings, type SettingsSection } from './field-settings'
 import { AdvancedRules } from './advanced-rules'
@@ -227,6 +239,13 @@ export const DataSchemaEditor = defineComponent({
   props: {
     modelValue: { type: Object as PropType<Model>, required: true },
     locale: { type: String, default: 'en' },
+    i18n: Object as PropType<DocumentI18nConfig>,
+    resources: Object as PropType<DataSchemaRegistry>,
+    initialTranslation: String,
+    translationFocus: Object as PropType<{
+      property: string
+      takeFocus: () => string | undefined
+    }>,
     tree: Boolean,
     builder: Boolean,
     searchable: Boolean,
@@ -241,6 +260,7 @@ export const DataSchemaEditor = defineComponent({
     navigate: (id: string) => !!id,
   },
   setup(props, { emit, slots }) {
+    const languages = computed(() => activeLanguages(props.i18n))
     const selected = ref('')
     const inspecting = ref(false)
     const builderRoot = ref<HTMLElement>()
@@ -394,8 +414,28 @@ export const DataSchemaEditor = defineComponent({
       const declared = schema.value.type
       return initialValue(Array.isArray(declared) ? declared[0] : declared)
     }
-    const annotation = (key: string, labels: Message, attrs = {}) =>
-      label(
+    const translationModel = computed(() => ({
+      root: props.modelValue,
+      resources: props.resources,
+      openDefinition:
+        props.builder || props.tree
+          ? (pointer: string) => {
+              if (!locations.value.some((item) => item.pointer === pointer))
+                return
+              select(pointer)
+              section.value = 'translations'
+            }
+          : undefined,
+    }))
+    function navigateTranslation() {
+      if (props.initialTranslation !== undefined && languages.value)
+        translationModel.value.openDefinition?.(props.initialTranslation)
+    }
+    onMounted(navigateTranslation)
+    watch(() => props.translationFocus, navigateTranslation, { flush: 'post' })
+    const updateTranslations = (value: unknown) => edit('x-i18n', value)
+    const annotation = (key: string, labels: Message, attrs = {}) => {
+      const input = label(
         t(labels),
         h(key === 'description' ? 'textarea' : 'input', {
           class: control,
@@ -405,6 +445,26 @@ export const DataSchemaEditor = defineComponent({
           ...attrs,
         }),
       )
+      const config = languages.value
+      if (
+        !config ||
+        (key !== 'title' && key !== 'description') ||
+        !localTexts(node.value, config)
+      )
+        return input
+      return h('div', { class: 'schema-translation-input' }, [
+        input,
+        translationButton(
+          schema.value,
+          key,
+          config,
+          props.locale,
+          t,
+          updateTranslations,
+          translationModel.value,
+        ),
+      ])
+    }
     const numberControls = (keys: string[]) =>
       h(
         'div',
@@ -621,10 +681,14 @@ export const DataSchemaEditor = defineComponent({
       show(pointer, 'validation')
     }
 
-    function openInspector(pointer: string, button?: HTMLElement) {
+    function openInspector(
+      pointer: string,
+      button?: HTMLElement,
+      translations = false,
+    ) {
       history.value = []
       trigger = button
-      show(pointer, 'validation')
+      show(pointer, translations ? 'translations' : 'validation')
     }
 
     function back() {
@@ -838,13 +902,31 @@ export const DataSchemaEditor = defineComponent({
             ]),
           ),
         )
+      const choices = () =>
+        languages.value &&
+        Array.isArray(current.oneOf) &&
+        current.oneOf.some(
+          (item) =>
+            isJsonObject(item) &&
+            ('const' in item || item.$ref || item.$dynamicRef || item.allOf),
+        )
+          ? h(ChoiceMatrix, {
+              kind: 'oneOf',
+              language: props.locale,
+              items: current.oneOf,
+              options: { i18n: languages.value, model: translationModel.value },
+              onApply: (items: unknown[]) => edit('oneOf', items),
+            })
+          : null
       const allowedValuesLabel: Message = [
         'Allowed values',
         'Valeurs autorisées',
         'Valores permitidos',
       ]
-      const allowedValues = (showHeading = true) =>
-        list('enum', allowedValuesLabel, showHeading)
+      const allowedValues = (showHeading = true) => [
+        ...list('enum', allowedValuesLabel, showHeading),
+        choices(),
+      ]
       const constant = () =>
         optionalValue('const', ['Constant', 'Constante', 'Constante'])
       const visibility = () =>
@@ -1206,6 +1288,7 @@ export const DataSchemaEditor = defineComponent({
           },
           [
             h(SchemaBuilder, {
+              i18n: languages.value,
               locale: props.locale,
               searchable: props.searchable,
               modelValue: props.modelValue,
@@ -1231,6 +1314,7 @@ export const DataSchemaEditor = defineComponent({
                 path: pathLabel,
                 typeLabel: selectedTypes.map(typeLabel).join(' / '),
                 section: section.value,
+                hasTranslations: !!languages.value && isRuleSchema,
                 hasBindings:
                   !!directBindings.length ||
                   !!extension?.some((node) => node.type !== Comment),
@@ -1244,6 +1328,20 @@ export const DataSchemaEditor = defineComponent({
               },
               {
                 validation,
+                translations: () => [
+                  choices(),
+                  translationCards(
+                    current,
+                    languages.value,
+                    props.locale,
+                    t,
+                    updateTranslations,
+                    translationModel.value,
+                    selected.value === props.initialTranslation
+                      ? props.translationFocus
+                      : undefined,
+                  ),
+                ],
                 general: () =>
                   isRuleSchema
                     ? [
@@ -1455,6 +1553,15 @@ export const DataSchemaEditor = defineComponent({
                     },
                     [
                       name || t(['Root', 'Racine', 'Raíz']),
+                      languages.value &&
+                        translationBadge(
+                          localTexts(
+                            valueAt(props.modelValue, path),
+                            languages.value,
+                          ),
+                          languages.value,
+                          t,
+                        ),
                       linked
                         ? h(
                             'span',

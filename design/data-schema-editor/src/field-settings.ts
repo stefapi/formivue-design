@@ -5,6 +5,7 @@ import type { Message } from './keywords'
 const sections = {
   validation: ['Validation', 'Validation', 'Validación'],
   general: ['General', 'Général', 'General'],
+  translations: ['Translations', 'Traductions', 'Traducciones'],
   bindings: ['Bindings', 'Liaisons', 'Vínculos'],
   advanced: ['Advanced', 'Avancé', 'Avanzado'],
 } satisfies Record<string, Message>
@@ -19,6 +20,7 @@ export const FieldSettings = defineComponent({
     typeLabel: String,
     section: { type: String as PropType<SettingsSection>, required: true },
     hasBindings: Boolean,
+    hasTranslations: Boolean,
     back: Function as PropType<() => void>,
     restoreFocus: Function as PropType<() => void>,
     t: {
@@ -38,6 +40,7 @@ export const FieldSettings = defineComponent({
     )
     return () => {
       const tabs = (Object.keys(sections) as SettingsSection[])
+        .filter((key) => key !== 'translations' || props.hasTranslations)
         .filter((key) => key !== 'bindings' || props.hasBindings)
         .map((key) => ({ key, label: props.t(sections[key]) }))
       const active = tabs.some(({ key }) => key === props.section)

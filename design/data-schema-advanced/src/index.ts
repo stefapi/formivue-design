@@ -11,6 +11,16 @@ import type {
   DocumentDataType,
 } from '@formivue-design/formivue-transformer'
 
+function leafColumns(columns: JsonValue[]): JsonValue[] {
+  return columns.flatMap((column) =>
+    isJsonObject(column) &&
+    Array.isArray(column.children) &&
+    column.children.length
+      ? leafColumns(column.children)
+      : [column],
+  )
+}
+
 function indicator(
   keys: string[],
   types: DocumentDataType[],
@@ -267,7 +277,9 @@ export const advancedDocumentContracts: DocumentContractExtension = {
     QuestionnaireStep: branchStep,
     StepperStep: branchStep,
     DataTable: (props) => {
-      const columns = Array.isArray(props.columns) ? props.columns : []
+      const columns = Array.isArray(props.columns)
+        ? leafColumns(props.columns)
+        : []
       const mapped = columns.flatMap((column) => {
         const key = isJsonObject(column) ? column.key : undefined
         return typeof key === 'string' && key
@@ -282,16 +294,19 @@ export const advancedDocumentContracts: DocumentContractExtension = {
         kind: 'void',
         renameProps(props, { renameColumn }) {
           let changed = false
-          const columns = (
-            Array.isArray(props.columns) ? props.columns : []
-          ).map((column) => {
-            if (!isJsonObject(column) || typeof column.key !== 'string')
-              return column
+          function rename(column: JsonValue): JsonValue {
+            if (!isJsonObject(column)) return column
+            if (Array.isArray(column.children) && column.children.length)
+              return { ...column, children: column.children.map(rename) }
+            if (typeof column.key !== 'string') return column
             const key = renameColumn('rows', column.key)
             if (key === column.key) return column
             changed = true
             return { ...column, key }
-          })
+          }
+          const columns = Array.isArray(props.columns)
+            ? props.columns.map(rename)
+            : []
           const rowKey =
             typeof props.rowKey === 'string'
               ? renameColumn('rows', props.rowKey)

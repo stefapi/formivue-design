@@ -87,10 +87,14 @@ export interface StructureTreeHandle {
 
 export const StructureTree = defineComponent({
   name: 'StructureTree',
-  slots: Object as SlotsType<{ properties: StructurePropertyContext }>,
+  slots: Object as SlotsType<{
+    properties: StructurePropertyContext
+    badge: { node: StructureNode }
+  }>,
   props: {
     root: { type: Object as PropType<StructureNode>, required: true },
     selectedId: String,
+    filterNode: Function as PropType<(node: StructureNode) => boolean>,
     // Keep an inspector mounted while its text draft needs correction.
     navigationLocked: Boolean,
     label: String,
@@ -120,6 +124,7 @@ export const StructureTree = defineComponent({
     const input = ref<HTMLInputElement>()
     const query = ref('')
     const term = computed(() => fold(query.value.trim()))
+    const filtering = computed(() => !!term.value || !!props.filterNode)
     const selected = ref(props.selectedId ?? props.root.id)
     const open = ref(new Set([props.root.id]))
     const foldedMatches = ref(new Set<string>())
@@ -144,9 +149,10 @@ export const StructureTree = defineComponent({
       const included = new Set<string>()
       const matches = new Set<string>()
       const needle = term.value
-      if (needle) {
+      if (filtering.value) {
         for (const entry of index.value.entries.values()) {
           const { node, text } = entry
+          if (props.filterNode && !props.filterNode(node)) continue
           if (
             !fold([text, node.kind, node.path.join('.')].join(' ')).includes(
               needle,
@@ -167,17 +173,17 @@ export const StructureTree = defineComponent({
     const rows = computed(() => {
       const visible: Row[] = []
       function append(children: Entry[]) {
-        const items = term.value
+        const items = filtering.value
           ? children.filter((e) => filtered.value.included.has(e.node.id))
           : children
         items.forEach((entry, i) => {
           const id = entry.node.id
           const branch = entry.children.some(
             (child) =>
-              !term.value || filtered.value.included.has(child.node.id),
+              !filtering.value || filtered.value.included.has(child.node.id),
           )
           const expanded = branch
-            ? term.value
+            ? filtering.value
               ? !foldedMatches.value.has(id)
               : open.value.has(id)
             : undefined
@@ -265,14 +271,14 @@ export const StructureTree = defineComponent({
         if (!enabled) query.value = ''
       },
     )
-    watch(term, () => {
+    watch([term, () => props.filterNode], () => {
       foldedMatches.value.clear()
-      if (!term.value) reveal(selected.value)
+      if (!filtering.value) reveal(selected.value)
     })
     function toggle(row: Row) {
       if (row.expanded === undefined) return
       const id = row.node.id
-      if (term.value) {
+      if (filtering.value) {
         if (row.expanded) foldedMatches.value.add(id)
         else foldedMatches.value.delete(id)
       } else if (row.expanded) open.value.delete(id)
@@ -404,6 +410,7 @@ export const StructureTree = defineComponent({
             expanded === undefined ? '' : '›',
           ),
           h('span', { class: 'fv-structure-name' }, text),
+          slots.badge?.({ node }),
           inspector.badge(node, expanded === false),
           h('span', { class: 'fv-structure-kind' }, node.kind),
           interactions.trigger(row, text),
@@ -461,7 +468,7 @@ export const StructureTree = defineComponent({
               {
                 type: 'button',
                 onClick: () => {
-                  if (term.value) foldedMatches.value.clear()
+                  if (filtering.value) foldedMatches.value.clear()
                   else open.value = new Set(index.value.entries.keys())
                 },
               },
@@ -472,7 +479,7 @@ export const StructureTree = defineComponent({
               {
                 type: 'button',
                 onClick: () => {
-                  if (term.value)
+                  if (filtering.value)
                     foldedMatches.value = new Set(index.value.entries.keys())
                   else open.value.clear()
                   select(props.root.id, false)
@@ -496,7 +503,7 @@ export const StructureTree = defineComponent({
           [
             interactions.status.value,
             props.readOnly ? t.value.readonly : '',
-            term.value
+            filtering.value
               ? filtered.value.count
                 ? t.value.matches + ' · ' + filtered.value.count
                 : t.value.empty
