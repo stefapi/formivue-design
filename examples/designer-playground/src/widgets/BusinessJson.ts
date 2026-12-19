@@ -1,6 +1,7 @@
 import { h, shallowReactive } from 'vue'
 import type { TreeNode } from '@formivue-design/core'
 import type { DocumentProject } from '@formivue-design/data-model'
+import { validateRuleScenarios } from '@formivue/rules-inspector'
 import { validateRuleDocument } from '@formivue/rules'
 import {
   validateWorkflowDocument,
@@ -19,7 +20,7 @@ import type { createProjectRules } from '../service/project-rules'
 import { workflowResources } from '../service/workflow-automation'
 import { workflowFields } from './WorkflowWidget'
 
-type Key = 'rules' | 'connectors' | 'workflow'
+type Key = 'rules' | 'connectors' | 'workflow' | 'ruleScenarios'
 interface Draft {
   base: string | undefined
   text: string
@@ -60,7 +61,9 @@ export function createBusinessJson(
               },
             ],
           })
-        : { version: '1.0', [key]: [] },
+        : key === 'ruleScenarios'
+          ? []
+          : { version: '1.0', [key]: [] },
       null,
       2,
     )
@@ -118,7 +121,11 @@ export function createBusinessJson(
         connectors: model.extensions.value?.connectors as
           ConnectorDocument | undefined,
       })
-      if (key === 'workflow') {
+      if (key === 'ruleScenarios') {
+        validateRuleScenarios(doc)
+        // The simulator watches this extension and replays the applied cases.
+        model.setExtension(key, doc.length ? doc : undefined)
+      } else if (key === 'workflow') {
         validateWorkflowDocument(doc)
         if (
           !editor.validWorkflowDraft(doc, workflowFields(getTree()), resources)

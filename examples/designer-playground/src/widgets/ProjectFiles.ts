@@ -53,9 +53,9 @@ const descriptions = {
     'Pasos y transiciones del flujo de aprobación.',
   ],
   ruleScenarios: [
-    'Rule test scenarios.',
-    'Scénarios de test des règles.',
-    'Escenarios de prueba de reglas.',
+    'Simulator cases. Each requires a unique name, input and expected results.',
+    'Scénarios du simulateur. Chaque test requiert un nom unique, des entrées et des résultats attendus.',
+    'Casos del simulador. Cada prueba requiere un nombre único, entradas y resultados esperados.',
   ],
   ruleBindings: [
     'Rule references to fields.',
@@ -169,7 +169,10 @@ export const ProjectFiles = defineComponent({
       const business = !form && key !== 'vue' && key !== 'legacy'
       const editable =
         props.editBusiness &&
-        (key === 'rules' || key === 'connectors' || key === 'workflow')
+        (key === 'rules' ||
+          key === 'connectors' ||
+          key === 'workflow' ||
+          key === 'ruleScenarios')
           ? props.editBusiness(key)
           : undefined
       const extensions = model.extensions.value
