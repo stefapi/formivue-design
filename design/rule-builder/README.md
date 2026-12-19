@@ -35,6 +35,10 @@ for English, French or Spanish. The optional `extensions` prop accepts the
 same registry definitions as the engine. Validate external documents before
 binding them. A warning in a selector indicates a missing field or definition.
 
+Set the optional `activeRuleId` prop to display a single rule while keeping
+the full document in `v-model`. Omit it to display all rules. When adding or
+removing rules in this mode, update the selected ID in the host.
+
 ## Playground
 
 From the repository root, run `pnpm start:playground` after installing dependencies. Drag two inputs onto the canvas.

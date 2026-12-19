@@ -165,6 +165,7 @@ export const RuleBuilder = defineComponent({
   props: {
     modelValue: { type: Object as PropType<RuleDocument>, required: true },
     fields: { type: Array as PropType<RuleField[]>, required: true },
+    activeRuleId: String,
     extensions: Array as PropType<RuleExtension[]>,
     locale: { type: String, default: 'en' },
   },
@@ -218,6 +219,7 @@ export const RuleBuilder = defineComponent({
           'button',
           {
             type: 'button',
+            class: 'fv-remove',
             'aria-label': t('remove'),
             title: t('remove'),
             onClick: () => {
@@ -812,7 +814,7 @@ export const RuleBuilder = defineComponent({
           items: RuleAction[],
           save: (v: RuleAction[]) => void,
         ) {
-          return h('fieldset', [
+          return h('fieldset', { 'data-branch': key }, [
             h('legend', t(key)),
             ...items.map((item, i) =>
               h('div', { class: 'fv-row' }, [
@@ -855,11 +857,16 @@ export const RuleBuilder = defineComponent({
       return h('div', { class: 'fv-rule-builder' }, [
         !fields.length && h('p', t('none')),
         ...doc.rules.map((rule, i) => {
+          if (
+            props.activeRuleId !== undefined &&
+            props.activeRuleId !== rule.id
+          )
+            return null
           const scope = ruleScope(rule.then[0].target)
           const { expression, branch, leaf } = controls(scope)
           return h('section', { key: rule.id }, [
             (scope || scopes.length > 1) && h('strong', scopeLabel(scope)),
-            h('div', { class: 'fv-row' }, [
+            h('div', { class: 'fv-row fv-rule-heading' }, [
               input('name', rule.name, (v) => (rule.name = String(v))),
               h('label', [
                 h('input', {
@@ -882,7 +889,7 @@ export const RuleBuilder = defineComponent({
               ]),
               remove(() => doc.rules.splice(i, 1)),
             ]),
-            h('fieldset', [
+            h('fieldset', { 'data-branch': 'when' }, [
               h('legend', t('when')),
               select(
                 'mode',
