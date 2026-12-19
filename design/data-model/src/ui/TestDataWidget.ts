@@ -9,9 +9,10 @@ import {
   type JsonObject,
 } from '@formivue/json-schema'
 import { DataValuesEditor } from '@formivue-design/data-schema-editor'
-import type {
-  compileFormDocuments,
-  FormDocuments,
+import {
+  refreshDocumentFields,
+  type compileFormDocuments,
+  type FormDocuments,
 } from '@formivue-design/formivue-transformer'
 import {
   defineComponent,
@@ -86,6 +87,13 @@ export const TestDataWidget = defineComponent({
         } finally {
           syncing = false
         }
+      },
+    )
+    watch(
+      () => props.compiled,
+      (next, previous) => {
+        if (next && previous && next.locale !== previous.locale)
+          refreshDocumentFields(form, previous.schema, next.schema)
       },
     )
     onUnmounted(() => form.onUnmount())
