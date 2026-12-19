@@ -31,6 +31,13 @@ Use `validConnectorDraft(document, fields)` before saving. Set
 `options: false` for fields without choice support. The editor supports
 English, French and Spanish.
 
+By default all connectors are editable. Set `activeConnectorId` to a matching
+ID to show one editor while keeping the full document in `v-model`. A custom
+`#navigation="{ add }"` slot replaces the default add button. Call `add()`
+to append a blank draft, or use the slot's `addFrom(preset)` with a
+`RestConnector` excluding its ID. Select the generated ID when handling
+the updated document.
+
 In the designer add a Select field, open **Connectors**, then **Add
 connector**. Use GET with `/formivue-cities.json`, choose **Choices** and
 select the field. Enter `cities` for the JSON path, `name` for the label

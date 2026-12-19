@@ -32,6 +32,13 @@ export function validConnectorDraft(
 }
 
 const labels = {
+  request: ['Request', 'Requête', 'Solicitud'],
+  parameters: ['Parameters', 'Paramètres', 'Parámetros'],
+  response: [
+    'Response mapping',
+    'Liaison de la réponse',
+    'Asignación de la respuesta',
+  ],
   add: ['Add connector', 'Ajouter un connecteur', 'Añadir conector'],
   remove: ['Remove', 'Supprimer', 'Eliminar'],
   name: ['Name', 'Nom', 'Nombre'],
@@ -73,9 +80,10 @@ export const ConnectorBuilder = defineComponent({
       required: true,
     },
     locale: String,
+    activeConnectorId: String,
   },
   emits: ['update:modelValue'],
-  setup(props, { emit }) {
+  setup(props, { emit, slots }) {
     return () => {
       const doc = props.modelValue
       const t = (key: keyof typeof labels) =>
@@ -144,7 +152,7 @@ export const ConnectorBuilder = defineComponent({
             patch({
               parameters: parameters.map((v, j) => (j === i ? next : v)),
             })
-          return h('div', { class: 'fv-rest-row' }, [
+          return h('div', { class: 'fv-rest-row fv-rest-param' }, [
             input('key', p.name, (name) => set({ ...p, name })),
             select(
               'from',
@@ -174,92 +182,130 @@ export const ConnectorBuilder = defineComponent({
         }
         return h('fieldset', { key: item.id }, [
           h('legend', item.name || item.id),
-          h('div', { class: 'fv-rest-row' }, [
-            input('name', item.name, (name) => patch({ name })),
-            select(
-              'method',
-              item.method,
-              [
-                ['GET', 'GET'],
-                ['POST', 'POST'],
-              ],
-              (method) => patch({ method: method as RestConnector['method'] }),
-            ),
-            button(t('remove'), () =>
-              update(doc.connectors.filter((c) => c !== item)),
-            ),
-          ]),
-          input('endpoint', item.url, (url) => patch({ url }), '/api/items'),
-          ...parameters.map(param),
-          button(t('params'), () =>
-            patch({ parameters: [...parameters, { name: '', value: '' }] }),
-          ),
-          h('div', { class: 'fv-rest-row' }, [
-            select(
-              'result',
-              output.kind,
-              [
-                ['value', t('value')],
-                ['options', t('options')],
-              ],
-              (kind) => {
-                const field =
-                  kind === 'options' &&
-                  props.fields.find((f) => f.path === output.field)?.options ===
-                    false
-                    ? ''
-                    : output.field
-                patch({
-                  output:
-                    kind === 'value'
-                      ? { kind, field, path: output.path }
-                      : {
-                          kind: 'options',
-                          field,
-                          path: output.path,
-                          label: 'label',
-                          value: 'value',
-                        },
-                })
-              },
-            ),
-            select(
-              'target',
-              output.field,
-              fields(output.kind === 'options'),
-              (field) => bind({ field }),
-            ),
-            input('path', output.path, (path) => bind({ path }), 'data.items'),
-          ]),
-          output.kind === 'options' &&
-            h('div', { class: 'fv-rest-row' }, [
-              input('label', output.label, (label) => bind({ label }), 'name'),
-              input('id', output.value, (value) => bind({ value }), 'id'),
+          h('section', { class: 'fv-rest-request' }, [
+            h('h3', [
+              t('request'),
+              h('span', { 'data-method': item.method }, item.method),
             ]),
+            h('div', { class: 'fv-rest-row' }, [
+              input('name', item.name, (name) => patch({ name })),
+              select(
+                'method',
+                item.method,
+                [
+                  ['GET', 'GET'],
+                  ['POST', 'POST'],
+                ],
+                (method) =>
+                  patch({ method: method as RestConnector['method'] }),
+              ),
+              button(t('remove'), () =>
+                update(doc.connectors.filter((c) => c !== item)),
+              ),
+            ]),
+            input('endpoint', item.url, (url) => patch({ url }), '/api/items'),
+          ]),
+          h('section', { class: 'fv-rest-parameters' }, [
+            h('h3', [t('parameters'), h('span', parameters.length)]),
+            ...parameters.map(param),
+            button(t('params'), () =>
+              patch({ parameters: [...parameters, { name: '', value: '' }] }),
+            ),
+          ]),
+          h('section', { class: 'fv-rest-response' }, [
+            h('h3', [
+              t('response'),
+              output.field &&
+                h('code', { class: 'fv-rest-binding' }, [
+                  output.path || '$',
+                  ' → ',
+                  output.field,
+                ]),
+            ]),
+            h('div', { class: 'fv-rest-row' }, [
+              select(
+                'result',
+                output.kind,
+                [
+                  ['value', t('value')],
+                  ['options', t('options')],
+                ],
+                (kind) => {
+                  const field =
+                    kind === 'options' &&
+                    props.fields.find((f) => f.path === output.field)
+                      ?.options === false
+                      ? ''
+                      : output.field
+                  patch({
+                    output:
+                      kind === 'value'
+                        ? { kind, field, path: output.path }
+                        : {
+                            kind: 'options',
+                            field,
+                            path: output.path,
+                            label: 'label',
+                            value: 'value',
+                          },
+                  })
+                },
+              ),
+              select(
+                'target',
+                output.field,
+                fields(output.kind === 'options'),
+                (field) => bind({ field }),
+              ),
+              input(
+                'path',
+                output.path,
+                (path) => bind({ path }),
+                'data.items',
+              ),
+            ]),
+            output.kind === 'options' &&
+              h('div', { class: 'fv-rest-row' }, [
+                input(
+                  'label',
+                  output.label,
+                  (label) => bind({ label }),
+                  'name',
+                ),
+                input('id', output.value, (value) => bind({ value }), 'id'),
+              ]),
+          ]),
           !validConnectorDraft(
             { version: '1.0', connectors: [item] },
             props.fields,
           ) && h('p', { role: 'alert' }, t('invalid')),
         ])
       }
+      function addFrom(preset?: Omit<RestConnector, 'id'>) {
+        let n = 1
+        while (doc.connectors.some((c) => c.id === 'rest-' + n)) n++
+        update([
+          ...doc.connectors,
+          {
+            name: 'API ' + n,
+            url: '',
+            method: 'GET',
+            parameters: [],
+            output: { kind: 'value', field: '', path: '' },
+            ...preset,
+            id: 'rest-' + n,
+          },
+        ])
+      }
+      const add = () => addFrom()
+      const selected = doc.connectors.find(
+        (item) => item.id === props.activeConnectorId,
+      )
       return h('section', { class: 'fv-rest-editor' }, [
+        slots.navigation?.({ add, addFrom }),
         h('p', t('hint')),
-        ...doc.connectors.map(edit),
-        button(t('add'), () => {
-          let n = 1
-          while (doc.connectors.some((c) => c.id === 'rest-' + n)) n++
-          update([
-            ...doc.connectors,
-            {
-              id: 'rest-' + n,
-              name: 'API ' + n,
-              url: '',
-              method: 'GET',
-              parameters: [],
-              output: { kind: 'value', field: '', path: '' },
-            },
-          ])
-        }),
+        ...(selected ? [selected] : doc.connectors).map(edit),
+        !slots.navigation && button(t('add'), add),
       ])
     }
   },

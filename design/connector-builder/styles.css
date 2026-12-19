@@ -52,3 +52,22 @@
 .fv-rest-editor [role='alert'] {
   color: #b43535;
 }
+.fv-rest-editor fieldset > section {
+  display: grid;
+  min-width: 0;
+  gap: 0.6rem;
+}
+.fv-rest-editor h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: inherit;
+  font-weight: 600;
+  margin: 0;
+}
+.fv-rest-editor h3 span {
+  font-size: 0.85em;
+  border: 1px solid var(--rest-line);
+  border-radius: 0.4rem;
+  padding-inline: 0.4rem;
+}
