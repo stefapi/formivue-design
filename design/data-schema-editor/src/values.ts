@@ -1,5 +1,6 @@
 import {
   applyJsonPatch,
+  copyJson,
   dataSchemaResources,
   isJsonObject,
   jsonPointer,
@@ -9,14 +10,42 @@ import {
 } from '@formivue/json-schema'
 import { Button } from '@formivue-design/vue-ui'
 import type { FormDocuments } from '@formivue-design/formivue-transformer'
-import { computed, defineComponent, h, ref, watch, type PropType } from 'vue'
+import {
+  computed,
+  defineComponent,
+  h,
+  ref,
+  shallowRef,
+  watch,
+  type PropType,
+} from 'vue'
 
-function valuePaths(
-  value: unknown,
+import {
+  createStructureSession,
+  parseStructureJson,
+  type StructureCommand,
+  type StructureSessionAdapter,
+  type StructureSeed,
+} from '@formivue-design/structure-editor'
+import {
+  StructureTree,
+  StructureSource,
+  type LoadMonaco,
+  type StructurePropertyContext,
+} from '@formivue-design/structure-editor/vue'
+import { valueDescriptor, valueKind } from './structure'
+
+interface ValueRow {
+  kind: string
+  examples?: JsonValue[]
+  input?: string
+}
+
+function seed(
+  value: JsonValue | undefined,
   schema: unknown,
   registry: ReturnType<typeof dataSchemaResources>,
-  path: string[] = [],
-): { path: string[]; schema: Record<string, unknown> }[] {
+): StructureSeed<ValueRow> {
   let shape = isJsonObject(schema) ? schema : {}
   if (isJsonObject(schema)) {
     const reference = registry.resolve(
@@ -25,38 +54,36 @@ function valuePaths(
     )?.schema
     if (isJsonObject(reference)) shape = { ...reference, ...shape }
   }
-  const here = { path, schema: shape }
+
+  const row: ValueRow = { kind: valueKind(value) }
+  if (Array.isArray(shape.examples))
+    row.examples = copyJson(shape.examples) as JsonValue[]
   if (Array.isArray(value)) {
-    return [
-      here,
-      ...value.flatMap((item, index) =>
-        valuePaths(
-          item,
-          (Array.isArray(shape.prefixItems) && shape.prefixItems[index]) ||
-            shape.items,
-          registry,
-          [...path, String(index)],
-        ),
-      ),
-    ]
+    const prefix = Array.isArray(shape.prefixItems) ? shape.prefixItems : []
+    return {
+      value: row,
+      children: value.map((item, index) => ({
+        slot: { kind: 'item', index },
+        ...seed(item, prefix[index] ?? shape.items, registry),
+      })),
+    }
   }
+  if (!isJsonObject(value)) return { value: row }
   const properties = isJsonObject(shape.properties) ? shape.properties : {}
-  const fields = isJsonObject(value) ? value : {}
-  const keys = new Set([...Object.keys(fields), ...Object.keys(properties)])
-  return [
-    here,
-    ...[...keys].flatMap((key) => {
-      const child = [...path, key]
-      return Object.prototype.hasOwnProperty.call(fields, key)
-        ? valuePaths(fields[key], properties[key], registry, child)
-        : [
-            {
-              path: child,
-              schema: isJsonObject(properties[key]) ? properties[key] : {},
-            },
-          ]
-    }),
-  ]
+  const keys = new Set([...Object.keys(value), ...Object.keys(properties)])
+  return {
+    value: row,
+    children: [...keys].map((name) => ({
+      slot: { kind: 'property', name },
+      ...seed(
+        Object.prototype.hasOwnProperty.call(value, name)
+          ? value[name]
+          : undefined,
+        properties[name],
+        registry,
+      ),
+    })),
+  }
 }
 
 export const DataValuesEditor = defineComponent({
@@ -68,121 +95,170 @@ export const DataValuesEditor = defineComponent({
       required: true,
     },
     locale: { type: String, default: 'en' },
+    loadMonaco: Function as PropType<LoadMonaco>,
   },
   emits: { 'update:modelValue': (data: JsonObject) => !!data },
   setup(props, { emit }) {
-    const selection = ref('')
-    const input = ref('')
-    const invalid = ref(false)
     const t = (en: string, fr: string, es: string) =>
       props.locale.startsWith('fr')
         ? fr
         : props.locale.startsWith('es')
           ? es
           : en
-    const registry = computed(() => dataSchemaResources(props.schema))
-    const locations = computed(() =>
-      valuePaths(props.modelValue, props.schema, registry.value).map(
-        ({ path, schema }) => ({
-          path,
-          schema,
-          pointer: jsonPointer(path),
-        }),
-      ),
-    )
-    const selected = computed(
-      () =>
-        locations.value.find(
-          (location) => location.pointer === selection.value,
-        ) ?? locations.value[0],
-    )
-    const value = computed(() => valueAt(props.modelValue, selected.value.path))
-    watch(
-      [value, selection],
-      () => {
-        input.value = JSON.stringify(value.value, null, 2) ?? ''
-        invalid.value = false
+
+    const adapter: StructureSessionAdapter<JsonObject, ValueRow> = {
+      reopenOnCommit: true,
+      open: (data) =>
+        seed(data, props.schema, dataSchemaResources(props.schema)),
+      describeNode({ slot, value, children }) {
+        return {
+          ...valueDescriptor(value.kind, slot, !!children.length),
+          label:
+            value.kind === 'missing'
+              ? t('Absent', 'Absent', 'Ausente')
+              : undefined,
+        }
       },
-      { immediate: true },
+      validate(_root, document, command, _context, { sourcePath }) {
+        const path = sourcePath.map(String)
+        const pointer = jsonPointer(path)
+        try {
+          if (command.type === 'edit') {
+            const value = copyJson(
+              parseStructureJson(command.value.input ?? '', {
+                locale: props.locale,
+              }),
+            )
+            if (!path.length) {
+              if (!isJsonObject(value)) throw new Error()
+              return { status: 'valid', document: value }
+            }
+            document = applyJsonPatch(document, [
+              {
+                op: command.value.kind === 'missing' ? 'add' : 'replace',
+                path: pointer,
+                value,
+              },
+            ]) as JsonObject
+          } else if (command.type === 'remove') {
+            document = applyJsonPatch(document, [
+              { op: 'remove', path: pointer },
+            ]) as JsonObject
+          } else if (command.type === 'reorder') {
+            const items = valueAt(document, path.slice(0, -1))
+            if (!Array.isArray(items))
+              return { status: 'rejected', reason: 'invalid-array' }
+            items.splice(
+              command.at,
+              0,
+              ...items.splice(Number(path[path.length - 1]), 1),
+            )
+          }
+          return { status: 'valid', document }
+        } catch {
+          return {
+            status: 'draft',
+            issues: [
+              {
+                id: command.id,
+                field: 'value',
+                severity: 'error',
+                code: 'invalid-value',
+                message: path.length
+                  ? t(
+                      'Enter a valid JSON value',
+                      'Saisir une valeur JSON valide',
+                      'Introduce un valor JSON válido',
+                    )
+                  : t(
+                      'Enter a JSON object',
+                      'Saisir un objet JSON',
+                      'Introduce un objeto JSON',
+                    ),
+              },
+            ],
+          }
+        }
+      },
+    }
+    const session = createStructureSession(
+      adapter,
+      copyJson(props.modelValue) as JsonObject,
+      undefined,
+    )
+    const snapshot = () => ({ root: session.root, draft: session.draft })
+    const view = shallowRef(snapshot())
+    const selected = ref(view.value.root.id)
+    const input = ref<string>()
+    watch(
+      () => [props.modelValue, props.schema, props.locale],
+      () => {
+        session.replace(copyJson(props.modelValue) as JsonObject)
+        view.value = snapshot()
+        input.value = undefined
+      },
+      { deep: true },
     )
 
-    function change(remove = false, example?: JsonValue) {
-      try {
-        const { pointer } = selected.value
-        const next = remove
-          ? undefined
-          : example !== undefined
-            ? example
-            : (JSON.parse(input.value) as JsonValue)
-        if (!pointer) {
-          if (!isJsonObject(next)) throw new Error()
-          emit('update:modelValue', next)
-        } else {
-          emit(
-            'update:modelValue',
-            applyJsonPatch(props.modelValue, [
-              remove
-                ? { op: 'remove', path: pointer }
-                : {
-                    op: value.value === undefined ? 'add' : 'replace',
-                    path: pointer,
-                    value: next,
-                  },
-            ]) as JsonObject,
-          )
+    function send(command: StructureCommand<ValueRow>) {
+      const result = session.dispatch(command)
+      if (result.status !== 'rejected') {
+        view.value = snapshot()
+        if (result.status === 'valid') {
+          input.value = undefined
+          emit('update:modelValue', session.document)
         }
-        invalid.value = false
-      } catch {
-        invalid.value = true
       }
+      return result
     }
-    return () =>
-      h('div', { class: 'grid min-w-0 gap-3' }, [
-        h('label', { class: 'grid gap-1 text-sm' }, [
-          t('Data path', 'Chemin de données', 'Ruta de datos'),
-          h(
-            'select',
-            {
-              class: 'min-w-0 rounded border bg-background p-2',
-              'aria-label': t(
-                'Data path',
-                'Chemin de données',
-                'Ruta de datos',
-              ),
-              value: selected.value.pointer,
-              onChange: (event: Event) => {
-                selection.value = (event.target as HTMLSelectElement).value
-              },
-            },
-            locations.value.map(({ pointer }) =>
-              h('option', { value: pointer }, pointer || '/'),
-            ),
-          ),
-        ]),
-        h('label', { class: 'grid gap-1 text-sm' }, [
-          t('JSON value', 'Valeur JSON', 'Valor JSON'),
-          h('textarea', {
-            rows: 4,
-            class: 'min-w-0 rounded border bg-background p-2 font-mono',
-            value: input.value,
-            onInput: (event: Event) => {
-              input.value = (event.target as HTMLTextAreaElement).value
-              invalid.value = false
+    const rows = computed(() => {
+      const index = new Map<string, ValueRow>()
+      function visit(row: typeof session.draft) {
+        index.set(row.id, row.value)
+        row.children.forEach(visit)
+      }
+      visit(view.value.draft)
+      return index
+    })
+    function controls({ node, field }: StructurePropertyContext) {
+      const path = node.path.map(String)
+      const row = rows.value.get(node.id)!
+      const { examples, kind } = row
+      const original =
+        kind === 'missing'
+          ? ''
+          : JSON.stringify(valueAt(props.modelValue, path), null, 2)
+      const text = input.value ?? original
+      const label = t('JSON value', 'Valeur JSON', 'Valor JSON')
+      function change(raw: string) {
+        input.value = raw
+        send({ type: 'edit', id: node.id, value: { ...row, input: raw } })
+      }
+      return [
+        h('div', { class: 'fv-value-source grid min-w-0 gap-1 text-sm' }, [
+          h('strong', label),
+          h(StructureSource, {
+            key: node.id,
+            locale: props.locale,
+            loadMonaco: props.loadMonaco,
+            label,
+            source: text,
+            restore: kind === 'missing' ? undefined : original,
+            describedBy: field('value')['aria-describedby'],
+            field: 'value',
+            allowEmpty: kind === 'missing',
+            error: !session.valid ? '' : undefined,
+            textClass: 'min-w-0 rounded border bg-background p-2 font-mono',
+            onEdit: (raw: string) => {
+              input.value = raw
+              if (!session.valid) {
+                session.discard()
+                view.value = snapshot()
+              }
             },
           }),
         ]),
-        invalid.value &&
-          h(
-            'p',
-            { role: 'alert', class: 'text-sm text-destructive' },
-            t(
-              'Enter a valid JSON value',
-              'Saisir une valeur JSON valide',
-              'Introduce un valor JSON válido',
-            ),
-          ),
-        Array.isArray(selected.value.schema.examples) &&
-        selected.value.schema.examples.length
+        examples?.length
           ? h(
               'select',
               {
@@ -196,11 +272,9 @@ export const DataValuesEditor = defineComponent({
                 onChange(event: Event) {
                   const target = event.target as HTMLSelectElement
                   if (!target.value) return
+
                   change(
-                    false,
-                    (selected.value.schema.examples as JsonValue[])[
-                      Number(target.value)
-                    ],
+                    JSON.stringify(examples[Number(target.value)], null, 2),
                   )
                   target.value = ''
                 },
@@ -215,37 +289,59 @@ export const DataValuesEditor = defineComponent({
                     'Usar un ejemplo del esquema',
                   ),
                 ),
-                ...(selected.value.schema.examples as JsonValue[]).map(
-                  (example, index) =>
-                    h(
-                      'option',
-                      { value: String(index) },
-                      JSON.stringify(example),
-                    ),
+                ...examples.map((example, index) =>
+                  h(
+                    'option',
+                    { value: String(index) },
+                    JSON.stringify(example),
+                  ),
                 ),
               ],
             )
           : null,
         h('div', { class: 'flex flex-wrap gap-2' }, [
-          h(Button, { size: 'small', onClick: () => change() }, () =>
+          h(Button, { size: 'small', onClick: () => change(text) }, () =>
             t(
               'Set test value',
               'Définir la valeur d’essai',
               'Definir valor de prueba',
             ),
           ),
-          selected.value.pointer && value.value !== undefined
+
+          kind !== 'missing' && path.length > 0
             ? h(
                 Button,
                 {
                   variant: 'outline',
                   size: 'small',
-                  onClick: () => change(true),
+                  onClick: () => send({ type: 'remove', id: node.id }),
                 },
                 () => t('Remove value', 'Retirer la valeur', 'Quitar valor'),
               )
             : null,
         ]),
-      ])
+      ]
+    }
+    return () =>
+      h(
+        StructureTree,
+        {
+          root: view.value.root,
+          locale: props.locale,
+          label: t('Data path', 'Chemin de données', 'Ruta de datos'),
+          selectedId: selected.value,
+          'onUpdate:selectedId': (id: string) => {
+            if (selected.value === id) return
+            if (!session.valid) {
+              session.discard()
+              view.value = snapshot()
+            }
+            selected.value = id
+            input.value = undefined
+          },
+          dispatch: send,
+        },
+        { properties: controls },
+      )
   },
 })

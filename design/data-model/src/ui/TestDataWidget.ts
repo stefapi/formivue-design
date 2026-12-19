@@ -1,3 +1,4 @@
+import type { LoadMonaco } from '@formivue-design/structure-editor/vue'
 import { createForm, onFormValuesChange } from '@formivue/core'
 import { isEqual } from '@formivue/shared'
 import {
@@ -39,6 +40,7 @@ export const TestDataWidget = defineComponent({
       required: true,
     },
     locale: String,
+    loadMonaco: Function as PropType<LoadMonaco>,
   },
   slots: Object as SlotsType<{
     preview?: (draft: DraftFormPreview) => VNodeChild
@@ -115,6 +117,7 @@ export const TestDataWidget = defineComponent({
           ),
           h(DataValuesEditor, {
             modelValue: props.data,
+            loadMonaco: props.loadMonaco,
             schema: props.schema,
             locale: props.locale,
             'onUpdate:modelValue': (value) => emit('change', value),

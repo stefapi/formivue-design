@@ -2,6 +2,7 @@ import {
   isJsonObject,
   jsonPointer,
   copyJson,
+  valueAt,
   type JsonValue,
 } from '@formivue/json-schema'
 import { Button } from '@formivue-design/vue-ui'
@@ -459,8 +460,7 @@ export function replaceSubschema(
   schema: boolean | object,
 ) {
   const next = copyJson(root)
-  let target = next
-  for (const segment of path.slice(0, -1)) target = target[segment]
+  const target = valueAt(next, path.slice(0, -1)) as Record<string, unknown>
   target[path[path.length - 1]] = schema
   return next
 }

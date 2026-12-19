@@ -17,7 +17,10 @@ import {
   useDocumentProject,
   type DocumentProjectOptions,
 } from '@formivue-design/data-model'
-import { DataModelWidget } from '@formivue-design/data-model/ui'
+import {
+  DataModelWidget,
+  DocumentEditorWidget,
+} from '@formivue-design/data-model/ui'
 
 const savedProjects = new Map<string, string>()
 
@@ -199,6 +202,13 @@ test('reconciles generated chart rows and restores deleted chart fields in draft
     expect(archive.dataSchema.properties).not.toHaveProperty(rowsKey)
     expect(archive.data).not.toHaveProperty(rowsKey)
 
+    await editor
+      .findAll('.schema-builder [role=treeitem]')
+      .find(
+        (row) =>
+          row.get('.fv-structure-name').text().split(' · ')[0] === rowsKey,
+      )!
+      .trigger('click')
     await editor
       .get(`button[aria-label="Delete · ${rowsKey}"]`)
       .trigger('click')
@@ -788,5 +798,95 @@ test('resolves additions, removals and type changes independently across exporte
   } finally {
     savedProjects.delete(storage)
     savedProjects.delete(importedStorage)
+  }
+})
+
+test('restores the schema source after a duplicate key without losing unedited keywords', async () => {
+  const tree = new TreeNode({ componentName: 'Form' })
+  const model = openProject('source-recovery', {}, vi.fn())
+  model.generate(tree)
+  const view = mount(DataModelWidget, {
+    props: {
+      tree,
+      model,
+      options: {},
+      onGenerate: vi.fn(),
+      onImport: vi.fn(),
+      onJson: vi.fn(),
+      onNavigate: vi.fn(),
+    },
+  })
+  try {
+    const source = () =>
+      view.get<HTMLTextAreaElement>('.data-model-source-code')
+    const text =
+      '{ "type":"object","properties":{"a/b":{"type":"number"}},"$comment":"untouched" }'
+    await source().setValue(text)
+    expect(view.find('[role=tree]').exists()).toBe(true)
+    await source().setValue('{"type":"object","type":"array"}')
+    expect(view.find('[role=tree]').exists()).toBe(false)
+    expect(view.get('.data-model-source [role=alert]').text()).toContain(
+      'Duplicate',
+    )
+    await view
+      .findAll('.fv-source-tools button')
+      .find((button) => button.text() === 'Restore last valid JSON')!
+      .trigger('click')
+    expect(source().element.value).toBe(text)
+    expect(view.find('[role=tree]').exists()).toBe(true)
+    await view.get('.fv-source-tools button').trigger('click')
+    expect(source().element.value).toBe(
+      JSON.stringify(JSON.parse(text), null, 2),
+    )
+  } finally {
+    view.unmount()
+  }
+})
+
+test('keeps recovery text separate for each file and checks inactive source before applying', async () => {
+  const apply = vi.fn()
+  const view = mount(DocumentEditorWidget, {
+    props: {
+      tree: new TreeNode({ componentName: 'Form' }),
+      onCanvas: vi.fn(),
+      onApply: apply,
+      documents: {
+        ui: { version: 1, nodes: [] },
+        dataSchema: { type: 'object' },
+        data: { amount: 4 },
+      },
+    },
+  })
+  try {
+    const select = (key: string) =>
+      view.get('[aria-label="JSON document"]').setValue(key)
+    const click = (label: string) =>
+      view
+        .findAll('button')
+        .find((button) => button.text() === label)!
+        .trigger('click')
+    const text = () => view.get<HTMLTextAreaElement>('textarea')
+    await select('data')
+    const accepted = text().element.value
+    await text().setValue('{"amount":9007199254740993}')
+    expect(view.get('[role=alert]').text()).toContain('precision')
+    await select('dataSchema')
+    await click('Edit JSON source')
+    await text().setValue('{"type":"object","$comment":"kept"}')
+    await click('Visual editor')
+    await click('Apply to preview')
+    expect(apply).not.toHaveBeenCalled()
+    await select('data')
+    await click('Restore last valid JSON')
+    expect(text().element.value).toBe(accepted)
+    await click('Apply to preview')
+    expect(apply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { amount: 4 },
+        dataSchema: expect.objectContaining({ $comment: 'kept' }),
+      }),
+    )
+  } finally {
+    view.unmount()
   }
 })

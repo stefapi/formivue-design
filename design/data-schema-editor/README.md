@@ -2,7 +2,7 @@
 
 `DataSchemaEditor` edits a controlled JSON Schema draft. The caller owns the
 draft and validates it before compiling the form. Enable `tree` for a schema
-inspector or use `builder` for inline field rows and a rules inspector. Pass
+inspector or use `builder` for the shared structure tree, contextual properties and advanced field settings. Pass
 the dependencies returned by `compileFormDocuments` to show
 where each schema is used, including through local anchors and references.
 The `navigate` event returns a stable component ID. The `inspector` slot is
@@ -34,7 +34,7 @@ const draft = ref<
 </script>
 
 <template>
-  <DataSchemaEditor v-model="draft" builder />
+  <DataSchemaEditor v-model="draft" builder searchable />
 </template>
 ```
 
@@ -44,9 +44,41 @@ Include `@formivue-design/data-schema-editor/styles.css` for the field builder
 and tree inspector layouts. Register the editor's `dist` directory and
 the [`vue-ui` sources](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md) in the Tailwind entry.
 
-`DataValuesEditor` edits test values separately. It can supply read-only
-and off-form values or insert a schema example explicitly. Editing the
+`DataValuesEditor` uses the same searchable tree for test data, including
+read-only and off-form fields. Select a property marked **Absent** to
+enter JSON and choose **Set test value**, or explicitly select a schema
+example. Browsing never inserts a value. Removing a schema property from
+the data makes it available again as an absent key. The root must remain
+an object. Use Alt + ↑ or Alt + ↓ to reorder array items. Editing the
 schema does not replace test values.
+
+Pass `loadMonaco` to `DataValuesEditor` to offer the optional Monaco editor
+for the selected JSON value. Formatting updates the local input. Choose
+**Set test value** to apply it. Invalid edits can be restored to the
+current stored value.
+
+## Editing a schema in the builder
+
+Select a field, tuple position or definition to inspect its JSON Pointer.
+The properties panel edits names, descriptions, types and required status.
+Use **Field settings** for validation rules, metadata, bindings and advanced
+keywords. Select the root to open **Schema settings**. The `searchable` prop
+enables filtering by name, title, linked component label, type or path.
+
+A rename is committed on blur or Enter. Escape cancels the input. Names used
+by bound components are protected. Use the host’s reconciliation workflow
+for changes involving bindings and variant data. A successful property
+rename updates required names, dependency rules and local pointer references.
+Anchors and references to other resources remain unchanged. Tuple positions
+retain their order. The optional trailing `items` schema can be removed.
+
+The stylesheet imports the shared tree styles. Custom hosts can use
+`dataSchemaAdapter` for inspection and `dataSchemaSessionAdapter` with
+`createStructureSession` from `@formivue-design/structure-editor` for edits.
+Pass a context with optional `linked` pointers and `componentLabel(pointer)`.
+Supply plain JSON documents and use `session.replace(schema)` for external
+source updates. Only persist the accepted schema. The structure tree does
+not modify test values or apply the draft to a running form.
 
 ## Draft 2020-12 coverage
 

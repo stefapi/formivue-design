@@ -92,6 +92,19 @@ panel. The optional `legacy` slot adds an editor for the combined Formivue
 JSON format. Set `showVisualSchema` to `false` when the application already
 provides the visual schema editor in the model panel.
 
+## Editing JSON
+
+`DataModelWidget` synchronizes the schema tree with the JSON source for the
+selected variant. `DocumentEditorWidget` uses the same text controls for all
+three files. Invalid JSON remains editable. Duplicate keys and numbers
+that would lose precision block conversion. Choose **Restore last valid
+JSON** to return to the last accepted text in the current editing session.
+Schema validation and UI compatibility still run before preview.
+
+Both widgets accept an optional `loadMonaco` callback returning the host's
+Monaco API promise. The textarea remains available when the callback is
+absent or loading fails.
+
 ## Additional entry points
 
 - `@formivue-design/data-model/ui` — Import the data model and document editor widgets.

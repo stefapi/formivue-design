@@ -1,3 +1,9 @@
+import { createStructureSource } from '@formivue-design/structure-editor'
+import { readObject } from '../document-draft-validation'
+import {
+  StructureSource,
+  type LoadMonaco,
+} from '@formivue-design/structure-editor/vue'
 import {
   computed,
   defineComponent,
@@ -35,6 +41,7 @@ export const DocumentEditorWidget = defineComponent({
       CompileFormDocumentOptions['hasComponent']
     >,
     locale: String,
+    loadMonaco: Function as PropType<LoadMonaco>,
     trusted: Boolean,
     showVisualSchema: { type: Boolean, default: true },
     documents: Object as PropType<FormDocuments>,
@@ -58,15 +65,28 @@ export const DocumentEditorWidget = defineComponent({
     const part = ref<keyof FormDocuments | 'legacy'>('ui')
     const contents = ref<FormDocumentJson>({ ui: '', dataSchema: '', data: '' })
     const visualSchema = ref(true)
-    const schema = computed<FormDocuments['dataSchema']>(() => {
-      try {
-        const value = JSON.parse(contents.value.dataSchema)
-        if (value && typeof value === 'object' && !Array.isArray(value))
-          return value
-      } catch {
-        // The JSON editor remains available while the source is incomplete.
+    function sourcePart<K extends keyof FormDocuments>(key: K) {
+      const sync = createStructureSource<FormDocuments[K]>()
+      const parsed = computed(() =>
+        sync.read(contents.value[key], (source) =>
+          readObject<FormDocuments[K]>(source, '/' + key, props.locale),
+        ),
+      )
+      return { sync, parsed }
+    }
+    const parts = {
+      dataSchema: sourcePart('dataSchema'),
+      data: sourcePart('data'),
+      ui: sourcePart('ui'),
+    }
+    const schema = computed(() => parts.dataSchema.parsed.value.value)
+    function documents() {
+      for (const part of Object.values(parts)) {
+        const result = part.parsed.value
+        if (!result.ok) throw result.error
       }
-    })
+      return parseFormDocuments(contents.value, props)
+    }
     const error = ref('')
     let mounted = true
     onBeforeUnmount(() => {
@@ -104,10 +124,7 @@ export const DocumentEditorWidget = defineComponent({
           hasComponent: props.hasComponent,
           trusted: props.trusted,
         }
-        const session = createFormDocument(
-          parseFormDocuments(contents.value, options),
-          options,
-        )
+        const session = createFormDocument(documents(), options)
         try {
           const canonical = stringifyFormDocuments(session.exportDocuments())
           downloadJson(files[key], canonical[key])
@@ -247,9 +264,7 @@ export const DocumentEditorWidget = defineComponent({
                     size: 'small',
                     onClick: () => {
                       try {
-                        const conflicts = props.onApply(
-                          parseFormDocuments(contents.value, props),
-                        )
+                        const conflicts = props.onApply(documents())
                         error.value =
                           conflicts && conflicts.length
                             ? conflictMessage(conflicts)
@@ -308,19 +323,25 @@ export const DocumentEditorWidget = defineComponent({
                 modelValue: schema.value,
                 locale: props.locale,
                 'onUpdate:modelValue': (value) => {
-                  write('dataSchema', JSON.stringify(value, null, 2))
+                  write('dataSchema', parts.dataSchema.sync.write(value))
                   error.value = ''
                 },
               })
-            : h('textarea', {
+            : h(StructureSource, {
                 key: selected,
-                'aria-label': files[selected],
-                spellcheck: false,
-                value: contents.value[selected],
-                class:
+                label: files[selected],
+                locale: props.locale,
+                loadMonaco: props.loadMonaco,
+                source: contents.value[selected],
+                restore: parts[selected].sync.last,
+                error: parts[selected].parsed.value.error
+                  ? documentError(parts[selected].parsed.value.error)
+                  : undefined,
+                textClass:
                   'min-h-0 flex-1 resize-none rounded border border-input bg-background p-3 font-mono text-sm',
-                onInput: (event: Event) => {
-                  write(selected, (event.target as HTMLTextAreaElement).value)
+                onEdit: (source: string) => {
+                  write(selected, source)
+                  error.value = ''
                 },
               }),
       ])

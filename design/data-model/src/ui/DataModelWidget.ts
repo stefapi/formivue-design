@@ -1,4 +1,8 @@
 import {
+  StructureSource,
+  type LoadMonaco,
+} from '@formivue-design/structure-editor/vue'
+import {
   computed,
   defineComponent,
   h,
@@ -377,6 +381,7 @@ export const DataModelWidget = defineComponent({
       required: true,
     },
     locale: String,
+    loadMonaco: Function as PropType<LoadMonaco>,
     demoHref: String,
     searchable: Boolean,
     onGenerate: { type: Function as PropType<() => void>, required: true },
@@ -413,13 +418,19 @@ export const DataModelWidget = defineComponent({
     const reconciledFiles = shallowRef<typeof files.value>()
     const {
       schemaSource,
+      schemaSync,
       schema,
       data,
       validation,
       compiled,
       dataIssues,
       blocked,
-    } = useDocumentDraftValidation(files, () => props.options)
+    } = useDocumentDraftValidation(
+      files,
+      () => props.options,
+      () => props.locale,
+      () => props.model.selected.value,
+    )
     const run = (work: () => void) => {
       error.value = undefined
       applied.value = false
@@ -438,10 +449,16 @@ export const DataModelWidget = defineComponent({
       error.value = undefined
       applied.value = false
     }
-    function update(part: 'dataSchema' | 'data', value: object) {
+    function update(
+      part: 'dataSchema' | 'data',
+      value: Record<string, unknown>,
+    ) {
       props.model.edit({
         ...files.value,
-        [part]: JSON.stringify(value, null, 2),
+        [part]:
+          part === 'dataSchema'
+            ? schemaSync.value.write(value)
+            : JSON.stringify(value, null, 2),
       })
       error.value = undefined
       applied.value = false
@@ -888,21 +905,23 @@ export const DataModelWidget = defineComponent({
                                     !schema.value.value,
                                   ),
                                 ]),
-                                h('textarea', {
-                                  class: 'data-model-source-code',
-                                  'aria-label':
-                                    formDocumentFileNames.dataSchema,
-                                  'aria-invalid': schema.value.error
-                                    ? 'true'
+                                h(StructureSource, {
+                                  key: selected,
+                                  source: schemaSource.value,
+                                  locale: props.locale,
+                                  loadMonaco: props.loadMonaco,
+                                  label: formDocumentFileNames.dataSchema,
+                                  textClass: 'data-model-source-code',
+                                  error: schema.value.error
+                                    ? documentError(schema.value.error)
                                     : undefined,
-                                  value: schemaSource.value,
-                                  spellcheck: false,
-                                  autocapitalize: 'off',
-                                  wrap: 'off',
-                                  onInput: (event: Event) =>
+                                  restore: schemaSync.value.last,
+                                  onEdit: editSource,
+                                  onFormat: () =>
                                     editSource(
-                                      (event.target as HTMLTextAreaElement)
-                                        .value,
+                                      schemaSync.value.write(
+                                        schema.value.value!,
+                                      ),
                                     ),
                                 }),
                               ],
@@ -915,6 +934,7 @@ export const DataModelWidget = defineComponent({
                         TestDataWidget,
                         {
                           key: selected,
+                          loadMonaco: props.loadMonaco,
                           data: data.value.value,
                           schema: schema.value.value,
                           compiled: compiled.value.value,

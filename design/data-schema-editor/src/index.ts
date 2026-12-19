@@ -114,7 +114,7 @@ type Family = keyof typeof families
 const control =
   'min-w-0 rounded-md border border-input bg-background px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-ring'
 const valueFrom = (event: Event) => (event.target as HTMLInputElement).value
-const initialValue = (type: string): JsonValue =>
+const initialValue = (type?: string): JsonValue =>
   type === 'object'
     ? {}
     : type === 'array'
@@ -237,7 +237,7 @@ export const DataSchemaEditor = defineComponent({
     componentLabel: Function as PropType<(id: string) => string | undefined>,
   },
   emits: {
-    'update:modelValue': (_value: Model) => true,
+    'update:modelValue': (value: Model) => !!value,
     navigate: (id: string) => !!id,
   },
   setup(props, { emit, slots }) {
@@ -1206,6 +1206,7 @@ export const DataSchemaEditor = defineComponent({
           },
           [
             h(SchemaBuilder, {
+              locale: props.locale,
               searchable: props.searchable,
               modelValue: props.modelValue,
               t,
@@ -1480,3 +1481,5 @@ export const DataSchemaEditor = defineComponent({
     }
   },
 })
+export { dataSchemaAdapter, jsonValueAdapter } from './structure'
+export { dataSchemaSessionAdapter } from './schemaSession'

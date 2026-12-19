@@ -85,6 +85,7 @@ test('edits nested fields, array items and required names in the builder', async
       type: 'array',
       items: { type: 'object' },
     })
+    await view.findAll('[role=treeitem]')[1].trigger('click')
     await button('Delete · items').trigger('click')
     expect(view.props('modelValue')).toEqual({ type: 'object' })
   } finally {
@@ -190,16 +191,19 @@ test('renaming a field retargets local pointers and preserves dependencies', asy
     },
   })
   try {
-    expect(
-      view.get('[data-schema-field="/properties/bound"]').text(),
-    ).toContain('Customer name')
+    const rows = view.findAll('[role=treeitem]')
+    expect(rows[3].text()).toContain('Customer name')
+    await rows[3].trigger('click')
+    expect(view.get('.schema-builder-linked').text()).toContain('Linked')
     expect(
       view.find('input[data-field-name="/properties/bound"]').exists(),
     ).toBe(false)
+    await rows[1].trigger('click')
     const input = view.get('input[data-field-name="/properties/original"]')
     await input.setValue('other')
     await input.trigger('blur')
     expect(view.emitted('update:modelValue')).toBeUndefined()
+    expect(view.get('.fv-structure-issue').text()).toContain('unique name')
     await input.setValue('a/b c')
     await input.trigger('blur')
     const schema = view.props('modelValue')
@@ -228,7 +232,7 @@ test('inserts a typed example explicitly in test data', async () => {
     },
   })
   try {
-    await view.get('[aria-label="Data path"]').setValue('/sample')
+    await view.findAll('[role=treeitem]')[1].trigger('click')
     expect(view.emitted('update:modelValue')).toBeUndefined()
     await view.get('[aria-label="Use a schema example"]').setValue('0')
     expect(view.emitted('update:modelValue')).toEqual([[{ sample: false }]])
@@ -494,5 +498,163 @@ test('round-trips multi-types and typed enum, const, default and examples', asyn
     }
   } finally {
     view.wrapper.unmount()
+  }
+})
+
+test('creates a shared definition from a filtered tree and keeps its selection across source edits', async () => {
+  const view = mount(DataSchemaEditor, {
+    attachTo: document.body,
+    props: {
+      builder: true,
+      searchable: true,
+      modelValue: { type: 'object', properties: { title: { type: 'string' } } },
+      'onUpdate:modelValue': (value: Schema) =>
+        view.setProps({ modelValue: value }),
+    },
+  })
+  try {
+    await view.get('.fv-structure-search input').setValue('nothing matches')
+    await view.get('button[aria-label="Add definition"]').trigger('click')
+    const name = view.get<HTMLInputElement>(
+      '[data-field-name="/$defs/definition"]',
+    )
+    expect(document.activeElement).toBe(name.element)
+    expect(
+      view.get<HTMLInputElement>('.fv-structure-search input').element.value,
+    ).toBe('')
+    await name.setValue('contact')
+    await name.trigger('blur')
+    await view
+      .get('input[aria-label="Description · contact"]')
+      .setValue('Postal address')
+    expect(view.props('modelValue').$defs.contact).toEqual({
+      type: 'object',
+      description: 'Postal address',
+    })
+    await view.setProps({
+      modelValue: {
+        type: 'object',
+        $defs: {
+          contact: {
+            type: ['object', 'null'],
+            title: 'Contact',
+            additionalProperties: false,
+          },
+        },
+      },
+    })
+    expect(view.get('[role=treeitem][aria-selected=true]').text()).toContain(
+      'contact',
+    )
+    expect(
+      view.get<HTMLSelectElement>('[data-field-type="/$defs/contact"]').element
+        .value,
+    ).toBe('union')
+    await view.get('button[aria-label="Add field · contact"]').trigger('click')
+    expect(view.props('modelValue').$defs.contact).toEqual({
+      type: ['object', 'null'],
+      title: 'Contact',
+      additionalProperties: false,
+      properties: { field: { type: 'string' } },
+    })
+  } finally {
+    view.unmount()
+  }
+})
+
+test('creates only the selected missing JSON key and restores its example after removal', async () => {
+  const view = mount(DataValuesEditor, {
+    props: {
+      modelValue: { other: 0, empty: '', flag: false },
+      schema: {
+        type: 'object',
+        properties: {
+          'a/b~': { $ref: '#sample' },
+          other: {},
+          missing: { type: 'object', properties: { nested: {} } },
+        },
+        $defs: { s: { $anchor: 'sample', examples: [null, false] } },
+      },
+      'onUpdate:modelValue': (value) => view.setProps({ modelValue: value }),
+    },
+  })
+  const rows = () => view.findAll('[role=treeitem]')
+  const area = () => view.get<HTMLTextAreaElement>('textarea')
+  const click = async (label: string) =>
+    view
+      .findAll('button')
+      .find((b) => b.text() === label)!
+      .trigger('click')
+  try {
+    expect(rows()).toHaveLength(6)
+    await area().setValue('[]')
+    await click('Set test value')
+    expect(area().attributes('aria-invalid')).toBe('true')
+    await rows()
+      .find((r) => r.text().includes('a/b~'))!
+      .trigger('click')
+    expect(area().element.value).toBe('')
+    expect(view.emitted('update:modelValue')).toBeUndefined()
+    await view.get('[aria-label="Use a schema example"]').setValue('0')
+    expect(view.props('modelValue')).toEqual({
+      other: 0,
+      empty: '',
+      flag: false,
+      'a/b~': null,
+    })
+    expect(area().element.value).toBe('null')
+    await area().setValue('{')
+    await click('Set test value')
+    expect(area().attributes('aria-invalid')).toBe('true')
+    expect(view.emitted('update:modelValue')).toHaveLength(1)
+    await area().setValue('false')
+    await click('Set test value')
+    expect(view.props('modelValue')['a/b~']).toBe(false)
+    await click('Remove value')
+    expect(view.props('modelValue')).toEqual({
+      other: 0,
+      empty: '',
+      flag: false,
+    })
+    expect(
+      rows().some(
+        (r) => r.text().includes('a/b~') && r.text().includes('Absent'),
+      ),
+    ).toBe(true)
+  } finally {
+    view.unmount()
+  }
+})
+
+test('keeps test values with their array row and resolves examples at the new tuple index', async () => {
+  const view = mount(DataValuesEditor, {
+    props: {
+      modelValue: { rows: [{ id: 1 }, { id: 2 }] },
+      schema: {
+        type: 'object',
+        properties: {
+          rows: {
+            type: 'array',
+            prefixItems: [{ examples: [1] }, { examples: [2] }],
+          },
+        },
+      },
+      'onUpdate:modelValue': (value) => view.setProps({ modelValue: value }),
+    },
+  })
+  try {
+    const rows = () => view.findAll('[role=treeitem]')
+    await rows()[1].trigger('keydown', { key: 'ArrowRight' })
+    const first = rows().find((r) => r.text().includes('[0]'))!
+    await first.trigger('click')
+    await first.trigger('keydown', { key: 'ArrowDown', altKey: true })
+    expect(view.props('modelValue')).toEqual({ rows: [{ id: 2 }, { id: 1 }] })
+    expect(view.get('[aria-label="Use a schema example"]').text()).toContain(
+      '2',
+    )
+    await view.get('[aria-label="Use a schema example"]').setValue('0')
+    expect(view.props('modelValue')).toEqual({ rows: [{ id: 2 }, 2] })
+  } finally {
+    view.unmount()
   }
 })

@@ -1,28 +1,37 @@
 import type { FormDocuments } from '@formivue-design/formivue-transformer'
 import {
   copyJson,
-  dataSchemaLocations,
-  dataSchemaResources,
-  isJsonObject,
-  jsonPointer,
   pointerSegments,
   valueAt,
+  isJsonObject,
 } from '@formivue/json-schema'
 import { Button } from '@formivue-design/vue-ui'
+import {
+  createStructureSession,
+  type StructureCommand,
+  type StructureNode,
+} from '@formivue-design/structure-editor'
+import {
+  StructureTree,
+  type StructurePropertyContext,
+  type TreeResult,
+} from '@formivue-design/structure-editor/vue'
 import {
   defineComponent,
   h,
   nextTick,
   ref,
+  shallowRef,
+  watchEffect,
   type PropType,
   type VNode,
 } from 'vue'
+import { dataSchemaSessionAdapter, type SchemaValue } from './schemaSession'
+import type { SchemaDetails } from './structure'
 import { labels, typeNames, types, type Message } from './keywords'
-import { setRequiredProperty } from './schema-rules'
 
 type Model = FormDocuments['dataSchema']
 type Schema = Record<string, unknown> | boolean
-type RowKind = 'property' | 'definition' | 'item' | 'position'
 type Translate = (message: Message) => string
 const fieldName = ['Field name', 'Nom du champ', 'Nombre del campo'] as const
 const addField = ['Add field', 'Ajouter un champ', 'Añadir campo'] as const
@@ -44,75 +53,6 @@ const own = (object: object, key: string) =>
   Object.prototype.hasOwnProperty.call(object, key)
 const from = (event: Event) => (event.target as HTMLInputElement).value
 
-function schemaNode(value: unknown): value is Schema {
-  return typeof value === 'boolean' || isJsonObject(value)
-}
-
-function mapAt(schema: Record<string, unknown>, key: string) {
-  const map = schema[key]
-  return isJsonObject(map) ? map : {}
-}
-
-function replaceKey(map: object, from: string, to: string) {
-  return Object.fromEntries(
-    Object.entries(map).map(([name, value]) => [
-      name === from ? to : name,
-      value,
-    ]),
-  )
-}
-
-// Pointer references to a renamed field (including descendants) still point
-// into the same resource. Anchors and references to other resources are stable.
-function retargetPointers(
-  original: Model,
-  next: Model,
-  path: string[],
-  name: string,
-) {
-  const paths = [path]
-  if (path[path.length - 2] === 'properties')
-    paths.push([
-      ...path.slice(0, -2),
-      'dependentSchemas',
-      path[path.length - 1],
-    ])
-  const changedPath = (segments: string[]) => {
-    const relocated = paths.find((path) =>
-      path.every((part, index) => segments[index] === part),
-    )
-    return relocated
-      ? [...relocated.slice(0, -1), name, ...segments.slice(relocated.length)]
-      : segments
-  }
-  const registry = dataSchemaResources(original)
-  for (const sourcePath of dataSchemaLocations(original)) {
-    const source = valueAt(original, sourcePath)
-    if (!isJsonObject(source)) continue
-    for (const keyword of ['$ref', '$dynamicRef']) {
-      const ref = source[keyword]
-      if (typeof ref !== 'string') continue
-      const fragment = ref.indexOf('#')
-      if (fragment === -1) continue
-      const target = registry.resolve(source, ref)
-      if (target?.document !== original) continue
-      const resolvedPath = changedPath(target.path)
-      if (resolvedPath === target.path) continue
-      const address = decodeURIComponent(ref.slice(fragment + 1))
-      if (!address.startsWith('/')) continue
-      const referenceLength = pointerSegments(address).length
-      const targetPath = resolvedPath.slice(-referenceLength)
-      const updated = valueAt(next, changedPath(sourcePath)) as Record<
-        string,
-        unknown
-      >
-      updated[keyword] =
-        ref.slice(0, fragment + 1) +
-        jsonPointer(targetPath).split('/').map(encodeURIComponent).join('/')
-    }
-  }
-}
-
 export const SchemaBuilder = defineComponent({
   name: 'SchemaBuilder',
   props: {
@@ -120,310 +60,130 @@ export const SchemaBuilder = defineComponent({
     t: { type: Function as PropType<Translate>, required: true },
     selected: String,
     searchable: Boolean,
+    locale: String,
     linked: { type: Object as PropType<ReadonlySet<string>>, required: true },
     componentLabel: Function as PropType<
       (pointer: string) => string | undefined
     >,
   },
   emits: {
-    inspect: (_pointer: string, _trigger?: HTMLElement) => true,
-    'update:modelValue': (_schema: Model) => true,
+    inspect: (pointer: string, trigger?: HTMLElement) =>
+      typeof pointer === 'string' && (!trigger || !!trigger.focus),
+    'update:modelValue': (schema: Model) => !!schema,
   },
   setup(props, { emit }) {
     const root = ref<HTMLElement>()
-    const expanded = ref(new Set<string>())
-    const error = ref('')
+
     const t = (message: Message) => props.t(message)
-
-    const query = ref('')
-    const normalize = (text: string) =>
-      text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
-    // Only index paths that the visual builder can expand. Other JSON Schema
-    // keywords (e.g. conditional rules) live in the settings dialog.
-    function findFields() {
-      const term = normalize(query.value.trim())
-      if (!term) return []
-      const hits: { path: string[]; label: string; pointer: string }[] = []
-      for (const path of dataSchemaLocations(props.modelValue)) {
-        const pointer = jsonPointer(path)
-        if (
-          !/^\/(?:properties|\$defs)\/[^/]*(?:\/(?:properties\/[^/]*|items|prefixItems\/\d+))*$/.test(
-            pointer,
-          )
-        )
-          continue
-        const schema = valueAt(props.modelValue, path)
-        const title =
-          isJsonObject(schema) && typeof schema.title === 'string'
-            ? schema.title
-            : ''
-        const label = props.componentLabel?.(pointer) || title
-        const name = path[path.length - 1]
-        if (normalize([name, label, title].join(' ')).includes(term))
-          hits.push({
-            path,
-            pointer,
-            label: label && label !== name ? name + ' · ' + label : name,
+    const context = {
+      get linked() {
+        return props.linked
+      },
+      componentLabel: (pointer: string) => props.componentLabel?.(pointer),
+    }
+    const session = createStructureSession(
+      dataSchemaSessionAdapter,
+      copyJson(props.modelValue) as Model,
+      context,
+    )
+    const view = shallowRef(session.root)
+    const selected = ref(view.value.id)
+    const byPointer = new Map<string, StructureNode<SchemaDetails>>()
+    function refresh(error?: { id: string; message: string }) {
+      const tree = session.root
+      byPointer.clear()
+      function visit(node: StructureNode<SchemaDetails>) {
+        byPointer.set(node.details!.pointer, node)
+        if (error?.id === node.id)
+          Object.assign(node, {
+            diagnostics: [
+              {
+                code: 'rename',
+                field: 'name',
+                severity: 'error',
+                message: error.message,
+              },
+            ],
           })
+        node.children.forEach(visit)
       }
-      return hits
+      visit(tree)
+      view.value = tree
     }
-
-    async function reveal(path: string[]) {
-      query.value = ''
-      for (let i = 2; i < path.length;) {
-        expanded.value.add(jsonPointer(path.slice(0, i)))
-        i += path[i] === 'items' ? 1 : 2
+    // Advanced settings and the source editor also own schema updates.
+    watchEffect(() => {
+      session.replace(copyJson(props.modelValue) as Model)
+      refresh()
+      if (props.selected !== undefined) {
+        const owner = byPointer.get(props.selected)
+        if (owner) selected.value = owner.id
       }
-      await nextTick()
-      const pointer = jsonPointer(path)
-      const target = Array.from(
-        root.value?.querySelectorAll<HTMLElement>('[data-schema-field]') ?? [],
-      ).find((row) => row.dataset.schemaField === pointer)
-      if (!target) return
-      const definitions = target.closest('details')
-      if (definitions) definitions.open = true
-      target
-        .querySelector<HTMLElement>(
-          '.schema-builder-name :is(input,button), [data-field-type]',
-        )
-        ?.focus({ preventScroll: true })
-      target.scrollIntoView?.({ block: 'center' })
-    }
-
-    function searchFields() {
-      const hits = findFields()
-      const label = t([
-        'Find a field',
-        'Rechercher un champ',
-        'Buscar un campo',
-      ])
-      return h('div', { class: 'schema-builder-search' }, [
-        h('input', {
-          type: 'search',
-          placeholder: label,
-          'aria-label': label,
-          value: query.value,
-          onInput: (e: Event) => {
-            query.value = (e.target as HTMLInputElement).value
-          },
-          onKeydown: (e: KeyboardEvent) => {
-            if (e.isComposing) return
-            if (e.key === 'Escape') {
-              query.value = ''
-              e.stopPropagation()
-            }
-            if (e.key === 'Enter' && hits.length) {
-              e.preventDefault()
-              void reveal(hits[0].path)
-            }
-          },
-        }),
-        query.value.trim()
-          ? h(
-              'div',
-              { class: 'schema-builder-results' },
-              hits.length
-                ? hits.map(({ pointer, path, label }) =>
-                    h(
-                      'button',
-                      {
-                        key: pointer,
-                        type: 'button',
-                        onClick: () => reveal(path),
-                      },
-                      [h('span', label), h('code', pointer)],
-                    ),
-                  )
-                : [
-                    h(
-                      'p',
-                      { role: 'status' },
-                      t([
-                        'No matching fields',
-                        'Aucun champ trouvé',
-                        'Sin resultados',
-                      ]),
-                    ),
-                  ],
-            )
-          : null,
-      ])
-    }
-
-    function change(edit: (next: Model) => void) {
-      try {
-        const next = copyJson(props.modelValue) as Model
-        edit(next)
-        emit('update:modelValue', next)
-        error.value = ''
-        return true
-      } catch (cause) {
-        error.value = cause instanceof Error ? cause.message : String(cause)
-        return false
+    })
+    function send(command: StructureCommand<SchemaValue>): TreeResult {
+      const result = session.dispatch(command)
+      if (result.status === 'rejected') {
+        const message =
+          result.reason === 'invalid-name'
+            ? t([
+                'Choose a non-empty, unique name.',
+                'Choisissez un nom unique et non vide.',
+                'Elige un nombre único y no vacío.',
+              ])
+            : result.reason === 'dependency-conflict'
+              ? t([
+                  'The destination already has a dependency rule.',
+                  'Ce nom possède déjà une règle de dépendance.',
+                  'El destino ya tiene una regla de dependencia.',
+                ])
+              : result.reason
+        refresh({ id: command.id, message })
+        return result
       }
+      refresh()
+      selected.value = result.id
+      if (result.status === 'valid') emit('update:modelValue', session.document)
+      return result
     }
-
-    function editAt(
-      path: string[],
-      edit: (target: Record<string, unknown>) => void,
+    function add(
+      pointer: string,
+      collection: 'properties' | '$defs' | 'items',
     ) {
-      return change((next) =>
-        edit(valueAt(next, path) as Record<string, unknown>),
-      )
-    }
-
-    function focusName(path: string[]) {
-      const pointer = jsonPointer(path)
-      void nextTick(() => {
-        const input = [
-          ...(root.value?.querySelectorAll<HTMLInputElement>(
-            '[data-field-name]',
-          ) ?? []),
-        ].find((input) => input.dataset.fieldName === pointer)
-        input?.focus()
-        input?.select()
-      })
-    }
-
-    function addNamed(path: string[], keyword: 'properties' | '$defs') {
-      const parent = valueAt(props.modelValue, path) as Record<string, unknown>
-      const map = mapAt(parent, keyword)
-      const base = keyword === 'properties' ? 'field' : 'definition'
+      const parent = byPointer.get(pointer)
+      if (!parent) return
+      const schema = valueAt(props.modelValue, pointerSegments(pointer))
+      const names =
+        isJsonObject(schema) && isJsonObject(schema[collection])
+          ? schema[collection]
+          : {}
+      const base = collection === 'properties' ? 'field' : 'definition'
       let name = base
-      for (let index = 2; own(map, name); index++) name = base + index
-      if (
-        editAt(path, (target) => {
-          target[keyword] = {
-            ...map,
-            [name]: { type: keyword === 'properties' ? 'string' : 'object' },
-          }
-        })
-      ) {
-        expanded.value.add(jsonPointer(path))
-        focusName([...path, keyword, name])
-      }
-    }
-
-    function rename(event: Event, path: string[]) {
-      const input = event.target as HTMLInputElement
-      const name = input.value
-      const previous = path[path.length - 1]
-      if (name === previous) return
-      const keyword = path[path.length - 2]
-      const parentPath = path.slice(0, -2)
-      const parent = valueAt(props.modelValue, parentPath) as Record<
-        string,
-        unknown
-      >
-      if (
-        !name.trim() ||
-        ['__proto__', 'prototype', 'constructor'].includes(name) ||
-        own(mapAt(parent, keyword), name)
-      ) {
-        error.value = t([
-          'Choose a non-empty, unique name.',
-          'Choisissez un nom unique et non vide.',
-          'Elige un nombre único y no vacío.',
-        ])
-        input.value = previous
-        return
-      }
-      if (
-        !change((next) => {
-          const target = valueAt(next, parentPath) as Record<string, unknown>
-          target[keyword] = replaceKey(mapAt(target, keyword), previous, name)
-          if (keyword === 'properties') {
-            const renameMember = (key: unknown) =>
-              key === previous ? name : key
-            if (Array.isArray(target.required))
-              target.required = [...new Set(target.required.map(renameMember))]
-            for (const key of ['dependentRequired', 'dependentSchemas']) {
-              const map = mapAt(target, key)
-              if (own(map, previous) && own(map, name)) {
-                throw new Error(
-                  t([
-                    'The destination already has a dependency rule.',
-                    'Ce nom possède déjà une règle de dépendance.',
-                    'El destino ya tiene una regla de dependencia.',
-                  ]),
-                )
-              }
-              if (isJsonObject(target[key])) {
-                const renamed = replaceKey(map, previous, name)
-                target[key] =
-                  key === 'dependentRequired'
-                    ? Object.fromEntries(
-                        Object.entries(renamed).map(([trigger, keys]) => [
-                          trigger,
-                          Array.isArray(keys)
-                            ? [...new Set(keys.map(renameMember))]
-                            : keys,
-                        ]),
-                      )
-                    : renamed
-              }
-            }
-          }
-          retargetPointers(props.modelValue, next, path, name)
-        })
-      ) {
-        input.value = previous
-        return
-      }
-      const old = jsonPointer(path)
-      const updated = jsonPointer([...parentPath, keyword, name])
-      expanded.value = new Set(
-        [...expanded.value].map((pointer) =>
-          pointer === old || pointer.startsWith(old + '/')
-            ? updated + pointer.slice(old.length)
-            : pointer,
-        ),
-      )
-      if (props.selected === old || props.selected?.startsWith(old + '/'))
-        emit('inspect', updated + props.selected.slice(old.length))
-    }
-
-    function remove(path: string[], kind: RowKind) {
-      const name = path[path.length - 1]
-      if (kind === 'item') {
-        editAt(path.slice(0, -1), (parent) => {
-          delete parent.items
-        })
-        return
-      }
-      const keyword = path[path.length - 2]
-      editAt(path.slice(0, -2), (parent) => {
-        const map = mapAt(parent, keyword)
-        const remaining = Object.entries(map).filter(([key]) => key !== name)
-        if (remaining.length) parent[keyword] = Object.fromEntries(remaining)
-        else delete parent[keyword]
-        if (keyword === 'properties') setRequiredProperty(parent, name, false)
+      for (let i = 2; own(names, name); i++) name = base + i
+      const result = send({
+        type: 'add',
+        id: parent.id,
+        node: { value: { type: collection === '$defs' ? 'object' : 'string' } },
+        slot:
+          collection === 'items'
+            ? { kind: 'fixed', name: 'items', optional: true }
+            : { kind: 'property', collection, name },
       })
+      if (result.status === 'valid')
+        nextTick(() => {
+          const panel = root.value?.querySelector('.fv-structure-properties')
+          const input =
+            panel?.querySelector<HTMLInputElement>('[data-field-name]')
+          if (input) {
+            input.focus()
+            input.select()
+          } else panel?.querySelector<HTMLElement>('[data-field-type]')?.focus()
+        })
     }
-
-    function iconButton(
-      icon: string,
+    function typeControl(
+      schema: Schema,
+      pointer: string,
       name: string,
-      action: (event: MouseEvent) => void,
-      attrs = {},
+      id: string,
     ) {
-      return h(
-        'button',
-        {
-          type: 'button',
-          class: 'schema-builder-icon',
-          title: name,
-          'aria-label': name,
-          onClick: action,
-          ...attrs,
-        },
-        h('span', { 'aria-hidden': 'true' }, icon),
-      )
-    }
-
-    function typeControl(schema: Schema, path: string[], name: string) {
       const translateType = (type: string) =>
         own(typeNames, type)
           ? t(typeNames[type as keyof typeof typeNames])
@@ -445,33 +205,11 @@ export const SchemaBuilder = defineComponent({
           class: 'schema-builder-type ' + fieldControl,
           'aria-label': `${t(['Type', 'Type', 'Tipo'])} · ${name}`,
           value,
-          'data-field-type': jsonPointer(path),
+          'data-field-type': pointer,
           'data-schema-type': value,
           onChange: (event: Event) => {
             const type = from(event)
-            let changed: boolean
-            if (
-              type === 'true' ||
-              type === 'false' ||
-              typeof schema === 'boolean'
-            ) {
-              const next =
-                type === 'true' || type === 'false'
-                  ? type === 'true'
-                  : type
-                    ? { type }
-                    : {}
-              changed = editAt(path.slice(0, -1), (parent) => {
-                parent[path[path.length - 1]] = next
-              })
-            } else {
-              changed = editAt(path, (target) => {
-                if (type) target.type = type
-                else delete target.type
-              })
-            }
-            if (changed && (type === 'object' || type === 'array'))
-              expanded.value.add(jsonPointer(path))
+            send({ type: 'changeType', id, node: { value: { type } } })
           },
         },
         [
@@ -483,263 +221,27 @@ export const SchemaBuilder = defineComponent({
               : t(['Any type', 'Tout type', 'Cualquier tipo']),
           ),
           value && !allowed.includes(value)
-            ? h('option', { value, disabled: true }, special)
+            ? h('option', { value, disabled: true, selected: true }, special)
             : null,
           ...types.map((type) =>
-            h('option', { key: type, value: type }, translateType(type)),
+            h(
+              'option',
+              { key: type, value: type, selected: type === value },
+              translateType(type),
+            ),
           ),
           h(
             'option',
-            { value: 'true' },
+            { value: 'true', selected: value === 'true' },
             t(['True schema', 'Schéma vrai', 'Esquema verdadero']),
           ),
           h(
             'option',
-            { value: 'false' },
+            { value: 'false', selected: value === 'false' },
             t(['False schema', 'Schéma faux', 'Esquema falso']),
           ),
         ],
       )
-    }
-
-    function propertyRows(schema: Record<string, unknown>, path: string[]) {
-      const required = Array.isArray(schema.required) ? schema.required : []
-      return Object.entries(mapAt(schema, 'properties')).flatMap(
-        ([name, child]) =>
-          schemaNode(child)
-            ? [
-                row(
-                  child,
-                  [...path, 'properties', name],
-                  name,
-                  'property',
-                  required.includes(name),
-                ),
-              ]
-            : [],
-      )
-    }
-
-    function row(
-      schema: Schema,
-      path: string[],
-      name: string,
-      kind: RowKind,
-      isRequired?: boolean,
-    ): VNode {
-      const pointer = jsonPointer(path)
-      const named = kind === 'property' || kind === 'definition'
-      const object = typeof schema === 'boolean' ? {} : schema
-      const types = Array.isArray(object.type) ? object.type : [object.type]
-      const hasProperties =
-        types.includes('object') || isJsonObject(object.properties)
-      const hasItems = schemaNode(object.items)
-      const isArray = types.includes('array') || hasItems
-      const tuple = Array.isArray(object.prefixItems) ? object.prefixItems : []
-      const container = hasProperties || isArray || tuple.length > 0
-      const open = expanded.value.has(pointer)
-      const linked = props.linked.has(pointer)
-      const component = linked ? props.componentLabel?.(pointer) : undefined
-      const canRemove = named || kind === 'item'
-      const displayName = name || '""'
-      const describe = (label: Message) => `${t(label)} · ${displayName}`
-      return h('li', { key: pointer, class: 'schema-builder-node' }, [
-        h(
-          'div',
-          {
-            class: 'schema-builder-row',
-            'data-schema-field': pointer,
-            'data-selected': props.selected === pointer ? 'true' : undefined,
-          },
-          [
-            container
-              ? iconButton(
-                  open ? '▾' : '▸',
-                  describe(
-                    open
-                      ? ['Collapse', 'Replier', 'Contraer']
-                      : ['Expand', 'Déplier', 'Expandir'],
-                  ),
-                  () => {
-                    if (open) expanded.value.delete(pointer)
-                    else expanded.value.add(pointer)
-                  },
-                  { 'aria-expanded': open },
-                )
-              : h(
-                  'span',
-                  { class: 'schema-builder-spacer', 'aria-hidden': 'true' },
-                  '·',
-                ),
-            h('div', { class: 'schema-builder-name min-w-0' }, [
-              named && !linked
-                ? h('input', {
-                    class: fieldControl + ' w-full font-mono font-semibold',
-                    'aria-label': describe(fieldName),
-                    value: name,
-                    'data-field-name': pointer,
-                    onBlur: (event: FocusEvent) => rename(event, path),
-                    onKeydown: (event: KeyboardEvent) => {
-                      if (event.key !== 'Enter' && event.key !== 'Escape')
-                        return
-                      event.preventDefault()
-                      const input = event.target as HTMLInputElement
-                      if (event.key === 'Escape') input.value = name
-                      input.blur()
-                    },
-                  })
-                : named
-                  ? h(
-                      'div',
-                      {
-                        class:
-                          'flex min-w-0 flex-wrap items-baseline gap-x-1.5',
-                      },
-                      [
-                        h(
-                          'button',
-                          {
-                            class:
-                              'min-w-0 truncate px-1 text-left font-mono text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
-                            type: 'button',
-                            title: describe(settings),
-                            'aria-haspopup': 'dialog',
-                            onClick: (event: MouseEvent) =>
-                              emit(
-                                'inspect',
-                                pointer,
-                                event.currentTarget as HTMLElement,
-                              ),
-                          },
-                          displayName,
-                        ),
-                        component && component !== name
-                          ? h(
-                              'span',
-                              {
-                                class:
-                                  'truncate px-1 text-xs text-muted-foreground',
-                                title: component,
-                              },
-                              component,
-                            )
-                          : null,
-                      ],
-                    )
-                  : h(
-                      'span',
-                      {
-                        class: 'block truncate px-1 text-sm font-semibold',
-                        title: displayName,
-                      },
-                      displayName,
-                    ),
-              typeof schema !== 'boolean'
-                ? h('input', {
-                    class: fieldControl + ' w-full text-muted-foreground',
-                    'aria-label': describe(description),
-                    placeholder: t(description),
-                    value:
-                      typeof schema.description === 'string'
-                        ? schema.description
-                        : '',
-                    onInput: (event: Event) =>
-                      editAt(path, (target) => {
-                        if (from(event)) target.description = from(event)
-                        else delete target.description
-                      }),
-                  })
-                : null,
-            ]),
-            typeControl(schema, path, displayName),
-            isRequired === undefined
-              ? null
-              : h('label', { class: 'schema-builder-required' }, [
-                  h('input', {
-                    type: 'checkbox',
-                    checked: isRequired,
-                    'aria-label': describe(required),
-                    onChange: (event: Event) =>
-                      editAt(path.slice(0, -2), (parent) =>
-                        setRequiredProperty(
-                          parent,
-                          name,
-                          (event.target as HTMLInputElement).checked,
-                        ),
-                      ),
-                  }),
-                  t(required),
-                ]),
-            h('div', { class: 'schema-builder-actions' }, [
-              iconButton(
-                '⚙︎',
-                describe(settings),
-                (event) =>
-                  emit('inspect', pointer, event.currentTarget as HTMLElement),
-                { 'aria-haspopup': 'dialog' },
-              ),
-              canRemove
-                ? iconButton(
-                    '×',
-                    describe(['Delete', 'Supprimer', 'Eliminar']),
-                    () => remove(path, kind),
-                    { class: 'schema-builder-icon schema-builder-delete' },
-                  )
-                : null,
-            ]),
-          ],
-        ),
-        open && container
-          ? h('ul', { class: 'schema-builder-children' }, [
-              ...propertyRows(object, path),
-              ...tuple.flatMap((child, index) =>
-                schemaNode(child)
-                  ? [
-                      row(
-                        child,
-                        [...path, 'prefixItems', String(index)],
-                        `#${index + 1}`,
-                        'position',
-                      ),
-                    ]
-                  : [],
-              ),
-              hasItems
-                ? row(
-                    object.items as Schema,
-                    [...path, 'items'],
-                    t(itemsLabel),
-                    'item',
-                  )
-                : null,
-              hasProperties
-                ? h('li', [
-                    addButton(
-                      addField,
-                      () => addNamed(path, 'properties'),
-                      describe(addField),
-                    ),
-                  ])
-                : null,
-              isArray && !hasItems
-                ? h('li', [
-                    addButton(
-                      itemsLabel,
-                      () => {
-                        if (
-                          editAt(path, (target) => {
-                            target.items = { type: 'string' }
-                          })
-                        )
-                          expanded.value.add(pointer)
-                      },
-                      describe(itemsLabel),
-                    ),
-                  ])
-                : null,
-            ])
-          : null,
-      ])
     }
 
     function addButton(label: Message, onClick: () => void, name = t(label)) {
@@ -750,16 +252,156 @@ export const SchemaBuilder = defineComponent({
       )
     }
 
-    return () => {
-      const schema = props.modelValue
-      const properties = propertyRows(schema, [])
-      const definitions = Object.entries(mapAt(schema, '$defs')).flatMap(
-        ([name, child]) =>
-          schemaNode(child)
-            ? [row(child, ['$defs', name], name, 'definition')]
-            : [],
-      )
+    function settingsButton(pointer: string, label: string) {
       return h(
+        'button',
+        {
+          type: 'button',
+          class: 'schema-builder-settings',
+          'aria-label': label,
+          'aria-haspopup': 'dialog',
+          onClick: (event: MouseEvent) =>
+            emit('inspect', pointer, event.currentTarget as HTMLElement),
+        },
+        pointer ? t(settings) : label,
+      )
+    }
+    function controls({ node, can, field }: StructurePropertyContext) {
+      const { id, slot } = node
+      const details = node.details as SchemaDetails
+      const { pointer, linked, additions } = details
+      const schema = valueAt(
+        props.modelValue,
+        pointerSegments(pointer),
+      ) as Schema
+      if (slot.kind === 'root')
+        return [
+          settingsButton(
+            '',
+            t(['Schema settings', 'Réglages du schéma', 'Ajustes del esquema']),
+          ),
+        ]
+      const name =
+        slot.kind === 'property'
+          ? slot.name || '""'
+          : slot.kind === 'item'
+            ? '#' + (slot.index + 1)
+            : t(itemsLabel)
+      const describe = (message: Message) => t(message) + ' · ' + name
+      const controls: VNode[] = []
+      if (slot.kind === 'property' && can('rename')) {
+        controls.push(
+          h('label', [
+            t(fieldName),
+            h('input', {
+              ...field('name'),
+              class: fieldControl,
+              'aria-label': describe(fieldName),
+              'data-field-name': pointer,
+              value: slot.name,
+              onBlur: (event: FocusEvent) => {
+                const input = event.target as HTMLInputElement
+                if (
+                  input.value !== slot.name &&
+                  send({ type: 'rename', id, name: input.value }).status !==
+                    'valid'
+                )
+                  input.value = slot.name
+              },
+              onKeydown: (event: KeyboardEvent) => {
+                if (
+                  event.isComposing ||
+                  !['Enter', 'Escape'].includes(event.key)
+                )
+                  return
+                event.preventDefault()
+                event.stopPropagation()
+                const input = event.target as HTMLInputElement
+                if (event.key === 'Escape') input.value = slot.name
+                input.blur()
+              },
+            }),
+          ]),
+        )
+      } else if (linked)
+        controls.push(
+          h(
+            'p',
+            { class: 'schema-builder-linked' },
+            t([
+              'Linked to the form',
+              'Lié au formulaire',
+              'Vinculado al formulario',
+            ]),
+          ),
+        )
+      if (can('changeType'))
+        controls.push(
+          h('label', [
+            t(['Type', 'Type', 'Tipo']),
+            typeControl(schema, pointer, name, id),
+          ]),
+        )
+      if (typeof schema !== 'boolean' && can('edit'))
+        controls.push(
+          h('label', [
+            t(description),
+            h('input', {
+              ...field('description'),
+              class: fieldControl,
+              'aria-label': describe(description),
+              value:
+                typeof schema.description === 'string'
+                  ? schema.description
+                  : '',
+              onInput: (event: Event) =>
+                send({ type: 'edit', id, value: { description: from(event) } }),
+            }),
+          ]),
+        )
+      if (details.required !== undefined)
+        controls.push(
+          h('label', { class: 'schema-builder-required' }, [
+            h('input', {
+              type: 'checkbox',
+              checked: details.required,
+              'aria-label': describe(required),
+              onChange: (event: Event) =>
+                send({
+                  type: 'edit',
+                  id,
+                  value: {
+                    required: (event.target as HTMLInputElement).checked,
+                  },
+                }),
+            }),
+            t(required),
+          ]),
+        )
+      controls.push(
+        h('div', { class: 'schema-builder-actions' }, [
+          ...additions.map((key) => {
+            const label = key === 'items' ? itemsLabel : addField
+            return addButton(label, () => add(pointer, key), describe(label))
+          }),
+          settingsButton(pointer, describe(settings)),
+          can('remove') &&
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'schema-builder-delete',
+                'aria-label': describe(['Delete', 'Supprimer', 'Eliminar']),
+                onClick: () => send({ type: 'remove', id }),
+              },
+              t(['Delete', 'Supprimer', 'Eliminar']),
+            ),
+        ]),
+      )
+      return controls
+    }
+    return () =>
+      h(
         'section',
         {
           ref: root,
@@ -778,68 +420,31 @@ export const SchemaBuilder = defineComponent({
               t(['Fields', 'Champs', 'Campos']),
             ),
             h('div', { class: 'flex flex-wrap items-center gap-2' }, [
-              iconButton(
-                '⚙︎',
-                t([
-                  'Schema settings',
-                  'Réglages du schéma',
-                  'Ajustes del esquema',
-                ]),
-                (event) =>
-                  emit('inspect', '', event.currentTarget as HTMLElement),
-                { 'aria-haspopup': 'dialog' },
-              ),
-              addButton(addField, () => addNamed([], 'properties')),
-            ]),
-          ]),
-          props.searchable && (properties.length || definitions.length)
-            ? searchFields()
-            : null,
-          error.value
-            ? h(
-                'p',
-                { class: 'px-3 text-sm text-destructive', role: 'alert' },
-                error.value,
-              )
-            : null,
-          properties.length
-            ? h('ul', { class: 'schema-builder-list' }, properties)
-            : h(
-                'p',
-                { class: 'schema-builder-empty' },
-                t([
-                  'Add a field to define the data model.',
-                  'Ajoutez un champ pour définir le modèle de données.',
-                  'Añade un campo para definir el modelo de datos.',
-                ]),
-              ),
-          h(
-            'details',
-            {
-              class: 'schema-builder-definitions',
-              open: definitions.length > 0 || undefined,
-            },
-            [
-              h(
-                'summary',
-                { class: 'cursor-pointer text-sm font-medium' },
-                t(labels.$defs),
-              ),
-              definitions.length
-                ? h('ul', { class: 'schema-builder-list' }, definitions)
-                : null,
+              addButton(addField, () => add('', 'properties')),
               addButton(
                 [
                   'Add definition',
                   'Ajouter une définition',
                   'Añadir definición',
                 ],
-                () => addNamed([], '$defs'),
+                () => add('', '$defs'),
               ),
-            ],
+            ]),
+          ]),
+          h(
+            StructureTree,
+            {
+              root: view.value,
+              selectedId: selected.value,
+              'onUpdate:selectedId': (id: string) => (selected.value = id),
+              dispatch: send,
+              locale: props.locale,
+              searchable: props.searchable,
+              label: t(['Root schema', 'Schéma racine', 'Esquema raíz']),
+            },
+            { properties: controls },
           ),
         ],
       )
-    }
   },
 })

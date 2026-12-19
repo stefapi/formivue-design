@@ -65,3 +65,12 @@
   outline: 2px solid #85c5b5;
   outline-offset: -2px;
 }
+
+.data-model-source > small {
+  display: block;
+  padding: 0.55rem 0.85rem;
+  overflow-wrap: anywhere;
+}
+.data-model-source > small[role='alert'] {
+  color: var(--destructive, #b42342);
+}
