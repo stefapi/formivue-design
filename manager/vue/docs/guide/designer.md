@@ -45,16 +45,24 @@ The playground simulates all five travel POSTs locally. Changing a URL can send 
 
 Open **Project JSON files** in the canvas toolbar. The selector identifies the current file. Badges show where it comes from and what powers the preview.
 
-| View     | Contents                                                                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values.                               |
-| Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                                                |
-| Business | Inspect and download `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`. Edit definitions in their respective tools. |
-| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                                                     |
+| View     | Contents                                                                                                                                                   |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values.                         |
+| Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                                          |
+| Business | Edit `rules.json`, `connectors.json` and `workflow.json`. Scenarios (`ruleScenarios.json`) and computed bindings (`ruleBindings.json`) are read-only here. |
+| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                                               |
 
 **Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
 
 **Download project** creates a `formivue.project.json` archive for further editing. **Export canvas** downloads only `formivue-schema.json`.
+
+### Edit business files
+
+In Business or Full, open **Project JSON files → Business**. In `?demo=business`, select **Rules**, change a rule name and click **Apply JSON**. Open the **Rules** visual editor to see the name. Rename the rule there and click **Apply** to update the JSON. Connectors and workflow follow the same steps.
+
+**Format** indents the text without applying it. Errors leave the last valid definition in place. Rules use canvas paths even when a variant is selected. Enter connector secrets in the visual editor.
+
+Each business draft stays in memory as you navigate. If a visual editor changes the same file, copy your edits, discard the draft and reapply your changes to the new version. Downloads and archives use applied definitions. Reloading the page or importing a project clears business drafts.
 
 ## Choose an export
 

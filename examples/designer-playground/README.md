@@ -40,11 +40,17 @@ and [French](../../manager/vue/docs/fr/guide/structure-editor.md) walkthroughs.
 
 ## Save and export
 
-**Save** stores the active canvas in this browser. **Export JSON** downloads
+**Save** stores the active canvas in this browser. **Export canvas** downloads
 `formivue-schema.json` with the current `form` and `schema`, including unsaved edits.
 Use this file with the [standard renderer](../../design/formivue-runtime/README.md)
 and any extensions required by your components. Use the data model's project
 archive to transfer rules, workflow definitions, scenarios and document drafts.
+
+In Business and Full, open **Project JSON files → Business** to edit
+`rules.json`, `connectors.json` and `workflow.json`. **Apply JSON** validates the
+definition and updates its visual editor. **Apply** in the visual editor updates
+the project JSON. Unapplied business drafts stay in memory until a page reload or
+project import. **Download project** includes applied business definitions.
 
 ## Project templates
 
