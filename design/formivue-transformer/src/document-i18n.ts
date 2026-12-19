@@ -18,6 +18,7 @@ export const uiTextShape = {
     ...dataTextShape,
     placeholder: true,
     label: true,
+    'aria-label': true,
     tooltip: true,
     help: true,
     text: true,
@@ -120,10 +121,20 @@ export function refreshDocumentFields(
 ) {
   function at(schema: ISchema, path: readonly (string | number)[]) {
     for (const part of path) {
+      if (!schema) return
+      if (schema.type === 'array' && /^\d+$/.test(String(part))) {
+        schema = schema.items as ISchema
+        continue
+      }
+      // ArrayTable renders the children of each column directly at the row address.
+      const fields = schema.properties
       schema =
-        schema?.type === 'array' && /^\d+$/.test(String(part))
-          ? (schema.items as ISchema)
-          : schema?.properties?.[part]
+        fields?.[part] ??
+        Object.values(fields ?? {}).find(
+          (column) =>
+            column['x-component'] === 'ArrayTable.Column' &&
+            column.properties?.[part],
+        )?.properties?.[part]
     }
     return schema
   }

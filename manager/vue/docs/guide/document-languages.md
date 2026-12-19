@@ -49,13 +49,13 @@ For each property, try the requested language or the document default, then its 
 
 In the example, `en-GB` supplies the exact description and inherits the English UI title. `en-US` falls back to `en`. German uses the French source text.
 
-| Location of `x-i18n`                  | Keys inside each language                                                               |
-| ------------------------------------- | --------------------------------------------------------------------------------------- |
-| Data schema                           | `title`, `description`                                                                  |
-| UI node                               | `field.title`, `field.description` as nested objects                                    |
-| Component properties on the UI node   | `title`, `description`, `placeholder`, `label`, `tooltip`, `help`, `text` under `props` |
-| Entry in `options` or `props.options` | `label`, including nested `children`                                                    |
-| Column in `props.columns`             | `title`, including nested `children`                                                    |
+| Location of `x-i18n`                  | Keys inside each language                                                                             |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Data schema                           | `title`, `description`                                                                                |
+| UI node                               | `field.title`, `field.description` as nested objects                                                  |
+| Component properties on the UI node   | `title`, `description`, `placeholder`, `label`, `aria-label`, `tooltip`, `help`, `text` under `props` |
+| Entry in `options` or `props.options` | `label`, including nested `children`                                                                  |
+| Column in `props.columns`             | `title`, including nested `children`                                                                  |
 
 For example, put `"x-i18n": { "en": { "label": "Rail" } }` directly on a choice. Keep its `value` unchanged. An explicit label without annotations stays fixed. Bound properties retain their bindings. Only literal strings are allowed. Invalid translations produce a JSON Pointer even in trusted mode.
 

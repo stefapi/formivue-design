@@ -218,7 +218,7 @@ language.resolve('Ville', node['field.title'], model.title) // Town
 ```
 
 The node accepts `field.title`, `field.description` and the following keys
-under `props` — `title`, `description`, `placeholder`, `label`, `tooltip`, `help`
+under `props` — `title`, `description`, `placeholder`, `label`, `aria-label`, `tooltip`, `help`
 and `text`. An option inside `options` or `props.options` may carry its own
 `"x-i18n": { "en": { "label": "Train" } }`. Column objects in `props.columns`
 can translate `title`. Nested `children` follow the same rules.

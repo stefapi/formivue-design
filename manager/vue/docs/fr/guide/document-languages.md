@@ -49,13 +49,13 @@ Pour chaque propriété, le moteur essaie la langue demandée ou celle par défa
 
 Dans cet exemple, `en-GB` fournit la description exacte et hérite du titre anglais de la UI. La langue `en-US` utilise les traductions de `en`. Une demande en allemand affiche les textes source français.
 
-| Emplacement de `x-i18n`                | Clés admises dans chaque langue                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------- |
-| Schéma de données                      | `title`, `description`                                                                 |
-| Nœud UI                                | `field.title`, `field.description` sous forme d’objets imbriqués                       |
-| Propriétés du composant sur le nœud UI | `title`, `description`, `placeholder`, `label`, `tooltip`, `help`, `text` dans `props` |
-| Entrée de `options` ou `props.options` | `label`, y compris dans les `children` imbriqués                                       |
-| Colonne de `props.columns`             | `title`, y compris dans les `children` imbriqués                                       |
+| Emplacement de `x-i18n`                | Clés admises dans chaque langue                                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Schéma de données                      | `title`, `description`                                                                               |
+| Nœud UI                                | `field.title`, `field.description` sous forme d’objets imbriqués                                     |
+| Propriétés du composant sur le nœud UI | `title`, `description`, `placeholder`, `label`, `aria-label`, `tooltip`, `help`, `text` dans `props` |
+| Entrée de `options` ou `props.options` | `label`, y compris dans les `children` imbriqués                                                     |
+| Colonne de `props.columns`             | `title`, y compris dans les `children` imbriqués                                                     |
 
 Par exemple, placez `"x-i18n": { "en": { "label": "Rail" } }` directement sur un choix en conservant sa `value`. Un libellé explicite sans annotation reste fixe. Les propriétés liées aux données gardent leur liaison. Seuls les textes littéraux sont admis. Une traduction incorrecte produit une erreur avec un pointeur JSON, même en mode de confiance.
 
