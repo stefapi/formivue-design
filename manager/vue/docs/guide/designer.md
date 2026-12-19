@@ -45,12 +45,12 @@ The playground simulates all five travel POSTs locally. Changing a URL can send 
 
 Open **Project JSON files** in the canvas toolbar. The selector identifies the current file. Badges show where it comes from and what powers the preview.
 
-| View     | Contents                                                                                                                                  |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values.        |
-| Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                         |
-| Business | Edit `rules.json`, `connectors.json`, `workflow.json` and `ruleScenarios.json`. Computed bindings (`ruleBindings.json`) remain read-only. |
-| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                              |
+| View     | Contents                                                                                                                           |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values. |
+| Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                  |
+| Business | Edit `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`.                               |
+| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                       |
 
 **Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
 
@@ -63,6 +63,10 @@ In Business or Full, open **Project JSON files → Business**. In `?demo=busines
 Select **Test scenarios · ruleScenarios.json** to edit the scenario array. Each scenario has a unique `name`, starting values (`input`) and expected results (`expected`). **Apply JSON** validates the array and replays the tests. Run results stay in the simulator.
 
 In **Simulator**, edit a scenario, choose **Save scenario**, then **Apply** to update the file. **Cancel** retains the previous scenarios. Applying `[]` removes all project scenarios without changing the rules.
+
+In **Field bindings · ruleBindings.json**, keep each ID and edit its destination path. For example, change `["field-17", "country"]` to `["field-17", "region"]` if `region` appears under **Canvas paths**. **Apply JSON** redirects all matching rule references and replaces `field-17` with the destination field’s ID. Field names stay unchanged.
+
+Keep one entry per bound field. You can swap two paths, but duplicate paths are rejected. To add or remove a binding, edit the field references in the rules. The file updates when you apply rules or rename a field on the canvas.
 
 **Format** indents the text without applying it. Errors leave the last valid definition in place. Rules use canvas paths even when a variant is selected. Enter connector secrets in the visual editor.
 

@@ -45,12 +45,12 @@ Les cinq POST de voyage sont simulés localement. Modifier une URL peut déclenc
 
 Ouvrez **Fichiers JSON du projet** dans la barre du canevas. Le sélecteur indique le fichier affiché. Les badges précisent son origine et la source utilisée par l’aperçu.
 
-| Vue        | Contenu                                                                                                                                                   |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Formulaire | `ui.json` décrit les composants et les liaisons. `data.schema.json` définit les types et les validations. `data.json` fournit les valeurs initiales.      |
-| Canevas    | Modifier `formivue-schema.json` met directement à jour le canevas dès que le schéma est valide.                                                           |
-| Métier     | Modifiez `rules.json`, `connectors.json`, `workflow.json` et `ruleScenarios.json`. Les liaisons calculées (`ruleBindings.json`) restent en lecture seule. |
-| Vue TSX    | Le code illustre le rendu du canevas actuel. L’application hôte fournit les données et les services métier.                                               |
+| Vue        | Contenu                                                                                                                                              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formulaire | `ui.json` décrit les composants et les liaisons. `data.schema.json` définit les types et les validations. `data.json` fournit les valeurs initiales. |
+| Canevas    | Modifier `formivue-schema.json` met directement à jour le canevas dès que le schéma est valide.                                                      |
+| Métier     | Modifiez `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` et `ruleBindings.json`.                                              |
+| Vue TSX    | Le code illustre le rendu du canevas actuel. L’application hôte fournit les données et les services métier.                                          |
 
 **Appliquer à l’aperçu** utilise les trois fichiers du formulaire ensemble. Une variante ou un brouillon peut différer du canevas. **Voir le JSON du canevas** affiche la version générée sans modifier le projet. Sur la base sans brouillon, **Actualiser depuis le canevas** lance la mise à jour et ouvre le modèle de données si des choix sont nécessaires.
 
@@ -63,6 +63,10 @@ Avec les profils Business ou Full, ouvrez **Fichiers JSON du projet → Métier*
 Pour les tests, sélectionnez **Scénarios de test · ruleScenarios.json**. Le fichier contient un tableau de scénarios. Chaque scénario a un nom unique (`name`), des données de départ (`input`) et des résultats attendus (`expected`). **Appliquer le JSON** valide le tableau et relance les tests. Les résultats d’exécution restent dans le simulateur.
 
 Dans **Simulateur**, modifiez le scénario, cliquez sur **Enregistrer le scénario** puis sur **Appliquer** pour actualiser le fichier. **Annuler** conserve les scénarios précédents. Appliquer `[]` supprime tous les scénarios du projet sans modifier les règles.
+
+Dans **Liaisons des champs · ruleBindings.json**, conservez chaque identifiant et modifiez le chemin de destination. Par exemple, remplacez `["field-17", "country"]` par `["field-17", "region"]` si `region` figure dans **Chemins du canevas**. **Appliquer le JSON** redirige toutes les références des règles vers ce champ et affiche son identifiant à la place de `field-17`. Les noms des champs restent inchangés.
+
+Gardez une entrée par champ lié. Vous pouvez permuter deux chemins, mais les doublons sont refusés. Pour ajouter ou retirer une liaison, modifiez les références dans les règles. Le fichier se met à jour quand vous appliquez les règles ou renommez un champ sur le canevas.
 
 **Formater** réindente le texte sans l’appliquer. Une erreur laisse la dernière définition valide en place. Les chemins des règles utilisent les noms du canevas, même avec une variante. Saisissez les secrets des connecteurs dans le panneau graphique.
 

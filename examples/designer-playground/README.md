@@ -47,9 +47,12 @@ and any extensions required by your components. Use the data model's project
 archive to transfer rules, workflow definitions, scenarios and document drafts.
 
 In Business and Full, open **Project JSON files → Business** to edit
-`rules.json`, `connectors.json`, `workflow.json` and `ruleScenarios.json`. **Apply JSON** validates the
+`rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`. **Apply JSON** validates the
 definition and updates its visual editor. **Apply** in the visual editor updates
 the project JSON. For scenarios, choose **Save scenario** in **Simulator**, then **Apply**.
+In `ruleBindings.json`, keep each ID and edit its path to redirect rule references
+to another canvas field. Applying resolves the new field ID. Editing rules and
+renaming fields on the canvas also update this file.
 Unapplied business drafts stay in memory until a page reload or
 project import. **Download project** includes applied business definitions.
 
