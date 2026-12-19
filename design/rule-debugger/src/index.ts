@@ -30,6 +30,7 @@ const TracePanel = defineComponent({
     inspector: { type: Object as PropType<RuleInspector>, required: true },
     locale: String,
     recording: Boolean,
+    traceTools: Boolean,
   },
   emits: ['reset'],
   setup(props, { emit }) {
@@ -37,6 +38,11 @@ const TracePanel = defineComponent({
     const history = shallowRef(inspector.history)
     const selected = shallowRef<Inspection>()
     const filter = ref('')
+    const trace = ref<HTMLElement>()
+    function disclose(open: boolean) {
+      for (const row of trace.value?.querySelectorAll('details') ?? [])
+        row.open = open
+    }
     onBeforeUnmount(
       inspector.subscribe(() => {
         history.value = inspector.history
@@ -178,90 +184,115 @@ const TracePanel = defineComponent({
         (record) => !filter.value || record.status === filter.value,
       )
       const error = (selected.value ?? events[0])?.error
-      return h('section', { class: 'fv-trace', 'aria-label': t('title') }, [
-        h('header', [
-          h('strong', t('title')),
-          button(
-            t('reset'),
-            () => {
-              filter.value = ''
-              emit('reset')
-            },
-            props.recording,
-          ),
-        ]),
-        h('label', [
-          t('history'),
-          h(
-            'select',
-            {
-              'aria-label': t('history'),
-              value: selected.value?.sequence ?? '',
-              onChange: (e: Event) => {
-                selected.value = events.find(
-                  (event) =>
-                    event.sequence ===
-                    Number((e.target as HTMLSelectElement).value),
-                )
+      return h(
+        'section',
+        { ref: trace, class: 'fv-trace', 'aria-label': t('title') },
+        [
+          h('header', [
+            h('strong', t('title')),
+            props.traceTools &&
+              h(
+                'span',
+                { class: 'fv-trace-mode', 'data-live': !selected.value },
+                selected.value ? '#' + selected.value.sequence : t('live'),
+              ),
+            button(
+              t('reset'),
+              () => {
+                filter.value = ''
+                emit('reset')
               },
-            },
-            [
-              h('option', { value: '' }, t('live')),
-              ...events.map((entry) =>
+              props.recording,
+            ),
+          ]),
+          h('label', [
+            t('history'),
+            h(
+              'select',
+              {
+                'aria-label': t('history'),
+                value: selected.value?.sequence ?? '',
+                onChange: (e: Event) => {
+                  selected.value = events.find(
+                    (event) =>
+                      event.sequence ===
+                      Number((e.target as HTMLSelectElement).value),
+                  )
+                },
+              },
+              [
+                h('option', { value: '' }, t('live')),
+                ...events.map((entry) =>
+                  h(
+                    'option',
+                    { value: entry.sequence, key: entry.sequence },
+                    '#' +
+                      entry.sequence +
+                      ' · ' +
+                      new Date(entry.time).toLocaleTimeString() +
+                      ' · ' +
+                      t(entry.trigger) +
+                      (entry.initializedPath
+                        ? ' · ' + entry.initializedPath
+                        : ''),
+                  ),
+                ),
+              ],
+            ),
+          ]),
+          h('header', [
+            h(
+              'select',
+              {
+                'aria-label': t('filter'),
+                value: filter.value,
+                onChange: (e: Event) => {
+                  filter.value = (e.target as HTMLSelectElement).value
+                },
+              },
+              (
+                [
+                  '',
+                  'matched',
+                  'unmatched',
+                  'disabled',
+                  'empty',
+                  'failed',
+                ] as const
+              ).map((status) =>
                 h(
                   'option',
-                  { value: entry.sequence, key: entry.sequence },
-                  '#' +
-                    entry.sequence +
-                    ' · ' +
-                    new Date(entry.time).toLocaleTimeString() +
-                    ' · ' +
-                    t(entry.trigger) +
-                    (entry.initializedPath
-                      ? ' · ' + entry.initializedPath
-                      : ''),
+                  { value: status },
+                  t(status || 'all') +
+                    ' (' +
+                    records.filter((r) => !status || status === r.status)
+                      .length +
+                    ')',
                 ),
               ),
-            ],
-          ),
-        ]),
-        h('header', [
-          h(
-            'select',
-            {
-              'aria-label': t('filter'),
-              value: filter.value,
-              onChange: (e: Event) => {
-                filter.value = (e.target as HTMLSelectElement).value
-              },
-            },
-            (
-              [
-                '',
-                'matched',
-                'unmatched',
-                'disabled',
-                'empty',
-                'failed',
-              ] as const
-            ).map((status) =>
-              h(
-                'option',
-                { value: status },
-                t(status || 'all') +
-                  ' (' +
-                  records.filter((r) => !status || status === r.status).length +
-                  ')',
-              ),
             ),
-          ),
-          button(t('clear'), () => inspector.clearHistory(), !events.length),
-        ]),
-        error && h('p', { role: 'alert' }, error),
-        !records.length && h('p', t('noRules')),
-        records.length > 0 && !visible.length && h('p', t('noMatch')),
-        ...visible.map(details),
-      ])
+            button(t('clear'), () => inspector.clearHistory(), !events.length),
+          ]),
+          props.traceTools &&
+            selected.value &&
+            h('div', { class: 'fv-trace-past' }, [
+              h('span', t('past')),
+              button(t('resume'), () => {
+                selected.value = undefined
+              }),
+            ]),
+          props.traceTools &&
+            visible.length > 1 &&
+            h('div', { class: 'fv-trace-disclosures' }, [
+              button(t('expandAll'), () => disclose(true)),
+              button(t('collapseAll'), () => disclose(false)),
+            ]),
+          error && h('p', { role: 'alert' }, error),
+          !records.length && h('p', t('noRules')),
+          records.length > 0 && !visible.length && h('p', t('noMatch')),
+          ...visible.map(details),
+        ],
+      )
     }
   },
 })
@@ -274,6 +305,7 @@ export const RuleDebugger = defineComponent({
     locale: { type: String, default: 'en' },
     limit: { type: Number, default: 50 },
     recording: Boolean,
+    traceTools: Boolean,
   },
   setup(props, { slots }) {
     const session = ref(0)
@@ -290,6 +322,7 @@ export const RuleDebugger = defineComponent({
           inspector,
           locale: props.locale,
           recording: props.recording,
+          traceTools: props.traceTools,
           onReset: () => {
             inspector.reset()
             session.value++

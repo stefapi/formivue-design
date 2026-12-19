@@ -39,6 +39,9 @@ live. Choose **Live** to follow the current results again. **Clear history**
 keeps current values. **Reset simulation** discards the test form and
 remounts the slot. Neither control applies edits to the project.
 
+Enable the optional `traceTools` prop to show the live or historical pass,
+return directly to live results, and expand or collapse all visible evaluations.
+
 English, French and Spanish are supported. The inspector keeps 50 passes
 by default. Test input may be visible in the panel. The component does
 not save traces or send them to an external service.

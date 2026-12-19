@@ -368,6 +368,14 @@ export const ScenarioPanel = defineComponent({
         t(key),
         h(key === 'name' ? 'input' : 'textarea', {
           'aria-label': t(key),
+          onVnodeMounted:
+            key === 'name'
+              ? ({ el }) => {
+                  const input = el as HTMLInputElement
+                  input.focus({ preventScroll: true })
+                  input.scrollIntoView?.({ block: 'center' })
+                }
+              : undefined,
           rows: 6,
           value: draft.value![key],
           onInput: (e: Event) => {
