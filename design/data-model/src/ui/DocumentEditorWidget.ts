@@ -349,6 +349,7 @@ export const DocumentEditorWidget = defineComponent({
               schema.value
             ? h(DataSchemaEditor, {
                 modelValue: schema.value,
+                i18n: parts.ui.parsed.value.value?.i18n,
                 locale: props.locale,
                 'onUpdate:modelValue': (value) => {
                   write('dataSchema', parts.dataSchema.sync.write(value))

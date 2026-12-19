@@ -10,7 +10,7 @@ import {
   type FormDocuments,
 } from '@formivue-design/formivue-transformer'
 import type { JsonObject } from '@formivue/json-schema'
-import { mount, type VueWrapper } from '@vue/test-utils'
+import { DOMWrapper, mount, type VueWrapper } from '@vue/test-utils'
 import { h } from 'vue'
 import { expect, test, vi } from 'vitest'
 import {
@@ -68,6 +68,9 @@ test.each([false, true])(
       expect(
         model.reviewRename({ path: ['account'], key: 'customer_id' }).confirm(),
       ).toBe(true)
+      expect(model.translationModel('account')?.binding).toEqual([
+        'customer_id',
+      ])
       const applied = parseFormDocuments(model.files.value)
       applied.dataSchema.properties.customer_id = rule
       applied.dataSchema.required = ['customer_id']
@@ -886,6 +889,55 @@ test('keeps recovery text separate for each file and checks inactive source befo
         dataSchema: expect.objectContaining({ $comment: 'kept' }),
       }),
     )
+  } finally {
+    view.unmount()
+  }
+})
+
+test('uses draft UI languages and writes translations only to the current schema source', async () => {
+  const tree = new TreeNode({ componentName: 'Form' })
+  const model = openProject('translate-schema', {}, vi.fn())
+  model.generate(tree)
+  const view = mount(DataModelWidget, {
+    attachTo: document.body,
+    props: {
+      tree,
+      model,
+      options: {},
+      onGenerate: vi.fn(),
+      onImport: vi.fn(),
+      onJson: vi.fn(),
+      onNavigate: vi.fn(),
+    },
+  })
+  try {
+    expect(view.find('[aria-label^="Translations ·"]').exists()).toBe(false)
+    const draft = parseFormDocuments(model.files.value)
+    draft.ui.i18n = { locales: ['en', 'es'], defaultLocale: 'en' }
+    draft.dataSchema.title = 'Trip'
+    const files = stringifyFormDocuments(draft)
+    model.edit(files)
+    await vi.waitFor(() =>
+      view.get('[aria-label="Translations · Root schema"]'),
+    )
+    await view.get('[aria-label="Translations · Root schema"]').trigger('click')
+    const body = new DOMWrapper(document.body)
+    const title = await vi.waitFor(() =>
+      body.get('[aria-label="Translate · Title"]'),
+    )
+    await title.trigger('click')
+    const input = await vi.waitFor(() => body.get('input[lang=es]'))
+    await input.setValue('Viaje')
+    await input.trigger('keydown', { key: 'Enter', ctrlKey: true })
+    await vi.waitFor(() =>
+      expect(
+        parseFormDocuments(model.files.value).dataSchema['x-i18n'],
+      ).toEqual({ es: { title: 'Viaje' } }),
+    )
+    expect(model.files.value.ui).toEqual(files.ui)
+    expect(
+      view.get<HTMLTextAreaElement>('.data-model-source-code').element.value,
+    ).toEqual(model.files.value.dataSchema)
   } finally {
     view.unmount()
   }

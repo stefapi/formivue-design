@@ -3,7 +3,9 @@ import { isEqual } from '@formivue/shared'
 import type { ITreeNode, TreeNode } from '@formivue-design/core'
 import {
   assertSafeDocumentUi,
+  compileFormDocuments,
   createFormDocumentProject,
+  createTranslationReport,
   createFormDocumentVariant,
   chooseCanvasAction,
   materializedCanvasPath,
@@ -42,6 +44,17 @@ import {
   type ReconciliationChoices,
   type SavedDocumentProject as SavedProject,
 } from './document-project-archive'
+import { useDocumentDraftValidation } from './document-draft-validation'
+import {
+  activeDocuments,
+  editTranslations,
+  prepareTranslations,
+  translationConflict,
+  translationsOnly,
+  type TranslationPatch,
+} from './document-translations'
+import { prepareTranslationBatch } from './translation-batch'
+import type { TranslationRow } from './translation-csv'
 import { rebaseDraft } from './document-draft-migration'
 
 type ReviewedChange = {
@@ -92,6 +105,9 @@ export interface DocumentProjectOptions {
   extensionValidators?: ProjectExtensionValidators
   documentOptions?: CompileFormDocumentOptions
   applyPreview: (documents: FormDocuments) => readonly string[] | void
+  applyTranslationPreview?: DocumentProjectOptions['applyPreview']
+  clearTranslationPreview?: () => void
+  translationReactionWrites?: (node: TreeNode) => ReadonlySet<string>
   persistence?: DocumentProjectPersistence
 }
 
@@ -99,9 +115,14 @@ export function useDocumentProject({
   documentOptions: options = {},
   extensionValidators,
   applyPreview,
+  applyTranslationPreview = applyPreview,
+  clearTranslationPreview,
+  translationReactionWrites,
   persistence,
 }: DocumentProjectOptions) {
   const storageError = shallowRef(false)
+  const translationError = shallowRef(false)
+  const translationRevision = shallowRef(0)
   function restore(): SavedProject {
     try {
       const saved = JSON.parse(persistence?.read() ?? 'null')
@@ -145,6 +166,7 @@ export function useDocumentProject({
         ...next,
         pendingReconciliation: { ...next.pendingReconciliation, stale: true },
       }
+    translationError.value = false
     state.value = next
     try {
       persistence?.write(JSON.stringify(next))
@@ -178,6 +200,35 @@ export function useDocumentProject({
     }
   })
   const files = computed(() => current.value?.files)
+
+  // Resolve the actual binding, including relative array paths and variant renames.
+  const translations = useDocumentDraftValidation(
+    files,
+    () => options,
+    () => undefined,
+    () => selected.value,
+  )
+  function translationModel(componentId: string, tree?: TreeNode) {
+    // When no project exists yet, inspect the canvas without generating a project.
+    const canvas =
+      !files.value && tree
+        ? transformToFormDocuments(tree, undefined, options)
+        : undefined
+    const compiled = canvas
+      ? compileFormDocuments(canvas, options)
+      : translations.compiled.value.value
+    const binding = compiled?.dependencies.find(
+      (dep) => dep.componentId === componentId && dep.property === 'bind',
+    )
+    const rows = compiled?.rowBindings.get(componentId)
+    if (binding || rows)
+      return {
+        root: canvas?.dataSchema ?? translations.schema.value.value,
+        binding: binding?.path,
+        rows,
+        resources: options.schemaValidation?.resources,
+      }
+  }
 
   function storeDraft(draft: Draft) {
     const saved = state.value
@@ -458,10 +509,259 @@ export function useDocumentProject({
     }
   }
 
+  type Version = Pick<SavedProject, 'project' | 'selected' | 'applied'>
+  const version = ({ project, selected, applied }: SavedProject): Version => ({
+    project,
+    selected,
+    applied,
+  })
+  const steps = new WeakMap<object, { before: Version; after: Version }>()
+  let canvas: TreeNode
+  function checkDrafts(applying = false) {
+    const saved = state.value
+    if (
+      saved.pendingReconciliation ||
+      Object.keys(saved.drafts).some(
+        (key) => !applying || key !== saved.selected,
+      )
+    )
+      throw translationConflict()
+  }
+
+  function connectTranslations(tree: TreeNode) {
+    canvas = tree
+    const history = tree.operation?.workspace.history
+    const detach = history?.guardNavigation((from, to) => {
+      try {
+        let target: Version
+        const forward = from < to
+        for (let i = from; i !== to; i += forward ? 1 : -1) {
+          const step = steps.get(history.list()[forward ? i + 1 : i].data)
+          if (!step) continue
+          checkDrafts()
+          const expected = forward ? step.before : step.after
+          const current = target ?? state.value
+          if (
+            !isEqual(current.project, expected.project) ||
+            current.selected !== expected.selected
+          )
+            throw translationConflict()
+          target = forward ? step.after : step.before
+        }
+        if (target) {
+          if (target.applied) applyTranslationPreview(target.applied)
+          else clearTranslationPreview?.()
+          update({ ...state.value, ...target })
+          translationRevision.value++
+        }
+        return true
+      } catch {
+        translationError.value = true
+        return false
+      }
+    })
+    return () => {
+      detach?.()
+      canvas = undefined
+    }
+  }
+
+  function publishTranslations(
+    project: FormDocumentProject,
+    before: FormDocuments,
+    after: FormDocuments,
+    applying: boolean,
+  ) {
+    checkDrafts(applying)
+    const saved = state.value
+    if (
+      applying &&
+      saved.drafts[saved.selected] &&
+      !isEqual(
+        parseFormDocuments(saved.drafts[saved.selected].files, options),
+        after,
+      )
+    )
+      throw translationConflict()
+    const { next, patches } = prepareTranslations(
+      canvas,
+      project,
+      saved.selected,
+      before,
+      after,
+      options,
+    )
+    const operation = canvas.operation
+    const history = operation?.workspace.history
+    const checkpoint = history?.list()[history.current]?.data.operation.tree
+    const capture = history && !isEqual(checkpoint, canvas.serialize())
+    if (history?.locking) throw translationConflict()
+    if (capture) operation.snapshotNow('update:node:props')
+    // A material can veto a mutation. Roll back earlier nodes before exposing
+    // a failed batch to the document session or recording a history entry.
+    const rollback: (() => void)[] = []
+    let conflicts: readonly string[] | void
+    if (history) history.locking = true
+    try {
+      for (const [node, patch] of patches) {
+        const previous = { ...node.props }
+        rollback.push(() => {
+          for (const key of Object.keys(patch)) {
+            if (Object.prototype.hasOwnProperty.call(previous, key))
+              node.props[key] = previous[key]
+            else delete node.props[key]
+          }
+        })
+        node.setProps(patch)
+        if (
+          Object.entries(patch).some(
+            ([key, value]) => !isEqual(node.props[key], value),
+          )
+        )
+          throw translationConflict()
+      }
+      conflicts =
+        saved.applied && !isEqual(saved.applied, before)
+          ? applyPreview(after)
+          : applyTranslationPreview(after)
+    } catch (error) {
+      rollback.reverse().forEach((restore) => restore())
+      throw error
+    } finally {
+      if (history) history.locking = false
+    }
+    const updated = { ...saved, project: next, applied: after, drafts: {} }
+    update(updated)
+    if (history) {
+      operation.snapshotNow('update:translations')
+      steps.set(history.list()[history.current].data, {
+        before: version(saved),
+        after: version(updated),
+      })
+    }
+    translationRevision.value++
+    return conflicts
+  }
+
+  function beginTranslationBatch() {
+    checkDrafts()
+    const tree = canvas
+    if (!tree) throw translationConflict()
+    const snapshot = tree.serialize()
+    const saved = state.value
+    const project =
+      saved.project ??
+      createFormDocumentProject(
+        transformToFormDocuments(tree, undefined, options),
+        options,
+      )
+    const before = activeDocuments(project, saved.selected, options)
+    const controlled = new Map<string, ReadonlySet<string>>()
+    function protectedSetting(id: string, path: string) {
+      if (!controlled.has(id)) {
+        const node = tree.find((child) => child.id === id)
+        if (!node) return true
+        controlled.set(id, translationReactionWrites?.(node) ?? new Set())
+      }
+      return [...controlled.get(id)].some(
+        (key) =>
+          key &&
+          (path === key ||
+            path.startsWith(key + '.') ||
+            key.startsWith(path + '.')),
+      )
+    }
+    function check() {
+      checkDrafts()
+      if (
+        canvas !== tree ||
+        saved.project !== state.value.project ||
+        saved.selected !== state.value.selected ||
+        !isEqual(snapshot, tree.serialize())
+      )
+        throw translationConflict()
+    }
+    return {
+      review(rows: readonly TranslationRow[]) {
+        check()
+        const { after, issues, changes, count } = prepareTranslationBatch(
+          before,
+          saved.selected,
+          rows,
+          options,
+          protectedSetting,
+        )
+        if (count)
+          prepareTranslations(
+            tree,
+            project,
+            saved.selected,
+            before,
+            after,
+            options,
+          )
+        return {
+          issues,
+          changes,
+          count,
+          apply() {
+            check()
+            if (!count) throw translationConflict()
+            return publishTranslations(project, before, after, false)
+          },
+        }
+      },
+    }
+  }
+
+  function commitTranslation(node: TreeNode, patch: TranslationPatch) {
+    try {
+      if (
+        !canvas ||
+        node.root !== canvas ||
+        !canvas.find((child) => child === node)
+      )
+        throw translationConflict()
+      checkDrafts()
+      const saved = state.value
+      const project =
+        saved.project ??
+        createFormDocumentProject(
+          transformToFormDocuments(canvas, undefined, options),
+          options,
+        )
+      const before = activeDocuments(project, saved.selected, options)
+      const after = editTranslations(before, node, patch)
+      if (!isEqual(before, after))
+        publishTranslations(project, before, after, false)
+    } catch (error) {
+      translationError.value = true
+      throw error
+    }
+  }
+
   function apply(documents: FormDocuments) {
     assertSafeDocumentUi(documents.ui, options)
     const saved = state.value
     const existing = saved.project
+    if (canvas) {
+      let source = existing
+      if (!source) {
+        try {
+          source = createFormDocumentProject(
+            transformToFormDocuments(canvas, undefined, options),
+            options,
+          )
+        } catch {
+          // A standalone JSON import can repair an invalid canvas.
+        }
+      }
+      if (source) {
+        const before = activeDocuments(source, saved.selected, options)
+        if (translationsOnly(before, documents))
+          return publishTranslations(source, before, documents, true)
+      }
+    }
     let name = saved.selected
     let next: FormDocumentProject
     if (!existing) {
@@ -578,6 +878,26 @@ export function useDocumentProject({
     reconciliation,
     cancelReconciliation,
     storageError,
+    translationReport(tree: TreeNode) {
+      if (!files.value)
+        return createTranslationReport(
+          transformToFormDocuments(tree, undefined, options),
+          options,
+        )
+      const schema = translations.schema.value
+      const ui = translations.ui.value
+      if (schema.error || ui.error) throw schema.error ?? ui.error
+      return createTranslationReport(
+        { ui: ui.value, dataSchema: schema.value },
+        options,
+      )
+    },
+    translationModel,
+    commitTranslation,
+    beginTranslationBatch,
+    connectTranslations,
+    translationError,
+    translationRevision: computed(() => translationRevision.value),
     appliedUi: computed(() => state.value.applied?.ui),
     extensions: computed(() => state.value.extensions),
     setExtensions,

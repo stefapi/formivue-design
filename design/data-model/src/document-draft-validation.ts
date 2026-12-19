@@ -106,6 +106,7 @@ export function useDocumentDraftValidation(
   const blocked = computed(() => !compiled.value.value || !!dataIssues.value)
   return {
     schemaSource,
+    ui,
     schemaSync,
     schema,
     data,

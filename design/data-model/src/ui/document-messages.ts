@@ -5,6 +5,11 @@ export type Message = readonly [
 ]
 
 const contractIssues: Record<string, Message> = {
+  translation_conflict: [
+    'Resolve drafts and synchronize the canvas before retrying.',
+    'Résolvez les brouillons et synchronisez le canevas avant de réessayer.',
+    'Resuelva los borradores y sincronice el lienzo antes de reintentar.',
+  ],
   untrusted_rendering: [
     'This rendering setting requires explicitly trusted content.',
     'Ce réglage de rendu nécessite un contenu explicitement approuvé.',

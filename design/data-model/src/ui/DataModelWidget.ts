@@ -8,6 +8,7 @@ import {
   h,
   nextTick,
   onMounted,
+  watch,
   ref,
   shallowRef,
   useId,
@@ -384,6 +385,11 @@ export const DataModelWidget = defineComponent({
     loadMonaco: Function as PropType<LoadMonaco>,
     demoHref: String,
     searchable: Boolean,
+    initialTranslation: String,
+    translationFocus: Object as PropType<{
+      property: string
+      takeFocus: () => string | undefined
+    }>,
     onGenerate: { type: Function as PropType<() => void>, required: true },
     onImport: {
       type: Function as PropType<(archive: DocumentProjectArchive) => void>,
@@ -410,6 +416,12 @@ export const DataModelWidget = defineComponent({
       return node?.props.title ?? node?.props.name ?? node?.props['x-component']
     }
     const tab = ref<'schema' | 'data'>('schema')
+    watch(
+      () => props.translationFocus,
+      (focus) => {
+        if (focus) tab.value = 'schema'
+      },
+    )
     const showSource = ref(true)
     const name = ref('')
     const error = ref<unknown>()
@@ -418,6 +430,7 @@ export const DataModelWidget = defineComponent({
     const reconciledFiles = shallowRef<typeof files.value>()
     const {
       schemaSource,
+      ui,
       schemaSync,
       schema,
       data,
@@ -829,6 +842,11 @@ export const DataModelWidget = defineComponent({
                               {
                                 key: selected,
                                 builder: true,
+                                i18n: ui.value.value?.i18n,
+                                resources:
+                                  props.options.schemaValidation?.resources,
+                                initialTranslation: props.initialTranslation,
+                                translationFocus: props.translationFocus,
                                 searchable: props.searchable,
                                 modelValue: schema.value.value,
                                 locale: props.locale,

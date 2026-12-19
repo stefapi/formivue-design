@@ -19,3 +19,8 @@ export {
   type ReconciliationChoices,
   type SavedDocumentProject,
 } from './document-project-archive'
+export * from './translation-csv'
+export type {
+  TranslationBatchIssue,
+  TranslationChange,
+} from './translation-batch'

@@ -54,5 +54,21 @@ export function useDocumentPreview(
     replace(documents)
   }
 
-  return { document, setLocale, apply, replace, clear: () => replace() }
+  function applyTranslations(documents: FormDocuments) {
+    const current = document.value
+    replace(
+      current
+        ? { ...documents, data: current.exportDocuments().data }
+        : documents,
+    )
+  }
+
+  return {
+    applyTranslations,
+    document,
+    setLocale,
+    apply,
+    replace,
+    clear: () => replace(),
+  }
 }

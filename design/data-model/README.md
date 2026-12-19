@@ -141,6 +141,73 @@ Both widgets accept an optional `loadMonaco` callback returning the host's
 Monaco API promise. The textarea remains available when the callback is
 absent or loading fails.
 
+## Link translation history
+
+After mounting the workspace, connect its root tree to the project. Provide
+the same document options to the preview and the project.
+
+```ts
+const preview = useDocumentPreview(options)
+const project = useDocumentProject({
+  documentOptions: options,
+  applyPreview: preview.apply,
+  applyTranslationPreview: preview.applyTranslations,
+  clearTranslationPreview: preview.clear,
+})
+const disconnect = project.connectTranslations(engine.getCurrentTree())
+```
+
+Pass `project.commitTranslation` to the `commitTranslation` prop of
+`SettingsForm`. Use `project.apply` to publish the shared model or JSON draft.
+Translation-only changes join canvas history. A pending reconciliation or
+another draft blocks the transaction. Observe `translationError` for rejected
+canvas edits or history navigation. Watch `translationRevision` after rendering
+to persist the synchronized canvas. Call `disconnect()` on unmount.
+History stays local to the workspace and is excluded from project archives.
+
+## Review translation coverage
+
+Mount `TranslationManager` from `@formivue-design/data-model/ui` with `tree`,
+`model` (the project session) and the designer `locale`. The host handles
+`onConfigure` for language settings, `onJson` for invalid documents and
+`onNavigate(record)` for selecting a property. A model record uses its
+schema pointer. A component record includes a component ID, the designer
+setting path and, for matrix entries, the nested item path.
+
+Call `project.translationReport(tree)` to read the current draft or variant
+without applying changes. A project with no files uses the current canvas.
+
+## Review a batch or exchange CSV
+
+The manager includes bulk editing and CSV exchange. For a custom UI, use
+the same project session and the public helpers below.
+
+```ts
+import {
+  parseTranslationCsv,
+  stringifyTranslationCsv,
+  translationRows,
+} from '@formivue-design/data-model'
+
+const { records } = project.translationReport(tree)
+const rows = translationRows(records, project.selected.value)
+const csv = stringifyTranslationCsv(rows)
+
+// Start a session before editing or reading a file.
+const batch = project.beginTranslationBatch()
+const review = batch.review(parseTranslationCsv(csv))
+// Display review.issues and review.changes before enabling confirmation.
+if (review.count > 0 && confirmed) review.apply()
+```
+
+Only `text` and `action` are editable. A blank action accepts new text and
+preserves untouched rows. Use `inherit` to remove an override, `hide` to
+suppress the text or `override` to require a nonempty local translation.
+A failed review cannot be applied. Changes to the canvas or active project
+invalidate a pending review. Supply `translationReactionWrites` from
+`@formivue-design/vue-settings-form` in the project options to protect
+settings controlled by canvas reactions.
+
 ## Additional entry points
 
 - `@formivue-design/data-model/ui` — Import the data model and document editor widgets.
