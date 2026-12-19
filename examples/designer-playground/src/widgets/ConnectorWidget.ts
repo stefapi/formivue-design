@@ -102,6 +102,62 @@ export function workflowFields(
   return fields
 }
 
+function connectorFields(
+  tree: TreeNode,
+  workflow?: WorkflowDocument,
+  doc?: ConnectorDocument,
+) {
+  const containers: ConnectorField[] = []
+  const upload = (component: string) =>
+    ['Upload', 'Upload.Dragger', 'MediaUpload'].includes(component)
+  const all = scalarFields(
+    transformToSchema(tree).schema,
+    '',
+    (path, type, component) =>
+      containers.push({
+        path,
+        type: upload(component) ? 'file' : type,
+        options: false,
+      }),
+  )
+  for (const field of containers) {
+    if (field.type !== 'array') continue
+    const prefix = field.path + '.*.'
+    field.rowPaths = all
+      .filter((f) => f.path.startsWith(prefix))
+      .map((f) => f.path.slice(prefix.length))
+  }
+  const fields: ConnectorField[] = all
+    .filter((f) => !f.path.includes('*'))
+    .map(({ path, label, component, type }) => ({
+      type: upload(component) ? ('file' as const) : type,
+      path,
+      label,
+      options: [
+        'Select',
+        'AutoComplete',
+        'Mentions',
+        'Radio',
+        'Radio.Group',
+        'Checkbox.Group',
+        'TreeSelect',
+        'Transfer',
+        'TreeTransfer',
+        'TableTransfer',
+        'Cascader',
+      ].includes(component),
+    }))
+  fields.push(...containers, ...workflowFields(workflow, doc, fields))
+  return fields
+}
+export function validProjectConnectors(
+  doc: ConnectorDocument,
+  tree: TreeNode,
+  workflow?: WorkflowDocument,
+) {
+  return validConnectorDraft(doc, connectorFields(tree, workflow, doc))
+}
+
 export const ConnectorWidget = defineComponent({
   props: {
     workflow: Object as PropType<WorkflowDocument>,
@@ -119,49 +175,10 @@ export const ConnectorWidget = defineComponent({
     const fields = shallowRef<ConnectorField[]>([])
     async function open() {
       invalidBodies.value.clear()
-      const containers: ConnectorField[] = []
-      const upload = (component: string) =>
-        ['Upload', 'Upload.Dragger', 'MediaUpload'].includes(component)
-      const all = scalarFields(
-        transformToSchema(props.getTree()).schema,
-        '',
-        (path, type, component) =>
-          containers.push({
-            path,
-            type: upload(component) ? 'file' : type,
-            options: false,
-          }),
-      )
-      for (const field of containers) {
-        if (field.type !== 'array') continue
-        const prefix = field.path + '.*.'
-        field.rowPaths = all
-          .filter((f) => f.path.startsWith(prefix))
-          .map((f) => f.path.slice(prefix.length))
-      }
-      fields.value = all
-        .filter((f) => !f.path.includes('*'))
-        .map(({ path, label, component, type }) => ({
-          type: upload(component) ? ('file' as const) : type,
-          path,
-          label,
-          options: [
-            'Select',
-            'AutoComplete',
-            'Mentions',
-            'Radio',
-            'Radio.Group',
-            'Checkbox.Group',
-            'TreeSelect',
-            'Transfer',
-            'TreeTransfer',
-            'TableTransfer',
-            'Cascader',
-          ].includes(component),
-        }))
-      fields.value.push(
-        ...containers,
-        ...workflowFields(props.workflow, props.modelValue, fields.value),
+      fields.value = connectorFields(
+        props.getTree(),
+        props.workflow,
+        props.modelValue,
       )
       draft.value = props.modelValue
         ? JSON.parse(JSON.stringify(props.modelValue))

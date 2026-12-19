@@ -21,6 +21,11 @@ import { localWorkflowSimulations } from '../service/workflow-simulations'
 import { scalarFields } from '../service/scalar-fields'
 import { exampleLanguage, message } from '../../../shared/language'
 
+export const workflowFields = (tree: TreeNode): WorkflowField[] =>
+  scalarFields(transformToSchema(tree).schema).filter(
+    (f) => !f.path.includes('*'),
+  )
+
 export const WorkflowWidget = defineComponent({
   props: {
     resources: Object as PropType<WorkflowResources>,
@@ -46,9 +51,7 @@ export const WorkflowWidget = defineComponent({
       } finally {
         loading.value = false
       }
-      fields.value = scalarFields(
-        transformToSchema(props.getTree()).schema,
-      ).filter((f) => !f.path.includes('*'))
+      fields.value = workflowFields(props.getTree())
       draft.value = props.modelValue
         ? JSON.parse(JSON.stringify(props.modelValue))
         : editor.createGraph(exampleLanguage.value)

@@ -177,6 +177,10 @@ export function createProjectRules(model: DocumentProject) {
     previewRules,
     previewPath,
     toCanvas: (doc: RuleDocument) => mapRulePaths(doc, canvasPath.value),
+    // Project JSON uses canvas paths, even when the editor displays a variant.
+    applyCanvas(doc: RuleDocument) {
+      persist(doc)
+    },
     apply(doc: RuleDocument, scenarios?: RuleScenario[]) {
       persist(mapRulePaths(doc, canvasPath.value), [], scenarios)
     },
