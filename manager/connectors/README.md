@@ -298,6 +298,17 @@ report. The transport receives the real credentials. The lower-level
 `connectorRequest`, `testConnector` and `executeConnector` APIs still use
 unmasked data.
 
+## Field reactions
+
+Use `connectorReactionSource(connector, transport, resolveHeader)` to adapt
+an approved definition for the reaction session in `@formivue/json-schema`.
+The adapter uses the same parameter and body readers, header resolver,
+response mapping and abort signal as explicit execution. The host can also publish
+scalar `$context` and `$steps` inputs with `setReactionContext` from
+`@formivue/json-schema`. A linked request waits for every scoped input.
+The host must approve both the destination and the data it may receive.
+Create a new adapter and session after editing a definition.
+
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/connectors) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

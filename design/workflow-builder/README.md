@@ -156,6 +156,14 @@ string or `null` when absent. Without this prop, simulation stays in memory.
 - `@formivue-design/workflow-builder/graph` — Render and edit workflow graphs.
 - `@formivue-design/workflow-builder/simulation` — Replay workflow scenarios.
 
+## Publishing results to a form
+
+Listen to the `publication` event on `WorkflowSimulation` for the current
+submission after transitions and restores. Draft, reset and unmount emit
+`undefined`. Keep this host event separate from the localized `snapshot`
+used by display components. Filter published values before exposing them
+to reactions and enforce authorization in the application.
+
 ## Simulation input
 
 The optional `initialValues` object on `WorkflowBuilder` and `WorkflowSimulation` seeds the editable simulator input. A resumed instance uses its saved input. Form preview still reads the submitted form.

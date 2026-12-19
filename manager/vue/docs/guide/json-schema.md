@@ -32,6 +32,7 @@ Standard JSON Schema keys are honored: `title`, `description`, `default`,
 | `x-decorator` / `x-decorator-props`                                                      | Wrapper + props                           |
 | `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                 |
 | `x-validator`                                                                            | Rules (string/object/function/array)      |
+| `x-declarative-reactions`                                                                | [Component reactions](./reactions.md)     |
 | `x-reactions`                                                                            | Reactive expressions (below)              |
 | `x-value` / `x-index`                                                                    | Initial value / render order              |
 | `x-content` / `x-data`                                                                   | Children / arbitrary data                 |
@@ -91,7 +92,7 @@ Run `pnpm demo:playground` and open **Designer form** to try the layout and thre
 
 Tab and accordion keys are the names in the container's `properties`,
 or the explicit `x-component-props.key` on the tab or panel.
-The designer's reaction settings also stay in the export as `x-reactions`.
+The designer exports visual reactions in `x-declarative-reactions` and keeps trusted code in `x-reactions`.
 
 ## Import documents
 

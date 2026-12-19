@@ -22,17 +22,18 @@ const schema = {
 
 Utilisez les propriétés standard (`title`, `description`, `default`, `type`, `enum`, `required`, `properties`, `items`, `patternProperties`, `additionalProperties`, `maxItems`, `minLength`) et les extensions `x-`.
 
-| Clé                                                                                      | Rôle                              |
-| ---------------------------------------------------------------------------------------- | --------------------------------- |
-| `x-component` / `x-component-props`                                                      | Composant et propriétés           |
-| `x-decorator` / `x-decorator-props`                                                      | Conteneur et propriétés           |
-| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`         |
-| `x-validator`                                                                            | Règles de validation              |
-| `x-reactions`                                                                            | Expressions réactives             |
-| `x-value` / `x-index`                                                                    | Valeur initiale et ordre de rendu |
-| `x-content` / `x-data`                                                                   | Enfants et données libres         |
-| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | Raccourcis d’état                 |
-| `x-compile-omitted`                                                                      | Clés exclues de la compilation    |
+| Clé                                                                                      | Rôle                                       |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `x-component` / `x-component-props`                                                      | Composant et propriétés                    |
+| `x-decorator` / `x-decorator-props`                                                      | Conteneur et propriétés                    |
+| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                  |
+| `x-validator`                                                                            | Règles de validation                       |
+| `x-declarative-reactions`                                                                | [Réactions des composants](./reactions.md) |
+| `x-reactions`                                                                            | Expressions réactives                      |
+| `x-value` / `x-index`                                                                    | Valeur initiale et ordre de rendu          |
+| `x-content` / `x-data`                                                                   | Enfants et données libres                  |
+| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | Raccourcis d’état                          |
+| `x-compile-omitted`                                                                      | Clés exclues de la compilation             |
 
 ## Afficher un export du designer {#render-a-designer-export}
 
@@ -79,7 +80,7 @@ Testez le rendu avec `pnpm demo:playground` dans la section consacrée au design
 | `Text`                                    | Définissez `content`. Le format `text` par défaut conserve les sauts de ligne. `html` applique un filtrage du balisage.                                                                          |
 | `ArrayCards`, `ArrayTable`                | `items` décrit une ligne. `Addition` accepte `title`, `defaultValue` et `method` (`push` ou `unshift`). Conservez les commandes et colonnes. La poignée permet le tri au clavier ou à la souris. |
 
-La clé d’un onglet ou panneau correspond à son nom dans `properties` ou à sa clé explicite `x-component-props.key`. Le designer conserve les réactions dans `x-reactions`.
+La clé d’un onglet ou panneau correspond à son nom dans `properties` ou à sa clé explicite `x-component-props.key`. Le designer enregistre les réactions visuelles dans `x-declarative-reactions` et garde le code de confiance dans `x-reactions`.
 
 ## Importer des documents {#import-documents}
 

@@ -117,6 +117,13 @@ if (flow.state.status === 'automatic') {
 ```
 
 The executor receives the step, a detached JSON object and an abort signal.
+Read `instance.publication` after a transition or restore to obtain a
+detached `WorkflowPublication` for the current submission. It includes
+`status`, optional `stepId`, `requester`, `workflow` and `steps`. A draft
+returns `undefined`. Select only authorized scalar paths before exposing
+these data to form reactions. An actor name in a saved simulation
+does not authenticate a user.
+
 The executor receives a fourth argument, `WorkflowExecution`, with `requester`, `workflow`, `stepId` and detached `steps` for the current submission. Each visited step exposes its latest `status` and, for decisions, `actor`. Call `execution.publish(mappedValue)` with a JSON value to make it available as `steps[stepId].value` after success. A failed visit clears that step's value. Resubmission resets the scope.
 
 Published values are persisted in the optional snapshot field `results`. Store only necessary mapped data, never credentials. Legacy snapshots still load. Resume continues from the saved cursor. Use server-side idempotency for interruptions between a remote write and the next durable save.

@@ -252,7 +252,15 @@ server data. Cross-origin APIs must allow the origin and configured headers.
 Open **Business example** or [launch the travel request](http://127.0.0.1:3004/?demo=business).
 The example stores its canvas, project and simulations separately in each
 designer mode. Earlier saved projects remain available with
-`?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+`?demo=business&legacy=3`, `?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+
+Use **Explore reactions** to select a field on the canvas. In Business or Full,
+open **Conditions → Visual editor** with the default developer settings.
+Enable automatic loading for **Local offices** and switch from Lyon to Madrid.
+The office resets and a Madrid contact becomes required. Change two hotel
+nights to three to raise estimated expenses from €250 to €345 independently
+of the budget. The [reaction guide](../../manager/vue/docs/guide/reactions.md)
+includes a sample for offline replay.
 
 1. In **Preview**, choose Paris and Flight to require a reason. Switch back to
    Train and adjust the advance rate. The budget must be between €1 and €10,000.

@@ -179,6 +179,17 @@ preview renderer and the editor for the combined Formivue JSON format.
 - `pnpm harness` runs these checks alongside the workspace builds, dependency
   analysis, type checking, tests and smoke checks used in CI.
 
+## Typed scalar expressions
+
+The [expressions entry](./manager/shared/README.md#typed-expressions) of
+`@formivue/shared` separates schema decoding, type checks and bounded evaluation.
+The host owns path resolution and access to data. Only the operation names and
+finite arithmetic are used by the existing rule calculator. Its decimal
+rounding boundaries and aggregate readers remain local to the rules package.
+The POST adapter consumes a scalar node without importing connectors. Existing
+connector execution still uses its own validated template, expansion budget and
+omission semantics. The expression entry grants no trust to executable schemas.
+
 ## Optional business rules
 
 [manager/rules](./manager/rules/README.md) runs versioned rule documents
@@ -405,3 +416,36 @@ transport when present. Importing projects and opening previews do not
 execute connectors. The renderer, rule engine and UI controls remain
 independent. Requests, responses and temporary options stay out of the
 connector document. A scalar result becomes a regular form value.
+
+For declarative field reactions, the schema stores a connector ID, a mode
+and a delay. The host adapts approved definitions with
+`connectorReactionSource` and installs them through `createReactionSources`.
+The packages share a structural interface and have no dependency on each
+other. A session binds each request to the field named by its output.
+Automatic GET tracking requires explicit activation. POST always requires
+an explicit run. Changes to inputs or eligibility invalidate pending work.
+The session aborts the transport and checks field identity and destination
+again before applying a result, even if the transport ignores cancellation.
+
+## Reaction context and approval workflows
+
+The workflow instance exposes the latest outcomes of one submission through
+`publication`. The simulator emits this detached projection separately from
+its localized display. The playground filters the projection to authorized
+scalar paths and calls `setReactionContext` on the active preview form.
+The field runtime has no workflow dependency. It observes individual keys
+outside form values, replaces all keys in one batch and never looks up an
+absent scoped key in submitted data. The editor receives path metadata only.
+Applications must authorize every published path and remote destination
+and revalidate submissions independently of the visible field state.
+
+## Offline reaction replay
+
+The field editor and the playground simulator share `ReactionReplay`.
+The host provides field documents, connector input paths and business
+rule writers. The JSON schema package evaluates the same typed programs
+used at runtime on a copy of the test input. It has no transport or rule
+engine dependency. Static diagnostics include both branches. The trace
+follows actual reads and writes for the selected event and bounded cascades.
+The ordinary scenario runner remains responsible for complete business
+rule execution, recorded user interactions and HTTP expectations.

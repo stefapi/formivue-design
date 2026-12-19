@@ -44,7 +44,11 @@ export with [`@formivue-design/formivue-runtime`](https://github.com/stefapi/for
 Document import and compilation use restricted rendering by default.
 `parseFormDocuments`, `compileFormDocuments`, `createFormDocument` and legacy
 `transformToTreeNode` reject executable rendering settings such as JavaScript
-expressions and reactions. Use declarative `bindings` for data-driven props.
+expressions and `x-reactions`. Version 1 of `x-declarative-reactions` is
+accepted in field metadata after validation, including inactive branches.
+It survives the designer, UI document and schema round trip. Unknown
+versions, arbitrary state keys and inline code are rejected.
+Use declarative `bindings` for data-driven props.
 Restricted rendering keeps layout, presentation and accessibility attributes
 on form layouts and keeps presentation and accessibility attributes on native
 tags. Submission destinations and Vue refs are removed from component props.
@@ -196,6 +200,15 @@ Collisions and dependencies that cannot be rewritten report diagnostics
 before a new project is returned. `reconcileFormDocumentProject` checks a
 new canvas export against all saved variants and reports changes to
 bound fields by component ID.
+
+Renames and moves also update version 1 `x-declarative-reactions` in
+`node.field`. For example, renaming `sales[].amount` to `price` changes the
+aggregate source `sales.*.amount` to `sales.*.price` and the row reference
+`amount` to `price`. Affected reaction owners appear in `impact.componentIds`.
+Ambiguous addresses, captures of unresolved references and paths that would
+leave a row fail with `ambiguous_reaction_path`. Nonempty executable
+`x-reactions` block variant path changes with `unresolved_ui_expression`.
+Review those scripts manually before changing the model.
 
 ### Move a property between objects
 

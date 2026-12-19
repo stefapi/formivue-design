@@ -30,7 +30,9 @@ Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le men
 
 ### De la demande de déplacement au billet
 
-Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=2` et `&legacy=1`.
+Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=3`, `&legacy=2` et `&legacy=1`.
+
+[Réactions des composants](./reactions.md) détaille le contact obligatoire, les bureaux liés à la destination et le calcul des frais par ligne.
 
 1. Dans **Aperçu**, choisissez Madrid, renseignez le contact et lancez **Devis de voyage**. Justifiez les 720 €, sélectionnez des services et démarrez le circuit. Approuvez comme responsable puis au nom de la Finance. Vous pouvez sauvegarder entre les deux décisions et reprendre le dossier.
 2. Consultez la carte **Réservation et comptabilité**. Le POST JSON transforme les services en liste d’objets, ajoute le contact pour Madrid, calcule le solde et reprend les acteurs des validations. Le billet XML utilise la référence de réservation. La comptabilité reçoit les deux références en URL-encoded. La dernière étape prépare un message texte dans la langue du playground.

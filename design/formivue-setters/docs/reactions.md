@@ -18,6 +18,20 @@ resolved through the components registry of
 [`@formivue-design/vue-settings-form`](../../vue-settings-form) — the schemas
 stay framework-agnostic (documented era deviation 4.4).
 
+With `ReactionEditorKey` provided, **Visual editor** opens the separate
+[visual editor](../README.md#visual-reaction-editor).
+It saves the [declarative document](#visual-reaction-sequences) on the field.
+The remainder of this section describes **Code reactions**, which edit the
+trusted JavaScript property independently.
+
+In **Associated Fields**, open the source button to search by path, title,
+type, property or alias. Arrow keys move through the results, Enter selects and
+Escape cancels. Set the state property and alias in the same row. The picker
+uses those settings when displaying the type and alias of each candidate.
+A missing or ambiguous path remains visible until the author replaces it.
+For example, from `rows.1.left.total`, the path `..right.price` resolves to
+`rows.1.right.price`. Earlier selectors could drop the intermediate group name.
+
 The dialog has three panels:
 
 | Panel                  | Editor                                           | Produces                                   |
@@ -31,6 +45,79 @@ the schema, and applied at render time by the `@formivue/json-schema`
 transformer (`manager/json-schema/src/transformer.ts`) through the
 `@formivue/vue` `SchemaField` — both in the designer preview and in
 consuming applications.
+
+## Visual reaction sequences
+
+The designer stores `{ version: 1, entries }` in `x-declarative-reactions`.
+The [schema runtime](../../../manager/json-schema/README.md#declarative-reactions)
+validates it and registers the triggers when it creates the field. Closing
+the editor discards any changes since the last save.
+
+The optional `reaction-structure` entry exports `ReactionEntry`,
+`reactionEffects`, `reactionTriggers` and `planReactionEvent`. An entry
+contains a `reaction` document and optional `target`, `effects` or `request` fields.
+The order of entries is the execution order within an event. The event
+belongs to the field holding the list. Its scalar value is available under
+`{ kind: 'ref', scope: 'self', path: 'value' }` in the designer.
+
+| Target        | Omitted effects       | Empty effects         | Nonempty effects |
+| ------------- | --------------------- | --------------------- | ---------------- |
+| Current field | Observe dependencies  | Disabled              | Selected events  |
+| Other field   | Init and value change | Init and value change | Selected events  |
+
+The host explicitly allows writable paths in `context.targets`. Only unique
+field and row references qualify. The target type determines the expected
+type for `value` and `initialValue`. Keep the omitted and empty forms distinct
+when copying drafts, since changing the target changes their meaning.
+
+Use `planReactionEvent(entries, event, context, read)` with a snapshot reader
+`read(reference, property)`. The planner validates all entries before reading
+conditions. For each match, it resolves local aliases and returns the original
+index, target, selected branch and ordered action expressions. A missing
+condition selects `fulfill`. A false condition without `otherwise` contributes
+no actions. The special event `observe` selects observation-based entries.
+Planning neither subscribes to changes nor applies actions to the form.
+
+## Synchronized JSON editing
+
+The sequence editor accepts the entire versioned value. The standalone
+reaction editor accepts the inner `reaction` object. The expression inspector
+accepts one typed expression, such as the value of the title action below.
+
+```json
+{
+  "version": 1,
+  "entries": [
+    {
+      "reaction": {
+        "dependencies": [],
+        "fulfill": [
+          {
+            "property": "title",
+            "value": { "kind": "literal", "value": "Note" }
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+The shared JSON reader rejects duplicate keys, comments, trailing commas
+and numbers that would lose precision. The designer also checks catalog
+availability, target types and connector eligibility before applying any
+entry. A syntax error reports its line and column. The last accepted text
+is local to the transaction. Saving persists the structured document only.
+
+When integrating `ExpressionBuilder` separately, listen for `source-invalid`
+to suspend parent confirmation while the text needs correction. The component
+emits `update:modelValue` for accepted expressions. Use a separate editor
+instance for each selected node. The optional `loadMonaco` prop follows the
+`LoadMonaco` contract from `@formivue-design/structure-editor/vue`.
+
+The visual editor leaves `x-reactions` untouched. Opening, formatting or
+restoring the JSON does not evaluate JavaScript. External documents still
+go through the restricted import policy.
 
 ## The reaction object
 

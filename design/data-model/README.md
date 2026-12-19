@@ -65,6 +65,21 @@ preview options and to the JSON editor's `trusted` prop. Archives cannot set
 this option. The playground asks for confirmation and resets the choice on
 reload.
 
+### Reaction documents in archives
+
+The `formivue.designer-project` envelope and saved state stay at version 1.
+A field's `x-declarative-reactions` has its own version. Only
+`{ "version": 1, "entries": [...] }` is supported. Convert unversioned
+or experimental documents before import. There is no automatic conversion
+from executable `x-reactions`.
+
+Import checks the canvas, applied documents, variant history and overrides,
+and parseable UI drafts. Trust allows executable metadata but still requires
+valid declarative documents. Incomplete JSON drafts remain editor text.
+A saved variant replays its path changes against the canonical UI when
+opened. Light and Standard preserve the same data as Business and Full
+without loading the visual reaction editor.
+
 The package declares `vue` as a peer and `@babel/types` as an optional peer
 for type checking. Vue 3.5's compiler declarations reference Babel types.
 When checking dependency declarations with an isolated `node_modules`

@@ -11,6 +11,8 @@ Dans le [designer](./designer.md), `bundle` sélectionne les extensions, `mode` 
 
 [Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
 
+[Réactions des composants](./reactions.md) explique comment ouvrir l’éditeur visuel dans Business et Full et exécuter les réactions du schéma exporté.
+
 ## Enregistrer les composants utiles
 
 Choisissez les mêmes familles dans `@formivue-design/shadcn-advanced-designer` et `@formivue-design/shadcn-advanced-runtime`. Pour un questionnaire avec autocomplétion, enregistrez les étapes et la saisie avec le registre standard.

@@ -11,6 +11,8 @@ In the [designer](./designer.md), `bundle` selects extensions, `mode` opens a wo
 
 [Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
 
+[Component reactions](./reactions.md) explains how to open the visual editor in Business and Full and run reactions from an exported schema.
+
 ## Register selected controls
 
 Use matching families from `@formivue-design/shadcn-advanced-designer` and `@formivue-design/shadcn-advanced-runtime`. For a questionnaire containing an autocomplete field, register the step and the input with the standard renderer.

@@ -30,7 +30,9 @@ Select **Add a component** to start on an empty canvas. The studio menu contains
 
 ### From travel request to ticket
 
-Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=2` or `&legacy=1` for earlier saves.
+Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
+
+[Component reactions](./reactions.md) covers the required contact, dependent office list and per-line expense calculations.
 
 1. In **Preview**, choose Madrid, enter a contact and run **Travel quote**. Justify the €720, select services and start the workflow. Approve as Manager and Finance. You can save between decisions and resume the instance.
 2. Inspect **Booking & accounting**. The JSON POST maps services to objects, includes the contact for Madrid, calculates the balance and reads the reviewers. The XML ticket uses the booking reference. Accounting receives both references as URL-encoded fields. The final step prepares a text message with the playground locale.
