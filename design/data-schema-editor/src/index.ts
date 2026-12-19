@@ -229,6 +229,7 @@ export const DataSchemaEditor = defineComponent({
     locale: { type: String, default: 'en' },
     tree: Boolean,
     builder: Boolean,
+    searchable: Boolean,
     dependencies: {
       type: Array as PropType<readonly DocumentDependency[]>,
       default: () => [],
@@ -1205,6 +1206,7 @@ export const DataSchemaEditor = defineComponent({
           },
           [
             h(SchemaBuilder, {
+              searchable: props.searchable,
               modelValue: props.modelValue,
               t,
               selected: inspecting.value ? currentPath.pointer : undefined,

@@ -378,6 +378,7 @@ export const DataModelWidget = defineComponent({
     },
     locale: String,
     demoHref: String,
+    searchable: Boolean,
     onGenerate: { type: Function as PropType<() => void>, required: true },
     onImport: {
       type: Function as PropType<(archive: DocumentProjectArchive) => void>,
@@ -798,6 +799,7 @@ export const DataModelWidget = defineComponent({
                               {
                                 key: selected,
                                 builder: true,
+                                searchable: props.searchable,
                                 modelValue: schema.value.value,
                                 locale: props.locale,
                                 dependencies,

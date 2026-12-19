@@ -991,6 +991,7 @@ export const App = defineComponent({
                                           model,
                                           options: documentOptions,
                                           locale: exampleLocale.value,
+                                          searchable: true,
                                           demoHref: demo ? undefined : url.href,
                                           onGenerate: () => {
                                             model.generate(tree)

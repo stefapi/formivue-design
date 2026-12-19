@@ -119,6 +119,7 @@ export const SchemaBuilder = defineComponent({
     modelValue: { type: Object as PropType<Model>, required: true },
     t: { type: Function as PropType<Translate>, required: true },
     selected: String,
+    searchable: Boolean,
     linked: { type: Object as PropType<ReadonlySet<string>>, required: true },
     componentLabel: Function as PropType<
       (pointer: string) => string | undefined
@@ -133,6 +134,123 @@ export const SchemaBuilder = defineComponent({
     const expanded = ref(new Set<string>())
     const error = ref('')
     const t = (message: Message) => props.t(message)
+
+    const query = ref('')
+    const normalize = (text: string) =>
+      text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+    // Only index paths that the visual builder can expand. Other JSON Schema
+    // keywords (e.g. conditional rules) live in the settings dialog.
+    function findFields() {
+      const term = normalize(query.value.trim())
+      if (!term) return []
+      const hits: { path: string[]; label: string; pointer: string }[] = []
+      for (const path of dataSchemaLocations(props.modelValue)) {
+        const pointer = jsonPointer(path)
+        if (
+          !/^\/(?:properties|\$defs)\/[^/]*(?:\/(?:properties\/[^/]*|items|prefixItems\/\d+))*$/.test(
+            pointer,
+          )
+        )
+          continue
+        const schema = valueAt(props.modelValue, path)
+        const title =
+          isJsonObject(schema) && typeof schema.title === 'string'
+            ? schema.title
+            : ''
+        const label = props.componentLabel?.(pointer) || title
+        const name = path[path.length - 1]
+        if (normalize([name, label, title].join(' ')).includes(term))
+          hits.push({
+            path,
+            pointer,
+            label: label && label !== name ? name + ' · ' + label : name,
+          })
+      }
+      return hits
+    }
+
+    async function reveal(path: string[]) {
+      query.value = ''
+      for (let i = 2; i < path.length;) {
+        expanded.value.add(jsonPointer(path.slice(0, i)))
+        i += path[i] === 'items' ? 1 : 2
+      }
+      await nextTick()
+      const pointer = jsonPointer(path)
+      const target = Array.from(
+        root.value?.querySelectorAll<HTMLElement>('[data-schema-field]') ?? [],
+      ).find((row) => row.dataset.schemaField === pointer)
+      if (!target) return
+      const definitions = target.closest('details')
+      if (definitions) definitions.open = true
+      target
+        .querySelector<HTMLElement>(
+          '.schema-builder-name :is(input,button), [data-field-type]',
+        )
+        ?.focus({ preventScroll: true })
+      target.scrollIntoView?.({ block: 'center' })
+    }
+
+    function searchFields() {
+      const hits = findFields()
+      const label = t([
+        'Find a field',
+        'Rechercher un champ',
+        'Buscar un campo',
+      ])
+      return h('div', { class: 'schema-builder-search' }, [
+        h('input', {
+          type: 'search',
+          placeholder: label,
+          'aria-label': label,
+          value: query.value,
+          onInput: (e: Event) => {
+            query.value = (e.target as HTMLInputElement).value
+          },
+          onKeydown: (e: KeyboardEvent) => {
+            if (e.isComposing) return
+            if (e.key === 'Escape') {
+              query.value = ''
+              e.stopPropagation()
+            }
+            if (e.key === 'Enter' && hits.length) {
+              e.preventDefault()
+              void reveal(hits[0].path)
+            }
+          },
+        }),
+        query.value.trim()
+          ? h(
+              'div',
+              { class: 'schema-builder-results' },
+              hits.length
+                ? hits.map(({ pointer, path, label }) =>
+                    h(
+                      'button',
+                      {
+                        key: pointer,
+                        type: 'button',
+                        onClick: () => reveal(path),
+                      },
+                      [h('span', label), h('code', pointer)],
+                    ),
+                  )
+                : [
+                    h(
+                      'p',
+                      { role: 'status' },
+                      t([
+                        'No matching fields',
+                        'Aucun champ trouvé',
+                        'Sin resultados',
+                      ]),
+                    ),
+                  ],
+            )
+          : null,
+      ])
+    }
 
     function change(edit: (next: Model) => void) {
       try {
@@ -674,6 +792,9 @@ export const SchemaBuilder = defineComponent({
               addButton(addField, () => addNamed([], 'properties')),
             ]),
           ]),
+          props.searchable && (properties.length || definitions.length)
+            ? searchFields()
+            : null,
           error.value
             ? h(
                 'p',
