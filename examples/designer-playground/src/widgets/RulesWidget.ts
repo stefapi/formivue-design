@@ -1,8 +1,17 @@
+import {
+  ReactionReplay,
+  replayFields,
+} from '@formivue-design/formivue-setters/reaction-editor'
+import '@formivue-design/formivue-setters/reaction-editor.css'
+import { ruleWriters } from '../service/reaction-writers'
+import { SuggestionSourcesKey } from '../service/suggestions'
+import { connectorInputPaths } from '@formivue/connectors'
 import { businessButton, businessIcon } from './businessButton'
 import { scalarFields } from '../service/scalar-fields'
 import { getArrayFooters } from '@formivue-design/formivue-vue'
 import {
   defineComponent,
+  inject,
   onBeforeUnmount,
   nextTick,
   watch,
@@ -83,7 +92,10 @@ export const RulesWidget = defineComponent({
     const mockDraft = ref<RequestMockDraft>()
     const simulationKey = ref(0)
     const simulationRules = shallowRef<RuleDocument>()
-    const mode = ref<'edit' | 'json' | 'preview'>('edit')
+    const sources = inject(SuggestionSourcesKey, undefined)
+    const offline = shallowRef<ReturnType<typeof replayFields>>([])
+    const scenarioIndex = ref(-1)
+    const mode = ref<'edit' | 'json' | 'preview' | 'reactions'>('edit')
     const json = ref('')
     const error = ref('')
     const title = () => message(['Rules', 'Règles', 'Reglas'])
@@ -156,6 +168,14 @@ export const RulesWidget = defineComponent({
       recordHttp.value = false
       mockDraft.value = undefined
       tree.value = props.getTree()
+      offline.value = replayFields(
+        tree.value,
+        sources?.()?.connectors.map((c) => ({
+          id: c.id,
+          output: c.output,
+          inputs: connectorInputPaths(c),
+        })),
+      )
       fields.value = ruleFields(transformToSchema(tree.value).schema).map(
         (field) => ({
           ...field,
@@ -195,6 +215,11 @@ export const RulesWidget = defineComponent({
         }
         if (next === 'json') json.value = JSON.stringify(rules.value, null, 2)
         validateRuleDocument(rules.value)
+        if (next === 'reactions') {
+          stop()
+          scenarioIndex.value = -1
+          simulationRules.value = props.toCanvas?.(rules.value) ?? rules.value
+        }
         if (next === 'preview') {
           if (scenario)
             mockDraft.value = editRequestMocks(scenario.requestMocks)
@@ -348,6 +373,12 @@ export const RulesWidget = defineComponent({
                   () => change('json'),
                   recording.value || mode.value === 'json',
                 ),
+                offline.value.length > 0 &&
+                  button(
+                    message(['Reactions', 'Réactions', 'Reacciones']),
+                    () => change('reactions'),
+                    recording.value || mode.value === 'reactions',
+                  ),
                 button(
                   message(['Test', 'Tester', 'Probar']),
                   () => change('preview'),
@@ -363,17 +394,57 @@ export const RulesWidget = defineComponent({
                 recording.value,
               ),
             ]),
-            mode.value === 'preview'
-              ? simulationNav()
-              : h(
-                  'p',
-                  { class: 'my-3 text-xs' },
-                  message([
-                    'Apply to update the preview and save rules with the project. Test uses a separate form.',
-                    'Appliquez les règles pour actualiser l’aperçu et les enregistrer dans le projet. Le test utilise un formulaire séparé.',
-                    'Aplica las reglas para actualizar la vista previa y guardarlas en el proyecto. La prueba usa otro formulario.',
-                  ]),
-                ),
+            mode.value === 'reactions'
+              ? h('section', [
+                  scenarios.value.length > 0 &&
+                    h(
+                      'select',
+                      {
+                        'aria-label': message([
+                          'Scenario',
+                          'Scénario',
+                          'Escenario',
+                        ]),
+                        value: scenarioIndex.value,
+                        onChange: (e: Event) =>
+                          (scenarioIndex.value = Number(
+                            (e.target as HTMLSelectElement).value,
+                          )),
+                      },
+                      [
+                        h(
+                          'option',
+                          { value: -1 },
+                          message([
+                            'Test data',
+                            'Données de test',
+                            'Datos de prueba',
+                          ]),
+                        ),
+                        ...scenarios.value.map((scenario, i) =>
+                          h('option', { value: i }, scenario.name),
+                        ),
+                      ],
+                    ),
+                  h(ReactionReplay, {
+                    key: scenarioIndex.value,
+                    locale: exampleLanguage.value,
+                    fields: offline.value,
+                    writers: ruleWriters(simulationRules.value),
+                    initial: scenarios.value[scenarioIndex.value]?.input,
+                  }),
+                ])
+              : mode.value === 'preview'
+                ? simulationNav()
+                : h(
+                    'p',
+                    { class: 'my-3 text-xs' },
+                    message([
+                      'Apply to update the preview and save rules with the project. Test uses a separate form.',
+                      'Appliquez les règles pour actualiser l’aperçu et les enregistrer dans le projet. Le test utilise un formulaire séparé.',
+                      'Aplica las reglas para actualizar la vista previa y guardarlas en el proyecto. La prueba usa otro formulario.',
+                    ]),
+                  ),
             tree.value &&
               mode.value === 'edit' &&
               props.trusted &&

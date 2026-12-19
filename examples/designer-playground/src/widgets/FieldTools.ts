@@ -33,13 +33,14 @@ export function fieldDetails(node: TreeNode, context: Context) {
     }
   }
   const reactions = node.props['x-reactions']
-  if (reactions) {
-    const count = Array.isArray(reactions) ? reactions.length : 1
-    if (count)
-      rules.push(
-        message(['Reactions', 'Réactions', 'Reacciones']) + ' × ' + count,
-      )
-  }
+  const entries = node.props['x-declarative-reactions']?.entries
+  const count =
+    (Array.isArray(entries) ? entries.length : 0) +
+    (Array.isArray(reactions) ? reactions.length : reactions ? 1 : 0)
+  if (count)
+    rules.push(
+      message(['Reactions', 'Réactions', 'Reacciones']) + ' × ' + count,
+    )
   const related =
     connectors?.connectors.filter(
       (item) =>

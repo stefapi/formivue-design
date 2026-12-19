@@ -14,7 +14,98 @@ function hint(
   ])
 }
 
-export const BusinessDemoGuide = ({ connected }: { connected?: boolean }) =>
+interface GuideProps {
+  connected?: boolean
+  reactions?: boolean
+  onNavigate?: (id: string) => void
+}
+function examples(navigate: GuideProps['onNavigate']) {
+  const choice = (id: string, label: Message) =>
+    h(
+      'button',
+      { type: 'button', onClick: () => navigate?.('travel-' + id) },
+      message(label),
+    )
+  return h('section', { class: 'travel-reactions' }, [
+    h(
+      'h3',
+      message([
+        'Explore reactions',
+        'Explorer les réactions',
+        'Explorar reacciones',
+      ]),
+    ),
+    h(
+      'p',
+      message([
+        'Select a field below to inspect its reactions in Properties. Try the changes in Preview.',
+        'Sélectionnez un champ ci-dessous pour examiner ses réactions dans les propriétés. Testez-les dans l’aperçu.',
+        'Elige un campo para ver sus reacciones en Propiedades. Prueba los cambios en Vista previa.',
+      ]),
+    ),
+    h('ul', [
+      h('li', [
+        h(
+          'strong',
+          message([
+            'Travel policy',
+            'Conditions de voyage',
+            'Política de viaje',
+          ]),
+        ),
+        message([
+          'Choose Madrid. The rule shows the contact and the reaction makes it required.',
+          'Choisissez Madrid. La règle affiche le contact, la réaction le rend obligatoire.',
+          'Elige Madrid. La regla muestra el contacto y la reacción lo hace obligatorio.',
+        ]),
+        h('div', [choice('contact', ['Contact', 'Contact', 'Contacto'])]),
+      ]),
+      h('li', [
+        h(
+          'strong',
+          message([
+            'Dependent lists',
+            'Listes dépendantes',
+            'Listas dependientes',
+          ]),
+        ),
+        message([
+          'Enable automatic loading for Local offices. Switch from Lyon to Madrid to refresh the list.',
+          'Activez le suivi de Bureaux locaux. Passez de Lyon à Madrid pour actualiser la liste.',
+          'Activa la carga automática de Oficinas locales. Cambia de Lyon a Madrid para actualizar la lista.',
+        ]),
+        h('div', [
+          choice('city', ['Destination', 'Destination', 'Destino']),
+          choice('office', ['Office', 'Bureau', 'Oficina']),
+        ]),
+      ]),
+      h('li', [
+        h(
+          'strong',
+          message([
+            'Line calculations',
+            'Calculs par ligne',
+            'Cálculos por fila',
+          ]),
+        ),
+        message([
+          'Change hotel nights from 2 to 3. Expenses rise from €250 to €345. The requested budget stays separate.',
+          'Passez de 2 à 3 nuits d’hôtel. Les frais passent de 250 € à 345 €. Le budget demandé reste indépendant.',
+          'Cambia de 2 a 3 noches de hotel. Los gastos pasan de 250 € a 345 €. El presupuesto se mantiene aparte.',
+        ]),
+        h('div', [
+          choice('subtotal', ['Subtotal', 'Sous-total', 'Subtotal']),
+          choice('expenseTotal', ['Total', 'Total', 'Total']),
+        ]),
+      ]),
+    ]),
+  ])
+}
+export const BusinessDemoGuide = ({
+  connected,
+  reactions,
+  onNavigate,
+}: GuideProps) =>
   h('details', { class: 'travel-guide' }, [
     h('summary', [
       businessIcon('workflow'),
@@ -28,6 +119,7 @@ export const BusinessDemoGuide = ({ connected }: { connected?: boolean }) =>
       ),
       h('span', message(['Test guide', 'Guide de test', 'Guía de prueba'])),
     ]),
+    reactions && examples(onNavigate),
     h('ol', [
       hint(
         'rules',

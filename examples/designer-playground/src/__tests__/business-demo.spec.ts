@@ -1,3 +1,7 @@
+import { TreeNode } from '@formivue-design/core'
+import { transformToTreeNode } from '@formivue-design/formivue-transformer'
+import { replayFields } from '@formivue-design/formivue-setters/reaction-editor'
+import { simulateReactions } from '@formivue/json-schema'
 import { travelInput } from '../service/travel-connectors'
 import { playgroundTransport } from '../service/structure-demo'
 import { mount, flushPromises } from '@vue/test-utils'
@@ -10,8 +14,8 @@ import { readFileSync } from 'node:fs'
 
 test('the travel example loads isolated project tools and replays its rules after reload', async () => {
   const url = location.href
-  const project = 'formivue-document-project-business-demo-v3'
-  const canvas = 'formivue-vue-schema-business-demo-v3'
+  const project = 'formivue-document-project-business-demo-v4'
+  const canvas = 'formivue-vue-schema-business-demo-v4'
   const original = localStorage.getItem('formivue-vue-schema')
   const fetch = vi
     .spyOn(globalThis, 'fetch')
@@ -42,6 +46,24 @@ test('the travel example loads isolated project tools and replays its rules afte
     expect(app.text()).toContain('Travel request')
     const { extensions } = JSON.parse(localStorage.getItem(project)!)
     expect(extensions.ruleScenarios).toHaveLength(4)
+    const tree = new TreeNode(
+      transformToTreeNode(JSON.parse(localStorage.getItem(canvas)!)),
+    )
+    const report = simulateReactions(
+      replayFields(tree, [
+        { id: 'offices', inputs: ['city'], output: { kind: 'options' } },
+      ]),
+      {
+        values: extensions.ruleScenarios[1].input,
+        responses: { offices: [{ label: 'Atocha', value: 'madrid-0' }] },
+      },
+    )
+    expect(report.properties['contact#required']).toBe(true)
+    expect(report.properties['office#dataSource']).toEqual([
+      { label: 'Atocha', value: 'madrid-0' },
+    ])
+    expect(report.values.expenseTotal).toBe(250)
+    expect(report.trace.every((t) => !t.issue)).toBe(true)
     expect(extensions.ruleBindings).toContainEqual([
       'travel-difference',
       'difference',
@@ -116,7 +138,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     const saved = () =>
       JSON.parse(
         localStorage.getItem(
-          'formivue-workflow-simulation:standard-business-demo-v3:Madrid trip',
+          'formivue-workflow-simulation:standard-business-demo-v4:Madrid trip',
         )!,
       )
     expect(saved().snapshot.state.current.id).toBe('finance')
@@ -226,7 +248,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     app.unmount()
     fetch.mockRestore()
     localStorage.removeItem(
-      'formivue-workflow-simulation:standard-business-demo-v3:Madrid trip',
+      'formivue-workflow-simulation:standard-business-demo-v4:Madrid trip',
     )
     localStorage.removeItem(project)
     localStorage.removeItem(canvas)
@@ -280,7 +302,7 @@ test('the travel preview deposits a local file and completes the four POSTs afte
     )
     expect(network).not.toHaveBeenCalled()
     for (const key of Object.keys(localStorage).filter((key) =>
-      key.includes('business-demo-v3'),
+      key.includes('business-demo-v4'),
     ))
       expect(localStorage.getItem(key)).not.toContain('demo-travel-')
   } finally {
@@ -288,7 +310,7 @@ test('the travel preview deposits a local file and completes the four POSTs afte
     network.mockRestore()
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v3')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
   }
 })
 
@@ -300,11 +322,11 @@ test('offers editable POST samples in the designer and routes unavailable seats 
   const app = mount(App, { attachTo: document.body })
   try {
     const find = () =>
-      app.findAll('button').find((b) => b.text() === 'Connectors (8)')
+      app.findAll('button').find((b) => b.text() === 'Connectors (9)')
     await vi.waitFor(() => expect(find()).toBeDefined())
     await find()!.trigger('click')
     await vi.waitFor(() =>
-      expect(app.findAll('.connector-links button')).toHaveLength(8),
+      expect(app.findAll('.connector-links button')).toHaveLength(9),
     )
     const entry = app
       .findAll('.connector-links button')
@@ -328,7 +350,7 @@ test('offers editable POST samples in the designer and routes unavailable seats 
       'TRV-MADRID-720',
     )
     const { extensions } = JSON.parse(
-      localStorage.getItem('formivue-document-project-business-demo-v3')!,
+      localStorage.getItem('formivue-document-project-business-demo-v4')!,
     )
     const values = { ...travelInput(), amount: 999 }
     const flow = createWorkflow(extensions.workflow)
@@ -356,6 +378,129 @@ test('offers editable POST samples in the designer and routes unavailable seats 
     HTMLDialogElement.prototype.showModal = show
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v3')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+  }
+})
+
+test('local offices follow the destination and estimated expenses follow editable rows', async () => {
+  const url = location.href
+  history.replaceState(null, '', '?demo=business')
+  const network = vi
+    .spyOn(globalThis, 'fetch')
+    .mockRejectedValue(new Error('external request'))
+  const app = mount(App, { attachTo: document.body })
+  const click = async (label: string) => {
+    const button = () => app.findAll('button').find((b) => b.text() === label)
+    await vi.waitFor(() => expect(button()).toBeDefined())
+    await button()!.trigger('click')
+  }
+  const options = async (key: string) => {
+    await app.get('[id$=".' + key + '"]').trigger('pointerdown')
+    await flushPromises()
+    return [...document.body.querySelectorAll('[role=option]')]
+  }
+  const choose = async (option: Element) => {
+    option.dispatchEvent(new PointerEvent('pointerdown'))
+    option.dispatchEvent(new PointerEvent('pointerup'))
+    await flushPromises()
+  }
+  try {
+    await app.get('[aria-label="Preview"]').trigger('click')
+    const read = () =>
+      app.get<HTMLInputElement>('[id$=".expenseTotal"]').element.value
+    await vi.waitFor(() => expect(read()).toBe('250'))
+    const quantity = app.findAll<HTMLInputElement>(
+      'input[aria-label="Quantity"]',
+    )[0]
+    await quantity.setValue('3')
+    await quantity.trigger('blur')
+    await vi.waitFor(() => expect(read()).toBe('345'))
+    await app.get('[aria-label="Move down"]').trigger('click')
+    await flushPromises()
+    expect(
+      app.findAll<HTMLInputElement>('input[aria-label="Unit price (€)"]')[1]
+        .element.value,
+    ).toBe('95')
+    await app.get('[aria-label="Remove expense"]').trigger('click')
+    await vi.waitFor(() => expect(read()).toBe('285'))
+    await click('Enable automatic loading · Local offices')
+    await vi.waitFor(() => expect(app.text()).toContain('Updated'))
+    const lyon = await options('office')
+    expect(lyon.map((o) => o.textContent.trim())).toEqual([
+      'Part-Dieu',
+      'Confluence',
+    ])
+    await choose(lyon[0])
+    await choose((await options('city'))[1])
+    await vi.waitFor(() => expect(app.text()).toContain('Updated'))
+    expect(app.get('[id$=".office"]').text()).not.toContain('Part-Dieu')
+    const madrid = await options('office')
+    expect(madrid.map((o) => o.textContent.trim())).toEqual([
+      'Atocha',
+      'Castellana',
+    ])
+    await choose(madrid[0])
+    await click('Start workflow')
+    await vi.waitFor(() =>
+      expect(app.find('.fv-wf-simulation [role=alert]').exists()).toBe(true),
+    )
+    await app.get('[id$=".contact"]').setValue('Alex')
+    await click('Start workflow')
+    await vi.waitFor(() =>
+      expect(app.get('.fv-wf-simulation [role=status]').text()).toContain(
+        'Manager',
+      ),
+    )
+    expect(network).not.toHaveBeenCalled()
+  } finally {
+    app.unmount()
+    network.mockRestore()
+    history.replaceState(null, '', url)
+    for (const key of Object.keys(localStorage))
+      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+  }
+})
+
+test('guide shortcuts select editable travel reactions', async () => {
+  const url = location.href
+  history.replaceState(null, '', '?demo=business')
+  const app = mount(App, { attachTo: document.body })
+  try {
+    await flushPromises()
+    const buttons = app.findAll('.travel-reactions button')
+    expect(buttons).toHaveLength(5)
+    for (const [index, button] of buttons.entries()) {
+      await button.trigger('click')
+      await vi.waitFor(() =>
+        expect(app.find('[data-reaction-editor=open]').exists()).toBe(true),
+      )
+      await flushPromises()
+      await app.get('[data-reaction-editor=open]').trigger('click')
+      await vi.waitFor(() =>
+        expect(
+          document.querySelector('.fv-rx-order [aria-pressed=true]')
+            ?.textContent,
+        ).toContain(
+          ['This field', 'office', 'Local offices', 'This field', 'This field'][
+            index
+          ],
+        ),
+      )
+      await vi.waitFor(() =>
+        expect(
+          document.querySelector('.fv-rx-footer .fv-rx-primary')?.textContent,
+        ).toBe('Save reactions'),
+      )
+      const cancel = [
+        ...document.querySelectorAll<HTMLButtonElement>('.fv-rx-footer button'),
+      ].find((b) => b.textContent === 'Cancel')!
+      cancel.click()
+      await flushPromises()
+    }
+  } finally {
+    app.unmount()
+    history.replaceState(null, '', url)
+    for (const key of Object.keys(localStorage))
+      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
   }
 })

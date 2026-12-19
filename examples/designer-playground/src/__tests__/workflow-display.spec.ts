@@ -69,3 +69,75 @@ test('workflow displays follow preview decisions and reset without becoming form
     view.unmount()
   }
 })
+
+test('restricted preview updates a reaction from published decisions and clears it on restart', async () => {
+  const { projectPublication } = await import('../service/reaction-publication')
+  const doc = {
+    version: '1.0' as const,
+    name: 'Review',
+    steps: [{ id: 'finance', name: 'Finance', role: 'manager' }],
+  }
+  const actor = { kind: 'ref', scope: 'steps', path: 'finance.actor' }
+  const tree = new TreeNode({
+    componentName: 'Form',
+    children: [
+      {
+        componentName: 'Field',
+        props: {
+          type: 'string',
+          name: 'note',
+          'x-component': 'Input',
+          'x-declarative-reactions': {
+            version: 1,
+            entries: [
+              {
+                reaction: {
+                  dependencies: [],
+                  when: { kind: 'not', value: { kind: 'empty', value: actor } },
+                  fulfill: [{ property: 'value', value: actor }],
+                  otherwise: [
+                    {
+                      property: 'value',
+                      value: { kind: 'literal', value: 'waiting' },
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      },
+    ],
+  })
+  const view = mount(PreviewWidget, {
+    props: { tree, trusted: false },
+    slots: {
+      footer: ({ publish, readValues }) =>
+        h(WorkflowSimulation, {
+          document: doc,
+          readValues,
+          onPublication: (data) =>
+            publish(projectPublication(doc, undefined, data)),
+        }),
+    },
+  })
+  const click = async (label: string) => {
+    await view
+      .findAll('button')
+      .find((b) => b.text() === label)!
+      .trigger('click')
+    await flushPromises()
+  }
+  try {
+    await flushPromises()
+    const value = () => view.get<HTMLInputElement>('input').element.value
+    expect(value()).toBe('waiting')
+    await click('Start workflow')
+    await click('Approve')
+    expect(value()).toBe('manager')
+    await click('Restart')
+    expect(value()).toBe('waiting')
+  } finally {
+    view.unmount()
+  }
+})

@@ -11,6 +11,7 @@
 import './studio.css'
 import './form-surface.css'
 import './properties.css'
+import './reactions.css'
 import './palette.css'
 import './data-model.css'
 import { SettingsTools } from './widgets/SettingsTools'
@@ -88,6 +89,7 @@ import {
 import {
   DataSourceSetter,
   ReactionsSetter,
+  ReactionEditorKey,
   ValidatorSetter,
 } from '@formivue-design/formivue-setters'
 import {
@@ -300,6 +302,7 @@ export const App = defineComponent({
     const loader = useCodeEditor()?.loader
     const loadMonaco = loader ? () => loader.init() : undefined
     const businessTools = tools && hasBusinessTools(props.bundle)
+    if (businessTools) provide(ReactionEditorKey, tools.DesignerReactionEditor)
     const registry = { ...components, ...props.advanced?.components }
     const materials = { ...Materials, ...props.advanced?.materials }
     const quickActions = ref<{ openInsert: () => void }>()
@@ -350,7 +353,9 @@ export const App = defineComponent({
             ? 'business-demo'
             : legacyBusiness === '2' || !businessTools
               ? 'business-demo-v2'
-              : businessProfile
+              : reactionsDemo
+                ? businessProfile
+                : 'business-demo-v3'
           : demo
             ? structures
               ? (approval ? 'approval-demo-' : 'structures-demo-') +
@@ -360,6 +365,11 @@ export const App = defineComponent({
     ]
       .filter(Boolean)
       .join('-')
+    const reactionsDemo =
+      business &&
+      !!businessTools &&
+      !legacyBusiness &&
+      url.searchParams.get('legacy') !== '3'
     url.searchParams.set('demo', 'variants')
     const model = useDocumentProject({
       extensionValidators: {
@@ -411,6 +421,11 @@ export const App = defineComponent({
         SelectionToolsKey,
         (node) =>
           node.componentName === 'Field' &&
+    if (businessTools)
+      provide(
+        tools.ReactionWorkflowKey,
+        () => model.extensions.value?.workflow as WorkflowDocument | undefined,
+      )
           h(tools.FieldTools, {
             key: node.id,
             node,
@@ -430,6 +445,8 @@ export const App = defineComponent({
     const workflowProfile = [
       workspace.advanced ? 'advanced' : 'standard',
       profile,
+    if (businessTools)
+      provide(tools.ReactionRulesKey, () => rules.previewRules.value)
     ]
       .filter(Boolean)
       .join('-')
@@ -486,6 +503,7 @@ export const App = defineComponent({
             ...workflowActions.value,
             rules: rules.previewRules.value,
             preview: form,
+      publish,
             footers,
             path: rules.previewPath.value,
           }),
@@ -494,6 +512,7 @@ export const App = defineComponent({
         }),
       ])
     const panes = ['workspace', 'palette', 'dataModel', 'settings'] as const
+      publish: (values: ReturnType<typeof tools.projectPublication>) => void
     const activePane = ref<'workspace' | 'palette' | 'settings'>('workspace')
     const sidebarTab = ref('components')
     // useMemo(() => createDesigner(...), []) d'ère → création au setup
@@ -503,6 +522,18 @@ export const App = defineComponent({
           codes: [
             [KeyCode.Meta, KeyCode.S],
             [KeyCode.Control, KeyCode.S],
+          onPublication: (
+            data?: import('@formivue/workflow').WorkflowPublication,
+          ) =>
+            publish(
+              data && previewWorkflow.value
+                ? tools.projectPublication(
+                    previewWorkflow.value,
+                    projectConnectors(),
+                    data,
+                  )
+                : {},
+            ),
           ],
           handler(ctx) {
             saveSchema(ctx.engine, workspace.advanced, profile)
@@ -599,6 +630,7 @@ export const App = defineComponent({
       try {
         model.restoreReconciliation(engine.getCurrentTree())
         model.restorePreview()
+            reactionsDemo,
       } catch (error) {
         restoreError.value = documentError(error)
       }
@@ -994,6 +1026,8 @@ export const App = defineComponent({
                             ],
                           }),
                           !businessTools &&
+                              reactions: reactionsDemo,
+                              onNavigate: navigateToCanvas,
                             (model.extensions.value?.workflow ||
                               model.extensions.value?.connectors) &&
                             h(

@@ -110,6 +110,20 @@ test('links rules and connector parameters by path and prefers diagnostic compon
     ],
   })
   expect(result.rules).toEqual(['Ship'])
+  node.props['x-declarative-reactions'] = {
+    version: 1,
+    entries: [
+      {
+        reaction: {
+          dependencies: [],
+          fulfill: [
+            { property: 'visible', value: { kind: 'literal', value: true } },
+          ],
+        },
+      },
+    ],
+  }
+  expect(fieldDetails(node, {}).rules).toEqual(['Reactions × 1'])
   expect(result.connectors).toEqual(['Postal codes'])
   expect(result.errors).toHaveLength(2)
   expect(result.errors).toContain('Invalid city')

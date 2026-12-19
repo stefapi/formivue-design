@@ -1,3 +1,10 @@
+import {
+  clearOffice,
+  madridContact,
+  officeOptions,
+  officesConnector,
+  expenseFields,
+} from './travel-reactions'
 import type { Engine } from '@formivue-design/core'
 import type { DocumentProject } from '@formivue-design/data-model'
 import { transformToTreeNode } from '@formivue-design/formivue-transformer'
@@ -25,7 +32,7 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo-v3'
+export const businessProfile = 'business-demo-v4'
 
 function field(
   id: string,
@@ -50,6 +57,7 @@ export function installBusinessDemo(
   model: DocumentProject,
   indicators = false,
   posts: ConnectorDocument['connectors'] = [],
+  reactions = false,
 ) {
   const initialBudget = 320
   const initialRate = 50
@@ -145,8 +153,20 @@ export function installBusinessDemo(
                   ),
                   required: true,
                   enum: destinations(),
+                  ...(reactions && clearOffice()),
                 },
+                ...(reactions && {
+                  office: {
+                    ...field(
+                      'office',
+                      ['Local office', 'Bureau local', 'Oficina local'],
+                      'Select',
+                    ),
+                    ...officeOptions(),
+                  },
+                }),
                 contact: {
+                  ...(reactions && madridContact()),
                   ...field('contact', [
                     'Contact in Madrid',
                     'Contact à Madrid',
@@ -281,6 +301,17 @@ export function installBusinessDemo(
                 ),
               }
             : {}),
+          ...(reactions && {
+            costs: card(
+              'costs',
+              [
+                'Expense breakdown · per line',
+                'Détail des frais · par ligne',
+                'Desglose de gastos · por línea',
+              ],
+              [expenseFields()],
+            ),
+          }),
           ...(posts.length
             ? {
                 documents: card(
@@ -491,7 +522,16 @@ export function installBusinessDemo(
     },
     {
       name: message(['Madrid trip', 'Déplacement à Madrid', 'Viaje a Madrid']),
-      input: { city: 'madrid', amount: 720 },
+      input: {
+        city: 'madrid',
+        amount: 720,
+        ...(reactions && {
+          expenses: [
+            { quantity: 2, unitPrice: 95 },
+            { quantity: 3, unitPrice: 20 },
+          ],
+        }),
+      },
       expected: { reason: { required: true }, contact: { visible: true } },
     },
     {
@@ -572,6 +612,7 @@ export function installBusinessDemo(
         parameters: [],
         output: { kind: 'value', field: 'limit', path: 'policy.limit' },
       },
+      ...(reactions ? [officesConnector()] : []),
       ...posts,
     ],
   }

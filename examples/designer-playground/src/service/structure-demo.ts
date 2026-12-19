@@ -144,6 +144,25 @@ export function approvalDemo() {
 
 // Reserved playground route. Return only the order summary, never headers or file contents.
 export const playgroundTransport: ConnectorTransport = async (url, init) => {
+  if (
+    init.method === 'GET' &&
+    url.split('?')[0] === '/__formivue_demo__/offices'
+  ) {
+    const city = new URL(url, 'https://playground.invalid').searchParams.get(
+      'city',
+    )
+    const names =
+      city === 'lyon'
+        ? ['Part-Dieu', 'Confluence']
+        : city === 'madrid'
+          ? ['Atocha', 'Castellana']
+          : city === 'paris'
+            ? ['Bercy', 'La Défense']
+            : []
+    return Response.json({
+      offices: names.map((name, i) => ({ name, id: city + '-' + i })),
+    })
+  }
   if (init.method === 'POST' && isTravelPost(url))
     return travelResponse(url, init)
   if (url === confirmation && init.method === 'POST') {

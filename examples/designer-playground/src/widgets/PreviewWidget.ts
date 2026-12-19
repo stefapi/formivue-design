@@ -25,7 +25,8 @@ import {
 } from '../service/suggestions'
 import { ConnectorSecretsKey } from '../service/connector-secrets'
 import { missingBindings } from '../service/compatibility'
-import { message } from '../../../shared/language'
+import { setReactionContext } from '@formivue/json-schema'
+import { exampleLocale, message } from '../../../shared/language'
 import { PreviewToolsKey } from '../service/preview-tools'
 import type { WorkflowDisplay } from '@formivue-design/shadcn-advanced-runtime'
 import { createForm, type Form } from '@formivue/core'
@@ -104,9 +105,23 @@ export const PreviewWidget = observer(
       const workflow = shallowRef<WorkflowDisplay>()
       const ruleError = ref('')
       const current = () => props.document?.form ?? props.draft?.form ?? form
-      watch(current, () => {
-        workflow.value = undefined
-      })
+      const publication = shallowRef({})
+      watch(
+        current,
+        (_, previous) => {
+          workflow.value = undefined
+          publication.value = {}
+          setReactionContext(previous)
+        },
+        { flush: 'sync' },
+      )
+      watch(
+        [current, publication, exampleLocale],
+        ([target, values, locale]) =>
+          setReactionContext(target, { ...values, '$context.locale': locale }),
+        { immediate: true, flush: 'sync' },
+      )
+      onBeforeUnmount(() => setReactionContext(current()))
       const sources = inject(SuggestionSourcesKey, undefined)
       const suggestions = sources
         ? previewSuggestions(
@@ -266,6 +281,9 @@ export const PreviewWidget = observer(
               slots.footer?.({
                 key: currentForm.id,
                 form: currentForm,
+                publish: (values: object) => {
+                  if (current() === currentForm) publication.value = values
+                },
                 onSnapshot: (snapshot: WorkflowDisplay) => {
                   if (current() === currentForm) workflow.value = snapshot
                 },

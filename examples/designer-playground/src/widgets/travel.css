@@ -126,7 +126,7 @@
   & .travel-card + .travel-card {
     margin-top: 16px;
   }
-  & > section:first-child {
+  & .preview-sources > section {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
     gap: 10px;
@@ -180,5 +180,71 @@
       align-items: center;
       font-weight: 650;
     }
+  }
+}
+.travel-guide summary:focus-visible,
+.travel-reactions button:focus-visible {
+  outline: 3px solid #0e9485;
+  outline-offset: -3px;
+}
+.travel-reactions {
+  padding: 14px 12px 2px;
+  & h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #282452;
+  }
+  & p {
+    margin: 2px 0 10px;
+  }
+  & ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 10px;
+  }
+  & li {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(125deg, #fff, #edf9f7);
+    border-color: #c5e1df;
+  }
+  & li div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 10px;
+    margin-top: auto;
+  }
+  & button {
+    background: #e1f5ee;
+    color: #0a594b;
+    border: 1px solid #acd9ce;
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  & button:hover {
+    color: white;
+    background: #106956;
+  }
+}
+:is(.dn-designable-form, [data-studio-preview])
+  .travel-card.travel-costs[data-slot='card'] {
+  --trip-color: #0d6567;
+  --trip-tint: #dff5f4;
+  & table {
+    min-width: 550px;
+    font-variant-numeric: tabular-nums;
+  }
+  & input[readonly] {
+    background: #edfaf6;
+    color: #106956;
+    font-weight: 650;
+  }
+  & [data-slot='form-item']:has([id$='.expenseTotal']) {
+    max-width: 18rem;
+    margin-inline-start: auto;
+    margin-top: 12px;
   }
 }

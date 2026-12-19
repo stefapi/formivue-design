@@ -113,3 +113,44 @@ test('runs the local approval demo in preview without contacting a server', asyn
       if (key.includes('approval-demo-')) localStorage.removeItem(key)
   }
 })
+
+test('only mapped scalar results and decisions from the active submission reach reactions', async () => {
+  const { projectPublication, publishedSources } =
+    await import('../service/reaction-publication')
+  const { workflow, connectors } = approvalDemo()
+  const instance = createWorkflow(workflow)
+  expect(
+    projectPublication(workflow, connectors, instance.publication),
+  ).toEqual({})
+  instance.submit('Ada')
+  await instance.runAutomatic(
+    { account: 'A', amount: 40 },
+    workflowExecutor({ connectors, transport: playgroundTransport }),
+  )
+  const resumed = restoreWorkflow(
+    JSON.parse(JSON.stringify(instance.snapshot())),
+    workflow,
+  )
+  const project = () =>
+    projectPublication(workflow, connectors, resumed.publication)
+  expect(project()).toMatchObject({
+    '$context.requester': 'Ada',
+    '$context.stepId': 'review',
+    '$steps.order.value': instance.snapshot().results.order,
+    '$steps.order.status': 'success',
+  })
+  expect(publishedSources(workflow, connectors)).toContainEqual(
+    expect.objectContaining({ scope: 'steps', path: 'order.value' }),
+  )
+  resumed.decide(
+    'review',
+    'return',
+    { id: 'Sam', roles: ['manager'] },
+    'private',
+  )
+  expect(project()['$steps.review.actor']).toBe('Sam')
+  expect(JSON.stringify(project())).not.toContain('private')
+  resumed.submit('Ada')
+  expect(project()['$steps.review.actor']).toBeUndefined()
+  expect(project()['$steps.order.value']).toBeUndefined()
+})

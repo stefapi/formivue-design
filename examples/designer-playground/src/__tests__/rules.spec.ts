@@ -1349,7 +1349,8 @@ test('navigates the full rules draft by target and keeps siblings when editing o
     await add()
     await view.get('[aria-label="Name"]').setValue('Vérifier')
     await add()
-    await view.get('[aria-label="Target"]').setValue('country')
+    await view.get('[aria-label="Target"]').trigger('click')
+    await view.get('[role=option][data-path="country"]').trigger('click')
     expect(view.findAll('.rule-links button')).toHaveLength(2)
     expect(view.findAll('.fv-rule-builder section')).toHaveLength(1)
     const search = view.get('.rule-list input')
@@ -1373,11 +1374,93 @@ test('navigates the full rules draft by target and keeps siblings when editing o
     await view.get('.fv-rule-heading .fv-remove').trigger('click')
     expect(view.findAll('.rule-links button')).toHaveLength(1)
     expect(
-      view.get<HTMLSelectElement>('[aria-label="Target"]').element.value,
+      view.get<HTMLButtonElement>('[aria-label="Target"]').element.value,
     ).toBe('country')
     expect(view.emitted('update:modelValue')).toBeUndefined()
   } finally {
     view.unmount()
     designer.unmount()
+  }
+})
+
+test('replays declarative reactions and diagnoses business rule conflicts without opening a live preview', async () => {
+  const tree = new TreeNode({
+    componentName: 'Form',
+    children: [
+      {
+        componentName: 'Field',
+        props: { name: 'layout', type: 'void' },
+        children: [
+          {
+            componentName: 'Field',
+            props: {
+              type: 'string',
+              name: 'city',
+              'x-component': 'Input',
+              'x-declarative-reactions': {
+                version: 1,
+                entries: [
+                  {
+                    reaction: {
+                      dependencies: [],
+                      fulfill: [
+                        {
+                          property: 'value',
+                          value: {
+                            kind: 'ref',
+                            scope: 'steps',
+                            path: 'city.value',
+                          },
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ],
+  })
+  const modelValue: RuleDocument = {
+    version: '1.0',
+    rules: [
+      {
+        id: 'one',
+        name: 'Default city',
+        when: { always: true },
+        then: [{ action: 'setValue', target: 'city', value: 'Paris' }],
+      },
+    ],
+  }
+  const view = mount(RulesWidget, {
+    props: { getTree: () => tree, modelValue },
+  })
+  view.get('dialog').element.showModal = vi.fn()
+  const click = (label: string) =>
+    view
+      .findAll('button')
+      .find((b) => b.text().includes(label))!
+      .trigger('click')
+  try {
+    await click('Rules')
+    await click('Reactions')
+    const box = view.get('.fv-rx-replay')
+    await box.get('textarea').setValue(
+      JSON.stringify({
+        values: { city: 'Nice' },
+        published: { '$steps.city.value': 'Lyon' },
+      }),
+    )
+    await click('Replay offline')
+    expect(box.text()).toContain('Default city')
+    expect(box.text()).toContain('Potential concurrent writes')
+    expect(box.get('article').text()).toContain('Nice')
+    expect(box.get('article').text()).toContain('Lyon')
+    expect(view.find('.fv-rule-debugger').exists()).toBe(false)
+    expect(view.emitted('update:modelValue')).toBeUndefined()
+  } finally {
+    view.unmount()
   }
 })

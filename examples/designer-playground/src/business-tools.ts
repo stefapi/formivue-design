@@ -1,3 +1,9 @@
+import { ReactionRulesKey, ruleWriters } from './service/reaction-writers'
+import {
+  ReactionWorkflowKey,
+  publishedSources,
+  projectPublication,
+} from './service/reaction-publication'
 import {
   travelInput,
   travelConnectors,
@@ -5,7 +11,15 @@ import {
 } from './service/travel-connectors'
 import { approvalDemo, orderConnectors } from './service/structure-demo'
 import './business-tools.css'
-import { defineAsyncComponent } from 'vue'
+import {
+  defineAsyncComponent,
+  defineComponent,
+  h,
+  inject,
+  type Component,
+} from 'vue'
+import { SuggestionSourcesKey } from './service/suggestions'
+import { connectorInputPaths } from '@formivue/connectors'
 import {
   workflowExecutor,
   workflowResources,
@@ -28,7 +42,50 @@ const RulesWidget = defineAsyncComponent(() =>
   import('./widgets/RulesWidget').then((m) => m.RulesWidget),
 )
 
+const DesignerReactionEditor = defineAsyncComponent(async () => {
+  const [module] = await Promise.all([
+    import('@formivue-design/formivue-setters/reaction-editor'),
+    import('@formivue-design/formivue-setters/reaction-editor.css'),
+    import('@formivue-design/formivue-setters/expressions.css'),
+  ])
+  return defineComponent({
+    inheritAttrs: false,
+    setup(_, { attrs }) {
+      const sources = inject(SuggestionSourcesKey, undefined)
+      const rules = inject(ReactionRulesKey, undefined)
+      const workflow = inject(ReactionWorkflowKey, undefined)
+      return () => {
+        const published = publishedSources(workflow?.(), sources?.())
+        const allowed = new Set(
+          published.map((s) => '$' + s.scope + '.' + s.path),
+        )
+        return h(module.DesignerReactionEditor as Component, {
+          published,
+          writers: ruleWriters(rules?.()),
+          ...attrs,
+          connectors:
+            sources?.()?.connectors.flatMap((item) => {
+              const inputs = connectorInputPaths(item)
+              if (
+                inputs.some(
+                  (path) => path.startsWith('$') && !allowed.has(path),
+                )
+              )
+                return []
+              const { id, name, method, output, body } = item
+              return [{ id, name, method, inputs, output, body: body?.kind }]
+            }) ?? [],
+        })
+      }
+    },
+  })
+})
+
 export default {
+  ReactionRulesKey,
+  ReactionWorkflowKey,
+  projectPublication,
+  DesignerReactionEditor,
   travelInput,
   travelConnectors,
   seedTravelSecrets,

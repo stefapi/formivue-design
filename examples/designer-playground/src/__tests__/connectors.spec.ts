@@ -176,7 +176,8 @@ test('configures a connector through the toolbar and runs it explicitly in stand
         .find((l) => l.element.firstChild.textContent === name)
         .get('input,select')
     await get('URL').setValue('/example')
-    await get('Target field').setValue('title')
+    await app.get('[aria-label="Target field"]').trigger('click')
+    await app.get('[role=option][data-path="title"]').trigger('click')
     await get('JSON path (blank for root)').setValue('title')
     await app
       .get('dialog[aria-label=Connectors]')
@@ -523,5 +524,214 @@ test('POST reads the current ArrayField order and relative values after moves an
   } finally {
     session.dispose()
     form.onUnmount()
+  }
+})
+
+test('restricted remote reaction loads mapped options only after enabling preview and follows the field condition', async () => {
+  const designer = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = designer.workbench.ensureWorkspace({ id: 'form' }).operation
+  tree.from(
+    transformToTreeNode({
+      schema: {
+        type: 'object',
+        properties: {
+          country: { type: 'string', 'x-component': 'Input' },
+          city: {
+            type: 'string',
+            'x-component': 'Select',
+            'x-declarative-reactions': {
+              version: 1,
+              entries: [
+                {
+                  request: { connector: 'cities', mode: 'auto', debounceMs: 0 },
+                  reaction: {
+                    dependencies: [],
+                    fulfill: [],
+                    when: {
+                      kind: 'not',
+                      value: {
+                        kind: 'empty',
+                        value: { kind: 'ref', scope: 'field', path: 'country' },
+                      },
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      },
+    }),
+  )
+  const document: ConnectorDocument = {
+    version: '1.0',
+    connectors: [connector],
+  }
+  const send = vi.fn(async (url: string) =>
+    Response.json({
+      cities: [{ id: 'choice', name: url.endsWith('FR') ? 'Lyon' : 'Madrid' }],
+    }),
+  )
+  let form: ReturnType<typeof createForm>
+  const view = mount(PreviewWidget, {
+    props: { tree },
+    global: {
+      provide: {
+        [PreviewToolsKey as symbol]: (current: typeof form) => {
+          form = current
+          return h(ConnectorActions, { form, transport: send, document })
+        },
+      },
+    },
+  })
+  try {
+    await flushPromises()
+    expect(send).not.toHaveBeenCalled()
+    const action = () =>
+      view.findAll('button').find((b) => b.text().includes('Cities'))!
+    await action().trigger('click')
+    expect(send).not.toHaveBeenCalled()
+    form!.setValuesIn('country', 'FR')
+    await flushPromises()
+    expect(send.mock.calls[0][0]).toBe('/cities?country=FR')
+    expect(form!.query('city').get('dataSource')).toEqual([
+      { value: 'choice', label: 'Lyon' },
+    ])
+    form!.setValuesIn('country', 'ES')
+    await flushPromises()
+    expect(form!.query('city').get('dataSource')).toEqual([
+      { value: 'choice', label: 'Madrid' },
+    ])
+    await action().trigger('click')
+    form!.setValuesIn('country', 'FR')
+    await flushPromises()
+    expect(send).toHaveBeenCalledTimes(2)
+  } finally {
+    view.unmount()
+  }
+})
+
+test('manual reaction builds a custom POST body from the latest inputs and cancels on nested edits', async () => {
+  const { Schema } = await import('@formivue/json-schema')
+  const form = createForm({ values: { items: [{ qty: 2 }] } })
+  const target = form.createField(
+    new Schema({
+      name: 'receipt',
+      'x-declarative-reactions': {
+        version: 1,
+        entries: [
+          {
+            request: { connector: 'submit', mode: 'manual', debounceMs: 0 },
+            reaction: { dependencies: [], fulfill: [] },
+          },
+        ],
+      },
+    }).toFieldProps(),
+  )
+  const document: ConnectorDocument = {
+    version: '1.0',
+    connectors: [
+      {
+        id: 'submit',
+        name: 'Submit',
+        method: 'POST',
+        url: '/submit',
+        parameters: [],
+        body: {
+          kind: 'json',
+          value: {
+            kind: 'object',
+            properties: { lines: { kind: 'field', path: 'items' } },
+          },
+        },
+        output: { kind: 'value', field: 'receipt', path: 'data.receipt' },
+      },
+    ],
+  }
+  const send = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+    async () => Response.json({ data: { receipt: 'ok' } }),
+  )
+  const view = mount(ConnectorActions, {
+    props: { form, document, transport: send },
+  })
+  try {
+    expect(send).not.toHaveBeenCalled()
+    await view.get('button').trigger('click')
+    form.setValuesIn('items.0.qty', 4)
+    await flushPromises()
+    expect(send.mock.calls[0][1].signal?.aborted).toBe(true)
+    expect(target.value).toBeUndefined()
+    expect(send).toHaveBeenCalledTimes(1)
+    await view.get('button').trigger('click')
+    await flushPromises()
+    expect(JSON.parse(String(send.mock.calls[1][1].body))).toEqual({
+      lines: [{ qty: 4 }],
+    })
+    expect(target.value).toBe('ok')
+  } finally {
+    view.unmount()
+  }
+})
+
+test('scoped POST waits for host publication and cancels when it is cleared', async () => {
+  const { Schema, setReactionContext } = await import('@formivue/json-schema')
+  const form = createForm({ values: { $steps: { review: { actor: 'fake' } } } })
+  const target = form.createField(
+    new Schema({
+      name: 'receipt',
+      'x-declarative-reactions': {
+        version: 1,
+        entries: [
+          {
+            request: { connector: 'submit', mode: 'manual', debounceMs: 0 },
+            reaction: { dependencies: [], fulfill: [] },
+          },
+        ],
+      },
+    }).toFieldProps(),
+  )
+  const document: ConnectorDocument = {
+    version: '1.0',
+    connectors: [
+      {
+        id: 'submit',
+        name: 'Submit',
+        method: 'POST',
+        url: '/submit',
+        parameters: [],
+        body: {
+          kind: 'json',
+          value: {
+            kind: 'object',
+            properties: {
+              actor: { kind: 'field', path: '$steps.review.actor' },
+            },
+          },
+        },
+        output: { kind: 'value', field: 'receipt', path: 'data.receipt' },
+      },
+    ],
+  }
+  const send = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(
+    async () => Response.json({ data: { receipt: 'ok' } }),
+  )
+  const view = mount(ConnectorActions, {
+    props: { form, document, transport: send },
+  })
+  try {
+    expect(view.get('button').attributes('disabled')).toBeDefined()
+    setReactionContext(form, { '$steps.review.actor': 'Sam' })
+    await flushPromises()
+    expect(send).not.toHaveBeenCalled()
+    await view.get('button').trigger('click')
+    setReactionContext(form)
+    await flushPromises()
+    expect(JSON.parse(String(send.mock.calls[0][1].body))).toEqual({
+      actor: 'Sam',
+    })
+    expect(send.mock.calls[0][1].signal.aborted).toBe(true)
+    expect(target.value).toBeUndefined()
+  } finally {
+    view.unmount()
   }
 })

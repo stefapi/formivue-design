@@ -6,6 +6,7 @@ import { ConnectorTest } from '@formivue-design/connector-builder'
 import { ConnectorSecretsKey } from '../service/connector-secrets'
 import {
   createConnectorSecrets,
+  connectorReactionSource,
   connectorInputPaths,
 } from '@formivue/connectors'
 import { inject, defineComponent, h, ref, watch, type PropType } from 'vue'
@@ -16,6 +17,10 @@ import type {
   RestConnector,
 } from '@formivue/connectors'
 import { exampleLanguage, message } from '../../../shared/language'
+import {
+  createReactionSources,
+  type ReactionSourceState,
+} from '@formivue/json-schema'
 import { formConnectors } from '../service/form-connectors'
 
 export const ConnectorActions = defineComponent({
@@ -28,10 +33,17 @@ export const ConnectorActions = defineComponent({
     const secrets =
       inject(ConnectorSecretsKey, undefined) ?? createConnectorSecrets()
     let session: ReturnType<typeof formConnectors>
+    let remote: ReturnType<typeof createReactionSources>
+    const states = ref(new Map<string, ReactionSourceState>())
     type Status = 'loading' | 'done' | 'failed' | 'stale'
     const statuses = ref(new Map<string, Status>())
     watch(
-      [() => props.form, () => props.document, () => props.transport],
+      [
+        () => props.form,
+        () => props.document,
+        () => JSON.stringify(props.document),
+        () => props.transport,
+      ],
       (_, __, cleanup) => {
         session = formConnectors(
           props.form,
@@ -39,7 +51,22 @@ export const ConnectorActions = defineComponent({
           secrets.resolve,
         )
         statuses.value.clear()
-        cleanup(session.dispose)
+        states.value.clear()
+        const sources = props.document.connectors.map((item) =>
+          connectorReactionSource(
+            item,
+            props.transport ?? playgroundTransport,
+            secrets.resolve,
+          ),
+        )
+        remote = createReactionSources(props.form, sources, (id, state) => {
+          if (state) states.value.set(id, state)
+          else states.value.delete(id)
+        })
+        cleanup(() => {
+          remote.dispose()
+          session.dispose()
+        })
       },
       { immediate: true },
     )
@@ -56,6 +83,19 @@ export const ConnectorActions = defineComponent({
     }
     return () => {
       const labels = {
+        idle: message(['Ready', 'Prêt', 'Listo']),
+        waiting: message(['Waiting…', 'En attente…', 'En espera…']),
+        blocked: message([
+          'Condition not met',
+          'Condition non remplie',
+          'Condición no cumplida',
+        ]),
+        cancelled: message(['Cancelled', 'Annulé', 'Cancelado']),
+        unavailable: message([
+          'Incompatible connector',
+          'Connecteur incompatible',
+          'Conector incompatible',
+        ]),
         loading: message(['Loading…', 'Chargement…', 'Cargando…']),
         failed: message([
           'Request failed. Check the fields, URL and response mapping.',
@@ -69,13 +109,16 @@ export const ConnectorActions = defineComponent({
         ]),
         done: message(['Updated', 'Mis à jour', 'Actualizado']),
       }
-      return h(
-        'section',
-        { class: 'mb-3 grid gap-2 text-sm' },
-        props.document.connectors.map((item) => {
-          const status = statuses.value.get(item.id)
+      const cards = props.document.connectors
+        .map((item) => {
+          const state = states.value.get(item.id)
+          const status = state?.status ?? statuses.value.get(item.id)
+          const auto = state?.mode === 'auto'
+          const cancel =
+            state &&
+            (state.enabled || status === 'loading' || status === 'waiting')
           const sources = connectorInputPaths(item)
-          if (sources.some((key) => key.startsWith('$'))) return null
+          if (!state && sources.some((key) => key.startsWith('$'))) return null
           return h(
             'div',
             { key: item.id, class: 'flex flex-wrap items-center gap-2' },
@@ -85,10 +128,28 @@ export const ConnectorActions = defineComponent({
                 {
                   type: 'button',
                   class: 'rounded border border-input px-2 py-1',
-                  disabled: status === 'loading',
-                  onClick: () => run(item),
+                  disabled:
+                    status === 'unavailable' ||
+                    (!auto && status === 'blocked') ||
+                    (!state && status === 'loading'),
+                  onClick: () =>
+                    state
+                      ? cancel
+                        ? remote.cancel(item.id)
+                        : remote.run(item.id)
+                      : run(item),
                 },
-                message(['Run', 'Exécuter', 'Ejecutar']) + ' · ' + item.name,
+                (cancel
+                  ? message(['Cancel', 'Annuler', 'Cancelar'])
+                  : auto
+                    ? message([
+                        'Enable automatic loading',
+                        'Activer le suivi',
+                        'Activar la carga automática',
+                      ])
+                    : message(['Run', 'Exécuter', 'Ejecutar'])) +
+                  ' · ' +
+                  item.name,
               ),
               h(
                 'code',
@@ -99,15 +160,16 @@ export const ConnectorActions = defineComponent({
                   ' → ' +
                   item.output.field,
               ),
-              h(ConnectorTest, {
-                key: item.id,
-                connector: item,
-                secrets,
-                transport: props.transport ?? playgroundTransport,
-                simulated: !props.transport && isPlaygroundPost(item),
-                locale: exampleLanguage.value,
-                read: (path: string) => props.form.getValuesIn(path),
-              }),
+              !sources.some((key) => key.startsWith('$')) &&
+                h(ConnectorTest, {
+                  key: item.id,
+                  connector: item,
+                  secrets,
+                  transport: props.transport ?? playgroundTransport,
+                  simulated: !props.transport && isPlaygroundPost(item),
+                  locale: exampleLanguage.value,
+                  read: (path: string) => props.form.getValuesIn(path),
+                }),
               status &&
                 h(
                   'span',
@@ -116,8 +178,20 @@ export const ConnectorActions = defineComponent({
                 ),
             ],
           )
-        }),
-      )
+        })
+        .filter(Boolean)
+      if (!cards.length) return null
+      const failed =
+        [...states.value.values()].some((state) => state.status === 'failed') ||
+        [...statuses.value.values()].includes('failed')
+      return h('details', { class: 'preview-sources' }, [
+        h('summary', [
+          message(['Connectors', 'Connecteurs', 'Conectores']),
+          h('b', String(cards.length)),
+          failed && h('span', { role: 'alert' }, labels.failed),
+        ]),
+        h('section', { class: 'grid gap-2 text-sm' }, cards),
+      ])
     }
   },
 })
