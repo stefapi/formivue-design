@@ -7,6 +7,7 @@ export default defineConfig({
   outDir: 'dist',
   target: 'es2020',
   sourcemap: true,
+  minify: true,
   clean: true,
   loader: { '.svg': 'dataurl' },
   tsconfig: 'tsconfig.build.json',

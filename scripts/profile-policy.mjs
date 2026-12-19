@@ -29,10 +29,13 @@ export function excludedWorkspaces(profile) {
 }
 
 export function inspectProfile(profile, ids) {
+  let reactionEditor = false
   const packages = new Set()
   const workspaces = new Set()
   for (const id of ids) {
     const path = id.replaceAll('\\', '/').split('?')[0]
+    if (path.endsWith('/design/formivue-setters/dist/reaction-editor.mjs'))
+      reactionEditor = true
     const dependency = path.split('/node_modules/').at(-1)
     if (dependency !== path) {
       const match = dependency.match(/^((?:@[^/]+\/)?[^/]+)/)
@@ -54,6 +57,7 @@ export function inspectProfile(profile, ids) {
   for (const name of Object.values(layers).flat())
     check(name, workspaces.has(name), !excluded.includes(name))
   const business = profile === 'business' || profile === 'full'
+  check('reaction-editor', reactionEditor, business)
   const full = profile === 'full'
   for (const [name, expected] of [
     ['uqr', profile !== 'light'],
