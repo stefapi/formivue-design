@@ -24,6 +24,7 @@
     "build": "tsdown --config-loader tsx"
   },
   "dependencies": {
+    "@formivue-design/structure-editor": "workspace:*",
     "@formivue/rules": "workspace:*"
   },
   "publishConfig": {

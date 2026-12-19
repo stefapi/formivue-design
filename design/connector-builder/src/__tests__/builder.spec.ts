@@ -38,10 +38,12 @@ test('edits an independent data source, query binding and response mapping', asy
   await click('Ajouter un paramètre')
   await get('Paramètre').setValue('country')
   await get('Source').setValue('field')
-  await get('Champ du formulaire').setValue('country')
+  await view.get('[aria-label="Champ du formulaire"]').trigger('click')
+  await view.get('[data-path="country"][role=option]').trigger('click')
   await get('Résultat').setValue('options')
-  expect(get('Champ cible').text()).not.toContain('country')
-  await get('Champ cible').setValue('city')
+  await view.get('[aria-label="Champ cible"]').trigger('click')
+  expect(view.find('[data-path="country"][role=option]').exists()).toBe(false)
+  await view.get('[data-path="city"][role=option]').trigger('click')
   await get('Chemin du libellé').setValue('name')
   await get('Chemin de la valeur').setValue('id')
   expect(validConnectorDraft(model.value, fields)).toBe(true)
@@ -121,7 +123,8 @@ test('tests before mapping, offers nested JSON paths and emits only the binding'
     }
     await choose(1, 'data.items')
     await choose(2, 'info.name')
-    await view.findAll('.fv-rest-response select')[1].setValue('city')
+    await view.get('[aria-label="Target field"]').trigger('click')
+    await view.get('[role=option][data-path=city]').trigger('click')
     expect(model.value.connectors[0].output).toEqual({
       kind: 'options',
       field: 'city',

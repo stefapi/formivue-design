@@ -11,6 +11,11 @@
       "import": "./dist/index.mjs"
     },
     "./package.json": "./package.json",
+    "./variables": {
+      "types": "./dist/variables.d.mts",
+      "import": "./dist/variables.mjs"
+    },
+    "./variables.css": "./variables.css",
     "./vue": {
       "types": "./dist/vue.d.mts",
       "import": "./dist/vue.mjs"
@@ -18,10 +23,12 @@
     "./styles.css": "./styles.css"
   },
   "sideEffects": [
+    "./variables.css",
     "./styles.css"
   ],
   "files": [
     "dist",
+    "variables.css",
     "styles.css"
   ],
   "scripts": {

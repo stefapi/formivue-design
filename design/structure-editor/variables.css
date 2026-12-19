@@ -1,0 +1,96 @@
+.fv-variables,
+.fv-variable-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.fv-variables > button {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.fv-variables > button::after {
+  content: '⌄';
+  margin-inline-start: auto;
+  padding-inline-start: 0.5rem;
+}
+.fv-variables > small {
+  color: #b45309;
+}
+.fv-variables > dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(32rem, 92vw);
+  padding: 1rem;
+  border: 1px solid #94a3b855;
+  border-radius: 16px;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 12px 64px #0f172a30;
+  font:
+    14px/1.5 system-ui,
+    sans-serif;
+  pointer-events: auto;
+}
+.fv-variables > dialog::backdrop {
+  background: #0f172a55;
+}
+.fv-variable-heading {
+  justify-content: space-between;
+}
+.fv-variable-heading > button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.fv-variables dialog input[role='combobox'] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.75rem 0;
+  padding: 0.6rem;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+}
+.fv-variables [role='listbox'] {
+  max-height: 48vh;
+  overflow: auto;
+}
+.fv-variables [role='option'] {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.5rem;
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.fv-variables [role='option'] code {
+  grid-column: 1/-1;
+  white-space: normal;
+}
+.fv-variables [role='option'] :is(code, span) {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.fv-variables [role='option']:hover,
+.fv-variables [role='option'][data-active] {
+  background: #528af521;
+}
+.fv-variables [role='option'][aria-selected='true'] {
+  box-shadow: inset 3px 0 #528af5;
+}
+.fv-variables [role='option'][aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

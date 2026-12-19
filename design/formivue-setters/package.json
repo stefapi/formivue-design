@@ -42,6 +42,7 @@
   "dependencies": {
     "@formivue-design/core": "workspace:*",
     "@formivue-design/formivue-vue": "workspace:*",
+    "@formivue-design/structure-editor": "workspace:*",
     "@formivue-design/vue": "workspace:*",
     "@formivue-design/vue-settings-form": "workspace:*",
     "@formivue-design/vue-ui": "workspace:*",
@@ -56,14 +57,32 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./reaction-editor": {
+      "types": "./dist/reaction-editor.d.mts",
+      "import": "./dist/reaction-editor.mjs"
+    },
+    "./reaction-editor.css": "./src/reaction-editor.css",
+    "./reaction-structure": {
+      "types": "./dist/reaction-structure.d.mts",
+      "import": "./dist/reaction-structure.mjs"
+    },
+    "./expressions": {
+      "types": "./dist/expressions.d.mts",
+      "import": "./dist/expressions.mjs"
+    },
+    "./expressions.css": "./src/expressions.css",
     "./package.json": "./package.json"
   },
   "sideEffects": [
+    "./src/reaction-editor.css",
+    "./src/expressions.css",
     "./src/locales/**",
     "./dist/index.mjs"
   ],
   "files": [
-    "dist"
+    "dist",
+    "src/reaction-editor.css",
+    "src/expressions.css"
   ],
   "author": "Stefapi"
 }

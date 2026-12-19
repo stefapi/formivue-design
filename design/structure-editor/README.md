@@ -260,6 +260,10 @@ messages as supplied. Localize them in the adapter or host.
 
 ## JSON source
 
+Set `navigationLocked` on `StructureTree` while an inspector has an invalid
+text draft. This keeps the current node selected and the inspector available
+for correction. Clear the flag when the draft is corrected or discarded.
+
 Use one `createStructureSource` per document. Only apply a successful read
 to the tree. Preserve the editable text separately so a syntax error cannot
 replace the accepted document. Supply a custom printer and parser for
@@ -293,3 +297,50 @@ text range in either editor.
 The textarea is available immediately. With a `loadMonaco` callback,
 the Monaco button requests the editor API on demand. The host supplies
 the assets and worker configuration. The package imports no Monaco code.
+
+## Variable picker
+
+Use `createVariableCatalog` from the default entry for headless lookups.
+The Vue entry below also exports the catalog and its types.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import {
+  VariablePicker,
+  type VariableSource,
+} from '@formivue-design/structure-editor/variables'
+import '@formivue-design/structure-editor/variables.css'
+
+const sources: VariableSource[] = [
+  { scope: 'field', path: 'total', label: 'Order total', type: 'number' },
+  { scope: 'row', path: 'total', label: 'Line total', type: 'number' },
+]
+const current = ref<VariableSource>()
+</script>
+
+<template>
+  <VariablePicker
+    label="Amount"
+    :sources="sources"
+    :current="current"
+    @select="current = $event"
+  />
+</template>
+```
+
+Supply only authorized metadata. Each pair of `scope` and `path` must identify
+one source. Supported scopes are `field`, `row`, `self`, `dependency`, `context`
+and `steps`. An empty row path denotes the whole row. The optional `property`,
+`alias`, `label` and `type` describe the source and participate in search.
+Use the host's property control to change the selected state property.
+The component emits the selected source. It never evaluates expressions.
+
+Rebuild the catalog when the allowed sources change. `resolve(current)` returns
+`unset`, `missing`, `ambiguous` or `available` independently of the current data.
+`search(text)` matches all terms, ignoring accents and case. `typeOf` provides
+the type lookup for `compileExpression` from `@formivue/shared/expressions`.
+It returns `undefined` for missing or ambiguous references and `unknown` for
+available sources without a scalar type. Convert domain-specific paths such as
+`.price` or `rows.*.price` to expression references in the host adapter.
+Keep authorization checks in the runtime as well.

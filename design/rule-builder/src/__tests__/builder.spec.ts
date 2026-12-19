@@ -58,18 +58,21 @@ test('offers one rule per row scope and restricts writes to the selected table',
     .findAll('button')
     .find((b) => b.text().includes('Each row of orders.*.lines'))!
     .trigger('click')
-  const paths = (label: string) =>
-    wrapper
-      .get('[aria-label="' + label + '"]')
-      .findAll('option')
-      .map((o) => o.element.value)
-  expect(paths('Field')).toEqual([
+  const paths = async (label: string) => {
+    await wrapper.get('[aria-label="' + label + '"]').trigger('click')
+    const paths = wrapper
+      .findAll('[role=option]')
+      .map((o) => o.attributes('data-path'))
+    await wrapper.get('dialog').trigger('keydown', { key: 'Escape' })
+    return paths
+  }
+  expect(await paths('Field')).toEqual([
     'global',
     'orders.*.id',
     'orders.*.lines.*.qty',
     'orders.*.lines.*.price',
   ])
-  expect(paths('Target')).toEqual([
+  expect(await paths('Target')).toEqual([
     'orders.*.lines.*.qty',
     'orders.*.lines.*.price',
   ])
@@ -100,9 +103,9 @@ test('builds a total and a duplicate condition with typed source selectors', asy
   await when().get('[aria-label="When to apply"]').setValue('always')
   await then().get('[aria-label="Action"]').setValue('setValue')
   await then().get('[aria-label="Aggregation"]').setValue('sum')
-  expect(
-    then().get('[aria-label="Source column"]').findAll('option'),
-  ).toHaveLength(1)
+  await then().get('[aria-label="Source column"]').trigger('click')
+  expect(then().findAll('[role=option]')).toHaveLength(1)
+  await then().get('dialog').trigger('keydown', { key: 'Escape' })
   expect(doc.value.rules[0]).toMatchObject({
     when: { always: true },
     then: [
@@ -124,7 +127,8 @@ test('builds a total and a duplicate condition with typed source selectors', asy
     all: [{ rounding: { decimals: 0 } }],
   })
   await when().get('[aria-label="Aggregation"]').setValue('hasDuplicates')
-  await when().get('[aria-label="Field"]').setValue('lines.*.code')
+  await when().get('[aria-label="Field"]').trigger('click')
+  await when().get('[role=option][data-path="lines.*.code"]').trigger('click')
   expect(doc.value.rules[0].when).toEqual({
     all: [
       {
@@ -254,8 +258,10 @@ test('offers configured footers in comparisons and nested operands with a typed 
   const when = () => wrapper.findAll('fieldset')[0]
   const then = () => wrapper.findAll('fieldset')[1]
   await when().get('[aria-label="Aggregation"]').setValue('footerSubtotal')
-  expect(when().get('[aria-label="Field"]').findAll('option')).toHaveLength(1)
-  expect(when().get('[aria-label="Field"]').text()).toContain('Filtered rows')
+  await when().get('[aria-label="Field"]').trigger('click')
+  expect(when().findAll('[role=option]')).toHaveLength(1)
+  expect(when().get('[role=option]').text()).toContain('Filtered rows')
+  await when().get('dialog').trigger('keydown', { key: 'Escape' })
   const modes = () => when().get('[aria-label="Footer value"]')
   expect(
     modes()
@@ -272,10 +278,12 @@ test('offers configured footers in comparisons and nested operands with a typed 
   expect(modes().findAll('option')).toHaveLength(2)
   expect(modes().element).toHaveProperty('value', 'rounded')
   validateRuleDocument(doc.value)
-  expect(when().get('[aria-label="Field"]').text()).toContain(
+  await when().get('[aria-label="Field"]').trigger('click')
+  expect(when().get('[role=listbox]').text()).toContain(
     'Sum of rounded subtotals',
   )
-  expect(when().get('[aria-label="Field"]').text()).toContain('Filtered rows')
+  expect(when().get('[role=listbox]').text()).toContain('Filtered rows')
+  await when().get('dialog').trigger('keydown', { key: 'Escape' })
   await when().get('[aria-label="Aggregation"]').setValue('footerSubtotal')
   await when().get('[aria-label="Group value"]').setValue('Sales')
   await when().get('[aria-label="Operator"]').setValue('gt')
@@ -389,15 +397,15 @@ test('selects separate calculations for a single field and persists IDs independ
   const when = () => wrapper.findAll('fieldset')[0]
   const then = () => wrapper.findAll('fieldset')[1]
   await when().get('[aria-label="Aggregation"]').setValue('footerTotal')
+  await when().get('[aria-label="Field"]').trigger('click')
   const captions = when()
-    .get('[aria-label="Field"]')
-    .findAll('option')
+    .findAll('[role=option]')
     .map((o) => o.text())
   expect(captions).toHaveLength(2)
   expect(new Set(captions).size).toBe(2)
   await when()
-    .get('[aria-label="Field"]')
-    .setValue(field + '#pending')
+    .get('[role=option][data-path="' + field + '#pending"]')
+    .trigger('click')
   await when().get('[aria-label="Compare with"]').setValue('footerSubtotal')
   await when().get('[aria-label="Group value"]').setValue('Sales')
   const modes = (view: ReturnType<typeof when>) =>
@@ -414,9 +422,10 @@ test('selects separate calculations for a single field and persists IDs independ
     .trigger('click')
   await then().get('[aria-label="Left operand"]').setValue('footerTotal')
   await then().get('[aria-label="Right operand"]').setValue('footerTotal')
+  await then().findAll('[aria-label="Source column"]')[1].trigger('click')
   await then()
-    .findAll('[aria-label="Source column"]')[1]
-    .setValue(field + '#pending')
+    .get('[role=option][data-path="' + field + '#pending"]')
+    .trigger('click')
   await modes(then())[0].setValue('rounded')
   expect(modes(then())[1].element).toHaveProperty('value', 'raw')
   await modes(then())[1].setValue('rounded')

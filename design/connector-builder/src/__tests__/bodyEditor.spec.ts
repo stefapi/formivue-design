@@ -7,7 +7,7 @@ import {
 } from '@formivue/connectors'
 import { ConnectorBuilder } from '../index'
 
-function setup() {
+function setup(workflow = false) {
   const model = ref<ConnectorDocument>({
     version: '1.0',
     connectors: [
@@ -36,6 +36,16 @@ function setup() {
               ? [{ path: 'town', type: 'string' as const }]
               : []),
             { path: 'price' },
+            ...(workflow
+              ? [
+                  { path: '$context.town' },
+                  { path: '$steps.review.value.town' },
+                  {
+                    path: '$steps.future.value.town',
+                    unavailableFor: ['trip'],
+                  },
+                ]
+              : []),
             { path: 'lines', type: 'array', rowPaths: ['qty', 'price'] },
           ],
           'onUpdate:modelValue': (doc: ConnectorDocument) => {
@@ -81,7 +91,10 @@ function setup() {
     view.get('.fv-structure-properties [aria-label="' + label + '"]')
   const set = async (index: number, label: string, v: string) => {
     await select(index)
-    await control(label).setValue(v)
+    if (label === 'Form field') {
+      await control(label).trigger('click')
+      await view.get('[role=option][data-path="' + v + '"]').trigger('click')
+    } else await control(label).setValue(v)
   }
   return {
     view,
@@ -251,7 +264,7 @@ test('creates a map, relative formula, row filter and fallback from the visual e
   await mode(1)
   await set(0, 'Type', 'map')
   await select(1)
-  expect((control('Form field').element as HTMLSelectElement).value).toBe(
+  expect((control('Form field').element as HTMLButtonElement).value).toBe(
     'lines',
   )
   await set(2, 'Type', 'formula')
@@ -302,11 +315,16 @@ test('checks map sources and suggests relative fields without binding them globa
   expect(validity).toHaveBeenLastCalledWith('trip', true)
   await mode(1)
   await view.findAll('.fv-body-tree [role=treeitem]')[2].trigger('click')
-  expect(
-    view.get<HTMLInputElement>('.fv-body-relative input').element.value,
-  ).toBe('qty')
-  expect(view.findAll('.fv-body-relative option')).toHaveLength(2)
-  await view.get('.fv-body-relative input').setValue('constructor.x')
+  const row = view.get('[aria-label="Row field"]')
+  expect(row.text()).toBe('qty')
+  await row.trigger('click')
+  expect(view.findAll('.fv-variables [role=option]')).toHaveLength(3)
+  await view.get('[role=option][data-path=""]').trigger('click')
+  expect(row.text()).toBe('Whole row')
+  await mode(2)
+  await view
+    .get('.fv-body-code textarea')
+    .setValue('{"$map":["{{lines}}","{{@.constructor.x}}"]}')
   expect(validity).toHaveBeenLastCalledWith('trip', false)
 })
 
@@ -340,7 +358,8 @@ test('keeps the previous POST when moving a row outside its scope and restores t
   expect(validity).toHaveBeenLastCalledWith('trip', true)
   expect(view.find('.fv-rest-test').exists()).toBe(true)
   expect(item().body).toEqual(before)
-  expect(view.findAll('.fv-body-relative option')).toHaveLength(2)
+  await control('Row field').trigger('click')
+  expect(view.findAll('.fv-variables [role=option]')).toHaveLength(3)
 })
 
 test('rechecks field availability without losing the current row or publishing an invalid request', async () => {
@@ -422,4 +441,21 @@ test('restores valid JSON source before returning to the visual editor', async (
   await mode(2)
   expect(source().element.value).toBe(text)
   expect(item().body).toEqual(last)
+})
+
+test('shows only authorized workflow sources and writes the selected scope', async () => {
+  const { mode, view, item, select, control } = setup(true)
+  await mode(1)
+  await select(1)
+  const trigger = () => control('Field or workflow variable')
+  await trigger().trigger('click')
+  expect(view.find('[data-path="future.value.town"]').exists()).toBe(false)
+  const town = view.findAll('[role=option][data-path=town]')
+  expect(town).toHaveLength(2)
+  await town[1].trigger('click')
+  expect(trigger().text()).toBe('$context.town')
+  expect(JSON.stringify(item().body)).toContain('$context.town')
+  await trigger().trigger('click')
+  await view.get('[data-path="review.value.town"]').trigger('click')
+  expect(JSON.stringify(item().body)).toContain('$steps.review.value.town')
 })

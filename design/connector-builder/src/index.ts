@@ -1,3 +1,7 @@
+import {
+  VariablePicker,
+  type VariableSource,
+} from '@formivue-design/structure-editor/variables'
 import { formatError } from './formatEditor'
 import type { LoadMonaco } from './BodyCode'
 import { createBodyEditor } from './bodyEditor'
@@ -181,21 +185,40 @@ export const ConnectorBuilder = defineComponent({
             choices.map(([id, text]) => h('option', { value: id }, text)),
           ),
         ])
-      const fields = (options = false) => [
-        ['', '—'],
-        ...props.fields
-          .filter(
-            (f) =>
-              !f.path.startsWith('$') &&
-              scalarField(f) &&
-              (!options || f.options !== false),
-          )
-          .map((f) => [
-            f.path,
-            f.label && f.label !== f.path ? f.label + ' · ' + f.path : f.path,
-          ]),
-      ]
       function edit(item: RestConnector) {
+        const available = props.fields.filter(
+          (f) => !f.unavailableFor?.includes(item.id),
+        )
+        const variable = (
+          key: 'field' | 'target',
+          value: string,
+          set: (path: string) => void,
+          options = false,
+        ) => {
+          const label = t(key)
+          return h('div', { class: 'fv-rest-variable' }, [
+            label,
+            h(VariablePicker, {
+              label,
+              locale: props.locale,
+              current: value ? { scope: 'field', path: value } : undefined,
+              sources: available
+                .filter(
+                  (f) =>
+                    !f.path.startsWith('$') &&
+                    scalarField(f) &&
+                    (!options || f.options !== false),
+                )
+                .map(({ path, label, type }) => ({
+                  scope: 'field' as const,
+                  path,
+                  label,
+                  type,
+                })),
+              onSelect: ({ path }: VariableSource) => set(path),
+            }),
+          ])
+        }
         const { output, parameters } = item
         const patch = (change: Partial<RestConnector>) =>
           update(
@@ -203,7 +226,7 @@ export const ConnectorBuilder = defineComponent({
           )
         const body = bodies.editor(
           item,
-          props.fields.filter((f) => !f.unavailableFor?.includes(item.id)),
+          available,
           props.locale,
           patch,
           props.loadMonaco,
@@ -232,7 +255,7 @@ export const ConnectorBuilder = defineComponent({
                 ),
             ),
             'field' in p
-              ? select('field', p.field, fields(), (field) =>
+              ? variable('field', p.field, (field) =>
                   set({ name: p.name, field }),
                 )
               : input('fixed', p.value, (value) =>
@@ -351,11 +374,11 @@ export const ConnectorBuilder = defineComponent({
                   })
                 },
               ),
-              select(
+              variable(
                 'target',
                 output.field,
-                fields(output.kind === 'options'),
                 (field) => bind({ field }),
+                output.kind === 'options',
               ),
               input(
                 'path',

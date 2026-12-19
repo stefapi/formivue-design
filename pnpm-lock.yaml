@@ -381,6 +381,9 @@ importers:
       '@formivue-design/formivue-vue':
         specifier: workspace:*
         version: link:../formivue-vue
+      '@formivue-design/structure-editor':
+        specifier: workspace:*
+        version: link:../structure-editor
       '@formivue-design/vue':
         specifier: workspace:*
         version: link:../vue
@@ -551,6 +554,9 @@ importers:
 
   design/rule-builder:
     dependencies:
+      '@formivue-design/structure-editor':
+        specifier: workspace:*
+        version: link:../structure-editor
       '@formivue/rules':
         specifier: workspace:*
         version: link:../../manager/rules

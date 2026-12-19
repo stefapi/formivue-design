@@ -1,3 +1,7 @@
+import {
+  VariablePicker,
+  type VariableSource,
+} from '@formivue-design/structure-editor/variables'
 import { defineComponent, h, type PropType, type VNodeChild } from 'vue'
 import {
   createRuleRegistry,
@@ -236,6 +240,29 @@ export const RuleBuilder = defineComponent({
         options: string[][],
         change: (v: string) => void,
       ) {
+        if (label === 'field' || label === 'target' || label === 'source') {
+          const reference = (path: string): VariableSource => {
+            const [column] = path.split('#')
+            return {
+              path,
+              scope: ruleScope(column) ? 'row' : 'field',
+              type: type(column),
+            }
+          }
+          return h(VariablePicker, {
+            label: t(label),
+            locale: props.locale,
+            current: current ? reference(current) : undefined,
+            sources: options.map(([path, label]) => ({
+              ...reference(path),
+              label,
+            })),
+            onSelect: ({ path }: VariableSource) => {
+              change(path)
+              commit()
+            },
+          })
+        }
         const known = options.some(([id]) => id === current)
         return h(
           'select',

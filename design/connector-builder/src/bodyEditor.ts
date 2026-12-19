@@ -1,7 +1,12 @@
+import {
+  VariablePicker,
+  variablePath,
+  type VariableSource,
+} from '@formivue-design/structure-editor/variables'
 import { createFormats } from './formatEditor'
 import { BodyCode, type LoadMonaco } from './BodyCode'
 import { parseBody, printBody } from './bodySource'
-import { h, nextTick, shallowReactive, toRaw, useId, type VNode } from 'vue'
+import { h, nextTick, shallowReactive, toRaw, type VNode } from 'vue'
 import {
   createStructureSession,
   createStructureSource,
@@ -83,7 +88,6 @@ type Draft = Omit<ReturnType<typeof open>, 'last'> & {
 export function createBodyEditor(
   validity: (id: string, valid: boolean) => void,
 ) {
-  const instance = useId()
   const trees = new Map<string, HTMLElement>()
   const drafts = new Map<string, Draft>()
   const formats = new Map<string, ReturnType<typeof createFormats>>()
@@ -511,55 +515,71 @@ export function createBodyEditor(
           ),
         )
       } else if (kind === 'row') {
-        const list =
-          'fv-row-' + instance + '-' + encodeURIComponent(item.id) + '-' + id
+        const whole = t('Whole row', 'Ligne entière', 'Fila completa')
         inputs.push(
-          h('label', { class: 'fv-body-relative' }, [
-            types.row,
-            h('input', {
-              ...field('value'),
-              'aria-label': types.row,
-              placeholder: t('Whole row', 'Ligne entière', 'Fila completa'),
-              value: input,
-              list,
-              onInput: (e: Event) => set((e.target as HTMLInputElement).value),
-            }),
-            h(
-              'datalist',
-              { id: list },
-              relative.map((path) => h('option', { value: path })),
-            ),
-          ]),
+          relative.length
+            ? h('div', [
+                types.row,
+                h(VariablePicker, {
+                  ...field('value'),
+                  locale,
+                  label: types.row,
+                  current: { scope: 'row', path: input },
+                  sources: [
+                    { scope: 'row', path: '', label: whole },
+                    ...relative
+                      .filter(Boolean)
+                      .map((path) => ({ scope: 'row' as const, path })),
+                  ],
+                  onSelect: ({ path }: VariableSource) => set(path),
+                }),
+              ])
+            : h('label', { class: 'fv-body-relative' }, [
+                types.row,
+                h('input', {
+                  ...field('value'),
+                  'aria-label': types.row,
+                  placeholder: whole,
+                  value: input,
+                  onInput: (e: Event) =>
+                    set((e.target as HTMLInputElement).value),
+                }),
+              ]),
         )
       } else if (kind === 'field') {
         const choices = fields.filter(
           (f) => !listSource || !f.type || f.type === 'array',
         )
+        const reference = (key: string): VariableSource => {
+          if (key.startsWith('$context.'))
+            return { scope: 'context', path: key.slice(9) }
+          if (key.startsWith('$steps.'))
+            return { scope: 'steps', path: key.slice(7) }
+          return { scope: 'field', path: key }
+        }
+        const label = choices.some((f) => f.path.startsWith('$'))
+          ? t(
+              'Field or workflow variable',
+              'Champ ou variable du circuit',
+              'Campo o variable del flujo',
+            )
+          : t('Form field', 'Champ du formulaire', 'Campo del formulario')
         inputs.push(
-          select(
-            'value',
-            choices.some((f) => f.path.startsWith('$'))
-              ? t(
-                  'Field or workflow variable',
-                  'Champ ou variable du circuit',
-                  'Campo o variable del flujo',
-                )
-              : t('Form field', 'Champ du formulaire', 'Campo del formulario'),
-            input,
-            [
-              ['', '—'],
-              ...(input && !choices.some((f) => f.path === input)
-                ? [[input, '⚠ ' + input]]
-                : []),
-              ...choices.map((f) => [
-                f.path,
-                f.label && f.label !== f.path
-                  ? f.label + ' · ' + f.path
-                  : f.path,
-              ]),
-            ],
-            set,
-          ),
+          h('div', [
+            label,
+            h(VariablePicker, {
+              ...field('value'),
+              locale,
+              label,
+              current: input ? reference(input) : undefined,
+              sources: choices.map((f) => ({
+                ...reference(f.path),
+                type: f.type,
+                label: f.label,
+              })),
+              onSelect: (source: VariableSource) => set(variablePath(source)),
+            }),
+          ]),
         )
       } else if (kind === 'boolean')
         inputs.push(

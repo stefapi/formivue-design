@@ -17,3 +17,4 @@ export {
   parseStructureJson,
   type StructureJsonOptions,
 } from './source'
+export * from './catalog'

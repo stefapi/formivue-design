@@ -91,6 +91,8 @@ export const StructureTree = defineComponent({
   props: {
     root: { type: Object as PropType<StructureNode>, required: true },
     selectedId: String,
+    // Keep an inspector mounted while its text draft needs correction.
+    navigationLocked: Boolean,
     label: String,
     locale: { type: String, default: 'en' },
     readOnly: Boolean,
@@ -210,6 +212,8 @@ export const StructureTree = defineComponent({
       )
     }
     function select(id: string, focus = true) {
+      if (props.navigationLocked && index.value.entries.has(selected.value))
+        return
       const entry = index.value.entries.get(id)
       if (!entry) return
       if (id !== selected.value) {
@@ -408,72 +412,76 @@ export const StructureTree = defineComponent({
     }
     return () =>
       h('section', { class: 'fv-structure' }, [
-        h('div', { class: 'fv-structure-tools' }, [
-          props.searchable &&
-            h('div', { class: 'fv-structure-search' }, [
-              h('input', {
-                ref: input,
-                type: 'search',
-                value: query.value,
-                placeholder: t.value.search,
-                'aria-label': t.value.search,
-                'aria-controls': uid,
-                onInput: (e: Event) => {
-                  query.value = (e.target as HTMLInputElement).value
+        h(
+          'div',
+          { class: 'fv-structure-tools', inert: props.navigationLocked },
+          [
+            props.searchable &&
+              h('div', { class: 'fv-structure-search' }, [
+                h('input', {
+                  ref: input,
+                  type: 'search',
+                  value: query.value,
+                  placeholder: t.value.search,
+                  'aria-label': t.value.search,
+                  'aria-controls': uid,
+                  onInput: (e: Event) => {
+                    query.value = (e.target as HTMLInputElement).value
+                  },
+                  onKeydown: (e: KeyboardEvent) => {
+                    if (e.isComposing) return
+                    if (e.key === 'Escape' && query.value) {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      clear()
+                    }
+                    if (['Enter', 'ArrowDown'].includes(e.key)) {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      const first =
+                        rows.value.find((r) => r.match) ?? rows.value[0]
+                      if (first) select(first.node.id)
+                    }
+                  },
+                }),
+                query.value
+                  ? h(
+                      'button',
+                      {
+                        type: 'button',
+                        'aria-label': t.value.clear,
+                        onClick: clear,
+                      },
+                      '×',
+                    )
+                  : null,
+              ]),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: () => {
+                  if (term.value) foldedMatches.value.clear()
+                  else open.value = new Set(index.value.entries.keys())
                 },
-                onKeydown: (e: KeyboardEvent) => {
-                  if (e.isComposing) return
-                  if (e.key === 'Escape' && query.value) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    clear()
-                  }
-                  if (['Enter', 'ArrowDown'].includes(e.key)) {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    const first =
-                      rows.value.find((r) => r.match) ?? rows.value[0]
-                    if (first) select(first.node.id)
-                  }
+              },
+              t.value.open,
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                onClick: () => {
+                  if (term.value)
+                    foldedMatches.value = new Set(index.value.entries.keys())
+                  else open.value.clear()
+                  select(props.root.id, false)
                 },
-              }),
-              query.value
-                ? h(
-                    'button',
-                    {
-                      type: 'button',
-                      'aria-label': t.value.clear,
-                      onClick: clear,
-                    },
-                    '×',
-                  )
-                : null,
-            ]),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                if (term.value) foldedMatches.value.clear()
-                else open.value = new Set(index.value.entries.keys())
               },
-            },
-            t.value.open,
-          ),
-          h(
-            'button',
-            {
-              type: 'button',
-              onClick: () => {
-                if (term.value)
-                  foldedMatches.value = new Set(index.value.entries.keys())
-                else open.value.clear()
-                select(props.root.id, false)
-              },
-            },
-            t.value.close,
-          ),
-        ]),
+              t.value.close,
+            ),
+          ],
+        ),
         h(
           'span',
           { class: 'fv-structure-help', id: uid + '-help' },
@@ -499,21 +507,25 @@ export const StructureTree = defineComponent({
         ),
         inspector.renderSummary(),
         h('div', { class: 'fv-structure-layout' }, [
-          h('div', { class: 'fv-structure-browser' }, [
-            h(
-              'div',
-              {
-                ref: tree,
-                role: 'tree',
-                id: uid,
-                'aria-label': title.value,
-                'aria-describedby': uid + '-help',
-                hidden: !rows.value.length,
-              },
-              rows.value.map(renderRow),
-            ),
-            interactions.renderMenu(),
-          ]),
+          h(
+            'div',
+            { class: 'fv-structure-browser', inert: props.navigationLocked },
+            [
+              h(
+                'div',
+                {
+                  ref: tree,
+                  role: 'tree',
+                  id: uid,
+                  'aria-label': title.value,
+                  'aria-describedby': uid + '-help',
+                  hidden: !rows.value.length,
+                },
+                rows.value.map(renderRow),
+              ),
+              interactions.renderMenu(),
+            ],
+          ),
           inspector.renderPanel(),
         ]),
       ])

@@ -1,3 +1,4 @@
+@import './variables.css';
 .fv-structure {
   --_accent: var(--fv-structure-accent, #18867b);
   --_line: color-mix(in srgb, currentColor 16%, transparent);
