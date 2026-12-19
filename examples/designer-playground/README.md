@@ -56,6 +56,13 @@ renaming fields on the canvas also update this file.
 Unapplied business drafts stay in memory until a page reload or
 project import. **Download project** includes applied business definitions.
 
+In **Vue TSX**, edit the generated `FormLayout` and its schema field tags.
+**Apply TSX** updates the canvas. Edits on the canvas regenerate `Form.tsx`.
+Keep the `key` when moving or renaming a field. Omit it on a new field and
+supply a unique `name`. Use static strings, booleans and JSON values in braces.
+The editor rejects changes to the wrapper, imports and arbitrary JavaScript.
+Invalid or conflicting drafts stay in memory until discarded or reloaded.
+
 ## Project templates
 
 Open **Templates** in the toolbar. Each card previews fictional data and

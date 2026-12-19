@@ -50,11 +50,31 @@ Open **Project JSON files** in the canvas toolbar. The selector identifies the c
 | Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values. |
 | Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                  |
 | Business | Edit `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`.                               |
-| Vue TSX  | Generated code illustrates the current canvas. The host provides data and business services.                                       |
+| Vue TSX  | Edit the form in `Form.tsx` and apply changes to the canvas.                                                                       |
 
 **Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
 
 **Download project** creates a `formivue.project.json` archive for further editing. **Export canvas** downloads only `formivue-schema.json`.
+
+### Edit the form in Vue TSX
+
+In **Vue TSX**, add this line between `<SchemaField>` and `</SchemaField>`, then click **Apply TSX**.
+
+```tsx
+<SchemaStringField
+  name="city"
+  title="City"
+  x-component="Input"
+  x-decorator="FormItem"
+  required
+/>
+```
+
+Change the field title in the visual editor. Return to **Vue TSX** to see the new title and a generated `key`. Keep that key when moving or renaming the field. To duplicate a field, remove the key from the copy and choose a different `name`.
+
+Edit `FormLayout`, nest or reorder field tags and use strings, booleans or JSON values in braces such as `x-component-props={{"placeholder":"Paris"}}`. Imports, `setup()` and the component wrapper stay generated. Arbitrary JavaScript expressions are rejected. The host provides data and business services.
+
+Drafts stay in memory when switching views. Invalid edits leave the canvas intact. If the canvas has changed, copy your edits before clicking **Discard draft**. Applying TSX updates the canvas. Variants and JSON drafts remain independent.
 
 ### Edit business files
 

@@ -50,11 +50,31 @@ Ouvrez **Fichiers JSON du projet** dans la barre du canevas. Le sélecteur indiq
 | Formulaire | `ui.json` décrit les composants et les liaisons. `data.schema.json` définit les types et les validations. `data.json` fournit les valeurs initiales. |
 | Canevas    | Modifier `formivue-schema.json` met directement à jour le canevas dès que le schéma est valide.                                                      |
 | Métier     | Modifiez `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` et `ruleBindings.json`.                                              |
-| Vue TSX    | Le code illustre le rendu du canevas actuel. L’application hôte fournit les données et les services métier.                                          |
+| Vue TSX    | Modifiez le formulaire dans `Form.tsx` et appliquez les changements au canevas.                                                                      |
 
 **Appliquer à l’aperçu** utilise les trois fichiers du formulaire ensemble. Une variante ou un brouillon peut différer du canevas. **Voir le JSON du canevas** affiche la version générée sans modifier le projet. Sur la base sans brouillon, **Actualiser depuis le canevas** lance la mise à jour et ouvre le modèle de données si des choix sont nécessaires.
 
 **Télécharger le projet** crée une archive `formivue.project.json` pour reprendre le travail. **Exporter le canevas** télécharge uniquement `formivue-schema.json`.
+
+### Modifier le formulaire en Vue TSX
+
+Dans **Vue TSX**, ajoutez cette ligne entre `<SchemaField>` et `</SchemaField>`, puis cliquez sur **Appliquer le TSX**.
+
+```tsx
+<SchemaStringField
+  name="city"
+  title="Ville"
+  x-component="Input"
+  x-decorator="FormItem"
+  required
+/>
+```
+
+Dans l’éditeur graphique, modifiez le titre du champ. En revenant dans **Vue TSX**, vous retrouverez le nouveau titre et une clé `key` générée. Conservez cette clé lors d’un déplacement ou d’un renommage. Pour dupliquer un champ, retirez la clé de la copie et donnez-lui un autre `name`.
+
+Vous pouvez modifier `FormLayout`, imbriquer ou réordonner les balises de champs, et utiliser des chaînes, des booléens ou des valeurs JSON entre accolades, par exemple `x-component-props={{"placeholder":"Paris"}}`. Les imports, `setup()` et l’enveloppe du composant restent générés. Les expressions JavaScript libres sont refusées. L’application hôte fournit les données et les services métier.
+
+Le brouillon reste en mémoire quand vous changez de vue. En cas d’erreur, le canevas reste intact. Si le canevas a changé entre-temps, copiez vos modifications avant de cliquer sur **Abandonner le brouillon**. L’application du TSX modifie le canevas, les variantes et les brouillons JSON restent indépendants.
 
 ### Modifier les fichiers métier
 
