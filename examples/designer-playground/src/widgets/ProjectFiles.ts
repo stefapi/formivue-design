@@ -115,7 +115,7 @@ export const ProjectFiles = defineComponent({
     tree: { type: Object as PropType<TreeNode>, required: true },
     options: Object as PropType<CompileFormDocumentOptions>,
     applied: Object as PropType<FormDocuments>,
-    markup: Boolean,
+    markup: String as PropType<'vue' | 'tsx'>,
     selection: { type: String as PropType<FileKey>, required: true },
     onSelect: {
       type: Function as PropType<(key: FileKey) => void>,
@@ -126,7 +126,7 @@ export const ProjectFiles = defineComponent({
       ReturnType<typeof createBusinessJson>['render']
     >,
     onSwitch: {
-      type: Function as PropType<(vue: boolean) => void>,
+      type: Function as PropType<(format?: 'vue' | 'tsx') => void>,
       required: true,
     },
     onModel: { type: Function as PropType<() => void>, required: true },
@@ -253,15 +253,20 @@ export const ProjectFiles = defineComponent({
                 form || key === 'legacy',
                 () => {
                   select('ui')
-                  if (props.markup) props.onSwitch(false)
+                  if (props.markup) props.onSwitch()
                 },
               ),
               hasBusiness &&
                 tab(group, business, () => {
                   select('rules')
-                  if (props.markup) props.onSwitch(false)
+                  if (props.markup) props.onSwitch()
                 }),
-              tab('Vue TSX', props.markup, () => props.onSwitch(true)),
+              tab('Form.vue', props.markup === 'vue', () =>
+                props.onSwitch('vue'),
+              ),
+              tab('Vue TSX', props.markup === 'tsx', () =>
+                props.onSwitch('tsx'),
+              ),
             ],
           ),
           !props.markup &&
@@ -296,7 +301,16 @@ export const ProjectFiles = defineComponent({
             ]),
             archive,
           ),
-          h('p', message(descriptions[key])),
+          h(
+            'p',
+            props.markup === 'vue'
+              ? message([
+                  'Edit fields in template and layoutProps in script setup. Keep existing keys. Use :prop for JSON values.',
+                  'Modifiez les champs dans template et layoutProps dans script setup. Gardez les clés existantes. Utilisez :prop pour les valeurs JSON.',
+                  'Edite los campos en template y layoutProps en script setup. Conserve las claves. Use :prop para valores JSON.',
+                ])
+              : message(descriptions[key]),
+          ),
           form && h('small', preview + ' · ' + previewSource),
           body &&
             button(

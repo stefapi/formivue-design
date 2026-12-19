@@ -5,7 +5,7 @@ import type { TreeNode, ITreeNode } from '@formivue-design/core'
 import { MonacoInput } from '@formivue-design/vue-settings-form'
 import { useObserver } from '@formivue/reactive-vue'
 import { message } from '../../../shared/language'
-import { parseMarkup, printLayout } from '../service/markup'
+import { layoutAssignment, parseMarkup, printLayout } from '../service/markup'
 
 export interface MarkupDraft {
   base: string
@@ -28,6 +28,7 @@ export const transformToMarkupSchemaCode = (
   charts = false,
   chartProfile: ChartProfile = 'all',
   bundle?: Bundle,
+  vue = false,
 ) => {
   const imports = [
     ['Materials', 'formivue-vue'],
@@ -51,8 +52,7 @@ export const transformToMarkupSchemaCode = (
   const root = tree.find((child) => {
     return child.componentName === 'Form' || child.componentName === 'Root'
   })
-  return `import { defineComponent } from 'vue'
-import { createForm } from '@formivue/core'
+  const setup = `import { createForm } from '@formivue/core'
 import { FormProvider, createSchemaField } from '@formivue/vue'
 ${imports.map(([name, pkg]) => `import { ${pkg.startsWith('charts-runtime/') ? 'ChartMaterials as ' : pkg.startsWith('shadcn-advanced-runtime/') ? 'AdvancedMaterials as ' : ''}${name} } from '@formivue-design/${pkg}'`).join('\n')}
 
@@ -69,7 +69,27 @@ const {
   SchemaVoidField,
 } = createSchemaField({ components: ${components} })
 
-const FormLayout = Materials.FormLayout
+const FormLayout = Materials.FormLayout`
+  if (vue) {
+    const layout = JSON.stringify(root.props, null, 2).replaceAll(
+      '<',
+      '\\u003c',
+    )
+    return `<template>
+  <FormProvider :form="form">
+    ${printLayout(root, true)}
+  </FormProvider>
+</template>
+
+<script setup>
+${setup}
+const form = createForm()
+${layoutAssignment}${layout}
+</script>
+`
+  }
+  return `import { defineComponent } from 'vue'
+${setup}
 
 export default defineComponent({
   setup() {
@@ -89,6 +109,7 @@ export const MarkupSchemaWidget = defineComponent({
   props: {
     tree: { type: Object as PropType<TreeNode>, required: true },
     trusted: Boolean,
+    vue: Boolean,
     draft: Object as PropType<MarkupDraft>,
     onDraft: {
       type: Function as PropType<(draft?: MarkupDraft) => void>,
@@ -112,6 +133,7 @@ export const MarkupSchemaWidget = defineComponent({
         props.charts,
         props.chartProfile,
         props.bundle,
+        props.vue,
       )
     function apply() {
       const draft = props.draft
@@ -131,6 +153,17 @@ export const MarkupSchemaWidget = defineComponent({
     }
     return () => {
       const base = generate()
+      const filename = props.vue ? 'Form.vue' : 'Form.tsx'
+      function download() {
+        const url = URL.createObjectURL(
+          new Blob([base], { type: 'text/plain;charset=utf-8' }),
+        )
+        const link = document.createElement('a')
+        link.href = url
+        link.download = filename
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(url), 0)
+      }
       const draft = props.draft
       const conflict = draft && draft.base !== base
       const error = conflict
@@ -158,6 +191,14 @@ export const MarkupSchemaWidget = defineComponent({
                     'Sincronizado con el lienzo',
                   ])),
           ),
+          !draft &&
+            h(
+              'button',
+              { type: 'button', onClick: download },
+              message(['Download', 'Télécharger', 'Descargar']) +
+                ' ' +
+                filename,
+            ),
           draft &&
             h(
               'button',
@@ -171,14 +212,16 @@ export const MarkupSchemaWidget = defineComponent({
           h(
             'button',
             { type: 'button', disabled: !draft || conflict, onClick: apply },
-            message(['Apply TSX', 'Appliquer le TSX', 'Aplicar TSX']),
+            props.vue
+              ? message(['Apply .vue', 'Appliquer le .vue', 'Aplicar .vue'])
+              : message(['Apply TSX', 'Appliquer le TSX', 'Aplicar TSX']),
           ),
         ]),
         h('section', { class: 'vue-source-editor' }, [
           h(MonacoInput as any, {
             rawDraft: true,
             options: {
-              ariaLabel: 'Form.tsx',
+              ariaLabel: filename,
               minimap: { enabled: false },
               wordWrap: 'on',
               automaticLayout: true,
@@ -188,7 +231,7 @@ export const MarkupSchemaWidget = defineComponent({
               props.onDraft(
                 text === base ? undefined : { base: draft?.base ?? base, text },
               ),
-            language: 'typescript',
+            language: props.vue ? 'html' : 'typescript',
           }),
         ]),
       ])

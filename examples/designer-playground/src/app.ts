@@ -570,7 +570,8 @@ export const App = defineComponent({
       ],
       rootComponentName: 'Form',
     })
-    const markupDraft = ref<MarkupDraft>()
+    const markupFormat = ref<'vue' | 'tsx'>('vue')
+    const markupDrafts = { vue: ref<MarkupDraft>(), tsx: ref<MarkupDraft>() }
     const businessJson = businessTools
       ? tools.createBusinessJson(model, rules, secrets, () =>
           engine.getCurrentTree(),
@@ -590,7 +591,7 @@ export const App = defineComponent({
       })
       secrets.clear()
       businessJson?.clear()
-      markupDraft.value = undefined
+      markupDrafts.vue.value = markupDrafts.tsx.value = undefined
       rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
       rules.connect(engine.getCurrentTree())
@@ -748,13 +749,15 @@ export const App = defineComponent({
                   },
                   applied: preview.document.value?.exportDocuments(),
                   options: documentOptions,
-                  markup: type === 'MARKUP',
+                  markup: type === 'MARKUP' ? markupFormat.value : undefined,
                   business: !!businessTools,
                   editBusiness: businessJson?.render,
-                  onSwitch: (vue: boolean) =>
+                  onSwitch: (format?: 'vue' | 'tsx') => {
+                    if (format) markupFormat.value = format
                     engine.workbench.setWorkbenchType(
-                      vue ? 'MARKUP' : 'JSONTREE',
-                    ),
+                      format ? 'MARKUP' : 'JSONTREE',
+                    )
+                  },
                   onGenerate: () => {
                     model.generate(tree)
                     saveSchema(engine, workspace.advanced, profile)
@@ -801,8 +804,12 @@ export const App = defineComponent({
                       onChange,
                       trusted: trusted.value,
                     }),
-                  vue: () =>
-                    h(MarkupSchemaWidget, {
+                  vue: () => {
+                    const format = markupFormat.value
+                    const markupDraft = markupDrafts[format]
+                    return h(MarkupSchemaWidget, {
+                      key: format,
+                      vue: format === 'vue',
                       tree,
                       trusted: trusted.value,
                       draft: markupDraft.value,
@@ -814,7 +821,8 @@ export const App = defineComponent({
                       charts,
                       chartProfile: props.chartProfile,
                       bundle: props.bundle,
-                    }),
+                    })
+                  },
                 },
               ),
           },
