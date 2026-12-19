@@ -81,7 +81,9 @@ const DesignerReactionEditor = defineAsyncComponent(async () => {
   })
 })
 
+import { createBusinessJson } from './widgets/BusinessJson'
 export default {
+  createBusinessJson,
   ReactionRulesKey,
   ReactionWorkflowKey,
   projectPublication,

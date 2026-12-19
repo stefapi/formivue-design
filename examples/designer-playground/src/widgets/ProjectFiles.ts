@@ -1,4 +1,5 @@
 import { defineComponent, h, ref, type PropType } from 'vue'
+import type { createBusinessJson } from './BusinessJson'
 import { useObserver } from '@formivue/reactive-vue'
 import { isEqual } from '@formivue/shared'
 import type { TreeNode } from '@formivue-design/core'
@@ -121,6 +122,9 @@ export const ProjectFiles = defineComponent({
       required: true,
     },
     business: Boolean,
+    editBusiness: Function as PropType<
+      ReturnType<typeof createBusinessJson>['render']
+    >,
     onSwitch: {
       type: Function as PropType<(vue: boolean) => void>,
       required: true,
@@ -163,6 +167,11 @@ export const ProjectFiles = defineComponent({
       const key = props.markup ? 'vue' : props.selection
       const form = key === 'ui' || key === 'dataSchema' || key === 'data'
       const business = !form && key !== 'vue' && key !== 'legacy'
+      const editable =
+        props.editBusiness &&
+        (key === 'rules' || key === 'connectors' || key === 'workflow')
+          ? props.editBusiness(key)
+          : undefined
       const extensions = model.extensions.value
       const files = model.files.value
       const canvas = message(['Canvas', 'Canevas', 'Lienzo'])
@@ -281,7 +290,8 @@ export const ProjectFiles = defineComponent({
             ),
           h('strong', [
             location,
-            (business || props.markup || showCanvas) && ' · ' + readOnly,
+            ((business && !editable) || props.markup || showCanvas) &&
+              ' · ' + readOnly,
           ]),
           button(
             message([
@@ -294,8 +304,15 @@ export const ProjectFiles = defineComponent({
           h('p', message(descriptions[key])),
           form && h('small', preview + ' · ' + previewSource),
           body &&
-            button(message(['Download', 'Télécharger', 'Descargar']), () =>
-              downloadJson(names[key], body),
+            button(
+              editable
+                ? message([
+                    'Download saved JSON',
+                    'Télécharger le JSON enregistré',
+                    'Descargar JSON guardado',
+                  ])
+                : message(['Download', 'Télécharger', 'Descargar']),
+              () => downloadJson(names[key], body),
             ),
           form &&
             files &&
@@ -351,27 +368,28 @@ export const ProjectFiles = defineComponent({
           (error.value || issue) &&
             h('aside', { role: 'alert' }, error.value || issue),
         ]),
-        body
-          ? h('textarea', {
-              readonly: true,
-              'aria-label': names[key],
-              value: body,
-              spellcheck: false,
-            })
-          : business
-            ? h('p', { class: 'file-empty' }, [
-                h('strong', names[key]),
-                message([
-                  'No saved definition. Use the business tools to configure it.',
-                  'Aucune définition enregistrée. Configurez-la dans les outils métier.',
-                  'Sin definición guardada. Use las herramientas de negocio para configurarla.',
-                ]),
-              ])
-            : props.markup
-              ? slots.vue?.()
-              : key === 'legacy'
-                ? slots.legacy?.()
-                : slots.form?.({ part: key }),
+        editable ??
+          (body
+            ? h('textarea', {
+                readonly: true,
+                'aria-label': names[key],
+                value: body,
+                spellcheck: false,
+              })
+            : business
+              ? h('p', { class: 'file-empty' }, [
+                  h('strong', names[key]),
+                  message([
+                    'No saved definition. Use the business tools to configure it.',
+                    'Aucune définition enregistrée. Configurez-la dans les outils métier.',
+                    'Sin definición guardada. Use las herramientas de negocio para configurarla.',
+                  ]),
+                ])
+              : props.markup
+                ? slots.vue?.()
+                : key === 'legacy'
+                  ? slots.legacy?.()
+                  : slots.form?.({ part: key })),
       ])
     }
   },

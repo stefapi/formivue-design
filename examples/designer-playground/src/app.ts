@@ -569,6 +569,12 @@ export const App = defineComponent({
       ],
       rootComponentName: 'Form',
     })
+    const businessJson = businessTools
+      ? tools.createBusinessJson(model, rules, secrets, () =>
+          engine.getCurrentTree(),
+        )
+      : undefined
+    if (businessJson) onUnmounted(businessJson.clear)
     const openDataModel = () => {
       activePane.value = 'workspace'
       engine.workbench.setWorkbenchType('DATAMODEL')
@@ -581,6 +587,7 @@ export const App = defineComponent({
         engine.workbench.currentWorkspace.operation.selection.clear()
       })
       secrets.clear()
+      businessJson?.clear()
       rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
       rules.connect(engine.getCurrentTree())
@@ -740,6 +747,7 @@ export const App = defineComponent({
                   options: documentOptions,
                   markup: type === 'MARKUP',
                   business: !!businessTools,
+                  editBusiness: businessJson?.render,
                   onSwitch: (vue: boolean) =>
                     engine.workbench.setWorkbenchType(
                       vue ? 'MARKUP' : 'JSONTREE',

@@ -1305,7 +1305,8 @@
     overflow: visible;
     height: auto;
   }
-  & > textarea {
+  & > textarea,
+  & .business-json textarea {
     font:
       13px/1.65 ui-monospace,
       monospace;
@@ -1348,5 +1349,54 @@
     font-size: 14px;
     color: var(--muted-foreground);
     padding: 16px;
+  }
+}
+.project-files .business-json {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 290px;
+  & textarea {
+    flex: 1;
+    min-height: 180px;
+    width: 100%;
+  }
+  & textarea:focus-visible {
+    outline: 2px solid var(--primary);
+  }
+  & > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+  & span {
+    flex: 1 1 155px;
+    overflow-wrap: anywhere;
+    color: #106956;
+  }
+  & [role='alert'] {
+    color: #a02444;
+  }
+  & button {
+    font-weight: 600;
+    background: white;
+    color: #445171;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  & button:last-child {
+    background: var(--primary);
+    color: white;
+  }
+  & button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  & button:enabled:hover {
+    background: var(--accent-foreground);
+    color: white;
   }
 }
