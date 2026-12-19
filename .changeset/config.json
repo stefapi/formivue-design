@@ -17,6 +17,7 @@
       "@formivue-design/formivue-setters",
       "@formivue-design/formivue-transformer",
       "@formivue-design/formivue-vue",
+      "@formivue-design/i18n-editor",
       "@formivue-design/rule-builder",
       "@formivue-design/rule-debugger",
       "@formivue-design/rich-text-designer",

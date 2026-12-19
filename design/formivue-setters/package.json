@@ -42,6 +42,7 @@
   "dependencies": {
     "@formivue-design/core": "workspace:*",
     "@formivue-design/formivue-vue": "workspace:*",
+    "@formivue-design/i18n-editor": "workspace:*",
     "@formivue-design/structure-editor": "workspace:*",
     "@formivue-design/vue": "workspace:*",
     "@formivue-design/vue-settings-form": "workspace:*",

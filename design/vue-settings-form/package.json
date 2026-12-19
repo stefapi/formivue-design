@@ -37,6 +37,8 @@
   },
   "dependencies": {
     "@formivue-design/core": "workspace:*",
+    "@formivue-design/formivue-transformer": "workspace:*",
+    "@formivue-design/i18n-editor": "workspace:*",
     "@formivue-design/formivue-vue": "workspace:*",
     "@formivue-design/shared": "workspace:*",
     "@formivue-design/vue": "workspace:*",

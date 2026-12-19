@@ -24,6 +24,7 @@
     "build": "tsdown --config-loader tsx"
   },
   "dependencies": {
+    "@formivue-design/i18n-editor": "workspace:*",
     "@formivue-design/structure-editor": "workspace:*",
     "@formivue-design/formivue-transformer": "workspace:*",
     "@formivue-design/vue-ui": "workspace:*",
