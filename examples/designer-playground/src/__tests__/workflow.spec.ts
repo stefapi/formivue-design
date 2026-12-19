@@ -303,34 +303,36 @@ test('applies a graph, reloads the project and resumes a bounded loop from the p
     await find()!.trigger('click')
   }
   try {
-    await click('Workflow (2)')
-    await click('Edit as graph')
+    await click('Workflow (5)')
     const nodes = () => app.findAll('.fv-wf-node')
-    await vi.waitFor(() => expect(nodes()).toHaveLength(3))
+    await vi.waitFor(() => expect(nodes()).toHaveLength(6))
     await nodes()[2].trigger('click')
     await click('Connect to…')
     await nodes()[1].trigger('click')
-    const selects = () => app.get('.fv-wf-link').findAll('select')
+    const loop = () => app.findAll('.fv-wf-link')[1]
+    const selects = () => loop().findAll('select')
     await selects()[2].setValue('amount')
     await selects()[3].setValue('gte')
-    await app.get('.fv-wf-link input[type=number]').setValue('500')
+    await loop().get('input[type=number]').setValue('500')
     await app
       .get('dialog[aria-label=Workflow]')
       .findAll('button')
       .find((b) => b.text() === 'Apply')!
       .trigger('click')
     const doc = JSON.parse(
-      localStorage.getItem('formivue-document-project-business-demo')!,
+      localStorage.getItem('formivue-document-project-business-demo-v2')!,
     ).extensions.workflow
     expect(doc.version).toBe('2.0')
-    expect(doc.transitions[2].limit).toBe(1)
+    expect(doc.transitions.at(-1).limit).toBe(1)
     app.unmount()
     app = open()
     await app.get('[aria-label="Preview"]').trigger('click')
-    await vi.waitFor(() => expect(app.find('#amount').exists()).toBe(true))
-    await app.get('#amount').setValue('600')
-    await app.get('#amount').trigger('blur')
-    await app.get('#reason').setValue('Conference')
+    await vi.waitFor(() =>
+      expect(app.find('[id$=".amount"]').exists()).toBe(true),
+    )
+    await app.get('[id$=".amount"]').setValue('600')
+    await app.get('[id$=".amount"]').trigger('blur')
+    await app.get('[id$=".reason"]').setValue('Conference')
     await click('Start workflow')
     await vi.waitFor(() =>
       expect(app.find('.fv-wf-saves input').exists()).toBe(true),
@@ -355,9 +357,9 @@ test('applies a graph, reloads the project and resumes a bounded loop from the p
   } finally {
     app.unmount()
     for (const key of [
-      'formivue-document-project-business-demo',
-      'formivue-vue-schema-business-demo',
-      'formivue-workflow-simulation:standard-business-demo:Loop',
+      'formivue-document-project-business-demo-v2',
+      'formivue-vue-schema-business-demo-v2',
+      'formivue-workflow-simulation:standard-business-demo-v2:Loop',
     ])
       localStorage.removeItem(key)
     history.replaceState(null, '', url)

@@ -7,6 +7,7 @@ import type { RuleScenario } from '@formivue/rules-inspector'
 import type { WorkflowDocument } from '@formivue/workflow'
 import { message, type Message } from '../../../shared/language'
 
+import { policy } from '../../public/travel-policy.json'
 import { cities } from '../../public/formivue-cities.json'
 
 const destinations = () =>
@@ -24,7 +25,7 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo'
+export const businessProfile = 'business-demo-v2'
 
 function field(
   id: string,
@@ -44,47 +45,248 @@ function field(
 
 // Compose ordinary project documents so the demo uses the same editors,
 // archive validators and preview bindings as a user-created project.
-export function installBusinessDemo(engine: Engine, model: DocumentProject) {
+export function installBusinessDemo(
+  engine: Engine,
+  model: DocumentProject,
+  indicators = false,
+) {
+  const initialBudget = 320
+  const initialRate = 50
+  const amount = ['Budget (€)', 'Budget (€)', 'Presupuesto (€)'] as const
+  const advance = ['Cash advance (€)', 'Avance (€)', 'Anticipo (€)'] as const
+  const limit = ['Policy limit (€)', 'Plafond (€)', 'Límite (€)'] as const
+  const difference = [
+    'Budget − limit (€)',
+    'Budget − plafond (€)',
+    'Presupuesto − límite (€)',
+  ] as const
+  const number = (id: string, title: Message, value?: number) =>
+    field(id, title, 'NumberPicker', value)
+  const indicator = (sourcePath: string, title: Message) => ({
+    type: 'void',
+    'x-component': 'Statistic',
+    'x-component-props': {
+      title: message(title),
+      sourcePath,
+      format: 'currency',
+      currency: 'EUR',
+      locale: message(['en-GB', 'fr-FR', 'es-ES']),
+    },
+  })
+  const card = (
+    id: string,
+    title: Message,
+    columns: Record<string, object>[],
+  ) => ({
+    type: 'void',
+    'x-designable-id': 'travel-' + id,
+    'x-component': 'Card',
+    'x-component-props': {
+      title: message(title),
+      class: 'travel-card travel-' + id,
+    },
+    properties: {
+      [id + 'Grid']: {
+        type: 'void',
+        'x-component': 'FormGrid',
+        'x-component-props': {
+          minWidth: 180,
+          maxColumns: columns.length,
+          columnGap: 16,
+          rowGap: 10,
+        },
+        properties: Object.fromEntries(
+          columns.map((properties, i) => [
+            id + 'Column' + i,
+            {
+              type: 'void',
+              'x-component': 'FormGrid.GridColumn',
+              properties,
+            },
+          ]),
+        ),
+      },
+    },
+  })
   engine.setCurrentTree(
     transformToTreeNode({
       schema: {
         type: 'object',
         properties: {
-          employee: field(
-            'employee',
-            ['Traveller', 'Voyageur', 'Viajero'],
-            'Input',
-            'Camille Martin',
+          trip: card(
+            'trip',
+            ['01 · Trip details', '01 · Mission', '01 · Misión'],
+            [
+              {
+                employee: {
+                  ...field(
+                    'employee',
+                    ['Traveller', 'Voyageur', 'Viajero'],
+                    'Input',
+                    'Camille Martin',
+                  ),
+                  required: true,
+                  minLength: 3,
+                  maxLength: 80,
+                },
+              },
+              {
+                city: {
+                  ...field(
+                    'city',
+                    ['Destination', 'Destination', 'Destino'],
+                    'Select',
+                    'lyon',
+                  ),
+                  required: true,
+                  enum: destinations(),
+                },
+                contact: {
+                  ...field('contact', [
+                    'Contact in Madrid',
+                    'Contact à Madrid',
+                    'Contacto en Madrid',
+                  ]),
+                  minLength: 2,
+                },
+              },
+              {
+                transport: {
+                  ...field(
+                    'transport',
+                    ['Transport', 'Transport', 'Transporte'],
+                    'Select',
+                    'rail',
+                  ),
+                  required: true,
+                  enum: [
+                    {
+                      value: 'rail',
+                      label: message(['Train', 'Train', 'Tren']),
+                    },
+                    {
+                      value: 'air',
+                      label: message(['Flight', 'Avion', 'Avión']),
+                    },
+                  ],
+                },
+                flightReason: {
+                  ...field('flightReason', [
+                    'Why fly?',
+                    'Motif du vol',
+                    'Motivo del vuelo',
+                  ]),
+                  minLength: 5,
+                },
+              },
+            ],
           ),
-          city: {
-            ...field(
-              'city',
-              ['Destination', 'Destination', 'Destino'],
-              'Select',
-            ),
-            enum: destinations(),
-          },
-          amount: field(
-            'amount',
-            ['Budget (€)', 'Budget (€)', 'Presupuesto (€)'],
-            'NumberPicker',
-            320,
+          budgetDetails: card(
+            'budgetDetails',
+            [
+              '02 · Budget & advance',
+              '02 · Budget et avance',
+              '02 · Presupuesto y anticipo',
+            ],
+            [
+              {
+                amount: {
+                  ...number('amount', amount, initialBudget),
+                  required: true,
+                  minimum: 1,
+                  maximum: 10000,
+                },
+                reason: {
+                  ...field(
+                    'reason',
+                    ['Justification', 'Justification', 'Justificación'],
+                    'Input.TextArea',
+                  ),
+                  minLength: 5,
+                  maxLength: 500,
+                },
+              },
+              {
+                rate: {
+                  ...field(
+                    'rate',
+                    ['Advance (%)', 'Taux d’avance (%)', 'Anticipo (%)'],
+                    'Slider',
+                    initialRate,
+                  ),
+                  type: 'number',
+                  minimum: 0,
+                  maximum: 100,
+                  'x-component-props': { min: 0, max: 100, step: 10 },
+                },
+                advance: {
+                  ...number(
+                    'advance',
+                    advance,
+                    (initialBudget * initialRate) / 100,
+                  ),
+                  readOnly: true,
+                },
+              },
+              {
+                limit: {
+                  ...number('limit', limit, policy.limit),
+                  readOnly: true,
+                },
+                difference: {
+                  ...number(
+                    'difference',
+                    difference,
+                    initialBudget - policy.limit,
+                  ),
+                  readOnly: true,
+                },
+              },
+            ],
           ),
-          reason: field('reason', [
-            'Justification',
-            'Justification',
-            'Justificación',
-          ]),
-          contact: field('contact', [
-            'Contact in Madrid',
-            'Contact à Madrid',
-            'Contacto en Madrid',
-          ]),
+          ...(indicators
+            ? {
+                summary: card(
+                  'summary',
+                  [
+                    '03 · Live estimate',
+                    '03 · Estimation en direct',
+                    '03 · Estimación en directo',
+                  ],
+                  [
+                    { cash: indicator('advance', advance) },
+                    { balance: indicator('difference', difference) },
+                    {
+                      usage: {
+                        type: 'void',
+                        'x-component': 'Progress',
+                        'x-component-props': {
+                          title: message([
+                            'Advance share',
+                            'Part versée en avance',
+                            'Porcentaje anticipado',
+                          ]),
+                          sourcePath: 'advance',
+                          goalPath: 'amount',
+                          showValues: true,
+                        },
+                      },
+                    },
+                  ],
+                ),
+              }
+            : {}),
         },
       },
     }),
   )
   const threshold = { field: 'amount', operator: 'gte', value: 500 } as const
+  const flight = {
+    all: [
+      { field: 'transport', operator: 'eq', value: 'air' },
+      { field: 'city', operator: 'neq', value: 'madrid' },
+    ],
+  }
   const rules: RuleDocument = {
     version: '1.0',
     rules: [
@@ -110,6 +312,68 @@ export function installBusinessDemo(engine: Engine, model: DocumentProject) {
         then: [{ action: 'setVisible', target: 'contact', value: true }],
         else: [{ action: 'setVisible', target: 'contact', value: false }],
       },
+      {
+        id: 'flight',
+        name: message([
+          'Justify domestic flights',
+          'Justifier les vols intérieurs',
+          'Justificar vuelos nacionales',
+        ]),
+        when: flight,
+        then: [
+          { action: 'setVisible', target: 'flightReason', value: true },
+          { action: 'setRequired', target: 'flightReason', value: true },
+        ],
+        else: [
+          { action: 'setVisible', target: 'flightReason', value: false },
+          { action: 'setRequired', target: 'flightReason', value: false },
+        ],
+      },
+      {
+        id: 'advance',
+        name: message([
+          'Calculate the advance',
+          'Calculer l’avance',
+          'Calcular el anticipo',
+        ]),
+        when: { always: true },
+        then: [
+          {
+            action: 'setValue',
+            target: 'advance',
+            value: {
+              formula: 'divide',
+              rounding: { decimals: 2 },
+              left: {
+                formula: 'multiply',
+                left: { field: 'amount' },
+                right: { field: 'rate' },
+              },
+              right: 100,
+            },
+          },
+        ],
+      },
+      {
+        id: 'variance',
+        name: message([
+          'Compare budget to policy',
+          'Comparer le budget au plafond',
+          'Comparar presupuesto y límite',
+        ]),
+        when: { always: true },
+        then: [
+          {
+            action: 'setValue',
+            target: 'difference',
+            value: {
+              formula: 'subtract',
+              left: { field: 'amount' },
+              right: { field: 'limit' },
+            },
+          },
+        ],
+      },
     ],
   }
   const ruleScenarios: RuleScenario[] = [
@@ -130,6 +394,39 @@ export function installBusinessDemo(engine: Engine, model: DocumentProject) {
       name: message(['Madrid trip', 'Déplacement à Madrid', 'Viaje a Madrid']),
       input: { city: 'madrid', amount: 720 },
       expected: { reason: { required: true }, contact: { visible: true } },
+    },
+    {
+      name: message(['Domestic flight', 'Vol intérieur', 'Vuelo nacional']),
+      input: {
+        city: 'paris',
+        transport: 'air',
+        amount: 320,
+        rate: 50,
+        limit: 1200,
+      },
+      expected: {
+        flightReason: { visible: true, required: true },
+        advance: { value: 160 },
+      },
+      steps: [
+        {
+          interaction: { action: 'input', path: 'transport', value: 'rail' },
+          expected: { flightReason: { visible: false, required: false } },
+        },
+      ],
+    },
+    {
+      name: message([
+        'Above the limit',
+        'Dépassement du plafond',
+        'Superar el límite',
+      ]),
+      input: { city: 'lyon', amount: 1500, rate: 50, limit: 1200 },
+      expected: {
+        advance: { value: 750 },
+        difference: { value: 300 },
+        reason: { required: true },
+      },
     },
   ]
   const connectors: ConnectorDocument = {
@@ -158,13 +455,28 @@ export function installBusinessDemo(engine: Engine, model: DocumentProject) {
         ]),
         method: 'GET',
         url: '/travel-quote.json',
-        parameters: [],
+        parameters: [
+          { name: 'destination', field: 'city' },
+          { name: 'transport', field: 'transport' },
+        ],
         output: { kind: 'value', field: 'amount', path: 'quote.amount' },
+      },
+      {
+        id: 'policy',
+        name: message([
+          'Travel policy',
+          'Barème de voyage',
+          'Política de viaje',
+        ]),
+        method: 'GET',
+        url: '/travel-policy.json',
+        parameters: [],
+        output: { kind: 'value', field: 'limit', path: 'policy.limit' },
       },
     ],
   }
   const workflow: WorkflowDocument = {
-    version: '1.0',
+    version: '2.0',
     name: message([
       'Travel request',
       'Demande de déplacement',
@@ -180,8 +492,51 @@ export function installBusinessDemo(engine: Engine, model: DocumentProject) {
         id: 'finance',
         name: message(['Finance', 'Finance', 'Finanzas']),
         role: 'finance',
-        when: { ...threshold },
       },
+      {
+        id: 'policy',
+        kind: 'connector',
+        ref: 'policy',
+        name: message([
+          'Check policy',
+          'Charger le barème',
+          'Consultar límite',
+        ]),
+      },
+      {
+        id: 'variance',
+        kind: 'rule',
+        ref: 'variance',
+        name: message([
+          'Calculate variance',
+          'Calculer l’écart',
+          'Calcular diferencia',
+        ]),
+      },
+      {
+        id: 'director',
+        role: 'director',
+        name: message(['Director', 'Direction', 'Dirección']),
+      },
+    ],
+    transitions: [
+      { from: null, on: 'submit', to: 'manager' },
+      { from: 'manager', on: 'approve', to: 'finance', when: threshold },
+      {
+        from: 'finance',
+        on: 'approve',
+        to: 'policy',
+        when: { field: 'amount', operator: 'gte', value: 1000 },
+      },
+      { from: 'policy', on: 'success', to: 'variance' },
+      { from: 'policy', on: 'failure', to: 'director' },
+      {
+        from: 'variance',
+        on: 'success',
+        to: 'director',
+        when: { field: 'difference', operator: 'gt', value: 0 },
+      },
+      { from: 'variance', on: 'failure', to: 'director' },
     ],
   }
   model.generate(engine.getCurrentTree())

@@ -40,7 +40,9 @@ export function resolveProfile(params: URLSearchParams) {
     bundle,
     unavailable,
     workspace,
-    advanced: bundle ? bundle !== 'light' : workspace.advanced,
+    advanced: bundle
+      ? bundle !== 'light'
+      : workspace.advanced || params.get('demo') === 'business',
     charts: bundle ? bundle === 'full' : charts,
     code: !bundle || bundle === 'full',
   }

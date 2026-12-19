@@ -33,7 +33,11 @@ export function workflowResources({ rules, connectors }: Resources) {
 const browserTransport: ConnectorTransport = (url, init) => {
   const fixture =
     init.method === 'GET' &&
-    ['/formivue-cities.json', '/travel-quote.json'].includes(url)
+    [
+      '/formivue-cities.json',
+      '/travel-quote.json',
+      '/travel-policy.json',
+    ].includes(url)
   if (
     !fixture &&
     !window.confirm(

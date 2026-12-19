@@ -336,7 +336,9 @@ export const App = defineComponent({
       template
         ? 'template-' + template.id
         : business
-          ? businessProfile
+          ? url.searchParams.get('legacy') === '1'
+            ? 'business-demo'
+            : businessProfile
           : demo
             ? 'variants-demo'
             : '',
@@ -545,7 +547,13 @@ export const App = defineComponent({
             rules: template.rules,
             ruleScenarios: template.ruleScenarios,
           })
-        } else installBusinessDemo(engine, model)
+        } else
+          installBusinessDemo(
+            engine,
+            model,
+            hasMaterial(materials, 'Statistic') &&
+              hasMaterial(materials, 'Progress'),
+          )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
         const project = createVariantsDemo(engine, documentOptions)

@@ -79,6 +79,7 @@ test('links the project connector and rule from the graph and restores results w
   const close = HTMLDialogElement.prototype.close
   HTMLDialogElement.prototype.showModal = vi.fn()
   HTMLDialogElement.prototype.close = vi.fn()
+  const consent = vi.spyOn(window, 'confirm').mockReturnValue(true)
   const network = vi
     .spyOn(globalThis, 'fetch')
     .mockImplementation(async () => new Response(JSON.stringify(quote)))
@@ -91,7 +92,9 @@ test('links the project connector and rule from the graph and restores results w
   }
   let name = ''
   try {
-    await click('Workflow (2)')
+    await click('Workflow (5)')
+    await vi.waitFor(() => expect(app.find('.fv-wf-node').exists()).toBe(true))
+    await app.get('.fv-wf-node').trigger('click')
     await click('+ REST connector')
     await vi.waitFor(() =>
       expect(app.find('.fv-wf-inspector select').exists()).toBe(true),
@@ -114,7 +117,9 @@ test('links the project connector and rule from the graph and restores results w
       ),
     )
     expect(network).toHaveBeenCalledTimes(1)
-    expect(app.get<HTMLInputElement>('#amount').element.value).toBe('720')
+    expect(app.get<HTMLInputElement>('[id$=".amount"]').element.value).toBe(
+      '720',
+    )
     expect(app.findAll('.fv-wf-simulation ol li')).toHaveLength(3)
     name = app.get<HTMLInputElement>('.fv-wf-saves input').element.value
     expect(name).toBeTruthy()
@@ -133,14 +138,15 @@ test('links the project connector and rule from the graph and restores results w
     expect(network).toHaveBeenCalledTimes(1)
   } finally {
     app.unmount()
+    consent.mockRestore()
     network.mockRestore()
     history.replaceState(null, '', url)
     HTMLDialogElement.prototype.showModal = show
     HTMLDialogElement.prototype.close = close
     localStorage.removeItem(
-      'formivue-workflow-simulation:standard-business-demo:' + name,
+      'formivue-workflow-simulation:standard-business-demo-v2:' + name,
     )
-    localStorage.removeItem('formivue-document-project-business-demo')
-    localStorage.removeItem('formivue-vue-schema-business-demo')
+    localStorage.removeItem('formivue-document-project-business-demo-v2')
+    localStorage.removeItem('formivue-vue-schema-business-demo-v2')
   }
 })
