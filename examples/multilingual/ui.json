@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "i18n": {
+    "locales": ["fr", "en", "en-GB"],
+    "defaultLocale": "fr",
+    "fallbackLocale": "fr"
+  },
+  "nodes": [
+    {
+      "id": "city",
+      "key": "city",
+      "kind": "field",
+      "component": "Input",
+      "bind": "/city",
+      "field": { "x-decorator": "FormItem" },
+      "props": { "placeholder": "Saisissez une ville" },
+      "x-i18n": {
+        "en": {
+          "field": { "title": "Destination" },
+          "props": { "placeholder": "Enter a city" }
+        }
+      }
+    },
+    {
+      "id": "transport",
+      "key": "transport",
+      "kind": "field",
+      "component": "Select",
+      "bind": "/transport",
+      "field": { "x-decorator": "FormItem" }
+    }
+  ]
+}

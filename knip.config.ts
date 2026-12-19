@@ -5,7 +5,12 @@ const config: KnipConfig = {
   exclude: ['exports', 'types', 'duplicates', 'unlisted', 'binaries'],
   workspaces: {
     '.': {
-      entry: ['scripts/*.{mjs,ts}', 'scripts/__tests__/*.spec.ts'],
+      // Both VitePress language guides include the Vue host as a source snippet.
+      entry: [
+        'scripts/*.{mjs,ts}',
+        'scripts/__tests__/*.spec.ts',
+        'examples/multilingual/TravelForm.vue',
+      ],
     },
     'examples/*': {
       entry: ['src/{main,sandbox}.ts'],
