@@ -47,10 +47,16 @@ export const Simulation = defineComponent({
     readValues: Function as PropType<() => object | Promise<object>>,
     store: Object as PropType<WorkflowSimulationStore>,
   },
-  emits: ['snapshot'],
+  emits: ['snapshot', 'publication'],
   setup(props, { emit }) {
     let instance: ReturnType<typeof createWorkflow>
     const state = shallowRef<WorkflowState>()
+    // Keep host-only data separate from the localized display and history.
+    watch(
+      state,
+      () => emit('publication', state.value ? instance.publication : undefined),
+      { flush: 'sync', immediate: true },
+    )
     // Publish a localized view without exposing submitted values or mutable state.
     watch(
       [state, () => props.locale],
@@ -106,6 +112,7 @@ export const Simulation = defineComponent({
     onBeforeUnmount(() => {
       session.value++
       controller?.abort()
+      emit('publication', undefined)
     })
     const initialInput = () =>
       props.initialValues

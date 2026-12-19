@@ -6,6 +6,7 @@ export type Monaco = Record<string, any>
 export interface MonacoInputProps {
   helpLink?: string | boolean
   helpCode?: string
+  helpCodeLabel?: string
   helpCodeViewWidth?: number | string
   extraLib?: string
   value?: string

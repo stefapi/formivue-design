@@ -16,25 +16,48 @@
 // setDesignerLanguage. Factory createReactionsSchema() mémoïsée par
 // langue, lue au rendu (GlobalRegistry observable → traquée par
 // l'observer → le dialog suit le changement de langue).
-import { defineComponent, h, shallowRef, type PropType } from 'vue'
-import { clone, uid } from '@formivue/shared'
+import {
+  defineComponent,
+  h,
+  shallowRef,
+  inject,
+  type InjectionKey,
+  type Component,
+  type PropType,
+} from 'vue'
+import { uid } from '@formivue/shared'
 import { createForm, isVoidField, type Form } from '@formivue/core'
 import { FormProvider, createSchemaField } from '@formivue/vue'
 import type { ISchema } from '@formivue/json-schema'
 import { observer } from '@formivue/reactive-vue'
-import { GlobalRegistry } from '@formivue-design/core'
-import { TextWidget, usePrefix } from '@formivue-design/vue'
+import { GlobalRegistry, type TreeNode } from '@formivue-design/core'
+import {
+  TextWidget,
+  usePrefix,
+  useTree,
+  useSelection,
+} from '@formivue-design/vue'
 import { Button, Dialog, Tooltip } from '@formivue-design/vue-ui'
 import { Materials } from '@formivue-design/formivue-vue'
 import { MonacoInput } from '@formivue-design/vue-settings-form'
-import { PathSelector } from './PathSelector'
+import { FieldStateValueTypes } from './fieldTypes'
+
 import { FieldPropertySetter } from './FieldPropertySetter'
+export { ReactionExpressionKey } from './FieldPropertySetter'
 import { FulfillRunHelper } from './helpers'
 import { useCodeEditor } from '@formivue-design/vue-settings-form'
-import type { IReaction } from './types'
+import type { IReaction, ReactionInput, ReactionDraft } from './types'
+import { openReactionDraft } from './compatibility'
+export { inspectReactionCompatibility } from './compatibility'
+export type {
+  IReaction,
+  ReactionInput,
+  ReactionDraft,
+  ReactionCompatibility,
+} from './types'
 
 export interface IReactionsSetterProps {
-  value?: IReaction
+  value?: ReactionInput
   onChange?: (value: IReaction) => void
 }
 
@@ -96,7 +119,33 @@ const fields = createSchemaField({
     Select: M.Select,
     FormItem: M.FormItem,
     TypeView,
-    PathSelector,
+    PathSelector: defineComponent({
+      inheritAttrs: false,
+      setup(_props, { attrs }) {
+        const picker =
+          shallowRef<typeof import('./PathSelector').PathSelector>()
+        const failed = shallowRef(false)
+        async function loadPicker() {
+          failed.value = false
+          try {
+            picker.value = (await import('./PathSelector')).PathSelector
+          } catch {
+            failed.value = true
+          }
+        }
+        void loadPicker()
+        return () => {
+          if (picker.value) return h(picker.value, attrs)
+          if (failed.value)
+            return h(
+              'button',
+              { type: 'button', onClick: loadPicker },
+              String(message('retryPicker')),
+            )
+          return h('span', { 'aria-busy': true }, '…')
+        }
+      },
+    }),
     FieldPropertySetter,
     ArrayTable: M.ArrayTable,
     MonacoInput,
@@ -135,46 +184,6 @@ const FieldStateProperties = [
   'validating',
 ]
 
-const FieldStateValueTypes: Record<string, string> = {
-  modified: 'boolean',
-  initialized: 'boolean',
-  title: 'string',
-  description: 'string',
-  mounted: 'boolean',
-  unmounted: 'boolean',
-  active: 'boolean',
-  visited: 'boolean',
-  loading: 'boolean',
-  errors: 'string[]',
-  warnings: 'string[]',
-  successes: 'string[]',
-  feedbacks: `Array<
-  triggerType?: 'onInput' | 'onFocus' | 'onBlur'
-  type?: 'error' | 'success' | 'warning'
-  code?:
-    | 'ValidateError'
-    | 'ValidateSuccess'
-    | 'ValidateWarning'
-    | 'EffectError'
-    | 'EffectSuccess'
-    | 'EffectWarning'
-  messages?: string[]
->
-`,
-  valid: 'boolean',
-  invalid: 'boolean',
-  pattern: "'editable' | 'disabled' | 'readOnly' | 'readPretty'",
-  display: "'visible' | 'hidden' | 'none'",
-  disabled: 'boolean',
-  readOnly: 'boolean',
-  readPretty: 'boolean',
-  visible: 'boolean',
-  hidden: 'boolean',
-  editable: 'boolean',
-  validateStatus: "'error' | 'warning' | 'success' | 'validating'",
-  validating: 'boolean',
-}
-
 // Factory (et non constante module) : les message() se résolvent à
 // l'appel — mémoïsée par langue au rendu (voir getReactionsSchema).
 const createReactionsSchema = (): ISchema =>
@@ -186,7 +195,7 @@ const createReactionsSchema = (): ISchema =>
         'x-component': 'FormCollapse',
         'x-component-props': {
           defaultOpenKeys: ['deps', 'state'],
-          class: 'mb-2',
+          class: 'fv-code-panels mb-2',
         },
         properties: {
           deps: {
@@ -378,8 +387,11 @@ const createReactionsSchema = (): ISchema =>
                   width: '100%',
                   height: 400,
                   language: 'typescript',
+                  helpCodeLabel: message('codeExamples'),
                   helpCode: FulfillRunHelper,
                   options: {
+                    automaticLayout: true,
+                    ariaLabel: 'TypeScript · fulfill.run',
                     minimap: {
                       enabled: false,
                     },
@@ -406,13 +418,15 @@ const createReactionsSchema = (): ISchema =>
     },
   }) as ISchema
 
+export const ReactionEditorKey: InjectionKey<Component> =
+  Symbol('ReactionEditor')
 export const ReactionsSetter = observer(
   defineComponent({
     name: 'DReactionsSetter',
     inheritAttrs: false,
     props: {
       value: {
-        type: Object as PropType<IReaction>,
+        type: [Object, Array, String, Function] as PropType<ReactionInput>,
         default: undefined,
       },
       onChange: {
@@ -421,6 +435,10 @@ export const ReactionsSetter = observer(
       },
     },
     setup(props, { attrs }) {
+      const visual = inject(ReactionEditorKey, null)
+      const tree = useTree()
+      const selection = useSelection()
+      const target = shallowRef<TreeNode>()
       const editor = useCodeEditor()
       const prefix = usePrefix('reactions-setter')
       // Schéma mémoïsé PAR LANGUE : getDesignerLanguage() lit l'observable
@@ -438,26 +456,57 @@ export const ReactionsSetter = observer(
       }
       // shallowRef : le form formivue ne doit pas être enveloppé par reactive Vue
       const formRef = shallowRef<Form | null>(null)
+      const session = shallowRef<ReturnType<typeof openReactionDraft>>()
       const openModal = () => {
-        formRef.value = createForm({ values: clone(props.value) })
+        const current = openReactionDraft(props.value)
+        session.value = current
+        if (current.mode === 'preserve') return
+        formRef.value = createForm({ values: current.draft })
         // L’autocomplétion de Monaco se charge indépendamment du formulaire.
         void editor?.prepareReactions?.().catch(() => {})
       }
       const closeModal = () => {
+        session.value = undefined
         formRef.value = null
       }
       return () => [
+        visual &&
+          h(
+            Button,
+            {
+              block: true,
+              disabled: !selection?.selected?.length,
+              onClick: () => {
+                target.value = tree?.findById?.(selection?.selected?.[0] || '')
+              },
+              'data-reaction-editor': 'open',
+            },
+            { default: () => String(message('visualEditor')) },
+          ),
+        visual &&
+          target.value &&
+          h(visual, {
+            target: target.value,
+            locale: GlobalRegistry.getDesignerLanguage(),
+            onClose: () => (target.value = undefined),
+          }),
         h(
           Button,
           {
             block: true,
             ...attrs,
+            'data-reaction-editor': 'code',
+            'aria-label': String(
+              message(visual ? 'codeEditor' : 'configureReactions'),
+            ),
             onClick: openModal,
           },
           {
             default: () => [
               h(TextWidget, {
-                token: 'SettingComponents.ReactionsSetter.configureReactions',
+                token: visual
+                  ? 'SettingComponents.ReactionsSetter.codeEditor'
+                  : 'SettingComponents.ReactionsSetter.configureReactions',
               }),
             ],
           },
@@ -465,9 +514,15 @@ export const ReactionsSetter = observer(
         h(
           Dialog,
           {
-            open: formRef.value !== null,
-            title: String(message('configureReactions')),
-            style: { width: '70%' },
+            open: !!session.value,
+            'data-reaction-dialog': 'code',
+            title: [
+              message(visual ? 'codeEditor' : 'configureReactions'),
+              tree?.findById?.(selection?.selected?.[0] || '')?.props.title,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            style: { width: 'min(70rem,96vw)' },
             'onUpdate:open': (open: boolean) => {
               if (!open) closeModal()
             },
@@ -483,6 +538,10 @@ export const ReactionsSetter = observer(
                   ].join(' '),
                 },
                 [
+                  session.value?.mode === 'preserve'
+                    ? h('p', { role: 'status' }, String(message('preserved')))
+                    : session.value?.partial &&
+                      h('p', { role: 'status' }, String(message('partial'))),
                   formRef.value
                     ? h(
                         FormProvider as any,
@@ -519,31 +578,34 @@ export const ReactionsSetter = observer(
                     }),
                 },
               ),
-              h(
-                Button,
-                {
-                  type: 'primary',
-                  'aria-label':
-                    String(
-                      GlobalRegistry.getDesignerMessage(
-                        'SettingComponents.Common.ok',
-                      ) ?? '',
-                    ) || 'OK',
-                  onClick: () => {
-                    formRef.value?.submit((values: any) => {
-                      props.onChange?.(values)
-                    })
-                    closeModal()
+              session.value?.mode === 'editable' &&
+                h(
+                  Button,
+                  {
+                    type: 'primary',
+                    'aria-label':
+                      String(
+                        GlobalRegistry.getDesignerMessage(
+                          'SettingComponents.Common.ok',
+                        ) ?? '',
+                      ) || 'OK',
+                    onClick: () => {
+                      if (session.value?.mode !== 'editable') return
+                      const { commit } = session.value
+                      formRef.value?.submit((values: ReactionDraft) => {
+                        props.onChange?.(commit(values))
+                      })
+                      closeModal()
+                    },
                   },
-                },
-                {
-                  default: () =>
-                    h(TextWidget, {
-                      token: 'SettingComponents.Common.ok',
-                      defaultMessage: 'OK',
-                    }),
-                },
-              ),
+                  {
+                    default: () =>
+                      h(TextWidget, {
+                        token: 'SettingComponents.Common.ok',
+                        defaultMessage: 'OK',
+                      }),
+                  },
+                ),
             ],
           },
         ),

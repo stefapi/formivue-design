@@ -70,6 +70,13 @@ export default {
         item: 'Item',
       },
       ReactionsSetter: {
+        codeExamples: 'Examples · Read only',
+        codeEditor: 'Code reactions',
+        visualEditor: 'Visual editor',
+        retryPicker: 'Retry loading variables',
+        preserved:
+          'This reaction format is preserved. Edit it in the source schema.',
+        partial: 'Advanced settings outside this panel will be preserved.',
         fieldProperties: 'Field properties',
         configureReactions: 'Configure',
         relationsFields: 'Associated Fields',

@@ -234,15 +234,23 @@ describe('code-editor — MonacoInput (loader mocké)', () => {
   })
 
   test('helpCode → 2e éditeur (lecture seule)', async () => {
-    mountInput({
+    const view = mountInput({
       language: 'json',
+      options: { ariaLabel: 'JSON' },
+      helpCodeLabel: 'Read-only example',
       helpCode: '{"help":true}',
     })
     await delay(10)
+    expect(view.text()).toContain('JSON')
+    expect(view.text()).toContain('Read-only example')
     expect(fakeMonaco.editor.create).toHaveBeenCalledTimes(2)
     expect(fakeMonaco.editor.create).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ value: '{"help":true}', readOnly: true }),
+      expect.objectContaining({
+        value: '{"help":true}',
+        readOnly: true,
+        ariaLabel: 'Read-only example',
+      }),
     )
   })
 })

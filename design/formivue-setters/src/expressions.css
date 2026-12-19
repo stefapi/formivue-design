@@ -1,0 +1,133 @@
+.fv-expression,
+.fv-ex-draft {
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  min-width: 0;
+  max-width: 100%;
+  margin-block: 0.75rem;
+}
+.fv-expression {
+  overflow: auto;
+  max-height: 58vh;
+  padding: 0 0.4rem;
+}
+.fv-ex-draft > summary,
+.fv-expression summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.45rem;
+}
+.fv-ex-draft > summary {
+  background: color-mix(in srgb, #5083dd 9%, Canvas);
+  border: 1px solid #5083dd4a;
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.85rem;
+}
+.fv-ex-draft > div > p {
+  margin: 0.5rem 0.4rem;
+  font-size: 0.85rem;
+}
+.fv-expression fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  flex: 1;
+  padding: 0.55rem 0.75rem;
+  margin: 0.25rem 0;
+  border: 1px solid #94a3b85c;
+  border-inline-start: 3px solid #5083dd;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, #5083dd 4%, Canvas);
+}
+.fv-expression fieldset fieldset,
+.fv-expression .fv-ex-item {
+  flex-basis: 100%;
+}
+.fv-expression legend {
+  font-weight: 600;
+  font-size: 0.8rem;
+  padding-inline: 0.35rem;
+}
+.fv-expression .fv-ex-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.fv-expression :is(button, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #94a3b88a;
+  border-radius: 0.45rem;
+  background: Canvas;
+  color: CanvasText;
+  padding: 0.4rem 0.55rem;
+  font: inherit;
+}
+.fv-expression :is(button, select) {
+  cursor: pointer;
+}
+.fv-expression button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.fv-expression .fv-ex-samples > div {
+  display: grid;
+  gap: 0.3rem;
+}
+.fv-expression fieldset[aria-invalid='true'] {
+  border-color: #dc6b48;
+}
+.fv-expression small {
+  color: #b45309;
+}
+.fv-expression output {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  padding: 0.65rem 0.8rem;
+  background: #123d47;
+  color: white;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.fv-expression textarea {
+  width: 100%;
+  font: 13px/1.4 monospace;
+}
+.fv-rx-source {
+  min-width: 0;
+  max-width: 100%;
+}
+.fv-rx-source[open] {
+  border-radius: 0.65rem;
+  padding: 0.6rem;
+  border: 1px solid #94a3b866;
+}
+.fv-rx-source textarea {
+  display: block;
+  min-height: 12rem;
+  width: 100%;
+  resize: vertical;
+  padding: 0.65rem;
+  border: 1px solid #94a3b888;
+  border-radius: 0.5rem;
+  background: Canvas;
+  color: CanvasText;
+  font: 13px/1.5 monospace;
+  tab-size: 2;
+}
+.fv-rx-source textarea[aria-invalid='true'] {
+  border-color: #dc6060;
+}
+.fv-rx-source [role='alert'] {
+  display: block;
+  padding: 0.45rem;
+  background: #ef444417;
+  overflow-wrap: anywhere;
+}
+.fv-rx-source .fv-source-monaco {
+  height: min(32vh, 24rem);
+}

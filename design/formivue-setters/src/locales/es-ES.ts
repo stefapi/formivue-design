@@ -70,6 +70,14 @@ export default {
         item: 'Elemento',
       },
       ReactionsSetter: {
+        codeExamples: 'Ejemplos · Solo lectura',
+        codeEditor: 'Reacciones con código',
+        visualEditor: 'Editor visual',
+        retryPicker: 'Reintentar la carga de variables',
+        preserved:
+          'Se conserva este formato de reacción. Edítalo en el esquema de origen.',
+        partial:
+          'Se conservarán los ajustes avanzados que no aparecen en este panel.',
         fieldProperties: 'Propiedades del campo',
         configureReactions: 'Configurar',
         relationsFields: 'Campos asociados',

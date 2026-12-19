@@ -38,6 +38,7 @@ export type Monaco = typeof monacoEditor
 export interface MonacoInputProps {
   helpLink?: string | boolean
   helpCode?: string
+  helpCodeLabel?: string
   helpCodeViewWidth?: number | string
   extraLib?: string
   value?: string
@@ -128,6 +129,7 @@ const MonacoInputInternal = observer(
     props: {
       helpLink: { type: [String, Boolean], default: undefined },
       helpCode: { type: String, default: undefined },
+      helpCodeLabel: { type: String, default: undefined },
       helpCodeViewWidth: { type: [Number, String], default: undefined },
       extraLib: { type: String, default: undefined },
       value: { type: String, default: undefined },
@@ -382,6 +384,12 @@ const MonacoInputInternal = observer(
             style: { width: props.helpCodeViewWidth || '50%' },
           },
           [
+            props.helpCodeLabel &&
+              h(
+                'span',
+                { class: cls(prefix + '-label', 'block h-7 text-xs') },
+                props.helpCodeLabel,
+              ),
             h(MonacoEditor, {
               value: props.helpCode,
               theme: layout?.theme === 'dark' ? 'monokai' : 'chrome-devtools',
@@ -391,6 +399,7 @@ const MonacoInputInternal = observer(
                 ...(props.options ?? {}),
                 lineNumbers: 'off',
                 readOnly: true,
+                ...(props.helpCodeLabel && { ariaLabel: props.helpCodeLabel }),
                 glyphMargin: false,
                 folding: false,
                 lineDecorationsWidth: 0,
@@ -407,7 +416,7 @@ const MonacoInputInternal = observer(
                 },
               },
               width: '100%',
-              height: '100%',
+              height: props.helpCodeLabel ? 'calc(100% - 28px)' : '100%',
             }),
           ],
         )
@@ -448,6 +457,13 @@ const MonacoInputInternal = observer(
               'div',
               { class: cls(prefix + '-view', 'h-full min-w-0 grow-[2]') },
               [
+                props.helpCode &&
+                  props.helpCodeLabel &&
+                  h(
+                    'span',
+                    { class: cls(prefix + '-label', 'block h-7 text-xs') },
+                    props.options?.ariaLabel || 'Code',
+                  ),
                 h(MonacoEditor, {
                   theme:
                     layout?.theme === 'dark' ? 'monokai' : 'chrome-devtools',
@@ -466,7 +482,10 @@ const MonacoInputInternal = observer(
                   },
                   value: input.value,
                   width: '100%',
-                  height: '100%',
+                  height:
+                    props.helpCode && props.helpCodeLabel
+                      ? 'calc(100% - 28px)'
+                      : '100%',
                   onMount: onMountHandler,
                 }),
               ],

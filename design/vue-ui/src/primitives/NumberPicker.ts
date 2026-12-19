@@ -58,7 +58,13 @@ export const NumberPicker = defineComponent({
       })
     }
     return () => {
-      const { onFocus, onBlur, ...rootAttrs } = attrs
+      const {
+        onFocus,
+        onBlur,
+        'aria-label': label,
+        'aria-labelledby': labelledBy,
+        ...rootAttrs
+      } = attrs
       const formatted =
         !!props.format ||
         !!props.locale ||
@@ -109,6 +115,8 @@ export const NumberPicker = defineComponent({
           // empilées à droite (révélées au survol / focus)
           default: ({ textValue }: { textValue: string }) => [
             h(UiNumberFieldInput, {
+              'aria-label': label,
+              'aria-labelledby': labelledBy,
               'aria-valuetext': formatted && textValue ? textValue : undefined,
               class: 'h-8 pl-2 pr-7 text-left',
               placeholder: props.placeholder,

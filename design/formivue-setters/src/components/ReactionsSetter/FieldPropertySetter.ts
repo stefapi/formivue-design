@@ -4,7 +4,16 @@
 // maison** (boutons + aria-current, tokens V6 — aucun menu vertical headless
 // n'existe ; DropdownMenu reka ne rend pas une colonne navigable).
 // useState → ref + watch, useRef → closures (recette des phases 4-5).
-import { computed, defineComponent, h, ref, type PropType } from 'vue'
+import {
+  inject,
+  type InjectionKey,
+  type Component,
+  computed,
+  defineComponent,
+  h,
+  ref,
+  type PropType,
+} from 'vue'
 import { observer } from '@formivue/reactive-vue'
 import { isPlainObj, reduce } from '@formivue/shared'
 import { MonacoInput } from '@formivue-design/vue-settings-form'
@@ -12,6 +21,11 @@ import { TextWidget, usePrefix } from '@formivue-design/vue'
 import { GlobalRegistry } from '@formivue-design/core'
 import cls from 'classnames'
 import { FieldProperties } from './properties'
+import { useField } from '@formivue/vue'
+import type { ReactionDraft } from './types'
+export const ReactionExpressionKey: InjectionKey<Component> = Symbol(
+  'ReactionExpressionDraft',
+)
 
 export interface IFieldProperty {
   [key: string]: string
@@ -61,6 +75,23 @@ export const FieldPropertySetter = observer(
       },
     },
     setup(props) {
+      const draft = inject(ReactionExpressionKey, null)
+      const field = useField()
+      const sources = () => {
+        const rows: ReactionDraft['dependencies'] = field.value
+          ?.query('dependencies')
+          .get('value')
+        return (rows ?? [])
+          .filter((row) => row?.source && row.name)
+          .map((row) => ({
+            scope: 'dependency',
+            path: row.name,
+            alias: row.name,
+            label: row.source,
+            property: row.property || 'value',
+            type: row.type,
+          }))
+      }
       const prefix = usePrefix('field-property-setter')
       const selectKeys = ref<string[]>(['visible'])
       const value = computed(() => ({ ...(props.value as IFieldProperty) }))
@@ -144,6 +175,14 @@ export const FieldPropertySetter = observer(
               ),
             },
             [
+              draft &&
+                currentProperty.value &&
+                h(draft, {
+                  property: currentProperty.value.key,
+                  type: currentProperty.value.type,
+                  locale: GlobalRegistry.getDesignerLanguage(),
+                  sources: sources(),
+                }),
               h(
                 'div',
                 {
@@ -177,11 +216,16 @@ export const FieldPropertySetter = observer(
                   key: selectKeys.value[0],
                   language: 'javascript.expression',
                   extraLib: props.extraLib,
+                  helpCodeLabel: GlobalRegistry.getDesignerMessage(
+                    'SettingComponents.ReactionsSetter.codeExamples',
+                  ),
                   helpCode: template((currentProperty.value as any)?.helpCode),
                   value: parseExpression(
                     (value.value as any)[selectKeys.value[0]],
                   ),
                   options: {
+                    automaticLayout: true,
+                    ariaLabel: 'JavaScript · $self.' + selectKeys.value[0],
                     lineNumbers: 'off',
                     wordWrap: 'on',
                     glyphMargin: false,

@@ -92,8 +92,23 @@ const SettingsFormContent = observer(
         initialValues: props.node?.designerProps?.defaultProps,
         values: props.node?.props,
         effects(form: Form) {
-          onFieldInputValueChange('name', () => {
-            node.notifyFieldRename(previousName)
+          onFieldInputValueChange('name', (field) => {
+            const messages: string[] = []
+            try {
+              node.notifyFieldRename(previousName)
+            } catch (error) {
+              if (
+                !(error instanceof Error) ||
+                error.name !== 'DocumentValidationError'
+              )
+                throw error
+              messages.push(error.message)
+            }
+            field.setFeedback({
+              type: 'error',
+              code: 'ReactionRename',
+              messages,
+            })
             previousName = node.props.name
           })
           useLocales(props.node)

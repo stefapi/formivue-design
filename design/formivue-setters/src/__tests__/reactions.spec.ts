@@ -1,6 +1,7 @@
+import { createForm } from '@formivue/core'
 import { codeEditor } from '@formivue-design/code-editor'
 // Phase 6.1/6.4 — spec ReactionsSetter : PathSelector (arbre des chemins du
-// formulaire designer — Tree maison, transformDataSource verbatim d'ère),
+// formulaire designer — sélecteur de variables commun),
 // FieldPropertySetter (liste maison + Monaco mocké), TypeView (tag + tooltip),
 // dialog complet (FormCollapse + ArrayTable des dépendances + fulfill.run).
 // Monaco et le chargement des déclarations sont simulés.
@@ -9,7 +10,12 @@ import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createDesigner, GlobalRegistry, TreeNode } from '@formivue-design/core'
 import { Designer } from '@formivue-design/vue'
-import { ReactionsSetter } from '../index'
+import { ReactionExpressionDraft } from '../expressions'
+import {
+  ReactionsSetter,
+  ReactionExpressionKey,
+  inspectReactionCompatibility,
+} from '../index'
 import { FieldPropertySetter } from '../components/ReactionsSetter/FieldPropertySetter'
 import {
   PathSelector,
@@ -108,9 +114,9 @@ const bodyText = () => document.body.textContent ?? ''
 const bodyButtons = () => [...document.body.querySelectorAll('button')]
 
 // ---------------------------------------------------------------------------
-// PathSelector — transformDataSource (port verbatim) + arbre des chemins
+// PathSelector — transformDataSource + arbre des chemins
 // ---------------------------------------------------------------------------
-describe('PathSelector — transformDataSource (port verbatim ère)', () => {
+describe('PathSelector — transformDataSource', () => {
   test('arbre des chemins relatifs/absolus depuis le nœud sélectionné', () => {
     const root = new TreeNode({
       id: 'form',
@@ -154,6 +160,42 @@ describe('PathSelector — transformDataSource (port verbatim ère)', () => {
     expect(dataSource[1].children).toHaveLength(1)
     expect(dataSource[1].children[0].value).toBe('.cell2')
   })
+})
+
+test('keeps object segments when selecting across sibling groups within a row', () => {
+  const node = (name: string, type = 'object') =>
+    new TreeNode({ id: name, componentName: 'Field', props: { name, type } })
+  const form = new TreeNode({
+    id: 'form',
+    componentName: 'Form',
+    props: { type: 'object' },
+  })
+  const rows = node('rows', 'array')
+  const template = node('item')
+  const left = node('left')
+  const right = node('right')
+  const price = node('price', 'number')
+  const total = node('total', 'number')
+  form.append(rows)
+  rows.append(template)
+  template.append(left, right)
+  left.append(total)
+  right.append(price)
+  const groups = transformDataSource(total)[0].children[0].children
+  const path = groups.find((group) => group.value.endsWith('right'))!
+    .children[0].value
+  expect(path).toBe('..right.price')
+  const runtime = createForm()
+  for (const index of [0, 1]) {
+    runtime.createField({
+      name: 'rows.' + index + '.right.price',
+      value: 10 + index,
+    })
+    const target = runtime.createField({
+      name: 'rows.' + index + '.left.total',
+    })
+    expect(target.query(path).get('value')).toBe(10 + index)
+  }
 })
 
 describe('PathSelector — composant (contexte designer)', () => {
@@ -215,9 +257,11 @@ describe('PathSelector — composant (contexte designer)', () => {
     await delay(300)
     // l'arbre des chemins exclut le nœud courant (BB) et rend les autres champs
     const items = [
-      ...document.body.querySelectorAll('[role="treeitem"]'),
+      ...document.body.querySelectorAll('[role="option"]'),
     ] as HTMLElement[]
-    expect(items.map((i) => i.textContent)).toEqual(['AA'])
+    expect(items).toHaveLength(1)
+    expect(items[0].textContent).toContain('AA')
+    expect(items[0].textContent).toContain('string')
     items[0].click()
     await nextTick()
     await delay(100)
@@ -302,6 +346,142 @@ describe('ReactionsSetter — dialog (deps/state/run)', () => {
     )
   })
 
+  test.each([
+    { value: [{ fulfill: { run: 'noop()' } }], reason: 'multiple' },
+    {
+      value: () => {
+        throw new Error('must not run')
+      },
+      reason: 'function',
+    },
+    { value: '{{customReaction}}', reason: 'expression' },
+    {
+      value: { dependencies: ['a#title', { source: '.price', name: 'p' }] },
+      reason: 'dependencies',
+    },
+    { value: { dependencies: { amount: 'amount' } }, reason: 'dependencies' },
+    {
+      value: { fulfill: { state: { visible: false, value: 0 } } },
+      reason: 'state',
+    },
+    { value: { fulfill: { state: { custom: '{{true}}' } } }, reason: 'state' },
+    { value: { fulfill: { run: 42 } }, reason: 'unsupported' },
+  ])(
+    'preserves $reason without mounting the form or emitting a change',
+    async ({ value, reason }) => {
+      const onChange = vi.fn()
+      expect(inspectReactionCompatibility(value)).toEqual({
+        mode: 'preserve',
+        reason,
+      })
+      const wrapper = register(
+        mount(ReactionsSetter as any, {
+          props: { value, onChange },
+          attachTo: document.body,
+        }),
+      )
+      await wrapper.get('button').trigger('click')
+      expect(bodyText()).toContain('This reaction format is preserved')
+      expect(document.body.querySelector('tbody')).toBeNull()
+      expect(bodyButtons().some((b) => b.textContent === 'OK')).toBe(false)
+      bodyButtons()
+        .find((b) => b.textContent === 'Cancel')!
+        .click()
+      await nextTick()
+      expect(onChange).not.toHaveBeenCalled()
+    },
+  )
+
+  test('uses the reaction aliases in the optional builder without publishing test values or changing code', async () => {
+    const onChange = vi.fn()
+    const value = {
+      dependencies: [
+        {
+          name: 'active',
+          source: 'status',
+          type: 'boolean',
+          property: 'visible',
+        },
+      ],
+      fulfill: { state: { visible: '{{$deps.active}}' } },
+    }
+    const wrapper = register(
+      mount(ReactionsSetter as any, {
+        attachTo: document.body,
+        props: { value, onChange },
+        global: {
+          provide: {
+            [ReactionExpressionKey as symbol]: ReactionExpressionDraft,
+          },
+        },
+      }),
+    )
+    await wrapper.get('button').trigger('click')
+    const draft = document.querySelector<HTMLDetailsElement>('.fv-ex-draft')!
+    expect(draft).toBeTruthy()
+    draft.open = true
+    draft.dispatchEvent(new Event('toggle'))
+    await nextTick()
+    const kind = draft.querySelector('select')!
+    expect(kind.textContent).toContain('Variable')
+    kind.value = 'ref'
+    kind.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(draft.querySelector('.fv-variables button')?.textContent).toBe(
+      'active',
+    )
+    const sample = draft.querySelector<HTMLSelectElement>(
+      '.fv-ex-samples select',
+    )!
+    sample.value = 'false'
+    sample.dispatchEvent(new Event('change'))
+    await nextTick()
+    expect(draft.querySelector('output')?.textContent).toContain('false')
+    expect(onChange).not.toHaveBeenCalled()
+    bodyButtons()
+      .find((b) => b.textContent === 'OK')!
+      .click()
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledWith(value))
+  })
+
+  test('keeps advanced branches outside the draft and preserves them on submit without Monaco', async () => {
+    const onChange = vi.fn()
+    const value = {
+      target: 'total',
+      when: '{{$self.value > 0}}',
+      effects: ['onFieldValueChange'],
+      dependencies: [
+        { name: 'price', source: '.price', type: 'number', property: 'value' },
+      ],
+      fulfill: {
+        state: { required: '{{!!$deps.price}}' },
+        schema: { 'x-component-props': { min: 0 } },
+        run: 'void 0',
+      },
+      otherwise: { state: { required: false } },
+      custom: { version: 1 },
+    }
+    const before = JSON.parse(JSON.stringify(value))
+    expect(inspectReactionCompatibility(value)).toEqual({
+      mode: 'editable',
+      partial: true,
+    })
+    const wrapper = register(
+      mount(ReactionsSetter as any, {
+        props: { value, onChange },
+        attachTo: document.body,
+      }),
+    )
+    await wrapper.get('button').trigger('click')
+    expect(bodyText()).toContain('Advanced settings')
+    bodyButtons()
+      .find((b) => b.textContent === 'OK')!
+      .click()
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1))
+    expect(onChange.mock.calls[0][0]).toEqual(before)
+    expect(value).toEqual(before)
+  })
+
   test('ouverture → panels + tableau des dépendances + fulfill.run, addition, OK → onChange', async () => {
     const onChange = vi.fn()
     const wrapper = register(
@@ -337,7 +517,11 @@ describe('ReactionsSetter — dialog (deps/state/run)', () => {
     expect(bodyText()).toContain('string')
     // PathSelector par ligne : la ligne d'ère porte source 'aa' → le
     // trigger montre le chemin sélectionné
-    expect(bodyButtons().some((b) => b.textContent?.trim() === 'aa')).toBe(true)
+    await vi.waitFor(() =>
+      expect(bodyButtons().some((b) => b.textContent?.trim() === 'aa')).toBe(
+        true,
+      ),
+    )
     // FieldPropertySetter (state) : liste des propriétés
     expect(
       document.body.querySelectorAll('nav[aria-label="Field properties"]')

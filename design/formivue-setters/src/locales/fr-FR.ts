@@ -71,6 +71,13 @@ export default {
         item: 'Élément',
       },
       ReactionsSetter: {
+        codeExamples: 'Exemples · Lecture seule',
+        codeEditor: 'Réactions par code',
+        visualEditor: 'Éditeur visuel',
+        retryPicker: 'Réessayer de charger les variables',
+        preserved:
+          'Ce format de réaction est conservé. Pour le modifier, utilisez le schéma source.',
+        partial: 'Les réglages avancés absents de ce panneau seront conservés.',
         fieldProperties: 'Propriétés du champ',
         configureReactions: 'Configurer',
         relationsFields: 'Champs associés',

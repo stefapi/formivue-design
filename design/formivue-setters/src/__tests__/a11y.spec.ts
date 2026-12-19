@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
+import { ReactionSequenceEditor } from '../reaction-editor'
 import { createForm } from '@formivue/core'
 import { FormProvider } from '@formivue/vue'
 import { GlobalRegistry } from '@formivue-design/core'
@@ -123,6 +124,24 @@ describe('a11y (V8) — formivue/setters : axe-core = 0 violation', () => {
         }),
       ) as any,
     )
+  })
+
+  test('visual reaction tree, inspector and typed condition are accessible', async () => {
+    const wrapper = register(
+      mount(ReactionSequenceEditor, {
+        attachTo: document.body,
+        props: {
+          context: {
+            sources: [{ scope: 'field', path: 'price', type: 'number' }],
+          },
+        },
+      }),
+    )
+    await wrapper.get('.fv-rx-templates > button').trigger('click')
+    expect(
+      wrapper.find('.fv-structure-properties .fv-expression').exists(),
+    ).toBe(true)
+    expect(await runAxe()).toEqual([])
   })
 
   test('DataSourceSetter : dialog ouvert (arbre + propriétés) → 0 violation', async () => {

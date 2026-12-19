@@ -1,0 +1,292 @@
+.fv-rx {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  max-height: 76vh;
+  overflow: auto;
+  padding: 0.25rem;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+.fv-rx-note {
+  margin: 0;
+  color: inherit;
+  opacity: 0.8;
+}
+.fv-rx-templates,
+.fv-rx-footer,
+.fv-rx-templates > span,
+.fv-rx-templates > label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.fv-rx-templates {
+  background: color-mix(in srgb, #18867b 8%, Canvas);
+  border-radius: 0.7rem;
+  padding: 0.75rem;
+}
+.fv-rx-templates > label {
+  font-weight: 600;
+}
+.fv-rx :is(button, select) {
+  cursor: pointer;
+}
+.fv-rx-templates :is(button, select),
+.fv-rx-footer > button,
+.fv-rx .fv-structure-properties > fieldset > button {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+  border: 1px solid #94a3b888;
+  background: Canvas;
+  color: CanvasText;
+}
+.fv-rx .fv-rx-footer > button.fv-rx-primary,
+.fv-rx .fv-structure-properties > fieldset > button.fv-rx-primary {
+  background: #126c65;
+  color: white;
+  border-color: #126c65;
+}
+.fv-rx button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.fv-rx button:not(:disabled):hover {
+  border-color: #18867b;
+}
+.fv-rx-footer {
+  position: sticky;
+  bottom: 0;
+  justify-content: flex-end;
+  background: Canvas;
+  padding: 0.7rem 0;
+  border-top: 1px solid #94a3b855;
+}
+.fv-rx-footer > details,
+.fv-rx-footer > small {
+  margin-inline-end: auto;
+}
+.fv-rx-footer > details[open] {
+  flex-basis: 100%;
+}
+.fv-rx-footer textarea {
+  width: 100%;
+  height: 8rem;
+  font: 13px monospace;
+}
+.fv-rx summary {
+  cursor: pointer;
+}
+.fv-rx .fv-expression {
+  max-height: 44vh;
+}
+@container (min-width:42rem) {
+  .fv-rx .fv-structure-layout:has(> .fv-structure-properties) {
+    grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr);
+  }
+}
+.fv-rx-single {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.fv-rx > div[hidden] {
+  display: none;
+}
+.fv-rx-order,
+.fv-rx-config {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.fv-rx-order button {
+  background: Canvas;
+  color: CanvasText;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #94a3b888;
+  border-radius: 0.5rem;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+.fv-rx-order [aria-pressed='true'] {
+  background: #126c65;
+  border-color: #126c65;
+  color: white;
+}
+.fv-rx-order button span {
+  font-weight: 800;
+}
+.fv-rx-config {
+  border: 1px solid #94a3b855;
+  padding: 0.75rem;
+  border-radius: 0.7rem;
+  gap: 0.65rem 1rem;
+}
+.fv-rx-config label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+.fv-rx-config input {
+  accent-color: #126c65;
+}
+.fv-rx-config fieldset {
+  display: grid;
+  flex: 1 0 100%;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border: 0;
+  border-top: 1px solid #94a3b855;
+}
+.fv-rx-config legend {
+  font-weight: 600;
+}
+.fv-rx-config .fv-rx-remote {
+  background: color-mix(in srgb, #18867b 6%, Canvas);
+  border-radius: 0.6rem;
+  padding: 0.65rem;
+  align-items: center;
+}
+.fv-rx-remote code,
+.fv-rx-remote small {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+}
+.fv-rx-remote input[type='number'] {
+  width: 6rem;
+}
+.fv-rx-config :is(select, input[type='number']) {
+  max-width: 100%;
+  border: 1px solid #94a3b888;
+  background: Canvas;
+  color: CanvasText;
+  border-radius: 0.5rem;
+  padding: 0.4rem;
+}
+.fv-rx-replay {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+  margin-block: 0.85rem;
+  padding: 1rem;
+  border: 1px solid #18867b55;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, #18867b 5%, Canvas);
+  color: CanvasText;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.fv-rx-replay textarea {
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.7rem;
+  border: 1px solid #94a3b888;
+  border-radius: 0.6rem;
+  font: 13px/1.5 monospace;
+  color: CanvasText;
+  background: Canvas;
+}
+.fv-rx-replay :is(button, select) {
+  border-radius: 0.5rem;
+  border: 1px solid #94a3b888;
+  padding: 0.55rem 0.8rem;
+  margin: 0.25rem;
+  background: Canvas;
+  color: CanvasText;
+}
+.fv-rx-replay button {
+  background: #126c65;
+  color: white;
+  cursor: pointer;
+}
+.fv-rx-replay article {
+  display: grid;
+  gap: 0.45rem;
+  border-inline-start: 3px solid #18867b;
+  background: Canvas;
+  margin-block: 0.45rem;
+  padding: 0.8rem;
+}
+.fv-rx-replay article div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.fv-rx-replay code {
+  background: #94a3b822;
+  padding: 0.18rem 0.35rem;
+  border-radius: 0.3rem;
+}
+.fv-rx-replay .fv-rx-alert {
+  background: #f59e0b24;
+  border-inline-start: 3px solid #d97706;
+  padding: 0.4rem 0.7rem;
+}
+.fv-rx-footer:has(.fv-rx-source[open]) {
+  position: static;
+}
+.fv-rx
+  :is(.fv-rx-order, .fv-rx-config, .fv-rx-templates, .fv-ex-visual)[inert] {
+  opacity: 0.65;
+}
+.fv-rx :is(button, select, textarea, input, summary):focus-visible {
+  outline: 3px solid #148c85;
+  outline-offset: 2px;
+}
+.fv-rx-order {
+  padding: 0.8rem;
+  background: color-mix(in srgb, #18867b 5%, Canvas);
+  border: 1px solid #18867b38;
+  border-radius: 0.8rem;
+}
+.fv-rx-heading,
+.fv-rx-actions {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.fv-rx-heading span {
+  color: CanvasText;
+  background: Canvas;
+  border-radius: 0.6rem;
+  padding: 0.15rem 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.fv-rx-heading small {
+  margin-inline-start: auto;
+}
+.fv-rx-order [aria-invalid='true'] {
+  border-color: #c0424b;
+  border-style: dashed;
+}
+.fv-rx-actions {
+  padding-top: 0.6rem;
+  border-top: 1px solid #18867b38;
+}
+.fv-rx-actions button:first-child {
+  font-weight: 650;
+  border-color: #18867b;
+}
+.fv-rx-actions button:last-child:not(:only-child) {
+  margin-inline-start: auto;
+  border-color: #d16b70;
+}
+@media (max-width: 40rem) {
+  .fv-rx-actions button {
+    flex: 1 1 8rem;
+  }
+  .fv-rx-footer {
+    position: static;
+  }
+}
