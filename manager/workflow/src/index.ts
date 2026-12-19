@@ -16,6 +16,7 @@ import { validateWorkflowDocument, graphRouter } from './graph'
 export * from './document'
 export interface WorkflowSnapshot {
   version: '1.0' | '2.0'
+  results?: Record<string, unknown>
   matches?: boolean[][]
   document: WorkflowDocument
   state: WorkflowState
@@ -56,7 +57,14 @@ export function restoreWorkflow(
   expectedDocument?: WorkflowDocument,
 ) {
   checkSnapshot(
-    record(input, ['version', 'document', 'state', 'routes', 'matches']) &&
+    record(input, [
+      'version',
+      'document',
+      'state',
+      'routes',
+      'matches',
+      'results',
+    ]) &&
       (input.version === '1.0' || input.version === '2.0'),
   )
   validateWorkflowDocument(input.document)
@@ -76,6 +84,7 @@ export function restoreWorkflow(
       Array.isArray(input.state.history),
   )
   return instance(input.document, {
+    results: input.results,
     state: input.state,
     routes: input.routes,
     matches: input.matches as unknown[],
@@ -92,6 +101,7 @@ function instance(
   document: WorkflowDocument,
   saved?: {
     state: Record<string, unknown>
+    results?: unknown
     routes: unknown[]
     matches?: unknown[]
   },
@@ -105,6 +115,11 @@ function instance(
   let route: WorkflowStep[] = []
   let index = 0
   let requester: string
+  const outcomes = new Map<
+    string,
+    { status: AutomaticOutcome | WorkflowDecision; actor?: string }
+  >()
+  const results = new Map<string, unknown>()
   const history: WorkflowEvent[] = []
   function state(): WorkflowState {
     return {
@@ -131,6 +146,8 @@ function instance(
     routes.push(next.map((step) => step.id))
     route = next
     index = 0
+    outcomes.clear()
+    results.clear()
     requester = actor
     status = next[0].kind ? 'automatic' : 'pending'
     history.push({ action: 'submit', actor })
@@ -180,6 +197,7 @@ function instance(
       stepId,
       ...(comment.trim() ? { comment: comment.trim() } : {}),
     })
+    outcomes.set(stepId, { status: decision, actor })
     follow(stepId, decision)
   }
   function follow(
@@ -208,8 +226,13 @@ function instance(
     step: WorkflowStep,
     outcome: AutomaticOutcome,
     matches: boolean[],
+    published?: unknown,
   ) {
     graph.activate(matches)
+    outcomes.set(step.id, { status: outcome })
+    if (outcome === 'success' && published !== undefined)
+      results.set(step.id, published)
+    else results.delete(step.id)
     history.push({
       stepId: step.id,
       action: outcome,
@@ -219,7 +242,26 @@ function instance(
     follow(step.id, outcome)
     return state()
   }
-  const runAutomatic = automaticRunner(automaticStep, graph?.evaluate, complete)
+  const runAutomatic = automaticRunner(
+    automaticStep,
+    graph?.evaluate,
+    complete,
+    () => ({
+      requester,
+      workflow: definition.name,
+      steps: Object.fromEntries(
+        Array.from(outcomes, ([id, outcome]) => [
+          id,
+          {
+            ...outcome,
+            ...(results.has(id)
+              ? { value: JSON.parse(JSON.stringify(results.get(id))) }
+              : {}),
+          },
+        ]),
+      ),
+    }),
+  )
   // Reconstruct private cursors from the recorded transitions. Never evaluate
   // conditions against today's data or trust a supplied status/current step.
   function hydrate(events: unknown[], savedRoutes: unknown[]) {
@@ -276,11 +318,23 @@ function instance(
     checkSnapshot(Array.isArray(saved.state.history))
     hydrate(saved.state.history, saved.routes)
     checkSnapshot(same(state(), saved.state))
+    if (saved.results !== undefined) {
+      const successful = Array.from(outcomes.keys()).filter(
+        (id) => outcomes.get(id)?.status === 'success',
+      )
+      checkSnapshot(graph && record(saved.results, successful))
+      const data = JSON.parse(JSON.stringify(saved.results))
+      checkSnapshot(same(data, saved.results))
+      for (const [id, value] of Object.entries(data)) results.set(id, value)
+    }
   }
   return {
     snapshot(): WorkflowSnapshot {
       return {
         version: definition.version,
+        ...(results.size
+          ? { results: JSON.parse(JSON.stringify(Object.fromEntries(results))) }
+          : {}),
         ...(graph ? { matches: graph.matches.map((row) => row.slice()) } : {}),
         document: JSON.parse(JSON.stringify(definition)),
         state: state(),

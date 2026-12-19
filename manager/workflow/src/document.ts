@@ -3,6 +3,7 @@ export type {
   AutomaticOutcome,
   AutomaticStep,
   WorkflowExecutor,
+  WorkflowExecution,
 } from './definition'
 export {
   workflowOperators,

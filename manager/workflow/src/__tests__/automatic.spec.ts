@@ -126,3 +126,39 @@ test('stops cancelled work, prevents concurrent execution and rejects invalid de
       }),
     ).toThrow()
 })
+
+test('commits detached results only on success and scopes them to one submission', async () => {
+  const flow = createWorkflow(doc)
+  flow.submit('Ada')
+  const result = { total: 0 }
+  await flow.runAutomatic({}, (step, data, _, context) => {
+    if (step.id === 'load') {
+      context.publish(result)
+      result.total = 10
+      return data
+    }
+    context.publish('discard')
+    throw new Error('failed')
+  })
+  const saved = flow.snapshot()
+  expect(saved.results).toEqual({ load: { total: 0 } })
+  expect(() =>
+    restoreWorkflow({ ...saved, results: { calc: 'invalid' } }),
+  ).toThrow()
+  const restored = restoreWorkflow(saved)
+  saved.results.load = 5
+  const seen = []
+  await restored.runAutomatic({}, (_, data, _signal, context) => {
+    seen.push(context.steps)
+    return { ...data, total: 0 }
+  })
+  expect(seen).toEqual([
+    {
+      load: { status: 'success', value: { total: 0 } },
+      calc: { status: 'failure' },
+    },
+  ])
+  restored.decide('manager', 'return', { id: 'joe', roles: ['manager'] })
+  restored.submit('Ada')
+  expect(restored.snapshot().results).toBeUndefined()
+})

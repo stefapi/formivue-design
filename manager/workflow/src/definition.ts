@@ -30,10 +30,26 @@ export interface AutomaticStep {
 }
 export type WorkflowStep = ApprovalStep | AutomaticStep
 export type AutomaticOutcome = 'success' | 'failure'
+export interface WorkflowExecution {
+  requester: string
+  workflow: string
+  stepId: string
+  steps: Record<
+    string,
+    {
+      status: AutomaticOutcome | WorkflowDecision
+      actor?: string
+      value?: unknown
+    }
+  >
+  /** Publish a JSON result only if this execution succeeds. */
+  publish: (value: unknown) => void
+}
 export type WorkflowExecutor = (
   step: AutomaticStep,
   values: Record<string, unknown>,
   signal: AbortSignal,
+  execution?: WorkflowExecution,
 ) => Record<string, unknown> | Promise<Record<string, unknown>>
 export interface ApprovalStep {
   kind?: never

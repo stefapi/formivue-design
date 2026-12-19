@@ -2,6 +2,7 @@ import type {
   AutomaticOutcome,
   AutomaticStep,
   WorkflowExecutor,
+  WorkflowExecution,
   WorkflowState,
 } from './definition'
 
@@ -26,7 +27,9 @@ export function automaticRunner(
     step: AutomaticStep,
     outcome: AutomaticOutcome,
     matches: boolean[],
+    published?: unknown,
   ) => WorkflowState,
+  context: () => Pick<WorkflowExecution, 'workflow' | 'requester' | 'steps'>,
 ) {
   let running = false
   return async (
@@ -46,8 +49,17 @@ export function automaticRunner(
         const step = current()
         let outcome: AutomaticOutcome = 'success'
         let matches: boolean[]
+        let published: unknown
         try {
-          const result = copy(await execute({ ...step }, copy(values), signal))
+          const result = copy(
+            await execute({ ...step }, copy(values), signal, {
+              ...context(),
+              stepId: step.id,
+              publish(value) {
+                published = JSON.parse(JSON.stringify(value))
+              },
+            }),
+          )
           matches = evaluate(result, step.id, 'success')
           values = result
         } catch {
@@ -56,7 +68,7 @@ export function automaticRunner(
           matches = evaluate(values, step.id, 'failure')
         }
         signal.throwIfAborted()
-        state = complete(step, outcome, matches)
+        state = complete(step, outcome, matches, published)
         options.onStep?.(state, copy(values))
       } while (state.status === 'automatic')
       return { state, values }
