@@ -24,6 +24,7 @@ import { exampleLanguage, message } from '../../../shared/language'
 export const WorkflowWidget = defineComponent({
   props: {
     resources: Object as PropType<WorkflowResources>,
+    initialValues: Object as PropType<Record<string, unknown>>,
     execute: Function as PropType<WorkflowExecutor>,
     profile: { type: String, default: 'standard' },
     modelValue: Object as PropType<WorkflowDocument>,
@@ -165,6 +166,7 @@ export const WorkflowWidget = defineComponent({
                     modelValue: draft.value,
                     fields: fields.value,
                     simulationStore,
+                    initialValues: props.initialValues,
                     execute: props.execute,
                     resources: props.resources,
                     locale: exampleLanguage.value,

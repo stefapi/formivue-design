@@ -82,6 +82,7 @@ export function createWorkflowBuilder({
       },
       locale: String,
       resources: Object as PropType<WorkflowResources>,
+      initialValues: Object as PropType<Record<string, unknown>>,
       execute: Function as PropType<WorkflowExecutor>,
       simulationStore: Object as PropType<WorkflowSimulationStore>,
     },
@@ -172,6 +173,7 @@ export function createWorkflowBuilder({
             ? simulation &&
               h(simulation, {
                 document: doc,
+                initialValues: props.initialValues,
                 execute: props.execute,
                 locale: props.locale,
                 store: props.simulationStore,

@@ -156,6 +156,10 @@ string or `null` when absent. Without this prop, simulation stays in memory.
 - `@formivue-design/workflow-builder/graph` — Render and edit workflow graphs.
 - `@formivue-design/workflow-builder/simulation` — Replay workflow scenarios.
 
+## Simulation input
+
+The optional `initialValues` object on `WorkflowBuilder` and `WorkflowSimulation` seeds the editable simulator input. A resumed instance uses its saved input. Form preview still reads the submitted form.
+
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/workflow-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

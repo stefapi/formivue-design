@@ -42,6 +42,7 @@ export const Simulation = defineComponent({
     restoreValues: Function as PropType<
       (values: Record<string, unknown>) => void
     >,
+    initialValues: Object as PropType<Record<string, unknown>>,
     execute: Function as PropType<WorkflowExecutor>,
     readValues: Function as PropType<() => object | Promise<object>>,
     store: Object as PropType<WorkflowSimulationStore>,
@@ -106,8 +107,12 @@ export const Simulation = defineComponent({
       session.value++
       controller?.abort()
     })
+    const initialInput = () =>
+      props.initialValues
+        ? JSON.stringify(props.initialValues, null, 2)
+        : sample(props.document)
     let customInput = false
-    const input = ref(sample(props.document)),
+    const input = ref(initialInput()),
       comment = ref(''),
       error = ref(false)
     function reset() {
@@ -122,7 +127,7 @@ export const Simulation = defineComponent({
       () => props.document,
       () => {
         reset()
-        if (!customInput) input.value = sample(props.document)
+        if (!customInput) input.value = initialInput()
       },
       { deep: true },
     )
