@@ -4,6 +4,7 @@ import { getArrayFooters } from '@formivue-design/formivue-vue'
 import {
   defineComponent,
   onBeforeUnmount,
+  nextTick,
   watch,
   h,
   ref,
@@ -26,6 +27,7 @@ import {
   type RequestMockDraft,
 } from '@formivue-design/rule-debugger'
 import '@formivue-design/rule-debugger/styles.css'
+import '../simulator.css'
 import {
   validateRuleDocument,
   type RuleDocument,
@@ -216,6 +218,48 @@ export const RulesWidget = defineComponent({
         error.value = String(e)
       }
     }
+    function jumpTo(selector: string) {
+      const target = modal.value?.querySelector<HTMLElement>(selector)
+      if (!target) return
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+      if (selector === '.fv-simulation' && modal.value)
+        modal.value.scrollTop = 0
+      else target.scrollIntoView?.({ block: 'start' })
+    }
+    function simulationNav() {
+      const passed = results.value.filter((result) => result.passed).length
+      const label = message(['Scenarios', 'Scénarios', 'Escenarios'])
+      const status = running.value
+        ? '…'
+        : results.value.length
+          ? passed + '/' + results.value.length
+          : scenarios.value.length
+      return h(
+        'nav',
+        { class: 'simulation-nav', 'aria-label': dialogTitle() },
+        [
+          button(message(['Form', 'Formulaire', 'Formulario']), () =>
+            jumpTo('.fv-simulation'),
+          ),
+          button(message(['Evaluations', 'Évaluations', 'Evaluaciones']), () =>
+            jumpTo('.fv-rule-debugger > .fv-trace'),
+          ),
+          h(
+            'button',
+            { type: 'button', onClick: () => jumpTo('.fv-scenarios') },
+            [
+              label,
+              h(
+                'span',
+                { 'data-failed': passed < results.value.length },
+                String(status),
+              ),
+            ],
+          ),
+        ],
+      )
+    }
     function download() {
       try {
         const input: unknown = JSON.parse(json.value)
@@ -280,6 +324,7 @@ export const RulesWidget = defineComponent({
             ref: modal,
             'aria-label': dialogTitle(),
             class: 'business-dialog rules-dialog',
+            'data-mode': mode.value,
             onClose: () => {
               tree.value = undefined
               simulation = simulationSession()
@@ -318,15 +363,17 @@ export const RulesWidget = defineComponent({
                 recording.value,
               ),
             ]),
-            h(
-              'p',
-              { class: 'my-3 text-xs' },
-              message([
-                'Apply to update the preview and save rules with the project. Test uses a separate form.',
-                'Appliquez les règles pour actualiser l’aperçu et les enregistrer dans le projet. Le test utilise un formulaire séparé.',
-                'Aplica las reglas para actualizar la vista previa y guardarlas en el proyecto. La prueba usa otro formulario.',
-              ]),
-            ),
+            mode.value === 'preview'
+              ? simulationNav()
+              : h(
+                  'p',
+                  { class: 'my-3 text-xs' },
+                  message([
+                    'Apply to update the preview and save rules with the project. Test uses a separate form.',
+                    'Appliquez les règles pour actualiser l’aperçu et les enregistrer dans le projet. Le test utilise un formulaire séparé.',
+                    'Aplica las reglas para actualizar la vista previa y guardarlas en el proyecto. La prueba usa otro formulario.',
+                  ]),
+                ),
             tree.value &&
               mode.value === 'edit' &&
               props.trusted &&
@@ -420,6 +467,57 @@ export const RulesWidget = defineComponent({
                 },
               }),
             tree.value &&
+              mode.value === 'preview' &&
+              h(
+                RuleDebugger,
+                {
+                  locale: exampleLanguage.value,
+                  recording: recording.value,
+                  key: simulationKey.value,
+                  traceTools: true,
+                },
+                {
+                  default: ({
+                    onTrace,
+                  }: {
+                    onTrace: (trace: RuleTrace) => void
+                  }) => [
+                    h('header', { class: 'simulation-heading' }, [
+                      h(
+                        'h3',
+                        message([
+                          'Test form',
+                          'Formulaire de test',
+                          'Formulario de prueba',
+                        ]),
+                      ),
+                      recording.value &&
+                        h(
+                          'button',
+                          {
+                            type: 'button',
+                            onClick: () => jumpTo('.fv-scenarios'),
+                          },
+                          message([
+                            'Recording · View controls',
+                            'Enregistrement · Voir les commandes',
+                            'Grabando · Ver controles',
+                          ]),
+                        ),
+                    ]),
+                    h(PreviewWidget, {
+                      studioPreview: true,
+                      tree: tree.value,
+                      trusted: props.trusted,
+                      materials: props.materials,
+                      rules: simulationRules.value,
+                      trace: onTrace,
+                      simulation,
+                    }),
+                  ],
+                },
+              ),
+            tree.value &&
               (mode.value === 'preview' || scenarios.value.length > 0) &&
               h(ScenarioPanel, {
                 locale: exampleLanguage.value,
@@ -442,6 +540,7 @@ export const RulesWidget = defineComponent({
                   mode.value === 'preview' ? simulation.listen : undefined,
                 onRecording: (value: boolean) => {
                   recording.value = value
+                  if (value) nextTick(() => jumpTo('.fv-simulation'))
                 },
                 capture:
                   mode.value === 'preview' ? simulation.capture : undefined,
@@ -450,79 +549,53 @@ export const RulesWidget = defineComponent({
                   replay()
                 },
                 onReplay: () => replay(),
-                onSimulate: (scenario: RuleScenario) =>
-                  change('preview', scenario),
+                onSimulate: (scenario: RuleScenario) => {
+                  change('preview', scenario)
+                  if (!error.value) nextTick(() => jumpTo('.fv-simulation'))
+                },
               }),
             tree.value &&
-              mode.value !== 'edit' &&
-              (mode.value === 'json'
-                ? h('div', { class: 'rules-source' }, [
-                    h(
-                      'div',
-                      { class: 'mb-2 flex flex-wrap items-center gap-2' },
-                      [
-                        button(
-                          message(['Download', 'Télécharger', 'Descargar']),
-                          download,
-                        ),
-                        h('input', {
-                          type: 'file',
-                          accept: 'application/json,.json',
-                          'aria-label': message([
-                            'Load JSON',
-                            'Charger du JSON',
-                            'Cargar JSON',
-                          ]),
-                          onChange: async (e: Event) => {
-                            const el = e.target as HTMLInputElement
-                            const file = el.files?.[0]
-                            if (!file) return
-                            try {
-                              json.value = await file.text()
-                              replay()
-                              error.value = ''
-                            } catch (e) {
-                              error.value = String(e)
-                            }
-                            el.value = ''
-                          },
-                        }),
-                      ],
-                    ),
-                    h('textarea', {
-                      'aria-label': 'rules.json',
-                      class: 'w-full rounded border p-3 font-mono text-sm',
-                      rows: 18,
-                      value: json.value,
-                      onInput: (e: Event) => {
-                        json.value = (e.target as HTMLTextAreaElement).value
-                        replay(300)
-                      },
-                    }),
-                  ])
-                : h(
-                    RuleDebugger,
-                    {
-                      locale: exampleLanguage.value,
-                      recording: recording.value,
-                      key: simulationKey.value,
+              mode.value === 'json' &&
+              h('div', { class: 'rules-source' }, [
+                h('div', { class: 'mb-2 flex flex-wrap items-center gap-2' }, [
+                  button(
+                    message(['Download', 'Télécharger', 'Descargar']),
+                    download,
+                  ),
+                  h('input', {
+                    type: 'file',
+                    accept: 'application/json,.json',
+                    'aria-label': message([
+                      'Load JSON',
+                      'Charger du JSON',
+                      'Cargar JSON',
+                    ]),
+                    onChange: async (e: Event) => {
+                      const el = e.target as HTMLInputElement
+                      const file = el.files?.[0]
+                      if (!file) return
+                      try {
+                        json.value = await file.text()
+                        replay()
+                        error.value = ''
+                      } catch (e) {
+                        error.value = String(e)
+                      }
+                      el.value = ''
                     },
-                    {
-                      default: ({
-                        onTrace,
-                      }: {
-                        onTrace: (trace: RuleTrace) => void
-                      }) =>
-                        h(PreviewWidget, {
-                          tree: tree.value,
-                          trusted: props.trusted,
-                          materials: props.materials,
-                          rules: simulationRules.value,
-                          trace: onTrace,
-                          simulation,
-                        }),
-                    },
-                  )),
+                  }),
+                ]),
+                h('textarea', {
+                  'aria-label': 'rules.json',
+                  class: 'w-full rounded border p-3 font-mono text-sm',
+                  rows: 18,
+                  value: json.value,
+                  onInput: (e: Event) => {
+                    json.value = (e.target as HTMLTextAreaElement).value
+                    replay(300)
+                  },
+                }),
+              ]),
           ],
         ),
       ])

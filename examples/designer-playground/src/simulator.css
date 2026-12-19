@@ -1,0 +1,440 @@
+/* Simulation tools share the rules dialog. Limit these styles to Test mode. */
+.rules-dialog[data-mode='preview'] {
+  --muted-foreground: #626c86;
+  --primary: var(--violet);
+  --accent: #efedff;
+  --accent-foreground: #4832b8;
+  --surface: #f7f8fd;
+  --ok: #106956;
+  --mint: #e1f7f0;
+  --warn: #915515;
+  --sand: #fff0d9;
+  --fail: #a02444;
+  --rose: #ffebf0;
+  & .simulation-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 13px 0;
+    & button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: white;
+      color: #434e70;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      &:hover {
+        color: var(--violet);
+        border-color: #afa5ef;
+      }
+      &:last-child {
+        margin-left: auto;
+      }
+    }
+    & button::before {
+      content: '';
+      width: 15px;
+      height: 15px;
+      background: var(--violet);
+      mask: var(--symbol) center/contain no-repeat;
+    }
+    & span {
+      padding: 2px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      background: var(--mint);
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+    }
+    & span[data-failed='true'] {
+      background: var(--rose);
+      color: var(--fail);
+    }
+  }
+  & .fv-rule-debugger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    & > * {
+      padding: 0;
+      max-height: 61dvh;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cdd2e4 transparent;
+      scroll-padding-top: 72px;
+      border-radius: 15px;
+    }
+    & .simulation-heading,
+    & > .fv-trace > header:first-child {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 60px;
+      padding: 10px 15px;
+      background: white;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      border-bottom: 1px solid #e8ebf4;
+    }
+    & .simulation-heading h3,
+    & .fv-trace > header:first-child strong {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin-right: 0;
+      &::before {
+        content: '';
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: var(--badge) var(--symbol) center/17px no-repeat;
+      }
+    }
+    & .fv-trace > header:first-child button {
+      margin-left: auto;
+    }
+    & .fv-simulation [data-studio-preview] {
+      padding: 15px 18px;
+      & > div > [data-slot='form-item'] {
+        margin-bottom: 16px;
+      }
+      & > div > [data-slot='form-item']:last-child {
+        margin-bottom: 0;
+      }
+    }
+    & .fv-trace > label {
+      padding: 12px 15px 8px;
+      gap: 6px;
+    }
+    & .fv-trace > header:nth-of-type(2) {
+      background: white;
+      padding: 0 15px 13px;
+      & select {
+        flex: 1 1 145px;
+      }
+    }
+    & .fv-trace select {
+      background: var(--surface);
+      color: #384264;
+      border-color: var(--line);
+      font-size: 13px;
+      border-radius: 9px;
+    }
+    & .fv-trace-mode,
+    & .simulation-heading > button {
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 650;
+      background: var(--sand);
+      color: var(--warn);
+    }
+    & .fv-trace-mode[data-live='true'] {
+      background: var(--mint);
+      color: var(--ok);
+    }
+    & .simulation-heading > button {
+      cursor: pointer;
+      color: var(--fail);
+      background: var(--rose);
+      margin-left: auto;
+    }
+    & .fv-trace-past,
+    & .fv-trace-disclosures {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 0 15px 11px;
+    }
+    & .fv-trace-past {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff6e8;
+      font-size: 12px;
+      color: var(--warn);
+      & button {
+        margin-left: auto;
+        background: white;
+        color: var(--warn);
+        border-color: #efd9b7;
+      }
+    }
+    & .fv-trace > p {
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+    }
+    & .fv-trace details {
+      margin: 0 12px 10px;
+      background: var(--surface);
+      border: 1px solid #e4e6f3;
+      border-radius: 11px;
+      &:hover {
+        border-color: #beb6f4;
+      }
+      &[open] {
+        background: white;
+        border-color: #cec8f8;
+      }
+      & summary {
+        gap: 8px;
+        padding: 12px 10px;
+        border-radius: 10px;
+        & strong {
+          flex: 1 1 145px;
+          font-weight: 600;
+          min-width: 0;
+        }
+        &::before {
+          color: var(--violet);
+          font-size: 15px;
+        }
+      }
+      &[open] summary {
+        background: #f5f4ff;
+        border-radius: 10px 10px 0 0;
+      }
+    }
+    & .fv-trace-body {
+      padding: 10px 14px 14px;
+      font-size: 13px;
+      & > small {
+        color: var(--soft);
+        font-size: 12px;
+      }
+      & h4 {
+        font-size: 12px;
+        color: #4f3ab7;
+        margin: 12px 0 4px;
+      }
+      & code {
+        color: #42399a;
+        font-weight: 550;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+      & .fv-trace-action {
+        padding: 8px 10px;
+        border-radius: 0 9px 9px 0;
+        border-inline-start: 3px solid #ae9ffa;
+        background: #f6f5ff;
+        margin: 5px 0;
+        & > div {
+          font-size: 12px;
+          font-weight: 600;
+        }
+        & small {
+          font-size: 12px;
+          color: #48546a;
+        }
+        &[data-action='applied'] {
+          background: #effaf7;
+          border-color: #6bcdb4;
+          color: var(--ok);
+        }
+        &[data-action='overridden'] {
+          background: #fff8ee;
+          border-color: #ffc574;
+          color: var(--warn);
+        }
+      }
+    }
+  }
+  & .fv-trace .fv-trace-status {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 11px;
+    border-radius: 7px;
+    color: #535c76;
+    background: #e9ecf4;
+    padding: 4px 8px;
+  }
+  & .fv-trace [data-status='matched'] .fv-trace-status {
+    color: var(--ok);
+    background: var(--mint);
+  }
+  & .fv-trace [data-status='unmatched'] .fv-trace-status {
+    color: var(--warn);
+    background: var(--sand);
+  }
+  & .fv-trace [data-status='failed'] .fv-trace-status {
+    color: var(--fail);
+    background: var(--rose);
+  }
+  & .fv-trace button {
+    cursor: pointer;
+    border-radius: 9px;
+  }
+  & .fv-trace button:disabled {
+    cursor: default;
+  }
+  & .fv-trace [role='alert'] {
+    color: var(--fail);
+    background: var(--rose);
+    padding: 10px 14px;
+  }
+  & .fv-scenarios {
+    margin: 14px 0 0;
+    & > header {
+      background: white;
+      padding: 12px 15px;
+      & strong:first-child {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 15px;
+        font-weight: 650;
+      }
+      & strong:first-child::before {
+        content: '';
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
+        background: var(--badge) var(--symbol) center/17px no-repeat;
+      }
+      & strong[aria-live] {
+        color: var(--fail);
+      }
+      & > span[aria-live]:not(:empty) {
+        padding: 4px 8px;
+        background: var(--mint);
+        color: var(--ok);
+        border-radius: 8px;
+      }
+    }
+    &:has([data-status='failed']) > header > span[aria-live]:not(:empty) {
+      color: var(--fail);
+      background: var(--rose);
+    }
+    & article {
+      margin: 0 12px 9px;
+      border: 1px solid #e4e6f3;
+      border-radius: 11px;
+      & > header {
+        padding: 10px 12px;
+      }
+      & > header strong {
+        font-weight: 650;
+        font-size: 13px;
+      }
+      & > p[data-step] {
+        background: var(--surface);
+        margin: 0 10px 8px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: #525d79;
+      }
+      & > p[data-step] strong {
+        color: var(--ink);
+      }
+      &:has([data-status='failed']) {
+        border-color: #f6cad6;
+      }
+    }
+    & .fv-scenario-editor {
+      margin: 0 12px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      & > label {
+        gap: 6px;
+      }
+      & input:not([type='checkbox']) {
+        background: white;
+        font: inherit;
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      & textarea {
+        background: #20223e;
+        color: #eef0ff;
+        font-size: 13px;
+        line-height: 1.55;
+        border-radius: 9px;
+        padding: 12px;
+      }
+      & > p {
+        color: var(--soft);
+        font-size: 12px;
+      }
+    }
+  }
+}
+@media (width < 55rem) {
+  .rules-dialog[data-mode='preview'] .fv-rule-debugger {
+    grid-template-columns: minmax(0, 1fr);
+    & > * {
+      max-height: none;
+      overflow: visible;
+    }
+    & .simulation-heading,
+    & > .fv-trace > header:first-child {
+      position: static;
+      border-radius: 14px 14px 0 0;
+    }
+  }
+}
+@media (width < 40rem) {
+  .rules-dialog[data-mode='preview'] {
+    & .simulation-nav {
+      gap: 4px;
+      margin: 10px 0;
+      & button {
+        padding-inline: 6px;
+        font-size: 12px;
+        gap: 4px;
+        flex: auto;
+      }
+      & button::before {
+        display: none;
+      }
+    }
+    & .fv-scenarios > header button {
+      flex: 1 1 135px;
+    }
+    & .fv-scenarios article > header button {
+      flex: 1 1 115px;
+    }
+    & .fv-scenarios article > header strong {
+      flex: 1 1 52%;
+    }
+    & .fv-rule-debugger .fv-trace > header:first-child button {
+      margin-left: 0;
+    }
+    & .fv-rule-debugger .fv-simulation [data-studio-preview] {
+      padding: 12px;
+    }
+  }
+}
+.rules-dialog[data-mode='preview']
+  :is(.simulation-heading, .simulation-nav button:nth-child(1)) {
+  --badge: #efedff;
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%235842d9' fill='none' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4zM8 9h8M8 14h5'/%3E%3C/svg%3E");
+}
+.rules-dialog[data-mode='preview']
+  :is(
+    .fv-rule-debugger > .fv-trace > header:first-child,
+    .simulation-nav button:nth-child(2)
+  ) {
+  --badge: #e1f7f0;
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23126958' fill='none' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M3 20h18'/%3E%3C/svg%3E");
+}
+.rules-dialog[data-mode='preview']
+  :is(.fv-scenarios > header, .simulation-nav button:nth-child(3)) {
+  --badge: #e5efff;
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23375eb1' fill='none' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h16v16H4zM10 8l6 4-6 4z'/%3E%3C/svg%3E");
+}
