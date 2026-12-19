@@ -1,9 +1,12 @@
+import { toWorkflowGraph } from '@formivue/workflow/document'
 import { defineAsyncComponent } from 'vue'
-import { createWorkflowBuilder } from '@formivue-design/workflow-builder/editor'
-export {
+import {
+  createWorkflowBuilder,
   createWorkflowDocument,
-  validWorkflowDraft,
 } from '@formivue-design/workflow-builder/editor'
+export const createGraph = (locale: string) =>
+  toWorkflowGraph(createWorkflowDocument(locale))
+export { validWorkflowDraft } from '@formivue-design/workflow-builder/editor'
 
 export const WorkflowBuilder = createWorkflowBuilder({
   graph: defineAsyncComponent(() =>

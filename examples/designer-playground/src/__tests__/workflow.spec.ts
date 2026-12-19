@@ -42,6 +42,11 @@ test('saves the circuit separately from simulations and restores it from the pro
   HTMLDialogElement.prototype.close = vi.fn()
   const view = mount(WorkflowWidget, {
     props: {
+      modelValue: {
+        version: '1.0',
+        name: 'Legacy',
+        steps: [{ id: 'one', name: 'Review', role: 'manager' }],
+      },
       getTree: () => tree,
       'onUpdate:modelValue': (doc: WorkflowDocument) =>
         model.setExtension('workflow', doc),
@@ -53,7 +58,7 @@ test('saves the circuit separately from simulations and restores it from the pro
       .find((b) => b.text() === label)
       .trigger('click')
   try {
-    await click('Workflow (0)')
+    await click('Workflow (1)')
     await vi.waitFor(() => expect(view.find('dialog').exists()).toBe(true))
     await click('Add approval')
     await view.findAll('li')[1].get('select').setValue('amount')
@@ -123,6 +128,7 @@ test('designer toolbar persists the applied workflow across reloads', async () =
       expect(app.find('.fv-workflow input').exists()).toBe(true),
     )
     await app.get('.fv-workflow input').setValue('Expense review')
+    await vi.waitFor(() => expect(app.find('.fv-wf-map').exists()).toBe(true))
     await click('Add approval')
     await click('Submit')
     await app

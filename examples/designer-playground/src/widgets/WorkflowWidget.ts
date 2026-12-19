@@ -50,7 +50,7 @@ export const WorkflowWidget = defineComponent({
       ).filter((f) => !f.path.includes('*'))
       draft.value = props.modelValue
         ? JSON.parse(JSON.stringify(props.modelValue))
-        : editor.createWorkflowDocument(exampleLanguage.value)
+        : editor.createGraph(exampleLanguage.value)
       await nextTick()
       modal.value?.showModal()
     }
