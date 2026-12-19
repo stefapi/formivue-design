@@ -35,7 +35,8 @@ const printAttribute = (node: TreeNode) => {
         return ''
       const value = props[key]
       if (isPlainObj(value) && isEmpty(value)) return ''
-      if (typeof value === 'string') return `${key}="${value}"`
+      if (typeof value === 'string' && !/["&<>\n]/u.test(value))
+        return `${key}="${value}"`
       return `${key}={${JSON.stringify(value)}}`
     })
     .join(' ')}`
@@ -47,7 +48,7 @@ const printChildren = (node: TreeNode) => {
     .map((child) => {
       return printNode(child)
     })
-    .join('')
+    .join('\n')
 }
 
 // fork : champs markup nommés (SchemaStringField…) — pas d'alias `.String`
@@ -157,7 +158,13 @@ export const MarkupSchemaWidget = defineComponent({
   setup(props) {
     return () =>
       h(MonacoInput as any, {
-        options: { readOnly: true },
+        options: {
+          readOnly: true,
+          ariaLabel: 'Form.tsx',
+          minimap: { enabled: false },
+          wordWrap: 'on',
+          automaticLayout: true,
+        },
         value: transformToMarkupSchemaCode(
           props.tree,
           props.advanced,

@@ -581,7 +581,7 @@ describe('@formivue-design/vue — widgets', () => {
       },
     })
     const wrapper = mount(Host)
-    const jsonBtn = wrapper.get('[aria-label="JSON tree view"]')
+    const jsonBtn = wrapper.get('[aria-label="Project JSON files"]')
     await jsonBtn.trigger('click')
     expect(engine.workbench.type).toBe('JSONTREE')
     await wrapper.get('[aria-label="Preview"]').trigger('click')

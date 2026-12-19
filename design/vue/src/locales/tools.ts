@@ -31,8 +31,8 @@ export default {
     },
     views: {
       designable: 'FormivueDesign view',
-      jsonTree: 'JSON tree view',
-      markupSchema: 'Markup schema view',
+      jsonTree: 'Project JSON files',
+      markupSchema: 'Vue code (TSX)',
       preview: 'Preview',
     },
   },
@@ -65,8 +65,8 @@ export default {
     },
     views: {
       designable: 'Vue design',
-      jsonTree: 'Vue arborescence JSON',
-      markupSchema: 'Vue schéma markup',
+      jsonTree: 'Fichiers JSON du projet',
+      markupSchema: 'Code Vue (TSX)',
       preview: 'Aperçu',
     },
   },
@@ -99,8 +99,8 @@ export default {
     },
     views: {
       designable: 'Vista de diseño',
-      jsonTree: 'Vista de árbol JSON',
-      markupSchema: 'Vista de esquema markup',
+      jsonTree: 'Archivos JSON del proyecto',
+      markupSchema: 'Código Vue (TSX)',
       preview: 'Vista previa',
     },
   },
