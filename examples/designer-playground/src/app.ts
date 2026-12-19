@@ -149,7 +149,8 @@ import {
 } from '@formivue-design/data-model/ui'
 import { WorkspaceActions } from './widgets/WorkspaceActions'
 import { CanvasWelcome, EmptyPreview } from './widgets/CanvasWelcome'
-import { exampleLocale, message } from '../../shared/language'
+import { TravelLanguagePicker } from './widgets/TravelLanguagePicker'
+import { exampleLanguage, exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
 import {
   businessProfile,
@@ -347,8 +348,7 @@ export const App = defineComponent({
       },
       hasComponent: (name: string) => hasMaterial(materials, name),
     }
-    const preview = useDocumentPreview(documentOptions)
-    onUnmounted(preview.clear)
+    const travelLocale = ref<string>(exampleLanguage.value)
     const advanced = !!props.advanced
     const charts = !!props.advanced?.charts
     const workspace = props.workspace ?? {
@@ -367,6 +367,14 @@ export const App = defineComponent({
       (version) => url.searchParams.get('legacy') === version,
     )
     const business = url.searchParams.get('demo') === 'business'
+    const preview = useDocumentPreview({
+      ...documentOptions,
+      get trusted() {
+        return trusted.value
+      },
+      locale: business ? travelLocale : undefined,
+    })
+    onUnmounted(preview.clear)
     const reactionsDemo =
       business &&
       !!businessTools &&
@@ -387,7 +395,9 @@ export const App = defineComponent({
             : legacyBusiness === '2' || !businessTools
               ? 'business-demo-v2'
               : reactionsDemo
-                ? businessProfile
+                ? url.searchParams.get('legacy') === '4'
+                  ? 'business-demo-v4'
+                  : businessProfile
                 : 'business-demo-v3'
           : demo
             ? structures
@@ -419,6 +429,22 @@ export const App = defineComponent({
           .join('-'),
       ),
     })
+    function renderTravelLanguage(
+      session: NonNullable<typeof preview.document.value>,
+    ) {
+      if (
+        !session.locale ||
+        (preview.document.value && !model.appliedUi.value?.i18n)
+      )
+        return
+      return h(TravelLanguagePicker, {
+        locale: session.locale,
+        onSelect: (lang: string) => {
+          if (session !== preview.document.value) session.setLocale(lang)
+          travelLocale.value = lang
+        },
+      })
+    }
     const projectConnectors = () =>
       model.extensions.value?.connectors as ConnectorDocument | undefined
     const secrets = createConnectorSecrets()
@@ -1286,6 +1312,12 @@ export const App = defineComponent({
                                             {
                                               tree,
                                               studioPreview: true,
+                                              canvasOptions: business
+                                                ? {
+                                                    ...documentOptions,
+                                                    locale: travelLocale.value,
+                                                  }
+                                                : undefined,
                                               trusted: trusted.value,
                                               materials:
                                                 props.advanced?.materials,
@@ -1294,10 +1326,15 @@ export const App = defineComponent({
                                               document: preview.document.value,
                                               rules: rules.previewRules.value,
                                             },
-                                            businessTools &&
-                                              previewWorkflow.value
-                                              ? { footer: workflowFooter }
-                                              : undefined,
+                                            {
+                                              ...(businessTools &&
+                                                previewWorkflow.value && {
+                                                  footer: workflowFooter,
+                                                }),
+                                              ...(business && {
+                                                language: renderTravelLanguage,
+                                              }),
+                                            },
                                           ),
                                   },
                                 ),

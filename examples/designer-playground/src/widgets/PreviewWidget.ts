@@ -8,6 +8,7 @@ import {
   defineComponent,
   onBeforeUnmount,
   shallowRef,
+  shallowReactive,
   nextTick,
   provide,
   inject,
@@ -41,7 +42,9 @@ import { TreeNode } from '@formivue-design/core'
 import {
   filterDocumentCanvas,
   transformToSchema,
-  type createFormDocument,
+  createFormDocument,
+  splitFormSchema,
+  type CompileFormDocumentOptions,
   type IFormivueSchema,
 } from '@formivue-design/formivue-transformer'
 import type { DraftFormPreview } from '@formivue-design/data-model/ui'
@@ -66,6 +69,7 @@ export const PreviewWidget = observer(
       draft: Object as PropType<DraftFormPreview>,
       trusted: Boolean,
       studioPreview: Boolean,
+      canvasOptions: Object as PropType<CompileFormDocumentOptions>,
       rules: Object as PropType<RuleDocument>,
       simulation: Object as PropType<{
         input?: Record<string, unknown>
@@ -104,7 +108,30 @@ export const PreviewWidget = observer(
       }
       const workflow = shallowRef<WorkflowDisplay>()
       const ruleError = ref('')
-      const current = () => props.document?.form ?? props.draft?.form ?? form
+      // Before a project is applied, preview the current canvas (including unsaved edits).
+      // An applied document already owns its session and takes precedence.
+      let localized: ReturnType<typeof createFormDocument> | undefined
+      if (
+        props.canvasOptions &&
+        !props.document &&
+        !props.draft &&
+        props.tree.props?.i18n
+      ) {
+        const options = props.canvasOptions
+        try {
+          localized = shallowReactive(
+            createFormDocument(
+              splitFormSchema(canvas(), undefined, options),
+              options,
+            ),
+          )
+          onBeforeUnmount(() => localized.dispose())
+        } catch (error) {
+          return () => h('p', { role: 'alert' }, documentError(error))
+        }
+      }
+      const activeDocument = () => props.document ?? localized
+      const current = () => activeDocument()?.form ?? props.draft?.form ?? form
       const publication = shallowRef({})
       watch(
         current,
@@ -132,7 +159,7 @@ export const PreviewWidget = observer(
           )
         : undefined
       const compiledSchema = () =>
-        props.document?.schema ?? props.draft?.compiled?.schema
+        activeDocument()?.schema ?? props.draft?.compiled?.schema
       function canvas() {
         return transformToSchema(
           props.trusted
@@ -181,7 +208,7 @@ export const PreviewWidget = observer(
       const { SchemaField } = createSchemaField({ components })
       return () => {
         if (ruleError.value) return h('p', { role: 'alert' }, ruleError.value)
-        const active = props.document
+        const active = activeDocument()
         const conflicts = active?.conflicts ?? []
         const issues = active?.issues ?? []
         const draft = props.draft
@@ -227,10 +254,12 @@ export const PreviewWidget = observer(
                   Materials.FormLayout as any,
                   {
                     ...formProps,
+                    lang: active?.locale,
                     'data-studio-preview': props.studioPreview ? '' : undefined,
                   },
                   {
                     default: () => [
+                      active && slots.language?.(active),
                       ...(conflicts.length
                         ? [
                             h(

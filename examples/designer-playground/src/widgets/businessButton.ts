@@ -1,6 +1,8 @@
 import { h } from 'vue'
 
 const icons = {
+  language:
+    'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z',
   rules:
     'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 3.5M2 11l1.5 1.5L6 9.5M2 17l1.5 1.5L6 15.5',
   simulate: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 8.5v7l5-3.5Z',

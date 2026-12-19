@@ -15,8 +15,8 @@ import { readFileSync } from 'node:fs'
 
 test('the travel example loads isolated project tools and replays its rules after reload', async () => {
   const url = location.href
-  const project = 'formivue-document-project-business-demo-v4'
-  const canvas = 'formivue-vue-schema-business-demo-v4'
+  const project = 'formivue-document-project-business-demo-v5'
+  const canvas = 'formivue-vue-schema-business-demo-v5'
   const original = localStorage.getItem('formivue-vue-schema')
   const fetch = vi
     .spyOn(globalThis, 'fetch')
@@ -139,9 +139,16 @@ test('the travel example loads isolated project tools and replays its rules afte
     const saved = () =>
       JSON.parse(
         localStorage.getItem(
-          'formivue-workflow-simulation:standard-business-demo-v4:Madrid trip',
+          'formivue-workflow-simulation:standard-business-demo-v5:Madrid trip',
         )!,
       )
+    await app.get('.travel-language [lang=fr]').trigger('click')
+    await flushPromises()
+    expect(app.get('[data-studio-preview]').text()).toContain(
+      'Estimation en direct',
+    )
+    expect(app.get('[id$=".city"]').text()).toContain('Madrid')
+    expect(fetch).toHaveBeenCalledTimes(2)
     expect(saved().snapshot.state.current.id).toBe('finance')
     expect(panel().get('[role=status]').text()).toContain('Finance')
     await panel()
@@ -154,6 +161,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     await vi.waitFor(() =>
       expect(app.find('.fv-wf-saves select').exists()).toBe(true),
     )
+    expect(app.find('.travel-language').exists()).toBe(true)
     expect(panel().find('ol').exists()).toBe(false)
     await panel().get('.fv-wf-saves select').setValue('Madrid trip')
     await click('Resume')
@@ -249,7 +257,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     app.unmount()
     fetch.mockRestore()
     localStorage.removeItem(
-      'formivue-workflow-simulation:standard-business-demo-v4:Madrid trip',
+      'formivue-workflow-simulation:standard-business-demo-v5:Madrid trip',
     )
     localStorage.removeItem(project)
     localStorage.removeItem(canvas)
@@ -303,7 +311,7 @@ test('the travel preview deposits a local file and completes the four POSTs afte
     )
     expect(network).not.toHaveBeenCalled()
     for (const key of Object.keys(localStorage).filter((key) =>
-      key.includes('business-demo-v4'),
+      key.includes('business-demo-v5'),
     ))
       expect(localStorage.getItem(key)).not.toContain('demo-travel-')
   } finally {
@@ -311,7 +319,7 @@ test('the travel preview deposits a local file and completes the four POSTs afte
     network.mockRestore()
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 })
 
@@ -351,7 +359,7 @@ test('offers editable POST samples in the designer and routes unavailable seats 
       'TRV-MADRID-720',
     )
     const { extensions } = JSON.parse(
-      localStorage.getItem('formivue-document-project-business-demo-v4')!,
+      localStorage.getItem('formivue-document-project-business-demo-v5')!,
     )
     const values = { ...travelInput(), amount: 999 }
     const flow = createWorkflow(extensions.workflow)
@@ -379,7 +387,7 @@ test('offers editable POST samples in the designer and routes unavailable seats 
     HTMLDialogElement.prototype.showModal = show
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 })
 
@@ -458,7 +466,7 @@ test('local offices follow the destination and estimated expenses follow editabl
     network.mockRestore()
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 })
 
@@ -502,7 +510,7 @@ test('guide shortcuts select editable travel reactions', async () => {
     app.unmount()
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 })
 
@@ -511,7 +519,7 @@ test('project files expose saved extensions and compare the canvas without overw
   history.replaceState(null, '', '?demo=business')
   const app = mount(App, { attachTo: document.body })
   const engine = (globalThis as any).engine
-  const project = 'formivue-document-project-business-demo-v4'
+  const project = 'formivue-document-project-business-demo-v5'
   try {
     const { extensions } = JSON.parse(localStorage.getItem(project)!)
     const select = 'select[aria-label="JSON document"]'
@@ -643,7 +651,7 @@ test('project files expose saved extensions and compare the canvas without overw
     engine.unmount()
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 })
 
@@ -659,7 +667,7 @@ test('business JSON and the three graphical editors commit in both directions wi
   const engine = (globalThis as any).engine
   const stored = () =>
     JSON.parse(
-      localStorage.getItem('formivue-document-project-business-demo-v4')!,
+      localStorage.getItem('formivue-document-project-business-demo-v5')!,
     ).extensions
   const file = () => app.get<HTMLTextAreaElement>('.business-json textarea')
   const button = (label: string) =>
@@ -764,6 +772,77 @@ test('business JSON and the three graphical editors commit in both directions wi
     HTMLDialogElement.prototype.close = close
     history.replaceState(null, '', url)
     for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo-v4')) localStorage.removeItem(key)
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
   }
 }, 15000)
+
+test('switches travel form languages without resetting edits, expenses or the designer', async () => {
+  const url = location.href
+  history.replaceState(null, '', '?demo=business')
+  const app = mount(App, { attachTo: document.body })
+  try {
+    await app.get('[aria-label="Preview"]').trigger('click')
+    await vi.waitFor(() =>
+      expect(app.find('[id$=".employee"]').exists()).toBe(true),
+    )
+    const employee = app.get<HTMLInputElement>('[id$=".employee"]')
+    await employee.setValue('Nora Martin')
+    const quantity = app.get<HTMLInputElement>('input[aria-label="Quantity"]')
+    await quantity.setValue('3')
+    await quantity.trigger('blur')
+    const read = () =>
+      app.get<HTMLInputElement>('[id$=".expenseTotal"]').element.value
+    await vi.waitFor(() => expect(read()).toBe('345'))
+    const preview = () => app.get('[data-studio-preview]')
+    expect(preview().find('.travel-language').exists()).toBe(true)
+    await preview().get('.travel-language [lang=fr]').trigger('click')
+    await flushPromises()
+    expect(preview().text()).toContain('Voyageur')
+    expect(preview().text()).toContain('01 · Mission')
+    expect(preview().text()).toContain('Quantité')
+    expect(preview().find('[aria-label="Quantité"]').exists()).toBe(true)
+    expect(preview().find('[aria-label="Supprimer la dépense"]').exists()).toBe(
+      true,
+    )
+    expect(
+      preview().get('.travel-language [lang=fr]').attributes('aria-pressed'),
+    ).toBe('true')
+    expect(preview().text()).toContain('Hôtel')
+    expect(app.get('[id$=".reason"]').attributes('placeholder')).toContain(
+      'mission',
+    )
+    await preview().get('.travel-language [lang=es]').trigger('click')
+    await flushPromises()
+    expect(preview().text()).toContain('Viajero')
+    expect(preview().text()).toContain('Tren')
+    expect(preview().text()).toContain('Cantidad')
+    expect(read()).toBe('345')
+    expect(app.get('[id$=".employee"]').element).toBe(employee.element)
+    expect(employee.element.value).toBe('Nora Martin')
+    expect(app.find('[aria-label="Preview"]').exists()).toBe(true)
+
+    // Reopen the preview from an applied model, including a custom translation.
+    const workbench = (globalThis as any).engine.workbench
+    workbench.setWorkbenchType('JSONTREE')
+    const selector = 'select[aria-label="JSON document"]'
+    await vi.waitFor(() => expect(app.find(selector).exists()).toBe(true))
+    await app.get(selector).setValue('dataSchema')
+    const editor = app.get<HTMLTextAreaElement>('.project-files textarea')
+    const schema = JSON.parse(editor.element.value)
+    schema.properties.employee['x-i18n'].fr.title = 'Collaborateur'
+    await editor.setValue(JSON.stringify(schema))
+    await app
+      .findAll('button')
+      .find((button) => button.text() === 'Apply to preview')!
+      .trigger('click')
+    workbench.setWorkbenchType('PREVIEW')
+    await vi.waitFor(() => expect(preview().text()).toContain('Viajero'))
+    await preview().get('.travel-language [lang=fr]').trigger('click')
+    await vi.waitFor(() => expect(preview().text()).toContain('Collaborateur'))
+  } finally {
+    app.unmount()
+    for (const key of Object.keys(localStorage))
+      if (key.includes('business-demo-v5')) localStorage.removeItem(key)
+    history.replaceState(null, '', url)
+  }
+})
