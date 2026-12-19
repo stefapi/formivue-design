@@ -10,6 +10,7 @@
 // sans CSS.
 import './studio.css'
 import './form-surface.css'
+import './properties.css'
 import { SettingsTools } from './widgets/SettingsTools'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
