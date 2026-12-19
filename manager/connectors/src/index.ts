@@ -1,15 +1,57 @@
+export { createConnectorReader } from './validation'
+import { bodyMime } from './formats'
+export {
+  bodyMime,
+  type ConnectorPart,
+  type ConnectorFormatBody,
+} from './formats'
+import {
+  createRedactor,
+  type ConnectorInspection,
+  type ConnectorPreview,
+} from './diagnostics'
+export type { ConnectorInspection, ConnectorPreview } from './diagnostics'
+import { check, record, text, safe, path, scalar } from './validation'
+import {
+  validateConnectorBody,
+  resolveConnectorBody,
+  type ConnectorBody,
+} from './body'
+export {
+  validateConnectorBody,
+  resolveConnectorBody,
+  connectorInputPaths,
+  connectorListPaths,
+  type ConnectorBody,
+  type ConnectorBodyNode,
+  type ConnectorJsonBody,
+  bodyOperations,
+  bodyComparisons,
+  type ConnectorJson,
+} from './body'
+
 export type ConnectorParameter = { name: string } & (
   { field: string } | { value: string }
 )
 export type ConnectorOutput = { field: string; path: string } & (
   { kind: 'value' } | { kind: 'options'; label: string; value: string }
 )
-export interface RestConnector {
+export type SecretHeader = { name: string; secret: true; scheme?: string }
+export type ConnectorHeader = SecretHeader | { name: string; value: string }
+export type ResolveHeader = (
+  connector: ConnectorRequest,
+  header: SecretHeader,
+) => string | undefined
+export interface ConnectorRequest {
   id: string
   name: string
   method: 'GET' | 'POST'
   url: string
   parameters: ConnectorParameter[]
+  headers?: ConnectorHeader[]
+  body?: ConnectorBody
+}
+export interface RestConnector extends ConnectorRequest {
   output: ConnectorOutput
 }
 export interface ConnectorDocument {
@@ -21,43 +63,6 @@ export type ConnectorResult =
   | { kind: 'value'; value: ConnectorScalar }
   | { kind: 'options'; options: { label: string; value: string | number }[] }
 
-function check(condition: unknown, message: string): asserts condition {
-  if (!condition) throw new Error(message)
-}
-function record(
-  input: unknown,
-  keys: string[],
-): input is Record<string, unknown> {
-  return (
-    !!input &&
-    typeof input === 'object' &&
-    !Array.isArray(input) &&
-    [Object.prototype, null].includes(Object.getPrototypeOf(input)) &&
-    Object.keys(input).every((key) => keys.includes(key))
-  )
-}
-function text(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-function safe(key: string) {
-  return !['__proto__', 'prototype', 'constructor'].includes(key)
-}
-function path(value: unknown) {
-  return (
-    text(value) &&
-    value
-      .split('.')
-      .every((part) => safe(part) && /^[\p{L}\p{N}_-]+$/u.test(part))
-  )
-}
-function scalar(value: unknown): value is ConnectorScalar {
-  return (
-    value === null ||
-    typeof value === 'boolean' ||
-    typeof value === 'string' ||
-    Number.isFinite(value)
-  )
-}
 function endpoint(value: unknown) {
   if (
     !text(value) ||
@@ -75,11 +80,31 @@ function endpoint(value: unknown) {
     return false
   }
 }
-export function validateConnector(
+const token = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/
+const reserved =
+  /^(?:host|content-length|cookie2?|connection|origin|referer|transfer-encoding|upgrade|expect|te|trailer|keep-alive|accept-encoding|access-control-request-.*|proxy-.*|sec-.*)$/i
+export function requiresSecret(name: string) {
+  return /authorization|api[-_]?key|token|secret|password|subscription[-_]?key/i.test(
+    name,
+  )
+}
+function headerValue(value: unknown): value is string {
+  return typeof value === 'string' && !/[^\x20-\x7e\x80-\xff]/.test(value)
+}
+function validateRequest(
   input: unknown,
-): asserts input is RestConnector {
+): asserts input is ConnectorRequest & { output?: unknown } {
   check(
-    record(input, ['id', 'name', 'method', 'url', 'parameters', 'output']) &&
+    record(input, [
+      'id',
+      'name',
+      'method',
+      'url',
+      'parameters',
+      'headers',
+      'body',
+      'output',
+    ]) &&
       text(input.id) &&
       text(input.name),
     'Invalid connector name or ID',
@@ -89,6 +114,15 @@ export function validateConnector(
     'Invalid REST method or URL',
   )
   check(Array.isArray(input.parameters), 'Invalid parameters')
+  let format: ConnectorBody['kind'] | undefined
+  if (input.body !== undefined) {
+    check(
+      input.method === 'POST' && input.parameters.length === 0,
+      'Custom bodies require POST without parameters',
+    )
+    validateConnectorBody(input.body)
+    format = input.body.kind
+  }
   const names = new Set<string>()
   for (const param of input.parameters) {
     check(
@@ -103,6 +137,56 @@ export function validateConnector(
     )
     names.add(param.name)
   }
+  if (input.headers !== undefined) {
+    check(Array.isArray(input.headers), 'Invalid headers')
+    const seen = new Set<string>()
+    for (const entry of input.headers) {
+      check(
+        record(entry, ['name', 'value', 'secret', 'scheme']) &&
+          text(entry.name) &&
+          token.test(entry.name) &&
+          safe(entry.name) &&
+          !reserved.test(entry.name),
+        'Invalid header name',
+      )
+      const key = entry.name.toLowerCase()
+      check(!seen.has(key), 'Duplicate header')
+      if (key === 'content-type' && format && format !== 'json') {
+        check(
+          format !== 'multipart',
+          'Multipart Content-Type belongs to the browser',
+        )
+        check(
+          typeof entry.value === 'string' &&
+            entry.value.split(';')[0].trim().toLowerCase() === bodyMime[format],
+          'Content-Type does not match the body',
+        )
+      }
+      seen.add(key)
+      if ('value' in entry) {
+        check(
+          !requiresSecret(key) &&
+            !('secret' in entry) &&
+            !('scheme' in entry) &&
+            headerValue(entry.value),
+          'Invalid public header',
+        )
+      } else {
+        check(
+          entry.secret === true &&
+            (entry.scheme === undefined ||
+              (text(entry.scheme) && token.test(entry.scheme))),
+          'Invalid secret header',
+        )
+      }
+    }
+  }
+}
+
+export function validateConnector(
+  input: unknown,
+): asserts input is RestConnector {
+  validateRequest(input)
   const out = input.output
   check(
     record(out, ['kind', 'path', 'field', 'label', 'value']) &&
@@ -132,31 +216,52 @@ export function validateConnectorDocument(
   }
 }
 
-export function connectorRequest(
-  connector: RestConnector,
+function buildRequest(
+  connector: ConnectorRequest,
   read: (field: string) => unknown,
+  resolve?: ResolveHeader,
 ) {
-  validateConnector(connector)
   const params: Record<string, ConnectorScalar> = Object.create(null)
   for (const parameter of connector.parameters) {
     const value = 'field' in parameter ? read(parameter.field) : parameter.value
     check(scalar(value), 'Invalid parameter: ' + parameter.name)
     params[parameter.name] = value
   }
+  const headers: Record<string, string> = {}
+  for (const entry of connector.headers ?? []) {
+    if ('value' in entry) headers[entry.name] = entry.value
+    else {
+      const secret = resolve?.(connector, entry)
+      check(
+        text(secret) && headerValue(secret),
+        'Missing or invalid secret: ' + entry.name,
+      )
+      headers[entry.name] = entry.scheme ? entry.scheme + ' ' + secret : secret
+    }
+  }
+  const has = (key: string) =>
+    Object.keys(headers).some((name) => name.toLowerCase() === key)
+  if (!has('accept')) headers.Accept = 'application/json'
   const init: RequestInit = {
     method: connector.method,
     credentials: 'omit',
     redirect: 'error',
     referrerPolicy: 'no-referrer',
-    headers: { Accept: 'application/json' },
+    headers,
   }
   let url = connector.url
   if (connector.method === 'POST') {
-    init.headers = {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
+    const body = connector.body
+    if (body && body.kind !== 'json') {
+      if (body.kind !== 'multipart' && !has('content-type'))
+        headers['Content-Type'] = bodyMime[body.kind] + ';charset=UTF-8'
+      init.body = resolveConnectorBody(body, read)
+    } else {
+      if (!has('content-type')) headers['Content-Type'] = 'application/json'
+      init.body = JSON.stringify(
+        body ? resolveConnectorBody(body, read) : params,
+      )
     }
-    init.body = JSON.stringify(params)
   } else if (connector.parameters.length) {
     const query = new URLSearchParams()
     for (const [name, value] of Object.entries(params))
@@ -164,6 +269,14 @@ export function connectorRequest(
     url += '?' + query.toString()
   }
   return { url, init }
+}
+export function connectorRequest(
+  connector: RestConnector,
+  read: (field: string) => unknown,
+  resolve?: ResolveHeader,
+) {
+  validateConnector(connector)
+  return buildRequest(connector, read, resolve)
 }
 function select(value: unknown, path: string) {
   if (!path) return value
@@ -183,7 +296,9 @@ export function mapConnectorResponse(
   response: unknown,
 ): ConnectorResult {
   validateConnector(connector)
-  const out = connector.output
+  return mapOutput(connector.output, response)
+}
+function mapOutput(out: ConnectorOutput, response: unknown): ConnectorResult {
   const value = select(response, out.path)
   if (out.kind === 'value') {
     check(scalar(value), 'Expected a scalar value')
@@ -211,22 +326,171 @@ export type ConnectorTransport = (
   url: string,
   init: RequestInit,
 ) => Promise<Pick<Response, 'ok' | 'status' | 'json'>>
+// The raw request stays local to the transport. Rendering never needs the credentials.
+function prepareInspection(
+  item: ConnectorRequest,
+  read: (path: string) => unknown,
+  resolve?: ResolveHeader,
+) {
+  validateRequest(item)
+  const missingSecrets: string[] = []
+  const secrets: string[] = []
+  const raw = buildRequest(item, read, (connector, header) => {
+    const value = resolve?.(connector, header)
+    if (!text(value)) {
+      missingSecrets.push(header.name)
+      return 'missing'
+    }
+    secrets.push(value)
+    return value
+  })
+  const { redact, json, url, mask } = createRedactor(secrets)
+  const headers: Record<string, string> = {}
+  for (const [name, value] of Object.entries(
+    raw.init.headers as Record<string, string>,
+  )) {
+    const header = item.headers?.find((h) => h.name === name)
+    headers[redact(name)] =
+      header && 'secret' in header
+        ? (header.scheme ? redact(header.scheme) + ' ' : '') + mask
+        : redact(value)
+  }
+  const request: ConnectorPreview = {
+    method: item.method,
+    url: url(raw.url),
+    headers,
+    missingSecrets: missingSecrets.map(redact),
+  }
+  const payload = raw.init.body
+  if (typeof payload === 'string') {
+    switch (item.body?.kind) {
+      case 'text':
+      case 'xml':
+        request.body = redact(payload)
+        break
+      case 'urlencoded':
+        request.body = payload ? url('?' + payload).slice(1) : ''
+        break
+      default:
+        request.body = JSON.stringify(json(JSON.parse(payload)), null, 2)
+    }
+  } else if (typeof FormData !== 'undefined' && payload instanceof FormData) {
+    const parts = Array.from(payload.entries(), ([name, value]) =>
+      json({
+        [name]:
+          typeof value === 'string'
+            ? value
+            : { name: value.name, type: value.type, size: value.size },
+      }),
+    )
+    request.body = JSON.stringify(parts, null, 2)
+  }
+  return { raw, request, json }
+}
+
+export function previewConnectorRequest(
+  item: ConnectorRequest,
+  read: (path: string) => unknown,
+  resolve?: ResolveHeader,
+): ConnectorPreview {
+  return prepareInspection(item, read, resolve).request
+}
+
+export async function inspectConnector(
+  item: ConnectorRequest,
+  read: (path: string) => unknown,
+  transport: ConnectorTransport,
+  signal?: AbortSignal,
+  resolve?: ResolveHeader,
+): Promise<ConnectorInspection> {
+  signal?.throwIfAborted()
+  const { raw, request, json } = prepareInspection(item, read, resolve)
+  if (request.missingSecrets.length) return { request, error: 'secrets' }
+  const result: ConnectorInspection = { request }
+  const start = performance.now()
+  try {
+    const response = await transport(raw.url, { ...raw.init, signal })
+    signal?.throwIfAborted()
+    result.status = response.status
+    if (!response.ok) result.error = 'http'
+    if (response.status !== 204 && response.status !== 205) {
+      try {
+        const data = await response.json()
+        signal?.throwIfAborted()
+        result.data = json(data)
+      } catch {
+        signal?.throwIfAborted()
+        result.error ??= 'json'
+      }
+    }
+  } catch {
+    signal?.throwIfAborted()
+    result.error = 'network'
+  }
+  result.durationMs = Math.round(performance.now() - start)
+  return result
+}
+
+// Testing deliberately does not require the response mapping to be complete.
+export async function testConnector(
+  connector: ConnectorRequest,
+  read: (field: string) => unknown,
+  transport: ConnectorTransport,
+  signal?: AbortSignal,
+  resolve?: ResolveHeader,
+) {
+  signal?.throwIfAborted()
+  validateRequest(connector)
+  return send(buildRequest(connector, read, resolve), transport, signal)
+}
+async function send(
+  { url, init }: ReturnType<typeof buildRequest>,
+  transport: ConnectorTransport,
+  signal?: AbortSignal,
+) {
+  signal?.throwIfAborted()
+  const response = await transport(url, { ...init, signal })
+  signal?.throwIfAborted()
+  check(response.ok, 'HTTP ' + response.status)
+  const data: unknown = await response.json()
+  signal?.throwIfAborted()
+  return { status: response.status, data }
+}
+
 export async function executeConnector(
   connector: RestConnector,
   read: (field: string) => unknown,
   transport: ConnectorTransport,
   signal?: AbortSignal,
+  resolve?: ResolveHeader,
 ): Promise<ConnectorResult> {
-  const { url, init } = connectorRequest(connector, read)
-  const definition: RestConnector = {
-    ...connector,
-    output: { ...connector.output },
-    parameters: connector.parameters.map((p) => ({ ...p })),
-  }
+  validateConnector(connector)
   signal?.throwIfAborted()
-  const response = await transport(url, { ...init, signal })
-  check(response.ok, 'HTTP ' + response.status)
-  const data = await response.json()
-  signal?.throwIfAborted()
-  return mapConnectorResponse(definition, data)
+  const output = { ...connector.output }
+  const { data } = await send(
+    buildRequest(connector, read, resolve),
+    transport,
+    signal,
+  )
+  return mapOutput(output, data)
 }
+
+// A session belongs to one host/project. Never serialize its contents.
+export function createConnectorSecrets() {
+  const values = new Map<string, string>()
+  const key = (c: ConnectorRequest, h: SecretHeader) =>
+    JSON.stringify([
+      c.id,
+      c.method,
+      c.url,
+      h.name.toLowerCase(),
+      h.scheme ?? '',
+    ])
+  const resolve: ResolveHeader = (c, h) => values.get(key(c, h))
+  function set(c: ConnectorRequest, h: SecretHeader, value: string) {
+    if (value) values.set(key(c, h), value)
+    else values.delete(key(c, h))
+  }
+  return { resolve, set, clear: () => values.clear() }
+}
+export type ConnectorSecrets = ReturnType<typeof createConnectorSecrets>

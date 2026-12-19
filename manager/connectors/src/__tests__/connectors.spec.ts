@@ -1,6 +1,8 @@
 import { test, expect, vi } from 'vitest'
 import {
   connectorRequest,
+  testConnector,
+  createConnectorSecrets,
   executeConnector,
   mapConnectorResponse,
   validateConnectorDocument,
@@ -111,4 +113,100 @@ test('fails before sending missing inputs and rejects malformed or failed respon
     { data: { items: [{}] } },
   ])
     expect(() => mapConnectorResponse(connector, response)).toThrow()
+})
+
+test('resolves scoped authorization and custom headers for JSON requests without storing credentials', async () => {
+  const secrets = createConnectorSecrets()
+  const bearer = {
+    name: 'Authorization',
+    secret: true,
+    scheme: 'Bearer',
+  } as const
+  const apiKey = { name: 'X-API-Key', secret: true } as const
+  const post: RestConnector = {
+    ...connector,
+    method: 'POST',
+    headers: [
+      bearer,
+      apiKey,
+      { name: 'X-Region', value: 'eu' },
+      { name: 'accept', value: 'application/vnd.api+json' },
+    ],
+  }
+  const send = vi.fn(
+    async () => new Response(JSON.stringify({ data: { items: [] } })),
+  )
+  await expect(
+    executeConnector(post, () => 1, send, undefined, secrets.resolve),
+  ).rejects.toThrow('Authorization')
+  expect(send).not.toHaveBeenCalled()
+  secrets.set(post, bearer, 'test-bearer')
+  secrets.set(post, apiKey, 'test-api-key')
+  expect(JSON.stringify({ post, secrets })).not.toContain('test-')
+  await executeConnector(post, () => 1, send, undefined, secrets.resolve)
+  expect(send).toHaveBeenCalledWith(
+    '/api/cities',
+    expect.objectContaining({
+      headers: {
+        Authorization: 'Bearer test-bearer',
+        'X-API-Key': 'test-api-key',
+        'X-Region': 'eu',
+        accept: 'application/vnd.api+json',
+        'Content-Type': 'application/json',
+      },
+    }),
+  )
+  for (const change of [
+    { url: '/different' },
+    { method: 'GET' as const },
+    { id: 'other' },
+  ]) {
+    expect(secrets.resolve({ ...post, ...change }, bearer)).toBeUndefined()
+  }
+  secrets.clear()
+  expect(secrets.resolve(post, bearer)).toBeUndefined()
+})
+test('rejects duplicate, forbidden, malformed and persisted credential headers', () => {
+  const publicHeader = { name: 'X-Region', value: 'fr' }
+  for (const headers of [
+    [publicHeader, { ...publicHeader, name: 'x-region' }],
+    [{ name: 'Authorization', value: 'Bearer bad' }],
+    [{ name: 'x-api-key', value: 'not allowed' }],
+    [{ name: 'Cookie', value: 'sid' }],
+    [{ name: 'X Bad', value: 'fr' }],
+    [{ name: 'X-Region', value: 'fr\r\nX-Region: de' }],
+    [{ name: 'X-Region', secret: true, scheme: 'bad prefix' }],
+    [{ name: 'X-Region', secret: true, value: 'unsafe' }],
+  ]) {
+    expect(() =>
+      validateConnectorDocument({
+        version: '1.0',
+        connectors: [{ ...connector, headers }],
+      }),
+    ).toThrow()
+  }
+  expect(() =>
+    connectorRequest(
+      { ...connector, headers: [{ name: 'Authorization', secret: true }] },
+      () => 1,
+      () => 'test\nsecret',
+    ),
+  ).toThrow('invalid secret')
+})
+test('tests an incomplete mapping and discards late responses after cancellation', async () => {
+  const draft: RestConnector = {
+    ...connector,
+    output: { kind: 'value', field: '', path: '' },
+  }
+  const send = vi.fn(async () => new Response('{"total":42}'))
+  await expect(testConnector(draft, () => 1, send)).resolves.toEqual({
+    status: 200,
+    data: { total: 42 },
+  })
+  await expect(executeConnector(draft, () => 1, send)).rejects.toThrow()
+  expect(send).toHaveBeenCalledTimes(1)
+  const controller = new AbortController()
+  const pending = testConnector(draft, () => 1, send, controller.signal)
+  controller.abort()
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
 })
