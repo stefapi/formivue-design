@@ -339,6 +339,26 @@ can send a real request. No external API or personal credentials are needed. **E
    `formivue.project.json`. **Import project** shows the archive for
    confirmation before replacing the open project.
 
+## Preview language
+
+Add `i18n` at the root of `ui.json`, then use **Apply to preview**.
+
+```json
+{
+  "i18n": {
+    "locales": ["pt-BR", "de", "en-GB"],
+    "defaultLocale": "de",
+    "fallbackLocale": "en-GB"
+  }
+}
+```
+
+**Preview** and **Data model → Test data** offer the languages in the declared
+order. Two to four languages appear as buttons. Five or more use a dropdown.
+Single-language forms have no picker. The choice affects the preview only.
+It keeps edits in place and leaves the designer language and source JSON
+unchanged. See the [complete example](../multilingual/ui.json).
+
 ## Rendering and imports
 
 The designer uses [standard canvas materials](../../design/formivue-vue/README.md)

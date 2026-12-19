@@ -2,6 +2,14 @@
 
 Une demande de déplacement enregistre la valeur `"train"` dans toutes les langues. Le voyageur voit **Train** en français et **Rail** en anglais. Le changement de langue conserve la destination, les erreurs de validation et les saisies en cours. L’application hôte choisit la langue de chaque formulaire indépendamment. L’interface du designer et les messages de validation gardent leurs propres réglages.
 
+## Choisir une langue dans le playground
+
+Dans les fichiers JSON du projet, ouvrez `ui.json`. Déclarez `i18n` à la racine comme dans l’exemple ci-dessous, appliquez les fichiers à l’aperçu, puis ouvrez **Prévisualisation**. Le sélecteur **Langue du formulaire** est aussi disponible dans **Modèle de données → Données d’essai**, où il utilise le brouillon de la variante sélectionnée.
+
+Les langues suivent l’ordre de `i18n.locales`. De deux à quatre langues, chaque langue dispose d’un bouton. À partir de cinq, une liste déroulante prend le relais. Avec une seule langue ou sans configuration, le sélecteur reste masqué. Une traduction supplémentaire dans le modèle de données ne suffit pas à ajouter une langue au sélecteur.
+
+L’aperçu démarre dans la langue par défaut. Changer de langue conserve la saisie et ne modifie ni `defaultLocale` ni la langue du designer. L’import d’une autre archive réinitialise le choix.
+
 ## Essayer la demande de déplacement
 
 Copiez les quatre fichiers de `examples/multilingual` dans un même dossier d’une application Vue 3.5 avec Vite. Les composants standard Input et Select sont disponibles dans les profils Light, Standard, Business et Full.

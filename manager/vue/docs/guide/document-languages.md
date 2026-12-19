@@ -2,6 +2,14 @@
 
 A travel request stores `"train"` in every language. The traveller sees **Train** in French and **Rail** in English. Switching languages keeps the current destination, validation state and unsaved edits. The host chooses the language independently for each form. The designer interface and the language of validation messages have their own settings.
 
+## Choose a language in the playground
+
+Open `ui.json` in **Project JSON files**. Add `i18n` at the root as shown below, click **Apply to preview** and open **Preview**. The **Form language** picker also appears in **Data model → Test data**, where it uses the selected variant’s draft.
+
+Languages appear in `i18n.locales` order. Two to four languages use individual buttons. Five or more use a dropdown. The picker stays hidden for a single language or no configuration. Extra translations in the data schema do not add languages to the picker.
+
+The preview starts in the default language. Switching keeps edits in place and leaves `defaultLocale` and the designer language unchanged. Importing another archive resets the choice.
+
 ## Try the travel form
 
 Copy the four files from `examples/multilingual` into the same directory in a Vue 3.5 application using Vite. The example uses the standard Input and Select components available in Light, Standard, Business and Full.
