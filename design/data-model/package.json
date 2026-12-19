@@ -31,6 +31,7 @@
     "@formivue-design/core": "workspace:*",
     "@formivue-design/data-schema-editor": "workspace:*",
     "@formivue-design/formivue-transformer": "workspace:*",
+    "@formivue-design/structure-editor": "workspace:*",
     "@formivue-design/vue-ui": "workspace:*",
     "@formivue/core": "workspace:*",
     "@formivue/json-schema": "workspace:*",

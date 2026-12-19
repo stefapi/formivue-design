@@ -24,6 +24,7 @@
       "@formivue-design/shadcn-advanced-designer",
       "@formivue-design/shadcn-advanced-runtime",
       "@formivue-design/shared",
+      "@formivue-design/structure-editor",
       "@formivue-design/template-library",
       "@formivue-design/templates",
       "@formivue-design/vue",
