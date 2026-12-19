@@ -18,6 +18,8 @@ pnpm install --frozen-lockfile
 
 Ouvrez l’adresse locale indiquée par la commande, par exemple `http://127.0.0.1:3004/`.
 
+[Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
+
 ## Quelles données sont conservées ?
 
 Dans les quatre petits designers, modifiez le titre d’un champ, enregistrez puis rechargez dans le même navigateur à la même adresse. L’export JSON contient les arbres des espaces de travail. Utilisez le designer principal pour exporter un document `{ form, schema }` prêt au rendu.

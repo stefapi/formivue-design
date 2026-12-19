@@ -18,6 +18,8 @@ pnpm install --frozen-lockfile
 
 Open the local URL printed by the command, for example `http://127.0.0.1:3004/`.
 
+[Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
+
 ## What gets saved?
 
 In the four small studios, change a field title, save and reload in the same browser and origin. JSON export downloads the workspace trees. Use the main designer to export a renderable `{ form, schema }`.

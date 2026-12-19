@@ -9,6 +9,8 @@ Dans le [designer](./designer.md), `bundle` sélectionne les extensions, `mode` 
 | Business | `?bundle=business` | Standard avec parcours, signature, médias, adresse, texte riche éditable, règles, connecteurs et workflow |
 | Full     | `?bundle=full`     | Business avec 20 graphiques et Monaco                                                                     |
 
+[Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
+
 ## Enregistrer les composants utiles
 
 Choisissez les mêmes familles dans `@formivue-design/shadcn-advanced-designer` et `@formivue-design/shadcn-advanced-runtime`. Pour un questionnaire avec autocomplétion, enregistrez les étapes et la saisie avec le registre standard.

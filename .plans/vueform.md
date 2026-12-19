@@ -272,3 +272,65 @@ Les [réglages des composants standards](../design/formivue-runtime/README.md#tr
 - [x] Saisie manuelle disponible sans service. L’hôte enregistre ses fournisseurs par identifiant. La recherche temporisée et annulable utilise le sélecteur au clavier d’AutoComplete.
 - [x] Coordonnées facultatives, contrôlées par paire. La localisation de l’appareil est désactivée par défaut. Le bouton dédié renseigne uniquement la latitude et la longitude.
 - [x] Démonstration locale, vérification de la réouverture JSON et tests du rendu autonome, des réponses tardives, de la consultation et des erreurs.
+
+## Connecteurs REST · Corps des requêtes POST
+
+Ce chantier complète les sources distantes de la phase 02. Les numéros ci-dessous sont propres aux connecteurs. Les documents version 1.0, les en-têtes et les liaisons de réponse restent compatibles. L’éditeur et le runtime partagent le même contrat dans `@formivue/connectors`.
+
+- [x] **01 · Contrat et résolution runtime** — Décrire un corps JSON avec des objets, des tableaux, des constantes typées et des références aux champs. Valider à l’import, résoudre sans exécuter de code et partager la sérialisation entre test et exécution. Vérifier les POST historiques, les types, les erreurs avant transport et le passage par une archive JSON.
+- [x] **02 · Constructeur visuel** — Dans le panneau POST, choisir entre paramètres et JSON structuré. Créer, déplacer, renommer, dupliquer et supprimer des propriétés, objets et éléments de tableau. Sélectionner les champs du modèle et signaler les erreurs au niveau du nœud.
+- [x] **03 · JSON libre et variables** — Proposer un éditeur texte avec Monaco facultatif, autocomplétion des chemins et diagnostics. Convertir les variables en références typées. Vérifier l’aller-retour avec le mode visuel et empêcher les conversions avec perte de données.
+- [x] **04 · Tableaux et conditions** — Transformer chaque ligne d’une liste, résoudre les champs relatifs, appliquer les formules et gérer les conditions d’inclusion, valeurs de remplacement et omissions. Tester les listes vides, les déplacements et les suppressions.
+- [x] **05 · Aperçu et test HTTP** — Présenter la requête résolue, le corps et la réponse dans trois onglets. Générer l’aperçu sans réseau, masquer les secrets, afficher la durée et les diagnostics puis réutiliser le JSON reçu pour le mapping.
+- [x] **06 · Formats complémentaires** — Ajouter texte, XML, URL-encoded et multipart avec fichiers. Respecter les types MIME, laisser le navigateur définir la frontière multipart et exclure les données binaires des projets.
+- [x] **06.1 · Audit détaillé et contrat commun** — [Auditer les éditeurs et leurs capacités](structure-editor.md), publier dans le workspace le contrat des nœuds et tester les quatre adaptateurs de lecture sans changer les documents.
+- [x] **06.2 · Sous-librairie et moteur de manipulation arborescente** — Compléter le paquet créé en 06.1 avec les sessions, les identités stables et les commandes typées. Préserver les brouillons invalides et valider chaque opération avec l’adaptateur.
+- [x] **06.3 · Composant Vue commun et accessibilité** — Unifier le rendu, le CSS, la recherche, la sélection, le dépliage et la navigation au clavier. Vérifier le focus et la lecture seule.
+- [x] **06.4 · Déplacements et menus contextuels** — Partager duplication, réorganisation et glisser-déposer avec équivalents clavier. Refuser les cycles, les collisions et les destinations incompatibles.
+- [x] **06.5 · Propriétés contextuelles et diagnostics** — Fournir les emplacements des contrôles métier, afficher les erreurs par nœud et permettre d’atteindre le premier champ invalide.
+- [x] **06.6 · Migration du constructeur de body** — Remplacer l’arbre POST en conservant les brouillons, les portées de lignes, les conditions, les formules et le blocage des tests HTTP en cas d’erreur.
+- [x] **06.7 · Migration des modèles de données** — Basculer le constructeur de schémas avec ses liaisons, définitions et règles. Vérifier le renommage, les références et la réconciliation avant application.
+- [x] **06.8 · Valeurs JSON et formats clé-valeur** — Intégrer les données de test, y compris les chemins absents, puis les parties URL-encoded et multipart en préservant leur ordre et les noms répétés.
+- [x] **06.9 · Édition textuelle et synchronisation** — Mutualiser le passage entre arbre et texte avec Monaco facultatif. Tester les conversions sans perte, les erreurs de saisie et le retour au dernier document valide.
+- [x] **06.10 · Compatibilité et diffusion** — Vérifier les archives historiques, les quatre profils et les budgets de taille. Livrer les démonstrations locales et la documentation FR/EN avant le lot 07.
+- [x] **07 · Intégration et démonstrations** — Relier les corps aux données de contexte et résultats des étapes précédentes, tester les branches d’échec et la reprise sans double envoi. Livrer un parcours métier local, la documentation FR/EN et les vérifications des profils.
+
+### Décisions du lot 01
+
+Sans `body`, GET conserve sa query string et POST son objet plat. Un POST avec `body.kind = "json"` exige `parameters: []`. Les valeurs de type `field` lisent uniquement le chemin déclaré via le lecteur de l’hôte. Une liste peut être transmise telle quelle dès ce lot. La transformation ligne par ligne relève du lot 04. Les secrets ne font pas partie des sources du corps.
+
+### Décisions du lot 02
+
+Au premier passage en **JSON visuel**, chaque paramètre devient une propriété de l’objet racine. Les deux modes gardent ensuite leurs brouillons séparés pendant l’édition. **Appliquer** enregistre uniquement le mode actif. Les erreurs de saisie restent locales et bloquent le test du connecteur concerné ainsi que l’enregistrement du document.
+
+Les flèches changent l’ordre des lignes. **Déplacer vers…** permet de choisir un objet ou un tableau sans glisser-déposer. La duplication copie toute la branche. Les champs du formulaire conservent leur type au moment de la résolution. Un tableau lié est transmis en entier.
+
+### Décisions du lot 03
+
+**JSON libre** et **JSON visuel** partagent un seul corps typé. Une chaîne entière comme `"{{client.id}}"` désigne un champ du modèle. La valeur résolue conserve son type. Une chaîne littérale qui commence par `{{` se protège avec une barre oblique inverse, par exemple `"\\{{client.id}}"` dans le JSON. Les noms de propriétés restent littéraux. Aucune expression n’est exécutée.
+
+Le texte est disponible dans tous les profils disposant des connecteurs. Le bouton **Monaco** apparaît quand l’hôte fournit son chargeur. Le chargement se fait à la demande. Les suggestions sont accessibles dans les deux éditeurs. Une erreur de syntaxe, une variable inconnue, une clé dupliquée ou réservée ou une perte de précision bloque le passage au visuel, le test et l’application. Le brouillon reste modifiable. Seul le modèle validé est exporté, la mise en forme du texte est régénérée au retour du visuel.
+
+### Décisions du lot 04
+
+**Transformer une liste** applique un modèle à chaque ligne dans son ordre actuel. `{{@}}` désigne la ligne entière et `{{@.produit.id}}` un champ relatif à la liste la plus proche. Les références globales restent accessibles. Les éditeurs partagent les directives `$map`, `$formula` et `$if` avec le contrat typé du runtime. En JSON libre, doubler le premier `$` pour transmettre une clé littérale réservée.
+
+Les quatre opérations arithmétiques acceptent des nombres finis. Une condition compare deux valeurs et évalue uniquement la branche retenue. Sans alternative, elle omet une propriété ou un élément lorsque le test échoue. La racine et les opérandes obligatoires exigent une alternative. Une référence absente dans une comparaison vaut `null`. Les autres lectures manquantes et les divisions par zéro interrompent la requête avant transport.
+
+### Décisions du lot 05
+
+**Aperçu** résout la requête hors réseau avec les données de test ou les valeurs du formulaire. **Tester** envoie la requête une seule fois si les secrets sont disponibles. Les onglets **Requête**, **Corps** et **Réponse** réutilisent le même résultat. Changer de liaison ne déclenche aucun envoi. Les erreurs HTTP peuvent inclure du JSON pour le diagnostic. Seules les réponses réussies alimentent les suggestions de liaison.
+
+Le rapport masque les en-têtes secrets, les valeurs de session connues et les propriétés sensibles courantes. Les données de test et les rapports restent temporaires. Le transport reçoit les valeurs réelles. Un POST de test peut modifier les données du serveur.
+
+### Décisions du lot 06
+
+**Autres formats** propose Texte et XML avec variables scalaires, ainsi que URL-encoded et Multipart avec des valeurs fixes ou liées. Les listes produisent des paramètres répétés dans leur ordre d’origine. Le navigateur définit le type multipart et sa frontière. Un en-tête manuel incompatible bloque la requête.
+
+Les parties fichier désignent un chemin du modèle. Upload, Upload.Dragger et MediaUpload conservent le fichier local hors du JSON. L’aperçu affiche uniquement son nom, son type et sa taille. Le test utilise des fichiers temporaires distincts du formulaire. Après rechargement, il faut sélectionner les fichiers à nouveau. Les réponses restent au format JSON.
+
+### Décisions du lot 07
+
+- Les variables de corps `$context` et `$steps` restent distinctes des données du formulaire. L’éditeur utilise les prédécesseurs possibles du graphe. Le moteur vérifie les valeurs effectivement disponibles avant envoi.
+- La sauvegarde conserve les résultats publiés avec succès pour la soumission courante. La restauration reconstruit les décisions sans rejouer les appels. Un envoi interrompu avant sauvegarde nécessite toujours une clé d’idempotence côté service.
+- Le parcours local `?demo=approval&bundle=business` couvre commande, accord du responsable, confirmation et contrôle manuel en cas d’échec. Il est également disponible en Full.

@@ -155,6 +155,10 @@ or the panel navigation on a small screen. The **Variants demo** link opens
 renamed JSON keys, validation rules and a read-only field. Add `mode=advanced`
 to enable advanced component contracts or `mode=charts` for both advanced and chart contracts.
 
+Use `?demo=structures&bundle=business` to compare nested test data and three
+local POST formats. See the [English](manager/vue/docs/guide/structure-editor.md)
+and [French](manager/vue/docs/fr/guide/structure-editor.md) walkthroughs.
+
 The schema view shows editable field rows beside `data.schema.json`. Expand
 objects and arrays to work on their children. A field's settings open on
 type-specific validation, with separate tabs for its details and canvas bindings.
@@ -450,7 +454,15 @@ The `size:check` command compares results with [the reference measurements](scri
 It allows 5% growth per byte metric and no increase in the external package
 count. Review changes to the reference explicitly when accepting a new budget.
 Use the same Node and pnpm versions and compare each demo to its own baseline.
-The designer build disables minification.
+The designer build disables final minification. The structure, data model,
+schema and connector editors publish minified ESM with source maps.
+
+The shared editor adds one bundled dependency, `jsonc-parser`, to all four
+profiles. Its token checks prevent duplicate properties and lossy numbers
+from reaching the tree. Profile checks require the shared editor and parser,
+exclude the connector builder in Light and Standard and allow Monaco only in
+Full. The [lot 06.10 measurements](.plans/structure-editor.md#lot-0610) record
+the reference changes and results for clean installs.
 
 - `external` counts distinct installed package names reachable through
   `dependencies` per workspace, excluding Formivue and type declarations.

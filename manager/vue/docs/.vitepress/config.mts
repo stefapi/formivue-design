@@ -104,6 +104,7 @@ function navigation(fr: boolean) {
           page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
           page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
           page('designer', 'Designer and templates', 'Designer et modèles'),
+          page('structure-editor', 'Tree and JSON', 'Arbre et JSON'),
           page(
             'extensions',
             'Profiles and extensions',

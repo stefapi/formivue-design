@@ -20,6 +20,8 @@ Open `?mode=advanced&bundle=standard`. Search the palette by name or synonym. Pr
 
 Use `?demo=business` to try rules, connectors and workflow simulation with the Business or Full [profile](./extensions.md). Explore variants with `?demo=variants` and live documents with `?mode=live-documents`.
 
+[Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
+
 ## Business tools
 
 In Business and Full, the **Business** section of the left sidebar groups rules, the simulator, connectors and workflow. On mobile, open **Components** to reveal the sidebar. Badges count configured rules, connectors and workflow steps.

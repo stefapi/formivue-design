@@ -20,6 +20,8 @@ Ouvrez `?mode=advanced&bundle=standard`. Recherchez un composant par nom ou syno
 
 Utilisez `?demo=business` pour tester les règles, les connecteurs et la simulation de workflow avec le [profil](./extensions.md) Business ou Full. Explorez les variantes avec `?demo=variants` et les documents dynamiques avec `?mode=live-documents`.
 
+[Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
+
 ## Outils métier
 
 Dans les profils Business et Full, la section **Métier** de la barre de gauche regroupe les règles, le simulateur, les connecteurs et le circuit de validation. Sur mobile, ouvrez **Composants** pour afficher cette barre. Les pastilles indiquent le nombre de règles, de connecteurs ou d’étapes configurés.

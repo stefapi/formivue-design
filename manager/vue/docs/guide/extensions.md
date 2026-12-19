@@ -9,6 +9,8 @@ In the [designer](./designer.md), `bundle` selects extensions, `mode` opens a wo
 | Business | `?bundle=business` | Standard + flow, signature, media, address, editable rich text, rules, connectors and workflow |
 | Full     | `?bundle=full`     | Business + 20 charts and Monaco                                                                |
 
+[Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
+
 ## Register selected controls
 
 Use matching families from `@formivue-design/shadcn-advanced-designer` and `@formivue-design/shadcn-advanced-runtime`. For a questionnaire containing an autocomplete field, register the step and the input with the standard renderer.
