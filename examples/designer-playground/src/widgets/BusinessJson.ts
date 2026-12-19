@@ -20,7 +20,8 @@ import type { createProjectRules } from '../service/project-rules'
 import { workflowResources } from '../service/workflow-automation'
 import { workflowFields } from './WorkflowWidget'
 
-type Key = 'rules' | 'connectors' | 'workflow' | 'ruleScenarios'
+type Key =
+  'rules' | 'connectors' | 'workflow' | 'ruleScenarios' | 'ruleBindings'
 interface Draft {
   base: string | undefined
   text: string
@@ -43,6 +44,9 @@ export function createBusinessJson(
       null,
       2,
     )
+  // The same bindings can be used by a different set of rules after a save.
+  const revision = (key: Key, saved = current(key)) =>
+    key === 'ruleBindings' ? JSON.stringify([saved, current('rules')]) : saved
   const template = (key: Key) =>
     JSON.stringify(
       key === 'workflow'
@@ -61,7 +65,7 @@ export function createBusinessJson(
               },
             ],
           })
-        : key === 'ruleScenarios'
+        : key === 'ruleScenarios' || key === 'ruleBindings'
           ? []
           : { version: '1.0', [key]: [] },
       null,
@@ -102,7 +106,7 @@ export function createBusinessJson(
         key === 'workflow' ? await import('./workflow-editor') : undefined
       // A project import, new edit or graphical save may have happened during loading.
       if (drafts.get(key) !== pending) return
-      if (current(key) !== draft.base) {
+      if (revision(key) !== draft.base) {
         drafts.set(key, draft)
         return
       }
@@ -121,7 +125,9 @@ export function createBusinessJson(
         connectors: model.extensions.value?.connectors as
           ConnectorDocument | undefined,
       })
-      if (key === 'ruleScenarios') {
+      if (key === 'ruleBindings') {
+        rules.applyBindings(doc, getTree())
+      } else if (key === 'ruleScenarios') {
         validateRuleScenarios(doc)
         // The simulator watches this extension and replays the applied cases.
         model.setExtension(key, doc.length ? doc : undefined)
@@ -170,11 +176,22 @@ export function createBusinessJson(
     render(key: Key) {
       const draft = drafts.get(key)
       const saved = current(key)
-      const conflict = draft && saved !== draft.base
+      if (key === 'ruleBindings' && !saved && !draft)
+        return h(
+          'p',
+          { class: 'file-empty' },
+          message([
+            'Choose a field in a rule to create its binding.',
+            'Choisissez un champ dans une règle pour créer sa liaison.',
+            'Elija un campo en una regla para crear su enlace.',
+          ]),
+        )
+      const base = revision(key, saved)
+      const conflict = draft && base !== draft.base
       const value = draft?.text ?? saved ?? template(key)
       const edit = (text: string, error?: string) => {
         if (text === saved) drafts.delete(key)
-        else drafts.set(key, { base: draft ? draft.base : saved, text, error })
+        else drafts.set(key, { base: draft ? draft.base : base, text, error })
       }
       return h('div', { class: 'business-json', key }, [
         h('div', [
@@ -237,11 +254,23 @@ export function createBusinessJson(
             {
               type: 'button',
               disabled: !!(conflict || draft?.busy || (!draft && saved)),
-              onClick: () => apply(key, draft ?? { base: saved, text: value }),
+              onClick: () => apply(key, draft ?? { base, text: value }),
             },
             message(['Apply JSON', 'Appliquer le JSON', 'Aplicar JSON']),
           ),
         ]),
+        key === 'ruleBindings' &&
+          h('details', [
+            h(
+              'summary',
+              message([
+                'Canvas paths',
+                'Chemins du canevas',
+                'Rutas del lienzo',
+              ]),
+            ),
+            h('code', rules.availablePaths.value.join(' · ')),
+          ]),
         h('textarea', {
           'aria-label': key + '.json',
           spellcheck: false,

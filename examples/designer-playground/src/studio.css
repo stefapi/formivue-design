@@ -1352,6 +1352,17 @@
   }
 }
 .project-files .business-json {
+  & details {
+    color: var(--accent-foreground);
+    font-size: 12px;
+    max-height: 120px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+  & summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
   display: flex;
   flex-direction: column;
   gap: 8px;

@@ -58,9 +58,9 @@ const descriptions = {
     'Casos del simulador. Cada prueba requiere un nombre único, entradas y resultados esperados.',
   ],
   ruleBindings: [
-    'Rule references to fields.',
-    'Liens entre règles et champs.',
-    'Enlaces entre reglas y campos.',
+    'Keep each ID and change its path to redirect all matching rule references.',
+    'Gardez chaque identifiant et modifiez son chemin pour rediriger toutes les références des règles.',
+    'Conserve cada ID y cambie su ruta para redirigir las referencias de las reglas.',
   ],
   vue: [
     'Vue TSX generated from the canvas, without project data or business services.',
@@ -167,14 +167,7 @@ export const ProjectFiles = defineComponent({
       const key = props.markup ? 'vue' : props.selection
       const form = key === 'ui' || key === 'dataSchema' || key === 'data'
       const business = !form && key !== 'vue' && key !== 'legacy'
-      const editable =
-        props.editBusiness &&
-        (key === 'rules' ||
-          key === 'connectors' ||
-          key === 'workflow' ||
-          key === 'ruleScenarios')
-          ? props.editBusiness(key)
-          : undefined
+      const editable = business ? props.editBusiness?.(key) : undefined
       const extensions = model.extensions.value
       const files = model.files.value
       const canvas = message(['Canvas', 'Canevas', 'Lienzo'])

@@ -1551,3 +1551,81 @@ test('scenario JSON and the simulator share applied cases and preserve conflicti
     localStorage.removeItem(canvas)
   }
 })
+
+test('field binding JSON redirects the visual rule and follows subsequent graphical changes', async () => {
+  const storage = 'formivue-document-project'
+  const canvas = 'formivue-vue-schema'
+  const tree = sampleTree().serialize()
+  tree.children.push({
+    componentName: 'Field',
+    props: { name: 'region', type: 'string', 'x-component': 'Input' },
+  })
+  localStorage.setItem(canvas, JSON.stringify({ canvas: tree }))
+  const app = mount(App, { attachTo: document.body })
+  const selector = 'select[aria-label="JSON document"]'
+  const file = () => app.get<HTMLTextAreaElement>('.business-json textarea')
+  const click = async (label: string) => {
+    const button = app.findAll('button').find((b) => b.text() === label)
+    expect(button, label).toBeDefined()
+    await button!.trigger('click')
+  }
+  try {
+    await vi.waitFor(() =>
+      expect(app.find('.rules-dialog').exists()).toBe(true),
+    )
+    const dialog = app.get<HTMLDialogElement>('.rules-dialog').element
+    dialog.showModal = vi.fn()
+    dialog.close = () => dialog.dispatchEvent(new Event('close'))
+    await app.get('[aria-label="Project JSON files"]').trigger('click')
+    await vi.waitFor(() => expect(app.find(selector).exists()).toBe(true))
+    await app.get(selector).setValue('rules')
+    await file().setValue(JSON.stringify(rules))
+    await click('Apply JSON')
+    await app.get(selector).setValue('ruleBindings')
+    expect(app.get('.business-json details').text()).toContain('region')
+    const bindings = JSON.parse(file().element.value)
+    const updated = bindings.map(([id, path]: string[]) => [
+      id,
+      path === 'country' ? 'region' : path,
+    ])
+    await file().setValue(JSON.stringify(updated))
+    await click('Apply JSON')
+    expect(JSON.parse(file().element.value)[0][0]).not.toBe(bindings[0][0])
+    await click('Rules (1)')
+    const field = app.get<HTMLButtonElement>(
+      '.rules-dialog [aria-label="Field"]',
+    )
+    expect(field.element.value).toBe('region')
+    await field.trigger('click')
+    await app
+      .get('.rules-dialog [role=option][data-path=country]')
+      .trigger('click')
+    await click('Apply')
+    await vi.waitFor(() =>
+      expect(JSON.parse(file().element.value)).toEqual(bindings),
+    )
+    await file().setValue(JSON.stringify(updated))
+    await app.get(selector).setValue('rules')
+    await file().setValue(JSON.stringify(rules).replace('Lock', 'New lock'))
+    await click('Apply JSON')
+    await app.get(selector).setValue('ruleBindings')
+    expect(app.get('.business-json [role=alert]').text()).toContain(
+      'Project changed',
+    )
+    expect(JSON.parse(file().element.value)).toEqual(updated)
+    await click('Discard draft')
+    expect(JSON.parse(file().element.value)).toEqual(bindings)
+    const engine = (globalThis as any).engine
+    engine.getCurrentTree().children[0].setProps({ name: 'origin' })
+    await vi.waitFor(() =>
+      expect(JSON.parse(file().element.value)[0]).toEqual([
+        bindings[0][0],
+        'origin',
+      ]),
+    )
+  } finally {
+    app.unmount()
+    localStorage.removeItem(storage)
+    localStorage.removeItem(canvas)
+  }
+})
