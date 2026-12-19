@@ -909,6 +909,7 @@ export function compileFormDocuments(
   if (issues.some(({ severity }) => severity !== 'warning'))
     throw new DocumentValidationError(issues)
   return {
+    availableLocales: language.availableLocales,
     locale: language.locales[0],
     form: filterDocumentFormProps(ui.form ?? {}, { trusted }),
     schema: filterDocumentSchema(schema, { trusted }),
@@ -985,6 +986,7 @@ export function createFormDocument(
     validateBindings: compiled.validateBindings,
   })
   return Object.assign(data, {
+    availableLocales: compiled.availableLocales,
     locale: compiled.locale,
     formProps: compiled.form,
     schema: compiled.schema,

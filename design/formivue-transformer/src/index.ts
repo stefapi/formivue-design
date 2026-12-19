@@ -153,7 +153,11 @@ export const transformToTreeNode = (
 }
 
 export * from './documents'
-export { uiTextShape, type UiTranslations } from './document-i18n'
+export {
+  refreshDocumentFields,
+  uiTextShape,
+  type UiTranslations,
+} from './document-i18n'
 export {
   assertSafeDocumentCanvas,
   assertSafeDocumentUi,

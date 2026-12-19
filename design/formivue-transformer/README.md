@@ -123,6 +123,10 @@ const { schema } = compileFormDocuments({ ui, dataSchema }, { locale: 'en-GB' })
 // The value in data.json is still "open".
 ```
 
+Both the compiled document and the live session expose `availableLocales`,
+the canonical tags in `ui.i18n.locales` order, or an empty list without
+language settings. Show a picker when this list has at least two entries.
+
 The host selects a language per session. `locale` reports the first active
 locale in the resolution chain. With no active language the source text is used.
 

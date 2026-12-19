@@ -37,6 +37,15 @@ test('canonicalizes language settings without mutation and resolves by locale be
   })
   const gb = createDocumentI18n(settings, 'EN-gb')
   const fr = createDocumentI18n(settings)
+  expect(gb.availableLocales).toEqual([
+    'fr',
+    'en',
+    'en-GB',
+    'zh',
+    'zh-Hant',
+    'zh-Hant-TW',
+  ])
+  expect(createDocumentI18n(undefined, 'fr').availableLocales).toEqual([])
   expect(gb.locales).toEqual(['en-GB', 'en'])
   expect(gb.resolve('Source', ui.title, data.title)).toBe('Postcode')
   expect(gb.resolve('Source', ui.description, data.description)).toBe('Country')

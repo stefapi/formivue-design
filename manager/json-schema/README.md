@@ -71,6 +71,10 @@ const language = createDocumentI18n(
 language.resolve('Client', labels.title) // Customer
 ```
 
+Use `availableLocales` for the canonical tags declared by the document, in
+their original order. The resolver's `locales` contains only the lookup chain
+for the current language.
+
 The optional settings come from `ui.i18n`. The requested locale defaults to
 `defaultLocale`. Resolution tries the requested tag and its parents, then
 `fallbackLocale` (by default `defaultLocale`) and its parents. Only tags listed

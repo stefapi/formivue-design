@@ -135,6 +135,7 @@ export function createDocumentI18n(
     (tag) => !settings || settings.locales.includes(tag),
   )
   return {
+    availableLocales: Object.freeze(settings?.locales ?? []),
     locales: Object.freeze(locales),
     resolve(
       source: string | undefined,
