@@ -11,6 +11,10 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./expressions": {
+      "types": "./dist/expressions.d.mts",
+      "import": "./dist/expressions.mjs"
+    },
     "./package.json": "./package.json"
   },
   "sideEffects": false,

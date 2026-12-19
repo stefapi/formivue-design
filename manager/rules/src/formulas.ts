@@ -1,3 +1,4 @@
+import { arithmetic, numericResult } from '@formivue/shared/expressions'
 import { validFooterReference, type FooterValueMode } from './footers'
 import type { GroupKey } from '@formivue/shared'
 import {
@@ -16,7 +17,7 @@ import {
 import { isRulePath } from './paths'
 import { canReadRulePath } from './rows'
 
-export const operations = ['add', 'subtract', 'multiply', 'divide'] as const
+export const operations = arithmetic
 export type Operation = (typeof operations)[number]
 export const maxFormulaDepth = 16
 type NumericAggregate = {
@@ -180,26 +181,11 @@ export function calculate(formula: Formula, read: Reader): number | null {
       const result = decimal(node)
       return result === null ? null : toNumber(result)
     }
-    const a = evaluate(node.left)
-    const b = evaluate(node.right)
-    if (a === null || b === null) return null
-    let result: number
-    switch (node.formula) {
-      case 'add':
-        result = a + b
-        break
-      case 'subtract':
-        result = a - b
-        break
-      case 'multiply':
-        result = a * b
-        break
-      case 'divide':
-        if (b === 0) return null
-        result = a / b
-        break
-    }
-    return Number.isFinite(result) ? result : null
+    return numericResult(
+      node.formula,
+      evaluate(node.left),
+      evaluate(node.right),
+    )
   }
   return evaluate(formula)
 }
