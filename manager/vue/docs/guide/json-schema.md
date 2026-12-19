@@ -96,6 +96,8 @@ The designer exports visual reactions in `x-declarative-reactions` and keeps tru
 
 ## Import documents
 
+See [Multilingual forms](./document-languages.md) for a complete three-file example with language switching.
+
 Use `@formivue-design/formivue-transformer` to import documents from users or
 external sources. For the separate `ui.json`, `data.schema.json` and
 `data.json` files, call `parseFormDocuments` and `createFormDocument`.

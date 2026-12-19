@@ -25,6 +25,7 @@ npm install @formivue/core @formivue/vue vue
 
 - [Moteur](./core.md) et [effets](./effects.md)
 - [Composants Vue](./vue-components.md) et [schémas JSON](./json-schema.md)
+- [Formulaires multilingues](./document-languages.md) et changement de langue dans Vue
 - [Validation](./validation.md) et [intégrations](./ecosystem-bridges.md)
 - [Réactivité](./reactive.md) et [comparaison avec Vue](./reactive-vs-vue.md)
 - [Utilitaires](./utilities.md)

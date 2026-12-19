@@ -33,6 +33,7 @@ npm install @formivue/core @formivue/vue vue
 - [Vue components & hooks](./vue-components.md) — `FormProvider`, `Field`,
   `SchemaField`, `connect`/`mapProps`, hooks
 - [JSON Schema](./json-schema.md) — `x-reactions`, double-curly expressions, `Schema` API
+- [Multilingual forms](./document-languages.md) — translate labels and switch languages in Vue
 - [Validation](./validation.md) — rules, formats, locales, `zodValidator`
 - [Reactivity](./reactive.md) — `@formivue/reactive` + the `reactive-vue` bridge
 - [Utilities](./utilities.md) — `@formivue/shared`, `@formivue/path`, `@formivue/grid`

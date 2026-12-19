@@ -84,6 +84,8 @@ La clé d’un onglet ou panneau correspond à son nom dans `properties` ou à s
 
 ## Importer des documents {#import-documents}
 
+Le guide [Formulaires multilingues](./document-languages.md) contient les trois fichiers d’exemple et le composant Vue pour changer de langue.
+
 Pour des fichiers externes, utilisez `@formivue-design/formivue-transformer`. Passez `ui.json`, `data.schema.json` et `data.json` à `parseFormDocuments` puis créez la session avec `createFormDocument`. Reliez `form`, `formProps`, `schema` et `scope` à `FormProvider`, `FormLayout` et `SchemaField`. Appelez `dispose()` à la fermeture.
 
 Par défaut, l’import et la compilation acceptent les liaisons déclaratives, refusent les métadonnées exécutables et filtrent les attributs des composants. Pour un export combiné, `transformToTreeNode({ form, schema })` applique ces restrictions à l’entrée du canevas. Réservez `{ trusted: true }` aux contenus explicitement approuvés par l’application.

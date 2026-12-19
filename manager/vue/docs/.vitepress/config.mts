@@ -107,6 +107,11 @@ function navigation(fr: boolean) {
           page('reactions', 'Component reactions', 'Réactions des composants'),
           page('structure-editor', 'Tree and JSON', 'Arbre et JSON'),
           page(
+            'document-languages',
+            'Multilingual forms',
+            'Formulaires multilingues',
+          ),
+          page(
             'extensions',
             'Profiles and extensions',
             'Profils et extensions',

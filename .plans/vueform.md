@@ -448,3 +448,118 @@ Objectif commun aux quinze lots — configurer les comportements locaux depuis l
 - [Le moteur typé](../manager/shared/README.md#typed-expressions) est une entrée séparée de `@formivue/shared`, sans dépendance d’exécution. Le catalogue de l’hôte indique les types et les références autorisées. Le lecteur fournit les valeurs à chaque évaluation. L’inspection couvre toutes les branches, l’exécution suit le court-circuit.
 - [Les adaptateurs](../manager/shared/src/expressions/decode.ts) acceptent le sous-ensemble scalaire des conditions, formules et expressions POST. Ils conservent les conventions d’erreur propres à chaque domaine. Les documents existants restent inchangés. Les règles utilisent le calcul numérique commun hors arrondi décimal.
 - [Tests du moteur](../manager/shared/src/__tests__/expressions.spec.ts) et [parité avec les moteurs historiques](../examples/designer-playground/src/__tests__/expression-parity.spec.ts). Les agrégations et les portées de listes complètes relèvent du lot 09. Les objets, transformations de listes et omissions restent à la charge des connecteurs.
+
+## Multilingue limité aux documents JSON
+
+Le langage de conception et les panneaux du designer restent inchangés. Le
+projet garde ses trois documents. Seuls `data.schema.json` et `ui.json`
+portent les traductions. Aucun traitement de `data.json`, des règles, des
+réactions, des connecteurs, du workflow ou des scénarios. Aucun catalogue
+externe, sélecteur de langue ou nouveau package.
+
+| Lot | État       | Périmètre et critère de sortie                                                                                                                                                                                           |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 01  | Implémenté | Contrat `x-i18n`, configuration `ui.i18n`, validation avec pointeurs JSON et moteur de résolution indépendant de Vue. Tester les langues régionales, les priorités, les entrées interdites et l’absence de mutation.     |
+| 02  | Implémenté | Projeter les titres et descriptions du modèle, les libellés de `oneOf` avec `const`, les objets, tableaux, `$defs` et références locales ou enregistrées. Conserver les contraintes et les valeurs brutes.               |
+| 03  | Implémenté | Projeter les textes de `field` et `props`, options arborescentes et colonnes. Fusionner les annotations UI et modèle propriété par propriété. Vérifier les liaisons et les composants imbriqués.                         |
+| 04  | Implémenté | Brancher la locale de l’hôte dans la compilation et le rendu. Préserver les annotations au fil des transformations, renommages, variantes et exports. Deux formulaires doivent pouvoir utiliser des langues différentes. |
+| 05  | Implémenté | Vérifier les archives, les projets monolingues, les quatre profils et leurs budgets. Livrer des exemples JSON et les guides français et anglais.                                                                         |
+
+### Décisions du lot 01
+
+- [Moteur et types publics](../manager/json-schema/src/document-i18n.ts) dans
+  `@formivue/json-schema`. [Contrat UI](../design/formivue-transformer/src/document-i18n.ts)
+  dans le transformateur. Les documents sans ces extensions restent valides.
+- `ui.i18n` est facultatif. Lorsqu’il existe, `locales` énumère les langues
+  actives et inclut `defaultLocale` et le repli facultatif `fallbackLocale`.
+  Un schéma partagé peut conserver des traductions supplémentaires.
+- `x-i18n` associe une balise de langue à des textes littéraux. Le modèle
+  accepte `title` et `description`. Un nœud UI accepte ces deux clés dans
+  `field` et dans `props`, ainsi que `placeholder`, `label`, `tooltip`, `help`
+  et `text` dans `props`. Chaque option peut traduire son `label` et chaque
+  colonne son `title` sur l’objet concerné.
+- Résoudre d’abord la locale demandée, ou celle par défaut, puis ses parents,
+  le repli et ses parents, enfin le texte source. À locale égale, consulter
+  la UI avant le modèle. Une chaîne vide explicite reste vide.
+- Le lot 01 valide les annotations sans changer la langue du rendu existant.
+  [Tests du moteur](../manager/json-schema/src/__tests__/document-i18n.spec.ts)
+  et [tests des deux documents](../design/formivue-transformer/src/__tests__/document-i18n.spec.ts).
+
+### Décisions du lot 02
+
+- [La compilation](../design/formivue-transformer/src/documents.ts) accepte
+  `{ locale: 'en-GB' }` dans `compileFormDocuments` et `createFormDocument`.
+  Sans option, elle utilise `ui.i18n.defaultLocale` si elle existe. Le choix
+  de la langue dans l’application hôte et sa mise à jour restent au lot 04.
+- Le [résolveur de schémas](../design/formivue-transformer/src/document-schema.ts)
+  conserve les traductions des références locales ou enregistrées et des
+  branches `allOf`. Il choisit le titre et la description séparément. Pour
+  une même langue, la propriété locale prime sur la définition référencée.
+  Une traduction exacte héritée prime sur un repli local.
+- Les libellés de choix utilisent le `title` des branches `oneOf` avec
+  `const`, y compris dans `items`. Un `enum` seul reste une liste de valeurs
+  brutes. En présence des deux formes, les libellés suivent les valeurs
+  typées dans l’ordre de `enum`. Les options explicites de la UI restent
+  prioritaires. Leurs propres traductions relèvent du lot 03.
+- [Tests de projection](../design/formivue-transformer/src/__tests__/document-i18n.spec.ts)
+  et [test du rendu après transport JSON](../examples/designer-playground/src/__tests__/schema-constraints.spec.ts).
+  Les exports conservent les textes source, les références et les valeurs métier.
+
+### Décisions du lot 03
+
+- La [projection UI](../design/formivue-transformer/src/document-i18n.ts)
+  résout séparément chaque texte de `field` et de `props`. Pour chaque langue,
+  une traduction UI prime sur celle du modèle. Une chaîne vide peut masquer
+  un texte hérité. Les propriétés liées aux données ou réservées par le
+  contrat du composant restent sous le contrôle de ce contrat.
+- Les options de `options` et `props.options`, les colonnes de `props.columns`
+  et leurs `children` conservent leurs clés, valeurs et ordre. Une entrée
+  annotée ou sans libellé peut hériter du titre du modèle par valeur typée
+  de `const` ou par chemin de colonne dans `rows`. Un libellé explicite
+  sans annotation reste inchangé.
+- Les [tests du transformateur](../design/formivue-transformer/src/__tests__/document-i18n.spec.ts)
+  et le [rendu après transport JSON](../examples/designer-playground/src/__tests__/schema-constraints.spec.ts)
+  vérifient la projection et la conservation des documents source. Le designer
+  graphique ne change pas.
+
+### Décisions du lot 04
+
+- Chaque [session](../design/formivue-transformer/src/documents.ts) expose
+  `locale` et `setLocale(locale?)`. Sans argument, elle reprend la langue
+  par défaut du document ou ses textes source. La projection est recalculée
+  avant de modifier les champs montés. Les valeurs, conflits et révisions
+  restent propres à la session.
+- [L’aperçu Vue](../design/data-model/src/document-preview.ts) accepte une
+  chaîne ou une référence réactive fournie par l’hôte. Aucun sélecteur
+  supplémentaire dans le designer. Les exports conservent les documents
+  source et toutes les langues, sans enregistrer le choix de l’hôte.
+- Le passage par un schéma de canevas transporte les langues dans `form.i18n`.
+  La séparation répartit `title` et `description` dans le modèle, `field` et
+  `props` dans la UI. La réconciliation retrouve les annotations absentes par
+  identifiant du nœud, valeur typée de l’option ou clé de colonne.
+- [Tests de transformation et de variantes](../design/formivue-transformer/src/__tests__/document-i18n.spec.ts),
+  [aperçu réactif](../design/data-model/src/__tests__/document-preview.spec.ts)
+  et [rendu des champs montés](../examples/designer-playground/src/__tests__/schema-constraints.spec.ts).
+
+### Vérifications du lot 05
+
+- [Exemple de déplacement](../examples/multilingual) partagé par les guides
+  [français](../manager/vue/docs/fr/guide/document-languages.md) et
+  [anglais](../manager/vue/docs/guide/document-languages.md). VitePress
+  affiche directement les trois fichiers JSON et le composant Vue de l’hôte.
+- [Tests des archives et des profils](../examples/designer-playground/src/__tests__/document-languages.spec.ts).
+  L’aller-retour en version 1 conserve le modèle de base, la variante
+  renommée, les brouillons, les documents appliqués et la synchronisation
+  en attente. Un projet monolingue ne reçoit aucune clé de traduction.
+  Une erreur de traduction indique sa position dans l’archive.
+- Le même exemple est rendu dans les quatre profils. Les tests vérifient
+  la description régionale, les langues de repli, les valeurs soumises et
+  la fidélité des exports. Reproduire les mesures avec `pnpm build:profiles`
+  puis `pnpm size:profiles`. Les plafonds proviennent des budgets existants.
+
+| Profil   | Total gzip en octets | Plafond en octets | Paquets |
+| -------- | -------------------: | ----------------: | ------: |
+| Light    |              774 847 |           816 348 |      35 |
+| Standard |              880 668 |           932 131 |      36 |
+| Business |            1 308 311 |         1 351 139 |      70 |
+| Full     |            2 527 773 |         2 544 846 |     109 |
