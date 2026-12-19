@@ -21,10 +21,28 @@ const internal = new Set([
 ])
 const reserved = /^(?:__proto__|prototype|constructor)$/u
 
-function attributes(values: Record<string, unknown>) {
+const entities: Record<string, string> = {
+  '&quot;': '"',
+  '&apos;': "'",
+  '&#39;': "'",
+  '&lt;': '<',
+  '&gt;': '>',
+  '&amp;': '&',
+}
+function attributes(values: Record<string, unknown>, vue = false) {
   return Object.entries(values)
     .map(([key, value]) => {
       if (internal.has(key) || value === undefined) return ''
+      if (vue) {
+        const bound = typeof value !== 'string' || /[\r\n]/u.test(value)
+        const text = (bound ? JSON.stringify(value) : (value as string))
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+        return bound
+          ? ' :' + key + "='" + text.replaceAll("'", '&apos;') + "'"
+          : ' ' + key + '="' + text.replaceAll('"', '&quot;') + '"'
+      }
       const literal =
         typeof value === 'string' && !/["&<>\r\n]/u.test(value)
           ? '"' + value + '"'
@@ -34,7 +52,7 @@ function attributes(values: Record<string, unknown>) {
     .join('')
 }
 
-export function printLayout(root: TreeNode) {
+export function printLayout(root: TreeNode, vue = false) {
   function field(node: TreeNode, indent: string): string {
     const props: Record<string, unknown> = {
       ...node.props,
@@ -46,7 +64,8 @@ export function printLayout(root: TreeNode) {
     )?.[0]
     if (tag) delete props.type
     const name = tag ?? 'SchemaMarkupField'
-    const open = indent + '<' + name + attributes({ key: node.id, ...props })
+    const open =
+      indent + '<' + name + attributes({ key: node.id, ...props }, vue)
     if (!node.children.length) return open + ' />'
     return (
       open +
@@ -59,36 +78,46 @@ export function printLayout(root: TreeNode) {
       '>'
     )
   }
+  const indent = vue ? '    ' : '        '
   return [
-    '<FormLayout' + attributes(root.props) + '>',
-    '          <SchemaField>',
-    ...root.children.map((child) => field(child, '            ')),
-    '          </SchemaField>',
-    '        </FormLayout>',
+    vue
+      ? '<FormLayout v-bind="layoutProps">'
+      : '<FormLayout' + attributes(root.props) + '>',
+    indent + '  <SchemaField>',
+    ...root.children.map((child) => field(child, indent + '    ')),
+    indent + '  </SchemaField>',
+    indent + '</FormLayout>',
   ].join('\n')
 }
 
-// Only consume the static TSX emitted above. No JavaScript evaluator or compiler.
+export const layoutAssignment = 'const layoutProps = '
+
+// Only consume the static syntax emitted above. No JavaScript evaluator or compiler.
 export function parseMarkup(
   source: string,
   generated: string,
   tree: TreeNode,
   trusted = false,
 ): ITreeNode {
+  const vue = generated.startsWith('<template>')
   const start = generated.indexOf('<FormLayout')
+  const end = generated.lastIndexOf('</FormLayout>') + '</FormLayout>'.length
   const suffix = generated.slice(
-    generated.lastIndexOf('</FormLayout>') + '</FormLayout>'.length,
+    end,
+    vue
+      ? generated.indexOf(layoutAssignment, end) + layoutAssignment.length
+      : undefined,
   )
   source = source.replace(/\r\n/g, '\n')
   if (
     !source.startsWith(generated.slice(0, start)) ||
-    !source.trimEnd().endsWith(suffix.trimEnd())
+    (!vue && !source.trimEnd().endsWith(suffix.trimEnd()))
   )
     throw new Error(
       message([
-        'Only edit FormLayout and its fields.',
-        'Modifiez uniquement FormLayout et ses champs.',
-        'Edite solo FormLayout y sus campos.',
+        'Only edit the layout and fields.',
+        'Modifiez uniquement la mise en page et les champs.',
+        'Edite solo la disposición y los campos.',
       ]),
     )
   const previous = new Map<string, TreeNode>()
@@ -98,9 +127,9 @@ export function parseMarkup(
   let pos = start
   function fail(
     reason = message([
-      'Invalid static TSX',
-      'TSX statique invalide',
-      'TSX estático no válido',
+      'Invalid static markup',
+      'Balisage statique invalide',
+      'Marcado estático no válido',
     ]),
   ): never {
     const lines = source.slice(0, pos).split('\n')
@@ -123,7 +152,15 @@ export function parseMarkup(
     if (!source.startsWith(token, pos)) fail()
     pos += token.length
   }
-  function literal(): unknown {
+  function literal(bound: boolean): unknown {
+    if (vue) {
+      const attr = take(/"[^"]*"|'[^']*'/y)
+      if (!attr) fail()
+      const text = attr
+        .slice(1, -1)
+        .replace(/&(?:#\d+|\w+);/g, (entity) => entities[entity] ?? fail())
+      return bound ? json(text) : text
+    }
     const quoted = take(/"[^"&<>\r\n]*"|'[^'&<>\r\n]*'/y)
     if (quoted) return quoted.slice(1, -1)
     expect('{')
@@ -135,8 +172,11 @@ export function parseMarkup(
       else if (take(/\}/y)) level--
       else fail()
     }
+    return json(source.slice(offset, pos - 1))
+  }
+  function json(text: string) {
     try {
-      return JSON.parse(source.slice(offset, pos - 1), (key, value) => {
+      return JSON.parse(text, (key, value) => {
         if (reserved.test(key)) fail()
         return value
       })
@@ -153,8 +193,10 @@ export function parseMarkup(
   function props() {
     const values: Record<string, unknown> = {}
     while (take(/\s+/y)) {
+      const bound = vue && !!take(/(?:v-bind:|:)/y)
       const key = take(/[a-zA-Z_$][\w$-]*/y)
-      if (!key) break
+      if (!key && !bound) break
+      if (!key || (vue && key.startsWith('v-'))) fail()
       if (
         internal.has(key) ||
         reserved.test(key) ||
@@ -163,8 +205,9 @@ export function parseMarkup(
         fail()
       if (take(/\s*=/y)) {
         take(/\s*/y)
-        values[key] = literal()
-      } else values[key] = true
+        values[key] = literal(bound)
+      } else if (bound) fail()
+      else values[key] = true
     }
     for (const key of ['type', 'x-component', 'x-decorator']) {
       if (key in values && typeof values[key] !== 'string') fail()
@@ -237,12 +280,20 @@ export function parseMarkup(
     return values
   }
   expect('<FormLayout')
-  const layout = retain(tree, props())
+  if (vue) expect('v-bind="layoutProps"')
+  let layout = retain(tree, props())
   expect('>')
   expect('<SchemaField>')
   const fields = children('SchemaField')
   expect('</FormLayout>')
-  if (source.slice(pos).trimEnd() !== suffix.trimEnd()) fail()
+  if (vue) {
+    expect(suffix.trim())
+    const body = source.slice(pos).trimEnd()
+    if (!body.endsWith('</script>')) fail()
+    const literal = body.slice(0, -'</script>'.length).trim().replace(/;$/u, '')
+    if (!literal.startsWith('{') || /<\/script/iu.test(literal)) fail()
+    layout = { ...json(literal), ...layout }
+  } else if (source.slice(pos).trimEnd() !== suffix.trimEnd()) fail()
   const next = {
     id: tree.id,
     componentName: tree.componentName,
