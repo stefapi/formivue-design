@@ -49,7 +49,14 @@ function valueTypes(value: unknown) {
   ]
 }
 
-export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
+type Route = readonly ('reference' | 'allOf')[]
+export function schemaLookup(
+  root: DataSchema,
+  resources?: DataSchemaRegistry,
+  trace = false,
+) {
+  // A binding may cross a reference on an ancestor before reaching the field.
+  const routes = trace ? new Map<DataSchema, Route>() : undefined
   const registry = dataSchemaResources(root, resources)
   const referenced = (schema: Exclude<DataSchema, boolean>) =>
     ['$ref', '$dynamicRef'].flatMap((key) => {
@@ -208,13 +215,22 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
     schema: DataSchema,
     key: string | null,
     parents = new Set<DataSchema>(),
+    via?: Route,
   ): DataSchema | undefined {
     if (schema === false) return false
     if (!schema || schema === true || parents.has(schema)) return undefined
     const seen = new Set(parents).add(schema)
+    const direct = directChild(schema, key)
+    const route = routes?.get(schema) ?? via
+    if (routes && direct && direct !== true) routes.set(direct, route ?? [])
     const matches = [
-      directChild(schema, key),
-      ...mandatory(schema).map((item) => child(item, key, seen)),
+      direct,
+      ...referenced(schema).map((item) =>
+        child(item, key, seen, routes && [...(route ?? []), 'reference']),
+      ),
+      ...(schema.allOf ?? []).map((item) =>
+        child(item, key, seen, routes && [...(route ?? []), 'allOf']),
+      ),
     ].filter(defined)
     for (const [index, branches] of [
       schema.anyOf,
@@ -247,16 +263,22 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
   function constraints(
     schema: DataSchema,
     parents = new Set<DataSchema>(),
-    layers?: TextLayer[],
+    visit?: (node: Exclude<DataSchema, boolean>, route: Route) => void,
+    via?: Route,
   ): Record<string, unknown> {
     if (!schema || schema === true || parents.has(schema)) return {}
     const seen = new Set(parents).add(schema)
+    const route = routes?.get(schema) ?? via ?? []
     const pieces = [
-      ...mandatory(schema).map((item) => constraints(item, seen, layers)),
+      ...referenced(schema).map((item) =>
+        constraints(item, seen, visit, routes && [...route, 'reference']),
+      ),
+      ...(schema.allOf ?? []).map((item) =>
+        constraints(item, seen, visit, routes && [...route, 'allOf']),
+      ),
       schema,
     ]
-    const translations = layers && registry.translations.get(schema)
-    if (translations) layers.push(translations)
+    visit?.(schema, route)
     const result = Object.assign({}, ...pieces)
     for (const [keys, bound] of [
       [
@@ -305,7 +327,10 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
     sourceTitle?: string,
   ) {
     const layers: TextLayer[] = []
-    const result = constraints(schema, undefined, layers)
+    const result = constraints(schema, undefined, (node) => {
+      const translations = registry.translations.get(node)
+      if (translations) layers.push(translations)
+    })
     if (sourceTitle !== undefined) result.title = sourceTitle
     if (overrides || layers.length) {
       layers.reverse()
@@ -322,6 +347,7 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
   }
 
   return {
+    registry,
     presentation,
     child,
     at(path: readonly (string | null)[]) {

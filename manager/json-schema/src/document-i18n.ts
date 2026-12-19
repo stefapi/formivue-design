@@ -134,19 +134,22 @@ export function createDocumentI18n(
   const locales = [...chain].filter(
     (tag) => !settings || settings.locales.includes(tag),
   )
+  function resolveWithOrigin(...layers: (LocalizedText | undefined)[]) {
+    for (const locale of locales)
+      for (let layer = 0; layer < layers.length; layer++) {
+        const text = layers[layer]?.[locale]
+        if (typeof text === 'string') return { text, locale, layer }
+      }
+  }
   return {
     availableLocales: Object.freeze(settings?.locales ?? []),
     locales: Object.freeze(locales),
+    resolveWithOrigin,
     resolve(
       source: string | undefined,
       ...layers: (LocalizedText | undefined)[]
     ): string | undefined {
-      for (const tag of locales)
-        for (const layer of layers) {
-          const text = layer?.[tag]
-          if (typeof text === 'string') return text
-        }
-      return source
+      return resolveWithOrigin(...layers)?.text ?? source
     },
   }
 }

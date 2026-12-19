@@ -227,6 +227,39 @@ and `text`. An option inside `options` or `props.options` may carry its own
 `"x-i18n": { "en": { "label": "Train" } }`. Column objects in `props.columns`
 can translate `title`. Nested `children` follow the same rules.
 
+### Editing local translations
+
+Use `translationProperties(kind)` to list the supported paths for a `model`,
+`ui`, `option` or `column` owner. Only offer paths used by the selected material.
+Pass the same contract registry as the compiler and set `controlledBy` when a
+reaction or connector supplies the text.
+
+```ts
+import {
+  createTranslationEditor,
+  type UiDocumentNode,
+} from '@formivue-design/formivue-transformer'
+
+function editPlaceholder(node: UiDocumentNode) {
+  const editor = createTranslationEditor(
+    { kind: 'ui', node, property: 'props.placeholder' },
+    { i18n: { defaultLocale: 'fr', locales: ['fr', 'en', 'es'] } },
+  )
+  if (editor.disabledReason) return node
+  return editor.apply({
+    fr: { mode: 'inherit' },
+    en: { mode: 'override', text: 'Your city' },
+    es: { mode: 'hide' },
+  })
+}
+```
+
+`source` and `entries` describe local values before inheritance. Inherit
+removes the local translation. Hide writes an explicit empty string and
+stops fallback. Each call to `apply` validates the batch and returns a new
+owner based on the original node. Replace the owner in your draft and
+recreate the editor after committing changes.
+
 ### Component contracts
 
 Standard components work with the default registry. Add extensions explicitly
@@ -476,3 +509,53 @@ still reports unknown components. See the [playground integration](https://githu
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+### Inspecting translation provenance
+
+`translationPreview(target, options)` returns a function that resolves the
+saved values or a complete set of draft rows in configured locale order.
+Each result identifies the effective text, owner, matched locale (absent for
+source text), reference or composition route, and the model pointer when
+inherited. An external resource also has an `external` URI.
+
+```ts
+import { translationPreview } from '@formivue-design/formivue-transformer'
+
+const preview = translationPreview(
+  {
+    kind: 'ui',
+    node: {
+      id: 'city',
+      key: 'city',
+      kind: 'field',
+      component: 'Input',
+      bind: '/city',
+    },
+    property: 'field.title',
+  },
+  {
+    i18n: { locales: ['fr', 'en'], defaultLocale: 'fr' },
+    model: {
+      root: {
+        type: 'object',
+        properties: {
+          city: { type: 'string', 'x-i18n': { fr: { title: 'Ville' } } },
+        },
+      },
+      binding: ['city'],
+    },
+  },
+)
+preview()[1] // model, fr, Ville, /properties/city
+preview([{ locale: 'en', mode: 'hide' }])[1] // ui, en, empty text
+```
+
+### Calculate translation coverage
+
+`createTranslationReport({ ui, dataSchema }, options)` returns `records` and
+`coverage` for the languages declared in the UI document. Records identify
+the target property, the effective text and its origin. Each language has
+separate counts for `explicit`, `hidden`, `inherited`, `fallback` and `missing`.
+Use `covered / total` when `total` is positive. Only local translations and
+explicit hides count as covered. Pass the same component contracts and
+schema resources used to compile the form.

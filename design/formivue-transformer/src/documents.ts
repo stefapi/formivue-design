@@ -192,6 +192,10 @@ export function compileFormDocuments(
     'x-value',
   ])
   const dependencies: DocumentDependency[] = []
+  const rowBindings = new Map<
+    string,
+    { path: readonly (string | null)[]; columns: Record<string, string[]> }
+  >()
   const rowChecks: {
     node: UiDocumentNode
     property: string
@@ -544,6 +548,8 @@ export function compileFormDocuments(
           }
       }
       columnSlots.set(prop, mapped)
+      if (prop === 'rows')
+        rowBindings.set(node.id, { path: bound, columns: mapped })
       if (contract && 'rows' in contract) {
         const { columns, incomplete, validate } = contract.rows
         dependencies.push({
@@ -664,7 +670,9 @@ export function compileFormDocuments(
         (column, layer) => {
           if (!layer && column.title !== undefined) return
           const target =
-            typeof column.key === 'string' && resolvedSlots.has('rows')
+            typeof column.key === 'string' &&
+            !(Array.isArray(column.children) && column.children.length) &&
+            resolvedSlots.has('rows')
               ? columnTarget('rows', column.key)
               : undefined
           return present(
@@ -915,6 +923,7 @@ export function compileFormDocuments(
     schema: filterDocumentSchema(schema, { trusted }),
     rowKeys,
     dependencies,
+    rowBindings,
     diagnostics: issues,
     validateBindings(data: JsonObject) {
       const result: DocumentIssue[] = []

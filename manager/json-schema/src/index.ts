@@ -7,6 +7,7 @@ export * from './document-patch'
 export * from './document-state'
 export * from './document-schema-resources'
 export * from './declarative'
+export { reactionPath } from './reaction-paths'
 export { setReactionContext } from './reaction-context'
 export {
   createReactionSources,

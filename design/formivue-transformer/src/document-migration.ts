@@ -49,6 +49,50 @@ function clean<T>(value: T): T {
   return copyJson(value, true) as T
 }
 
+// The canvas stores model and view annotations side by side for each locale.
+export function splitCanvasTranslations(
+  translations: unknown = {},
+  isVoid = false,
+) {
+  readDocumentTranslations(
+    translations,
+    isVoid ? uiTextShape : { ...uiTextShape, title: true, description: true },
+  )
+  const model: NonNullable<ObjectSchema['x-i18n']> = {}
+  const ui: UiTranslations = {}
+  for (const [tag, entry] of Object.entries(translations as JsonObject)) {
+    if (!isJsonObject(entry)) continue
+    const { field, props, ...texts } = entry
+    if (field || props)
+      ui[tag] = clean({ field, props }) as UiTranslations[string]
+    if (Object.keys(texts).length) model[tag] = clean(texts)
+  }
+
+  return { model, ui }
+}
+
+/** Replace the view layer only, preserving the original locale spelling and model texts. */
+export function replaceCanvasUiTranslations(
+  translations: unknown,
+  updated: UiTranslations = {},
+) {
+  const { model } = splitCanvasTranslations(translations)
+  const original = Object.keys((translations ?? {}) as object)
+  const tags = new Map(
+    original.map((tag) => [Intl.getCanonicalLocales(tag)[0], tag]),
+  )
+  readDocumentTranslations(updated, uiTextShape)
+  const result: Record<
+    string,
+    UiTranslations[string] & NonNullable<ObjectSchema['x-i18n']>[string]
+  > = { ...model }
+  for (const [locale, texts] of Object.entries(updated)) {
+    const tag = tags.get(Intl.getCanonicalLocales(locale)[0]) ?? locale
+    result[tag] = { ...model[tag], ...texts }
+  }
+  return Object.keys(result).length ? result : undefined
+}
+
 function infer(values: unknown[]): ObjectSchema {
   const schemas: ObjectSchema[] = []
   const typed = new Map<string, unknown[]>()
@@ -268,21 +312,10 @@ export function splitFormSchema(
     // A single canvas schema can carry both model and UI annotations.
     const translations = legacy['x-i18n']
     if (translations !== undefined) {
-      readDocumentTranslations(
+      const { model, ui } = splitCanvasTranslations(
         translations,
-        kind === 'void'
-          ? uiTextShape
-          : { ...uiTextShape, title: true, description: true },
+        kind === 'void',
       )
-      const model: NonNullable<ObjectSchema['x-i18n']> = {}
-      const ui: UiTranslations = {}
-      for (const [tag, entry] of Object.entries(translations as JsonObject)) {
-        if (!isJsonObject(entry)) continue
-        const { field, props, ...texts } = entry
-        if (field || props)
-          ui[tag] = clean({ field, props }) as UiTranslations[string]
-        if (Object.keys(texts).length) model[tag] = clean(texts)
-      }
       if (Object.keys(model).length) own['x-i18n'] = model
       if (Object.keys(ui).length) node['x-i18n'] = ui
     }

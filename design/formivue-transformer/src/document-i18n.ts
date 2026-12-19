@@ -25,6 +25,9 @@ export const uiTextShape = {
   },
 } as const
 
+export const optionTextShape = { label: true } as const
+export const columnTextShape = { title: true } as const
+
 export type UiTranslations = DocumentTranslations<{
   field?: DataText
   props?: Partial<Record<keyof typeof uiTextShape.props, string>>
@@ -64,11 +67,10 @@ export function validateUiTranslations(
       if (item.children) items(item.children, [...at, i, 'children'], shape)
     })
   }
-  const option = { label: true } as const
-  items(node.options, [...path, 'options'], option)
+  items(node.options, [...path, 'options'], optionTextShape)
   if (isJsonObject(node.props)) {
-    items(node.props.options, [...path, 'props', 'options'], option)
-    items(node.props.columns, [...path, 'props', 'columns'], { title: true })
+    items(node.props.options, [...path, 'props', 'options'], optionTextShape)
+    items(node.props.columns, [...path, 'props', 'columns'], columnTextShape)
   }
 }
 

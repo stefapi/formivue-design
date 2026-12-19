@@ -153,6 +153,7 @@ export const transformToTreeNode = (
 }
 
 export * from './documents'
+export * from './document-translation-editor'
 export {
   refreshDocumentFields,
   uiTextShape,
@@ -168,6 +169,8 @@ export type { DataSchema } from './document-schema'
 export {
   inlineBinding as parseDocumentBindingExpression,
   splitFormSchema,
+  splitCanvasTranslations,
+  replaceCanvasUiTranslations,
 } from './document-migration'
 export {
   createDocumentContractRegistry,
@@ -225,3 +228,4 @@ export {
   type FormivueExtension,
   type ExtensionPaletteGroup,
 } from './extensions'
+export * from './document-translation-report'
