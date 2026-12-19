@@ -1327,3 +1327,57 @@ test('checks dispatch order independently of completion order, including calls a
     { passed: true, requests: { actual: 2, expected: 2 } },
   ])
 })
+
+test('navigates the full rules draft by target and keeps siblings when editing or removing a rule', async () => {
+  const designer = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = designer.workbench.ensureWorkspace({ id: 'form' }).operation
+  const input = { type: 'string', 'x-component': 'Input' } as const
+  tree.from(
+    transformToTreeNode({
+      schema: { type: 'object', properties: { country: input, code: input } },
+    }),
+  )
+  const view = mount(RulesWidget, {
+    attachTo: document.body,
+    props: { getTree: () => tree },
+  })
+  view.get('dialog').element.showModal = vi.fn()
+  try {
+    await view.get('[data-tool=rules]').trigger('click')
+    const add = () =>
+      view.get('.fv-rule-builder > .fv-row button').trigger('click')
+    await add()
+    await view.get('[aria-label="Name"]').setValue('Vérifier')
+    await add()
+    await view.get('[aria-label="Target"]').setValue('country')
+    expect(view.findAll('.rule-links button')).toHaveLength(2)
+    expect(view.findAll('.fv-rule-builder section')).toHaveLength(1)
+    const search = view.get('.rule-list input')
+    await search.setValue('code')
+    expect(view.findAll('.rule-links button')).toHaveLength(1)
+    await search.trigger('keydown', { key: 'Enter' })
+    expect(
+      view.get<HTMLInputElement>('[aria-label="Name"]').element.value,
+    ).toBe('Vérifier')
+    await search.setValue('verifier')
+    expect(view.findAll('.rule-links button')).toHaveLength(1)
+    await search.trigger('keydown', { key: 'Escape' })
+    await view.get('.fv-rule-heading input[type=checkbox]').setValue(false)
+    await view.get('.rule-modes button:nth-child(2)').trigger('click')
+    const doc = JSON.parse(view.get('textarea').element.value)
+    expect(doc.rules).toMatchObject([
+      { name: 'Vérifier', enabled: false, then: [{ target: 'code' }] },
+      { then: [{ target: 'country' }] },
+    ])
+    await view.get('.rule-modes button:first-child').trigger('click')
+    await view.get('.fv-rule-heading .fv-remove').trigger('click')
+    expect(view.findAll('.rule-links button')).toHaveLength(1)
+    expect(
+      view.get<HTMLSelectElement>('[aria-label="Target"]').element.value,
+    ).toBe('country')
+    expect(view.emitted('update:modelValue')).toBeUndefined()
+  } finally {
+    view.unmount()
+    designer.unmount()
+  }
+})
