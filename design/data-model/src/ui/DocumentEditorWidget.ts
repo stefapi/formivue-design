@@ -43,6 +43,8 @@ export const DocumentEditorWidget = defineComponent({
     locale: String,
     loadMonaco: Function as PropType<LoadMonaco>,
     trusted: Boolean,
+    hasDraft: Boolean,
+    activePart: String as PropType<keyof FormDocuments>,
     showVisualSchema: { type: Boolean, default: true },
     documents: Object as PropType<FormDocuments>,
     draft: Object as PropType<FormDocumentJson>,
@@ -109,6 +111,8 @@ export const DocumentEditorWidget = defineComponent({
       () => props.draft,
       (draft) => {
         if (draft) contents.value = { ...draft }
+        else if (props.activePart)
+          setDocuments(() => props.documents ?? canvasDocuments())
       },
       { immediate: true },
     )
@@ -139,7 +143,7 @@ export const DocumentEditorWidget = defineComponent({
     }
 
     return () => {
-      const selected = part.value
+      const selected = props.activePart ?? part.value
       const importLabel =
         selected === 'legacy'
           ? ''
@@ -156,37 +160,38 @@ export const DocumentEditorWidget = defineComponent({
                 'Volver al modelo de datos',
               ]),
             ),
-          h(
-            'select',
-            {
-              'aria-label': message([
-                'JSON document',
-                'Document JSON',
-                'Documento JSON',
-              ]),
-              class: 'rounded border border-input bg-background p-2 text-sm',
-              value: selected,
-              onChange: (event: Event) => {
-                part.value = (event.target as HTMLSelectElement)
-                  .value as typeof selected
+          !props.activePart &&
+            h(
+              'select',
+              {
+                'aria-label': message([
+                  'JSON document',
+                  'Document JSON',
+                  'Documento JSON',
+                ]),
+                class: 'rounded border border-input bg-background p-2 text-sm',
+                value: selected,
+                onChange: (event: Event) => {
+                  part.value = (event.target as HTMLSelectElement)
+                    .value as typeof selected
+                },
               },
-            },
-            [
-              ...Object.entries(files).map(([key, label]) =>
-                h('option', { value: key }, label),
-              ),
-              slots.legacy &&
-                h(
-                  'option',
-                  { value: 'legacy' },
-                  message([
-                    'Formivue JSON',
-                    'JSON Formivue',
-                    'JSON de Formivue',
-                  ]),
+              [
+                ...Object.entries(files).map(([key, label]) =>
+                  h('option', { value: key }, label),
                 ),
-            ],
-          ),
+                slots.legacy &&
+                  h(
+                    'option',
+                    { value: 'legacy' },
+                    message([
+                      'Formivue JSON',
+                      'JSON Formivue',
+                      'JSON de Formivue',
+                    ]),
+                  ),
+              ],
+            ),
           props.showVisualSchema && selected === 'dataSchema' && schema.value
             ? h(
                 Button,
@@ -214,26 +219,35 @@ export const DocumentEditorWidget = defineComponent({
           ...(selected === 'legacy'
             ? []
             : [
-                h(
-                  Button,
-                  {
-                    size: 'small',
-                    onClick: () => {
-                      if (props.onReload) props.onReload()
-                      else {
-                        setDocuments(() => props.documents ?? canvasDocuments())
-                        props.onDraft?.(contents.value)
-                      }
-                      error.value = ''
+                (!props.activePart || props.hasDraft) &&
+                  h(
+                    Button,
+                    {
+                      size: 'small',
+                      onClick: () => {
+                        if (props.onReload) props.onReload()
+                        else {
+                          setDocuments(
+                            () => props.documents ?? canvasDocuments(),
+                          )
+                          props.onDraft?.(contents.value)
+                        }
+                        error.value = ''
+                      },
                     },
-                  },
-                  () =>
-                    message([
-                      'Reload documents',
-                      'Recharger les documents',
-                      'Recargar documentos',
-                    ]),
-                ),
+                    () =>
+                      props.activePart
+                        ? message([
+                            'Discard draft',
+                            'Abandonner le brouillon',
+                            'Descartar borrador',
+                          ])
+                        : message([
+                            'Reload documents',
+                            'Recharger les documents',
+                            'Recargar documentos',
+                          ]),
+                  ),
                 h(
                   Button,
                   { size: 'small', onClick: () => download(selected) },
