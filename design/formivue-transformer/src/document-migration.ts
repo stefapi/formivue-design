@@ -3,6 +3,8 @@ import {
   DocumentValidationError,
   isJsonObject,
   jsonPointer,
+  readDocumentI18n,
+  readDocumentTranslations,
   type ISchema,
   type JsonObject,
   type JsonValue,
@@ -14,6 +16,7 @@ import {
   type DocumentContractOptions,
 } from './document-contracts'
 import { schemaLookup, type DataSchema } from './document-schema'
+import { uiTextShape, type UiTranslations } from './document-i18n'
 import type { IFormivueSchema } from './index'
 
 type ObjectSchema = Exclude<DataSchema, boolean>
@@ -205,6 +208,7 @@ export function splitFormSchema(
             ['title', 'description', 'readOnly', 'writeOnly'].includes(name) ||
             (name.startsWith('x-') &&
               ![
+                'x-i18n',
                 'x-component',
                 'x-component-props',
                 'x-index',
@@ -261,6 +265,27 @@ export function splitFormSchema(
     if (Object.keys(props).length) node.props = props
     const own =
       kind === 'void' ? schema : migrateFieldSchema(legacy, node, contract)
+    // A single canvas schema can carry both model and UI annotations.
+    const translations = legacy['x-i18n']
+    if (translations !== undefined) {
+      readDocumentTranslations(
+        translations,
+        kind === 'void'
+          ? uiTextShape
+          : { ...uiTextShape, title: true, description: true },
+      )
+      const model: NonNullable<ObjectSchema['x-i18n']> = {}
+      const ui: UiTranslations = {}
+      for (const [tag, entry] of Object.entries(translations as JsonObject)) {
+        if (!isJsonObject(entry)) continue
+        const { field, props, ...texts } = entry
+        if (field || props)
+          ui[tag] = clean({ field, props }) as UiTranslations[string]
+        if (Object.keys(texts).length) model[tag] = clean(texts)
+      }
+      if (Object.keys(model).length) own['x-i18n'] = model
+      if (Object.keys(ui).length) node['x-i18n'] = ui
+    }
     const childDefaults: JsonObject = {}
     if (kind === 'object') own.properties = {}
     if (kind === 'array' && isJsonObject(legacy.items)) {
@@ -304,9 +329,19 @@ export function splitFormSchema(
     return node
   }
 
+  const form = clean(legacy.form ?? {})
+  const root = legacy.schema?.['x-i18n']
+  if (root !== undefined) {
+    readDocumentTranslations(root)
+    dataSchema['x-i18n'] = clean(root)
+  }
+  const i18n = form.i18n
+  if (i18n !== undefined) readDocumentI18n(i18n)
+  delete form.i18n
   const ui: FormDocuments['ui'] = {
     version: 1,
-    ...(legacy.form ? { form: clean(legacy.form) } : {}),
+    ...(legacy.form ? { form } : {}),
+    ...(i18n ? { i18n } : {}),
     nodes: Object.entries(legacy.schema?.properties ?? {})
       .sort(([, a], [, b]) => (a['x-index'] ?? 0) - (b['x-index'] ?? 0))
       .map(([key, schema]) => nodeFor(key, schema, dataSchema, initial)),

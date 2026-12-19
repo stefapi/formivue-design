@@ -1,5 +1,6 @@
 import {
   copyJson,
+  isJsonObject,
   DocumentValidationError,
   pointerSegments,
   type DocumentIssue,
@@ -33,6 +34,7 @@ import {
   type CompileFormDocumentOptions,
   type FormDocuments,
   type UiDocument,
+  type UiDocumentNode,
 } from './documents'
 import {
   applyCanvasOverrides,
@@ -301,7 +303,10 @@ export function reconcileFormDocumentProject(
   documents: FormDocuments,
   options: CompileFormDocumentOptions = {},
 ) {
-  const base = validateDocuments(documents, options)
+  const base = canvasWithTranslations(
+    project.base,
+    validateDocuments(documents, options),
+  )
   const candidate: FormDocumentProject = { ...project, base }
   const diagnostics: { variant: string; issues: readonly DocumentIssue[] }[] =
     []
@@ -362,7 +367,10 @@ export function prepareFormDocumentReconciliation(
   documents: FormDocuments,
   options: CompileFormDocumentOptions = {},
 ) {
-  const canvas = validateDocuments(documents, options)
+  const canvas = canvasWithTranslations(
+    project.base,
+    validateDocuments(documents, options),
+  )
   const previousSchema = project.canvasDataSchema ?? project.base.dataSchema
   const changes = describeCanvasChanges(
     { ...project.base, dataSchema: previousSchema },
@@ -540,4 +548,63 @@ export function prepareFormDocumentReconciliation(
       }
     },
   }
+}
+
+// A canvas export has no translation editor. Restore absent annotations
+// only on identifiable entries, never by position in a reordered list.
+function canvasWithTranslations(
+  previous: FormDocuments,
+  canvas: FormDocuments,
+) {
+  const { ui, dataSchema } = canvas
+  function restore(old: unknown, next: unknown) {
+    if (
+      isJsonObject(old) &&
+      isJsonObject(next) &&
+      old['x-i18n'] !== undefined &&
+      next['x-i18n'] === undefined
+    )
+      next['x-i18n'] = copyJson(old['x-i18n'])
+  }
+  function list(old: unknown, next: unknown, key: string) {
+    if (!Array.isArray(old) || !Array.isArray(next)) return
+    const entries = new Map<unknown, JsonObject>()
+    for (const entry of old)
+      if (isJsonObject(entry) && entry[key] !== undefined)
+        entries.set(entry[key], entries.has(entry[key]) ? undefined : entry)
+    for (const entry of next) {
+      if (!isJsonObject(entry)) continue
+      const source = entries.get(entry[key])
+      if (!source) continue
+      restore(source, entry)
+      list(source.children, entry.children, key)
+    }
+  }
+  if (!ui.i18n && previous.ui.i18n)
+    ui.i18n = copyJson(previous.ui.i18n) as unknown as typeof ui.i18n
+  const nodes = new Map<string, UiDocumentNode>()
+  visitUiNodes(previous.ui, (node) => nodes.set(node.id, node))
+  visitUiNodes(ui, (node) => {
+    const old = nodes.get(node.id)
+    if (!old || old.kind !== node.kind) return
+    restore(old, node)
+    list(old.options, node.options, 'value')
+    list(old.props?.options, node.props?.options, 'value')
+    list(old.props?.columns, node.props?.columns, 'key')
+  })
+  function model(old: unknown, next: unknown) {
+    if (!isJsonObject(old) || !isJsonObject(next)) return
+    restore(old, next)
+    list(old.oneOf, next.oneOf, 'const')
+    model(old.items, next.items)
+    for (const key of ['properties', '$defs', 'definitions']) {
+      const source = old[key],
+        target = next[key]
+      if (isJsonObject(source) && isJsonObject(target))
+        for (const [name, child] of Object.entries(target))
+          model(source[name], child)
+    }
+  }
+  model(previous.dataSchema, dataSchema)
+  return canvas
 }

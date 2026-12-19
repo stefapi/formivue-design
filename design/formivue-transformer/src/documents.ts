@@ -1,6 +1,15 @@
 import {
+  projectUiItems,
+  refreshDocumentFields,
+  projectUiProps,
+  type UiTranslations,
+  type TextLayer,
+} from './document-i18n'
+import {
   copyJson,
   createDataDocument,
+  createDocumentI18n,
+  type DocumentI18nConfig,
   type DataSchemaValidationOptions,
   DocumentValidationError,
   isJsonObject,
@@ -12,6 +21,7 @@ import {
   type DocumentRowKey,
   type ISchema,
   type JsonObject,
+  type JsonValue,
 } from '@formivue/json-schema'
 import {
   documentDataTypes,
@@ -27,6 +37,7 @@ import { projectDocumentConstraints } from './document-projection'
 import { visitUiNodes } from './document-paths'
 import {
   assertSafeDocumentUi,
+  indexDocumentUi,
   assertSafeRenderMetadata,
   filterDocumentFormProps,
   filterDocumentSchema,
@@ -44,6 +55,7 @@ export interface DataBinding {
 }
 
 export interface UiDocumentNode {
+  'x-i18n'?: UiTranslations
   id: string
   key: string
   kind: 'field' | 'object' | 'array' | 'void'
@@ -61,6 +73,7 @@ export interface UiDocumentNode {
 }
 
 export interface UiDocument {
+  i18n?: DocumentI18nConfig
   version: 1
   form?: JsonObject
   nodes: UiDocumentNode[]
@@ -76,6 +89,8 @@ export interface CompileFormDocumentOptions
   extends DocumentContractOptions, DocumentTrustOptions {
   hasComponent?: (component: string) => boolean
   schemaValidation?: DataSchemaValidationOptions
+  /** Requested presentation locale for UI and data schema annotations. */
+  locale?: string
 }
 
 export function compileFormDocuments(
@@ -84,6 +99,7 @@ export function compileFormDocuments(
     contracts = standardDocumentContracts,
     hasComponent,
     schemaValidation,
+    locale,
     trusted,
   }: CompileFormDocumentOptions = {},
 ) {
@@ -110,8 +126,32 @@ export function compileFormDocuments(
         message: 'Expected a JSON Schema object',
       },
     ])
-  assertSafeDocumentUi(ui, { trusted })
+  const uiTexts = indexDocumentUi(ui, { trusted })
   const lookup = schemaLookup(dataSchema, schemaValidation?.resources)
+  const language = createDocumentI18n(ui.i18n, locale)
+  const present = (
+    schema: DataSchema,
+    layer?: TextLayer,
+    sourceTitle?: string,
+  ) => lookup.presentation(schema, language, layer, sourceTitle)
+  // Synthetic containers and scalar list items have no UI node of their own.
+  // Keep their source annotations literal, just like field metadata.
+  function annotation(text: Record<string, unknown>, source?: ISchema) {
+    if (!language.locales.length) return source
+    const result: ISchema = { ...source }
+    const omitted = result['x-compile-omitted']
+    const keys = new Set(Array.isArray(omitted) ? omitted : [])
+    for (const key of ['title', 'description'] as const) {
+      const value = text[key]
+      if (typeof value === 'string') {
+        result[key] = value
+        keys.add(key)
+      }
+    }
+    if (!keys.size) return source
+    result['x-compile-omitted'] = [...keys]
+    return result
+  }
   const describeSchema = (
     schema: DataSchema,
   ): DocumentSchemaDescription | undefined =>
@@ -119,7 +159,7 @@ export function compileFormDocuments(
       ? undefined
       : {
           types: lookup.possible(schema),
-          constraints: lookup.constraints(schema),
+          constraints: present(schema),
           item: (index) =>
             describeSchema(
               lookup.child(schema, index === undefined ? null : String(index)),
@@ -348,6 +388,7 @@ export function compileFormDocuments(
       }
     }
 
+    const texts = uiTexts.get(node)
     let props: JsonObject = { ...node.props }
     if (expected?.normalizeProps) props = expected.normalizeProps(props)
     if (trusted !== true)
@@ -604,17 +645,41 @@ export function compileFormDocuments(
       )
     }
 
+    projectUiProps(props, texts, language, {
+      ...bindingContracts,
+      ...node.bindings,
+    })
+    function columnTarget(property: string, column: string) {
+      const row = lookup.child(resolvedSlots.get(property), null)
+      return (columnSlots.get(property)?.[column] ?? [column]).reduce(
+        (schema, key) => lookup.child(schema, key),
+        row,
+      )
+    }
+    if (Array.isArray(props.columns)) {
+      props.columns = projectUiItems(
+        props.columns,
+        uiTexts,
+        'title',
+        (column, layer) => {
+          if (!layer && column.title !== undefined) return
+          const target =
+            typeof column.key === 'string' && resolvedSlots.has('rows')
+              ? columnTarget('rows', column.key)
+              : undefined
+          return present(
+            target,
+            layer,
+            typeof column.title === 'string' ? column.title : undefined,
+          ).title
+        },
+      )
+    }
     if (expected?.compileProps) {
       props = expected.compileProps(props, {
         path: pathName,
         columnSchema(property, column) {
-          const row = lookup.child(resolvedSlots.get(property), null)
-          return describeSchema(
-            (columnSlots.get(property)?.[column] ?? [column]).reduce(
-              (schema, key) => lookup.child(schema, key),
-              row,
-            ),
-          )
+          return describeSchema(columnTarget(property, column))
         },
         resolveBinding(binding, property, types) {
           const resolved = resolveBinding(binding, property)
@@ -645,10 +710,35 @@ export function compileFormDocuments(
       })
     }
 
-    const constraints = lookup.constraints(target)
+    const constraints = present(
+      node.kind === 'void' ? undefined : target,
+      texts && {
+        title: texts['field.title'],
+        description: texts['field.description'],
+      },
+    )
     const { items, title, description, readOnly, writeOnly, deprecated } =
       constraints
     const types = lookup.possible(target)
+    const itemConstraints =
+      node.kind === 'field' && types.includes('array')
+        ? present(lookup.child(target, null))
+        : {}
+    const localizeOptions = (
+      options: JsonValue[],
+      branches: Map<unknown, DataSchema>,
+    ) =>
+      projectUiItems(options, uiTexts, 'label', (item, layer) => {
+        const model = branches.get(item.value)
+        if (model && (layer || item.label === undefined)) {
+          return present(
+            model,
+            { title: layer?.label },
+            typeof item.label === 'string' ? item.label : undefined,
+          ).title
+        }
+        return language.resolve(undefined, layer?.label)
+      })
     const { choices } =
       node.kind === 'void'
         ? {}
@@ -657,7 +747,9 @@ export function compileFormDocuments(
             constraints,
             types,
             props,
-            itemConstraints: lookup.constraints(lookup.child(target, null)),
+            itemConstraints,
+            present,
+            localizeOptions,
             report: (message, code, property) =>
               fail(node, pathName, message, code, property),
           })
@@ -676,7 +768,7 @@ export function compileFormDocuments(
         : node.kind
     const field: ISchema & { 'x-designable-id'?: string } = {
       ...node.field,
-      ...(node.kind === 'void' ? {} : metadata),
+      ...metadata,
       type,
       'x-designable-id': node.id,
       'x-compile-omitted': [
@@ -718,6 +810,8 @@ export function compileFormDocuments(
         props.itemDefault = defaults
       }
     }
+    if (node.kind === 'void' && Array.isArray(props.options))
+      props.options = localizeOptions(props.options, new Map())
     if (node.component) field['x-component'] = node.component
     if (Object.keys(props).length) field['x-component-props'] = props
     const required = lookup.constraints(lookup.at(path.slice(0, -1))).required
@@ -746,7 +840,9 @@ export function compileFormDocuments(
           ...path.filter((part) => part !== null),
           'items',
         ])
-      field.items = items as ISchema
+      field.items = isJsonObject(items)
+        ? annotation(itemConstraints, items as ISchema)
+        : (items as ISchema)
     }
     return { path: bind.length ? bind : [node.key], field }
   }
@@ -779,10 +875,14 @@ export function compileFormDocuments(
       .sort((left, right) => left.path.length - right.path.length)
     fields.forEach(({ path, field, node, index }) => {
       let target = properties
+      const scope = [...parent]
       for (const group of path.slice(0, -1)) {
+        scope.push(group)
         const container = Object.prototype.hasOwnProperty.call(target, group)
           ? target[group]
           : (target[group] = {
+              ...(language.locales.length &&
+                annotation(present(lookup.at(scope)))),
               type: 'object',
               properties: {},
               'x-index': index,
@@ -802,12 +902,14 @@ export function compileFormDocuments(
   }
 
   const schema = {
+    ...(language.locales.length && annotation(present(dataSchema))),
     type: 'object',
     properties: compileChildren(ui.nodes, []),
   } satisfies ISchema
   if (issues.some(({ severity }) => severity !== 'warning'))
     throw new DocumentValidationError(issues)
   return {
+    locale: language.locales[0],
     form: filterDocumentFormProps(ui.form ?? {}, { trusted }),
     schema: filterDocumentSchema(schema, { trusted }),
     rowKeys,
@@ -883,9 +985,21 @@ export function createFormDocument(
     validateBindings: compiled.validateBindings,
   })
   return Object.assign(data, {
+    locale: compiled.locale,
     formProps: compiled.form,
     schema: compiled.schema,
     diagnostics: compiled.diagnostics,
+    setLocale(locale?: string) {
+      const next = compileFormDocuments(
+        { ui, dataSchema },
+        { ...options, locale },
+      )
+      const before = this.schema
+      this.locale = next.locale
+      this.schema = next.schema
+      this.diagnostics = next.diagnostics
+      refreshDocumentFields(data.form, before, next.schema)
+    },
     exportDocuments(): FormDocuments {
       return {
         ui: copyJson(ui) as unknown as UiDocument,

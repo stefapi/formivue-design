@@ -2,12 +2,18 @@ import {
   compileDataValidator,
   dataSchemaResources,
   isJsonObject,
+  type createDocumentI18n,
   type DataSchemaRegistry,
+  type DocumentTranslations,
+  type DataText,
 } from '@formivue/json-schema'
+
+import type { TextLayer } from './document-i18n'
 
 export type DataSchema =
   | boolean
   | {
+      'x-i18n'?: DocumentTranslations<DataText>
       type?: string | string[]
       properties?: Record<string, DataSchema>
       items?: DataSchema
@@ -241,13 +247,16 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
   function constraints(
     schema: DataSchema,
     parents = new Set<DataSchema>(),
+    layers?: TextLayer[],
   ): Record<string, unknown> {
     if (!schema || schema === true || parents.has(schema)) return {}
     const seen = new Set(parents).add(schema)
     const pieces = [
-      ...mandatory(schema).map((item) => constraints(item, seen)),
+      ...mandatory(schema).map((item) => constraints(item, seen, layers)),
       schema,
     ]
+    const translations = layers && registry.translations.get(schema)
+    if (translations) layers.push(translations)
     const result = Object.assign({}, ...pieces)
     for (const [keys, bound] of [
       [
@@ -287,7 +296,33 @@ export function schemaLookup(root: DataSchema, resources?: DataSchemaRegistry) {
     return result
   }
 
+  // Collect annotations in the same order as constraint merging. Resolve
+  // per locale before falling back to an inherited or local source string.
+  function presentation(
+    schema: DataSchema,
+    language: ReturnType<typeof createDocumentI18n>,
+    overrides?: TextLayer,
+    sourceTitle?: string,
+  ) {
+    const layers: TextLayer[] = []
+    const result = constraints(schema, undefined, layers)
+    if (sourceTitle !== undefined) result.title = sourceTitle
+    if (overrides || layers.length) {
+      layers.reverse()
+      for (const key of ['title', 'description']) {
+        const text = language.resolve(
+          undefined,
+          overrides?.[key],
+          ...layers.map((layer) => layer[key]),
+        )
+        if (text !== undefined) result[key] = text
+      }
+    }
+    return result
+  }
+
   return {
+    presentation,
     child,
     at(path: readonly (string | null)[]) {
       return path.reduce((schema, part) => child(schema, part), root)

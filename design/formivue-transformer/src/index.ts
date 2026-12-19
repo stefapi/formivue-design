@@ -84,7 +84,12 @@ export const transformToSchema = (
     }
     return schema
   }
-  return { form: clone(root.props), schema: createSchema(root, schema) }
+  const form = clone(root.props)
+  if (form?.['x-i18n'] !== undefined) {
+    schema['x-i18n'] = form['x-i18n']
+    delete form['x-i18n']
+  }
+  return { form, schema: createSchema(root, schema) }
 }
 
 export const transformToTreeNode = (
@@ -96,7 +101,10 @@ export const transformToTreeNode = (
   const root: ITreeNode = {
     id: formivue.schema?.['x-designable-id'],
     componentName: realOptions.designableFormName,
-    props: formivue.form,
+    props:
+      formivue.schema?.['x-i18n'] === undefined
+        ? formivue.form
+        : { ...formivue.form, 'x-i18n': clone(formivue.schema['x-i18n']) },
     children: [],
   }
   const schema = new Schema(formivue.schema)
@@ -145,6 +153,7 @@ export const transformToTreeNode = (
 }
 
 export * from './documents'
+export { uiTextShape, type UiTranslations } from './document-i18n'
 export {
   assertSafeDocumentCanvas,
   assertSafeDocumentUi,

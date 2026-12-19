@@ -4,6 +4,7 @@ import {
   type JsonObject,
   type JsonValue,
 } from '@formivue/json-schema'
+import type { DataSchema } from './document-schema'
 import type { UiDocumentNode } from './documents'
 
 type Constraints = Record<string, unknown>
@@ -105,6 +106,8 @@ export function projectDocumentConstraints({
   node,
   constraints,
   itemConstraints,
+  present,
+  localizeOptions,
   types,
   props,
   report,
@@ -112,6 +115,11 @@ export function projectDocumentConstraints({
   node: UiDocumentNode
   constraints: Constraints
   itemConstraints: Constraints
+  present: (schema: DataSchema) => Constraints
+  localizeOptions: (
+    items: JsonValue[],
+    branches: Map<unknown, DataSchema>,
+  ) => JsonValue[]
   types: string[]
   props: JsonObject
   report: Report
@@ -204,20 +212,27 @@ export function projectDocumentConstraints({
 
   const list = values.length === 1 && values[0] === 'array'
   const domain = list ? itemConstraints : constraints
+  // Resolve each branch separately. A oneOf may itself mix local and
+  // registered references. Never fold branches into the validation schema.
+  const branches = Array.isArray(domain.oneOf)
+    ? domain.oneOf.map((branch) => present(branch))
+    : []
   const named =
-    Array.isArray(domain.oneOf) &&
-    domain.oneOf.length &&
-    domain.oneOf.every((option) => isJsonObject(option) && own(option, 'const'))
-      ? domain.oneOf.map((option) => ({
-          value: option.const,
-          label: option.title ?? String(option.const),
-        }))
+    branches.length && branches.every((option) => own(option, 'const'))
+      ? new Map(
+          branches.map(({ const: value, title }) => [
+            value,
+            { value, label: title ?? String(value) },
+          ]),
+        )
       : undefined
   const choices = Array.isArray(domain.enum)
-    ? domain.enum
+    ? named
+      ? domain.enum.map((value) => named.get(value) ?? value)
+      : domain.enum
     : own(domain, 'const')
       ? [domain.const]
-      : named
+      : named && [...named.values()]
   const explicit =
     node.options ?? (Array.isArray(props.options) ? props.options : undefined)
   if (
@@ -233,7 +248,18 @@ export function projectDocumentConstraints({
         .filter((key) => own(domain, key))
         .map((key) => [key, domain[key]]),
     )
-    if (named) assertions.oneOf = domain.oneOf
+    if (named) {
+      // Detached references lose their resource base. Check their constant
+      // domain here; the full data validator still owns all assertions.
+      assertions.oneOf = (domain.oneOf as DataSchema[]).map((branch, index) =>
+        isJsonObject(branch) &&
+        own(branch, 'const') &&
+        !branch.$ref &&
+        !branch.$dynamicRef
+          ? branch
+          : { const: branches[index].const },
+      )
+    }
     const validate = compileDataValidator(assertions)
     for (const option of explicit) {
       const value =
@@ -248,5 +274,16 @@ export function projectDocumentConstraints({
       }
     }
   }
-  return { choices: (node.options ?? choices) as JsonValue[] | undefined }
+  if (node.options || Array.isArray(props.options)) {
+    const models = new Map<unknown, DataSchema>()
+    if (named && Array.isArray(domain.oneOf))
+      domain.oneOf.forEach((branch, i) => models.set(branches[i].const, branch))
+    const original = props.options
+    if (Array.isArray(original))
+      props.options = localizeOptions(original, models)
+    if (node.options) return { choices: localizeOptions(node.options, models) }
+    if (choices && Array.isArray(props.options) && props.options !== original)
+      return { choices: props.options }
+  }
+  return { choices: choices as JsonValue[] | undefined }
 }

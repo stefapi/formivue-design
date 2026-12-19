@@ -1,7 +1,9 @@
+import { validateUiTranslations, type UiTextIndex } from './document-i18n'
 import type { ITreeNode } from '@formivue-design/core'
 import {
   DocumentValidationError,
   compileDeclarativeReactions,
+  readDocumentI18n,
   isJsonObject,
   jsonPointer,
   pointerSegments,
@@ -271,12 +273,22 @@ function checkReactionVersion(
 
 export function assertSafeDocumentUi(
   ui: UiDocument,
+  options: DocumentTrustOptions = {},
+) {
+  indexDocumentUi(ui, options)
+}
+
+export function indexDocumentUi(
+  ui: UiDocument,
   { trusted }: DocumentTrustOptions = {},
 ) {
-  if (!isJsonObject(ui)) return
+  const index: UiTextIndex = new WeakMap()
+  if (!isJsonObject(ui)) return index
+  if (ui.i18n !== undefined) readDocumentI18n(ui.i18n)
   if (trusted !== true) assertSafeRenderMetadata(ui.form, ['ui', 'form'])
   function nodeAt(node: unknown, path: readonly (string | number)[]) {
     if (!isJsonObject(node)) return
+    validateUiTranslations(index, node, path)
     if (trusted === true) checkReactionVersion(node.field, [...path, 'field'])
     else {
       if (node.component !== undefined && !safeComponent(node.component))
@@ -313,7 +325,8 @@ export function assertSafeDocumentUi(
     if (node.item) nodeAt(node.item, [...path, 'item'])
   }
   if (Array.isArray(ui.nodes))
-    ui.nodes.forEach((node, index) => nodeAt(node, ['ui', 'nodes', index]))
+    ui.nodes.forEach((node, i) => nodeAt(node, ['ui', 'nodes', i]))
+  return index
 }
 
 export function assertSafeDocumentCanvas(
@@ -368,7 +381,14 @@ export function filterDocumentCanvas(
         ? {
             props:
               node.componentName === formName
-                ? filterDocumentFormProps(node.props)
+                ? {
+                    ...filterDocumentFormProps(node.props),
+                    ...Object.fromEntries(
+                      Object.entries(node.props).filter(
+                        ([key]) => key === 'i18n' || key === 'x-i18n',
+                      ),
+                    ),
+                  }
                 : filterDocumentSchema(
                     filterRenderProps(node.props, node.componentName),
                   ),

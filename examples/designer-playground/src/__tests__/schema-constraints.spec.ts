@@ -235,3 +235,123 @@ test('projects collection limits and new-row defaults after reimport', async () 
     document.dispose()
   }
 })
+
+test('renders translated schema annotations after JSON transport without translating submitted codes', async () => {
+  const docs: FormDocuments = {
+    ui: {
+      version: 1,
+      i18n: { defaultLocale: 'fr', locales: ['fr', 'en'] },
+      nodes: [field('status', 'Select')],
+    },
+    dataSchema: {
+      type: 'object',
+      properties: { status: { $ref: '#/$defs/state' } },
+      $defs: {
+        state: {
+          type: 'string',
+          title: 'État',
+          description: 'État actuel',
+          'x-i18n': { en: { title: 'Status', description: 'Current status' } },
+          oneOf: [
+            {
+              const: 'pending',
+              title: 'En attente',
+              'x-i18n': { en: { title: 'Pending' } },
+            },
+            {
+              const: 'approved',
+              title: 'Approuvé',
+              'x-i18n': { en: { title: 'Approved' } },
+            },
+          ],
+        },
+      },
+    },
+    data: { status: 'approved' },
+  }
+  const doc = createFormDocument(
+    parseFormDocuments(stringifyFormDocuments(docs)),
+    { locale: 'en-GB' },
+  )
+  const view = mount(PreviewWidget, { props: { document: doc, tree: tree() } })
+  try {
+    await vi.waitFor(() => expect(view.text()).toContain('Approved'))
+    expect(view.text()).toContain('Status')
+    expect(view.text()).toContain('Current status')
+    expect(doc.exportDocuments()).toEqual(docs)
+    doc.replaceData({ status: 'pending' })
+    await vi.waitFor(() => expect(view.text()).toContain('Pending'))
+    expect(doc.exportData()).toEqual({ status: 'pending' })
+  } finally {
+    view.unmount()
+    doc.dispose()
+  }
+})
+
+test('renders UI overrides, inherited descriptions and translated props after JSON transport', async () => {
+  const docs: FormDocuments = {
+    ui: {
+      version: 1,
+      nodes: [
+        field('city', 'Input', {
+          props: { placeholder: 'Votre ville' },
+          'x-i18n': {
+            en: {
+              field: { title: 'Town' },
+              props: { placeholder: 'Your town' },
+            },
+          },
+        }),
+        field('status', 'Select', {
+          props: {
+            options: [
+              {
+                label: 'Ouvert',
+                value: 'open',
+                'x-i18n': { en: { label: 'Available' } },
+              },
+            ],
+          },
+        }),
+      ],
+    },
+    dataSchema: {
+      type: 'object',
+      properties: {
+        city: { $ref: '#/$defs/city' },
+        status: { type: 'string', enum: ['open'] },
+      },
+      $defs: {
+        city: {
+          type: 'string',
+          'x-i18n': { en: { title: 'City', description: 'Postal address' } },
+        },
+      },
+    },
+    data: { city: 'Paris', status: 'open' },
+  }
+  const doc = createFormDocument(
+    parseFormDocuments(stringifyFormDocuments(docs)),
+    { locale: 'en-GB' },
+  )
+  const view = mount(PreviewWidget, { props: { document: doc, tree: tree() } })
+  try {
+    await vi.waitFor(() => expect(view.text()).toContain('Available'))
+    expect(view.text()).toContain('Town')
+    expect(view.text()).toContain('Postal address')
+    expect(view.get('input#city').attributes('placeholder')).toBe('Your town')
+    const city = doc.form.query('city').take()
+    doc.setLocale('fr')
+    await vi.waitFor(() => expect(view.text()).toContain('Ouvert'))
+    expect(view.text()).not.toContain('Postal address')
+    expect(view.get('input#city').attributes('placeholder')).toBe('Votre ville')
+    doc.setLocale('en')
+    await vi.waitFor(() => expect(view.text()).toContain('Available'))
+    expect(view.text()).toContain('Town')
+    expect(doc.form.query('city').take()).toBe(city)
+    expect(doc.exportDocuments()).toEqual(docs)
+  } finally {
+    view.unmount()
+    doc.dispose()
+  }
+})

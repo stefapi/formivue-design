@@ -92,6 +92,137 @@ const files = stringifyFormDocuments(session.exportDocuments())
 session.dispose()
 ```
 
+### Inline translations
+
+`ui.json` can set `i18n` at the root and `x-i18n` on individual UI nodes.
+Compilation validates these annotations even in trusted mode. Pass a locale to
+`compileFormDocuments` or `createFormDocument` to translate UI nodes, component
+properties and data schema annotations. Without a locale the compiler
+uses `ui.i18n.defaultLocale` when configured, otherwise the source text.
+
+```ts
+const dataSchema = {
+  type: 'object',
+  properties: {
+    status: {
+      title: 'État',
+      'x-i18n': { en: { title: 'Status' } },
+      oneOf: [
+        { const: 'open', title: 'Ouvert', 'x-i18n': { en: { title: 'Open' } } },
+        {
+          const: 'closed',
+          title: 'Fermé',
+          'x-i18n': { en: { title: 'Closed' } },
+        },
+      ],
+    },
+  },
+}
+const { schema } = compileFormDocuments({ ui, dataSchema }, { locale: 'en-GB' })
+// With a Select bound to /status and English enabled, the label is Open.
+// The value in data.json is still "open".
+```
+
+The host selects a language per session. `locale` reports the first active
+locale in the resolution chain. With no active language the source text is used.
+
+```ts
+const session = createFormDocument(documents, { locale: 'en-GB' })
+try {
+  session.setLocale('fr')
+  const frenchSchema = session.schema
+  session.setLocale() // restore ui.i18n.defaultLocale, or source text
+  const files = stringifyFormDocuments(session.exportDocuments())
+} finally {
+  session.dispose()
+}
+```
+
+A switch reprojects presentation and updates mounted field labels and choices.
+The form, draft, revision and conflicts stay in the same session. Pass the new
+`session.schema` to the renderer for subsequent mounts. Vue applications can
+use `useDocumentPreview({ locale })` from `@formivue-design/data-model` with a
+Vue ref. An invalid language tag fails before the session changes. Export the
+source documents with `exportDocuments()` to retain every translation. The
+compiled schema is a view in one language.
+
+For a combined canvas schema, put the language settings in `form.i18n`.
+A field's `x-i18n` entry for each locale can contain `title` and `description`
+for the data schema and `field` and `props` for the UI. `splitFormSchema`
+separates them. Canvas reconciliation preserves missing annotations by node ID,
+typed option value and column key. Use stable, unique keys within each group.
+
+Nested objects and array items follow the same rules. Local references and
+resources supplied in `schemaValidation.resources` inherit translations per
+property. An exact inherited translation wins over a local fallback. Within
+one locale, an annotation next to a reference wins over its target. The
+original documents and resources stay unchanged.
+
+Use `oneOf` with `const` for named choices. A plain `enum` contains raw values.
+When both are present the labels follow the order and types of the enum
+values. For each property the compiler tries the UI translation first, then
+the model translation for the same locale, before trying the next locale.
+For example, this node overrides the English title and inherits the model
+description. It displays “In progress” for `open` and inherits “Closed” for
+`closed` if that translation is available.
+
+```json
+{
+  "id": "status",
+  "key": "status",
+  "kind": "field",
+  "component": "Select",
+  "bind": "/status",
+  "x-i18n": {
+    "en": {
+      "field": { "title": "Request status" },
+      "props": { "placeholder": "Choose a status" }
+    }
+  },
+  "options": [
+    {
+      "value": "open",
+      "label": "En cours",
+      "x-i18n": { "en": { "label": "In progress" } }
+    },
+    { "value": "closed" }
+  ]
+}
+```
+
+A static option label or column title without an annotation stays explicit.
+An annotated or unnamed entry can inherit the matching model title by typed
+`const` value or bound row path. Translations never replace data bindings
+or properties reserved by a binding contract. Only the compiled presentation
+changes. Exported JSON keeps the source text and all locales.
+
+To resolve a single string explicitly, pass the UI layer before the data layer.
+
+```ts
+import {
+  createDocumentI18n,
+  readDocumentTranslations,
+} from '@formivue/json-schema'
+import { uiTextShape } from '@formivue-design/formivue-transformer'
+
+const language = createDocumentI18n(
+  { defaultLocale: 'fr', fallbackLocale: 'fr', locales: ['fr', 'en'] },
+  'en',
+)
+const node = readDocumentTranslations(
+  { en: { field: { title: 'Town' }, props: { placeholder: 'Enter a town' } } },
+  uiTextShape,
+)
+const model = readDocumentTranslations({ en: { title: 'City' } })
+language.resolve('Ville', node['field.title'], model.title) // Town
+```
+
+The node accepts `field.title`, `field.description` and the following keys
+under `props` — `title`, `description`, `placeholder`, `label`, `tooltip`, `help`
+and `text`. An option inside `options` or `props.options` may carry its own
+`"x-i18n": { "en": { "label": "Train" } }`. Column objects in `props.columns`
+can translate `title`. Nested `children` follow the same rules.
+
 ### Component contracts
 
 Standard components work with the default registry. Add extensions explicitly
