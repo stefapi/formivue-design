@@ -412,3 +412,56 @@
     border-radius: 7px;
   }
 }
+
+.preview-language {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #353055;
+  & strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & svg {
+    color: #6248d9;
+  }
+  & div {
+    display: flex;
+    flex-wrap: wrap;
+    background: #efeff9;
+    padding: 4px;
+    border-radius: 12px;
+  }
+  & select {
+    max-width: 100%;
+    border: 1px solid var(--field-edge);
+    padding: 7px;
+    background: white;
+    border-radius: 9px;
+  }
+  & button {
+    flex: auto;
+    padding: 7px 12px;
+    cursor: pointer;
+    border-radius: 9px;
+    font-weight: 600;
+    color: #585572;
+    &:hover {
+      background: #fff;
+    }
+    &[aria-pressed='true'] {
+      color: white;
+      background: #5741c8;
+      box-shadow: 0 2px 5px #34288033;
+    }
+    &:focus-visible {
+      outline: 2px solid #342880;
+      outline-offset: 2px;
+    }
+  }
+}

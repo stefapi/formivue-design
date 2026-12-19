@@ -149,8 +149,7 @@ import {
 } from '@formivue-design/data-model/ui'
 import { WorkspaceActions } from './widgets/WorkspaceActions'
 import { CanvasWelcome, EmptyPreview } from './widgets/CanvasWelcome'
-import { TravelLanguagePicker } from './widgets/TravelLanguagePicker'
-import { exampleLanguage, exampleLocale, message } from '../../shared/language'
+import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
 import {
   businessProfile,
@@ -348,7 +347,21 @@ export const App = defineComponent({
       },
       hasComponent: (name: string) => hasMaterial(materials, name),
     }
-    const travelLocale = ref<string>(exampleLanguage.value)
+    const previewLocale = ref<string>()
+    const previewOptions = {
+      ...documentOptions,
+      get trusted() {
+        return trusted.value
+      },
+      get locale() {
+        return previewLocale.value
+      },
+    }
+    const preview = useDocumentPreview(documentOptions)
+    onUnmounted(preview.clear)
+    function selectLocale(locale: string) {
+      previewLocale.value = locale
+    }
     const advanced = !!props.advanced
     const charts = !!props.advanced?.charts
     const workspace = props.workspace ?? {
@@ -367,14 +380,6 @@ export const App = defineComponent({
       (version) => url.searchParams.get('legacy') === version,
     )
     const business = url.searchParams.get('demo') === 'business'
-    const preview = useDocumentPreview({
-      ...documentOptions,
-      get trusted() {
-        return trusted.value
-      },
-      locale: business ? travelLocale : undefined,
-    })
-    onUnmounted(preview.clear)
     const reactionsDemo =
       business &&
       !!businessTools &&
@@ -429,22 +434,6 @@ export const App = defineComponent({
           .join('-'),
       ),
     })
-    function renderTravelLanguage(
-      session: NonNullable<typeof preview.document.value>,
-    ) {
-      if (
-        !session.locale ||
-        (preview.document.value && !model.appliedUi.value?.i18n)
-      )
-        return
-      return h(TravelLanguagePicker, {
-        locale: session.locale,
-        onSelect: (lang: string) => {
-          if (session !== preview.document.value) session.setLocale(lang)
-          travelLocale.value = lang
-        },
-      })
-    }
     const projectConnectors = () =>
       model.extensions.value?.connectors as ConnectorDocument | undefined
     const secrets = createConnectorSecrets()
@@ -615,6 +604,7 @@ export const App = defineComponent({
         engine.setCurrentTree(archive.canvas)
         engine.workbench.currentWorkspace.operation.selection.clear()
       })
+      previewLocale.value = undefined
       secrets.clear()
       businessJson?.clear()
       markupDrafts.vue.value = markupDrafts.tsx.value = undefined
@@ -1245,7 +1235,7 @@ export const App = defineComponent({
                                           loadMonaco,
                                           tree,
                                           model,
-                                          options: documentOptions,
+                                          options: previewOptions,
                                           locale: exampleLocale.value,
                                           searchable: true,
                                           demoHref: demo ? undefined : url.href,
@@ -1271,6 +1261,7 @@ export const App = defineComponent({
                                             h(PreviewWidget, {
                                               tree,
                                               draft,
+                                              onLocaleChange: selectLocale,
                                               studioPreview: true,
                                               materials:
                                                 props.advanced?.materials,
@@ -1312,12 +1303,8 @@ export const App = defineComponent({
                                             {
                                               tree,
                                               studioPreview: true,
-                                              canvasOptions: business
-                                                ? {
-                                                    ...documentOptions,
-                                                    locale: travelLocale.value,
-                                                  }
-                                                : undefined,
+                                              canvasOptions: previewOptions,
+                                              onLocaleChange: selectLocale,
                                               trusted: trusted.value,
                                               materials:
                                                 props.advanced?.materials,
@@ -1331,9 +1318,6 @@ export const App = defineComponent({
                                                 previewWorkflow.value && {
                                                   footer: workflowFooter,
                                                 }),
-                                              ...(business && {
-                                                language: renderTravelLanguage,
-                                              }),
                                             },
                                           ),
                                   },

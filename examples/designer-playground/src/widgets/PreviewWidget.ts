@@ -27,6 +27,7 @@ import {
 import { ConnectorSecretsKey } from '../service/connector-secrets'
 import { missingBindings } from '../service/compatibility'
 import { setReactionContext } from '@formivue/json-schema'
+import { PreviewLanguagePicker } from './PreviewLanguagePicker'
 import { exampleLocale, message } from '../../../shared/language'
 import { PreviewToolsKey } from '../service/preview-tools'
 import type { WorkflowDisplay } from '@formivue-design/shadcn-advanced-runtime'
@@ -85,7 +86,8 @@ export const PreviewWidget = observer(
       }>,
       trace: Function as PropType<(trace: RuleTrace) => void>,
     },
-    setup(props, { slots }) {
+    emits: ['localeChange'],
+    setup(props, { slots, emit }) {
       // sémantique useMemo(() => createForm(), []) d'ère : un form par
       // instance (l'app est remontée à chaque bascule PREVIEW par le ViewPanel)
       const tools = inject(PreviewToolsKey, undefined)
@@ -117,7 +119,7 @@ export const PreviewWidget = observer(
         !props.draft &&
         props.tree.props?.i18n
       ) {
-        const options = props.canvasOptions
+        const options = { ...props.canvasOptions, locale: undefined }
         try {
           localized = shallowReactive(
             createFormDocument(
@@ -130,7 +132,24 @@ export const PreviewWidget = observer(
           return () => h('p', { role: 'alert' }, documentError(error))
         }
       }
-      const activeDocument = () => props.document ?? localized
+      const activeDocument = () =>
+        props.document ? shallowReactive(props.document) : localized
+      // A replacement may declare different languages. Keep a previous choice
+      // only if the new document explicitly supports it.
+      watch(
+        activeDocument,
+        (session) => {
+          const preferred = props.canvasOptions?.locale
+          if (
+            session &&
+            preferred &&
+            session.availableLocales.includes(preferred) &&
+            session.locale !== preferred
+          )
+            session.setLocale(preferred)
+        },
+        { immediate: true },
+      )
       const current = () => activeDocument()?.form ?? props.draft?.form ?? form
       const publication = shallowRef({})
       watch(
@@ -212,6 +231,7 @@ export const PreviewWidget = observer(
         const conflicts = active?.conflicts ?? []
         const issues = active?.issues ?? []
         const draft = props.draft
+        const language = active ?? draft?.compiled
         let compiled: IFormivueSchema | undefined = active
           ? { form: active.formProps, schema: active.schema }
           : draft?.compiled
@@ -254,12 +274,21 @@ export const PreviewWidget = observer(
                   Materials.FormLayout as any,
                   {
                     ...formProps,
-                    lang: active?.locale,
+                    lang: language?.locale,
                     'data-studio-preview': props.studioPreview ? '' : undefined,
                   },
                   {
                     default: () => [
-                      active && slots.language?.(active),
+                      props.studioPreview &&
+                        language?.availableLocales.length > 1 &&
+                        h(PreviewLanguagePicker, {
+                          locale: language.locale,
+                          locales: language.availableLocales,
+                          onSelect: (locale: string) => {
+                            active?.setLocale(locale)
+                            emit('localeChange', locale)
+                          },
+                        }),
                       ...(conflicts.length
                         ? [
                             h(

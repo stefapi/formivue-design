@@ -142,7 +142,7 @@ test('the travel example loads isolated project tools and replays its rules afte
           'formivue-workflow-simulation:standard-business-demo-v5:Madrid trip',
         )!,
       )
-    await app.get('.travel-language [lang=fr]').trigger('click')
+    await app.get('.preview-language [lang=fr]').trigger('click')
     await flushPromises()
     expect(app.get('[data-studio-preview]').text()).toContain(
       'Estimation en direct',
@@ -161,7 +161,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     await vi.waitFor(() =>
       expect(app.find('.fv-wf-saves select').exists()).toBe(true),
     )
-    expect(app.find('.travel-language').exists()).toBe(true)
+    expect(app.find('.preview-language').exists()).toBe(true)
     expect(panel().find('ol').exists()).toBe(false)
     await panel().get('.fv-wf-saves select').setValue('Madrid trip')
     await click('Resume')
@@ -794,8 +794,8 @@ test('switches travel form languages without resetting edits, expenses or the de
       app.get<HTMLInputElement>('[id$=".expenseTotal"]').element.value
     await vi.waitFor(() => expect(read()).toBe('345'))
     const preview = () => app.get('[data-studio-preview]')
-    expect(preview().find('.travel-language').exists()).toBe(true)
-    await preview().get('.travel-language [lang=fr]').trigger('click')
+    expect(preview().find('.preview-language').exists()).toBe(true)
+    await preview().get('.preview-language [lang=fr]').trigger('click')
     await flushPromises()
     expect(preview().text()).toContain('Voyageur')
     expect(preview().text()).toContain('01 · Mission')
@@ -805,13 +805,13 @@ test('switches travel form languages without resetting edits, expenses or the de
       true,
     )
     expect(
-      preview().get('.travel-language [lang=fr]').attributes('aria-pressed'),
+      preview().get('.preview-language [lang=fr]').attributes('aria-pressed'),
     ).toBe('true')
     expect(preview().text()).toContain('Hôtel')
     expect(app.get('[id$=".reason"]').attributes('placeholder')).toContain(
       'mission',
     )
-    await preview().get('.travel-language [lang=es]').trigger('click')
+    await preview().get('.preview-language [lang=es]').trigger('click')
     await flushPromises()
     expect(preview().text()).toContain('Viajero')
     expect(preview().text()).toContain('Tren')
@@ -837,7 +837,7 @@ test('switches travel form languages without resetting edits, expenses or the de
       .trigger('click')
     workbench.setWorkbenchType('PREVIEW')
     await vi.waitFor(() => expect(preview().text()).toContain('Viajero'))
-    await preview().get('.travel-language [lang=fr]').trigger('click')
+    await preview().get('.preview-language [lang=fr]').trigger('click')
     await vi.waitFor(() => expect(preview().text()).toContain('Collaborateur'))
   } finally {
     app.unmount()
