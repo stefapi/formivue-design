@@ -9,6 +9,27 @@ and report conflicts. Reordering JSON object keys also reuses the session
 and preserves local input. Call `preview.clear()` when closing the preview
 or unmounting its owner.
 
+### Host language
+
+Pass a locale string or a Vue ref to select a language for the preview.
+The ref is watched in the calling Vue scope. Bind the current document's
+`schema` to the renderer so new fields also use the selected language.
+
+```ts
+import { ref } from 'vue'
+import { useDocumentPreview } from '@formivue-design/data-model'
+
+const locale = ref<string | undefined>('fr')
+const preview = useDocumentPreview({ locale })
+preview.apply(documents)
+locale.value = 'en-GB'
+```
+
+For imperative control, call `preview.setLocale('en-GB')`. Calling
+`preview.setLocale()` restores the document default. Language changes keep
+the current form and unsaved data. The host choice persists across document
+replacements and stays independent of the designer language.
+
 ## Installation
 
 ```sh

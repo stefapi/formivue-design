@@ -1,4 +1,11 @@
-import { shallowRef, triggerRef } from 'vue'
+import {
+  shallowReactive,
+  shallowRef,
+  triggerRef,
+  watch,
+  unref,
+  type Ref,
+} from 'vue'
 import {
   createFormDocument,
   type CompileFormDocumentOptions,
@@ -6,11 +13,24 @@ import {
 } from '@formivue-design/formivue-transformer'
 import { hasSameFormDocumentDefinition } from './document-files'
 
-export function useDocumentPreview(options: CompileFormDocumentOptions = {}) {
+export function useDocumentPreview(
+  options: Omit<CompileFormDocumentOptions, 'locale'> & {
+    locale?: string | Readonly<Ref<string | undefined>>
+  } = {},
+) {
   const document = shallowRef<ReturnType<typeof createFormDocument>>()
 
+  let locale = unref(options.locale)
+  function setLocale(next?: string) {
+    const current = document.value
+    current?.setLocale(next)
+    locale = next
+    triggerRef(document)
+  }
+  if (typeof options.locale === 'object') watch(options.locale, setLocale)
   function replace(documents?: FormDocuments, beforeReplace?: () => void) {
-    const next = documents && createFormDocument(documents, options)
+    const next =
+      documents && createFormDocument(documents, { ...options, locale })
     try {
       beforeReplace?.()
     } catch (error) {
@@ -18,7 +38,7 @@ export function useDocumentPreview(options: CompileFormDocumentOptions = {}) {
       throw error
     }
     document.value?.dispose()
-    document.value = next
+    document.value = next && shallowReactive(next)
   }
 
   function apply(documents: FormDocuments) {
@@ -34,5 +54,5 @@ export function useDocumentPreview(options: CompileFormDocumentOptions = {}) {
     replace(documents)
   }
 
-  return { document, apply, replace, clear: () => replace() }
+  return { document, setLocale, apply, replace, clear: () => replace() }
 }

@@ -1,3 +1,4 @@
+import { effectScope, ref, nextTick } from 'vue'
 import { TreeNode } from '@formivue-design/core'
 import type { FormDocuments } from '@formivue-design/formivue-transformer'
 import {
@@ -137,5 +138,39 @@ test('applies three independently edited documents from the JSON panel', async (
     expect(apply).toHaveBeenCalledWith({ ...documents(), data: changed })
   } finally {
     view.unmount()
+  }
+})
+
+test('observes a host locale across data updates and new definitions within its Vue scope', async () => {
+  const scope = effectScope()
+  const locale = ref('en')
+  const preview = scope.run(() => useDocumentPreview({ locale }))!
+  const source = documents()
+  source.ui.i18n = { defaultLocale: 'fr', locales: ['en', 'fr'] }
+  source.ui.nodes[0]['x-i18n'] = {
+    en: { field: { title: 'Heading' } },
+    fr: { field: { title: 'Titre' } },
+  }
+  try {
+    preview.apply(source)
+    const session = preview.document.value!
+    expect(session.schema.properties.heading.title).toBe('Heading')
+    session.form.setValuesIn('heading', 'Local')
+    locale.value = 'fr'
+    await nextTick()
+    expect(preview.document.value).toBe(session)
+    expect(session.schema.properties.heading.title).toBe('Titre')
+    expect(session.exportData().heading).toBe('Local')
+    preview.replace(source)
+    expect(preview.document.value!.schema.properties.heading.title).toBe(
+      'Titre',
+    )
+    preview.setLocale('en')
+    expect(preview.document.value!.schema.properties.heading.title).toBe(
+      'Heading',
+    )
+  } finally {
+    scope.stop()
+    preview.clear()
   }
 })
