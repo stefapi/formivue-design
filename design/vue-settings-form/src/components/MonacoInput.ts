@@ -4,6 +4,8 @@ import { getEditorLoader, useCodeEditor } from '../registry'
 /** Import the full Monaco API type from @formivue-design/code-editor. */
 export type Monaco = Record<string, any>
 export interface MonacoInputProps {
+  /** Let the host validate and format the draft, including incomplete edits. */
+  rawDraft?: boolean
   helpLink?: string | boolean
   helpCode?: string
   helpCodeLabel?: string
@@ -29,6 +31,7 @@ const Input = defineComponent({
   props: [
     'value',
     'defaultValue',
+    'rawDraft',
     'language',
     'defaultLanguage',
     'options',
@@ -68,7 +71,7 @@ const Input = defineComponent({
           const input = event.target as HTMLTextAreaElement
           if (input.readOnly || input.disabled) return
           draft.value = input.value
-          if (language === 'json') {
+          if (!props.rawDraft && language === 'json') {
             try {
               JSON.parse(input.value)
             } catch {

@@ -254,3 +254,17 @@ describe('code-editor — MonacoInput (loader mocké)', () => {
     )
   })
 })
+
+test('raw drafts reach the host immediately even for incomplete TSX', async () => {
+  const onChange = vi.fn()
+  mountInput({
+    rawDraft: true,
+    language: 'typescript',
+    value: 'const x = <Form />',
+    onChange,
+  })
+  await vi.waitFor(() => expect(fakeEditor.listeners.length).toBe(1))
+  fakeEditorValue.current = 'const x = <'
+  fakeEditor.listeners[0]()
+  expect(onChange).toHaveBeenCalledWith('const x = <')
+})

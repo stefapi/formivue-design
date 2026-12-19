@@ -36,6 +36,8 @@ import { initMonaco } from './config'
 export type Monaco = typeof monacoEditor
 
 export interface MonacoInputProps {
+  /** Let the host validate and format the draft, including incomplete edits. */
+  rawDraft?: boolean
   helpLink?: string | boolean
   helpCode?: string
   helpCodeLabel?: string
@@ -127,6 +129,7 @@ const MonacoInputInternal = observer(
     name: 'DMonacoInput',
     inheritAttrs: false,
     props: {
+      rawDraft: Boolean,
       helpLink: { type: [String, Boolean], default: undefined },
       helpCode: { type: String, default: undefined },
       helpCodeLabel: { type: String, default: undefined },
@@ -275,7 +278,7 @@ const MonacoInputInternal = observer(
         const model = editor.getModel()
         const currentValue = editor.getValue()
         model['getDesignerLanguage'] = () => computedLanguage
-        if (currentValue) {
+        if (currentValue && !props.rawDraft) {
           format(computedLanguage, currentValue)
             .then((content) => {
               editor.setValue(content)
@@ -291,7 +294,10 @@ const MonacoInputInternal = observer(
           updateExtraLib()
         }
         editor.onDidChangeModelContent(() => {
-          onChangeHandler(editor.getValue())
+          if (props.rawDraft) {
+            const value = editor.getValue()
+            if (value !== input.value) props.onChange?.(value)
+          } else onChangeHandler(editor.getValue())
         })
       }
 
