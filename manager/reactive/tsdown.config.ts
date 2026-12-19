@@ -8,5 +8,6 @@ export default defineConfig({
   outDir: 'dist',
   target: 'es2020',
   sourcemap: true,
+  minify: true,
   clean: true,
 })
