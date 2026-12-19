@@ -11,6 +11,7 @@
 import './studio.css'
 import './form-surface.css'
 import './properties.css'
+import './palette.css'
 import { SettingsTools } from './widgets/SettingsTools'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
@@ -855,7 +856,7 @@ export const App = defineComponent({
                       CompositePanel.Item,
                       {
                         key: 'components',
-                        title: 'panels.Component',
+                        title: 'advancedPanes.palette',
                         icon: 'Component',
                       },
                       {

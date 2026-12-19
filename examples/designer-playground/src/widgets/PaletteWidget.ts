@@ -157,6 +157,32 @@ function storedList(name: string) {
   return { ids, update }
 }
 
+const paths = {
+  all: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  favorites: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z',
+  recent: 'M3 12a9 9 0 1 0 9-9 10 10 0 0 0-8 4L3 8m0-5v5h5m4-1v5l3 2',
+  list: 'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+  expand: 'M6 9l6-6 6 6M6 15l6 6 6-6',
+  collapse: 'M6 3l6 6 6-6M6 21l6-6 6 6',
+}
+function icon(name: keyof typeof paths) {
+  return h(
+    'svg',
+    {
+      viewBox: '0 0 24 24',
+      width: 16,
+      height: 16,
+      fill: 'none',
+      stroke: 'currentColor',
+      'stroke-width': 1.8,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+      'aria-hidden': true,
+    },
+    [h('path', { d: paths[name] })],
+  )
+}
+
 const action =
   'grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-primary focus-visible:ring-2 focus-visible:ring-ring'
 export const PaletteWidget = observer(
@@ -174,6 +200,99 @@ export const PaletteWidget = observer(
       const favorites = storedList('favorites')
       const recent = storedList('recent')
       const query = ref('')
+      const palette = ref<HTMLElement>()
+      const compact = ref(false)
+      const viewKey = 'formivue-palette-view'
+      try {
+        compact.value = localStorage.getItem(viewKey) === 'list'
+      } catch {
+        // Embedded designers may not have storage access.
+      }
+      function changeView() {
+        compact.value = !compact.value
+        try {
+          localStorage.setItem(viewKey, compact.value ? 'list' : 'grid')
+        } catch {
+          // The view still works for the current session.
+        }
+      }
+      function resetScroll() {
+        const container = palette.value?.closest(
+          '.dn-composite-panel-tabs-body',
+        )
+        if (container) container.scrollTop = 0
+      }
+      function navigate(event: KeyboardEvent) {
+        const target = event.target as HTMLElement
+        if (
+          !target.matches('[data-designer-source-id]') ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey
+        )
+          return
+        const columns = compact.value ? 1 : 2
+        const step = new Map([
+          ['ArrowLeft', -1],
+          ['ArrowRight', 1],
+          ['ArrowDown', columns],
+          ['ArrowUp', -columns],
+        ]).get(event.key)
+        if (!step) return
+        event.preventDefault()
+        event.stopPropagation()
+        const root = palette.value!
+        const tiles = Array.from(
+          root.querySelectorAll<HTMLElement>(
+            '.dn-resource.expand [data-designer-source-id]',
+          ),
+        )
+        const index = tiles.indexOf(target)
+        if (index < 0) return
+        if (index + step < 0) root.querySelector('input')?.focus()
+        else tiles[Math.min(index + step, tiles.length - 1)].focus()
+      }
+      function foldButton(expand: boolean) {
+        const label = message(
+          expand
+            ? [
+                'Expand categories',
+                'Déplier les catégories',
+                'Expandir categorías',
+              ]
+            : [
+                'Collapse categories',
+                'Replier les catégories',
+                'Contraer categorías',
+              ],
+        )
+        return h(
+          'button',
+          {
+            type: 'button',
+            class: expand ? 'palette-expand' : 'palette-collapse',
+            title: label,
+            'aria-label': label,
+            onClick: () => {
+              const root = palette.value!
+              for (const header of root.querySelectorAll<HTMLButtonElement>(
+                `.dn-resource-header[aria-expanded="${!expand}"]`,
+              ))
+                header.click()
+              resetScroll()
+              nextTick(() =>
+                root
+                  .querySelector<HTMLButtonElement>(
+                    expand ? '.palette-collapse' : '.palette-expand',
+                  )
+                  ?.focus(),
+              )
+            },
+          },
+          [icon(expand ? 'expand' : 'collapse')],
+        )
+      }
       const tab = ref<'all' | 'favorites' | 'recent'>('all')
       const preview = shallowRef<IResource>()
       let opener: HTMLElement
@@ -272,13 +391,7 @@ export const PaletteWidget = observer(
                       : [key, ...favorites.ids.value],
                   ),
               },
-              [
-                h(
-                  'span',
-                  { 'aria-hidden': true, class: 'text-base' },
-                  saved ? '★' : '☆',
-                ),
-              ],
+              [icon('favorites')],
             ),
             h(
               'button',
@@ -344,162 +457,253 @@ export const PaletteWidget = observer(
               ]
         const results = sections.filter((group) => group.resources.length)
         const sample = preview.value
-        return h('div', { 'data-slot': 'component-palette' }, [
-          h(
-            'div',
-            {
-              class: 'sticky top-0 z-10 grid gap-2 border-b bg-background p-2',
-            },
-            [
-              h('input', {
-                type: 'search',
-                placeholder: search,
-                'aria-label': search,
-                value: query.value,
-                class:
-                  'h-8 w-full min-w-0 rounded-md border bg-background px-2 text-xs focus-visible:ring-2 focus-visible:ring-ring',
-                onInput: (event: Event) => {
-                  query.value = (event.target as HTMLInputElement).value
-                },
-                onKeydown: (event: KeyboardEvent) => {
-                  event.stopPropagation()
-                  if (event.isComposing) return
-                  if (event.key === 'Escape') query.value = ''
-                  if (
-                    event.key === 'Enter' &&
-                    term &&
-                    results.length === 1 &&
-                    results[0].resources.length === 1
-                  ) {
-                    event.preventDefault()
-                    if (!event.repeat) props.onInsert(results[0].resources[0])
-                  }
-                  if (event.key === 'ArrowDown' && results.length) {
-                    event.preventDefault()
-                    const input = event.currentTarget as HTMLInputElement
-                    input
-                      .closest('[data-slot=component-palette]')
-                      ?.querySelector<HTMLElement>('[data-designer-source-id]')
-                      ?.focus()
-                  }
-                },
-              }),
-              h(
-                'div',
-                { class: 'flex gap-0.5 rounded-md bg-muted p-0.5' },
-                (Object.keys(tabs) as (keyof typeof tabs)[]).map((id) =>
+        const view = message(
+          compact.value
+            ? ['Grid view', 'Vue en grille', 'Vista de cuadrícula']
+            : ['List view', 'Vue en liste', 'Vista de lista'],
+        )
+        const total = results.reduce(
+          (sum, group) => sum + group.resources.length,
+          0,
+        )
+        return h(
+          'div',
+          {
+            ref: palette,
+            onKeydown: navigate,
+            'data-slot': 'component-palette',
+            'data-view': compact.value ? 'list' : 'grid',
+          },
+          [
+            h(
+              'div',
+              {
+                class: 'palette-toolbar',
+              },
+              [
+                h('div', { class: 'palette-controls' }, [
+                  h('input', {
+                    type: 'search',
+                    placeholder: message(['Search…', 'Rechercher…', 'Buscar…']),
+                    'aria-label': search,
+                    value: query.value,
+                    class:
+                      'h-8 w-full min-w-0 rounded-md border bg-background px-2 text-xs focus-visible:ring-2 focus-visible:ring-ring',
+                    onInput: (event: Event) => {
+                      query.value = (event.target as HTMLInputElement).value
+                      resetScroll()
+                    },
+                    onKeydown: (event: KeyboardEvent) => {
+                      event.stopPropagation()
+                      if (event.isComposing) return
+                      if (event.key === 'Escape') {
+                        query.value = ''
+                        resetScroll()
+                      }
+                      if (
+                        event.key === 'Enter' &&
+                        term &&
+                        results.length === 1 &&
+                        results[0].resources.length === 1
+                      ) {
+                        event.preventDefault()
+                        if (!event.repeat)
+                          props.onInsert(results[0].resources[0])
+                      }
+                      if (event.key === 'ArrowDown' && results.length) {
+                        event.preventDefault()
+                        const root = palette.value!
+                        const target =
+                          root.querySelector<HTMLElement>(
+                            '.dn-resource.expand [data-designer-source-id]',
+                          ) ??
+                          root.querySelector<HTMLElement>('.dn-resource-header')
+                        target?.focus()
+                      }
+                    },
+                  }),
                   h(
                     'button',
                     {
                       type: 'button',
-                      class:
-                        'flex-1 rounded px-1 py-1 text-xs aria-pressed:bg-background aria-pressed:shadow-sm focus-visible:ring-2 focus-visible:ring-ring',
-                      'aria-pressed': tab.value === id,
-                      onClick: () => {
-                        tab.value = id
-                      },
+                      title: view,
+                      'aria-label': view,
+                      onClick: changeView,
                     },
-                    tabs[id],
+                    [icon(compact.value ? 'all' : 'list')],
                   ),
-                ),
-              ),
-              h(
-                'p',
-                { class: 'text-[11px] leading-snug text-muted-foreground' },
-                message([
-                  'Double-click or press Enter to insert.',
-                  'Double-cliquez ou appuyez sur Entrée pour insérer.',
-                  'Doble clic o Intro para insertar.',
+                  ...(results.length > 1
+                    ? [foldButton(false), foldButton(true)]
+                    : []),
                 ]),
-              ),
-            ],
-          ),
-          ...results.map((group) =>
-            h(
-              ResourceWidget,
-              {
-                key: tab.value + group.title + !!term,
-                title: group.title,
-                columns: 2,
-                className: group.className,
-                defaultExpand: term ? true : group.defaultExpand,
-                sources: [group.resources],
-                doubleClick: !group.className && tab.value === 'all',
-                onActivate: props.onInsert,
-              },
-              { item: tile },
-            ),
-          ),
-          !results.length
-            ? h(
-                'p',
-                { role: 'status', class: 'p-4 text-sm text-muted-foreground' },
-                term
-                  ? message([
-                      'No matching components',
-                      'Aucun composant trouvé',
-                      'No hay coincidencias',
-                    ])
-                  : tab.value === 'favorites'
-                    ? message([
-                        'Use the star to save a component.',
-                        'Cliquez sur une étoile pour ajouter un favori.',
-                        'Usa la estrella para guardar un favorito.',
-                      ])
-                    : message([
-                        'No recent insertions',
-                        'Aucune insertion récente',
-                        'Sin inserciones recientes',
-                      ]),
-              )
-            : null,
-          sample
-            ? h(
-                Dialog,
-                {
-                  open: true,
-                  title: resourceLabel(sample),
-                  description: message([
-                    'Preview only. Changes here are discarded.',
-                    'Aperçu uniquement. Les modifications ici ne sont pas conservées.',
-                    'Vista previa. Los cambios no se guardan.',
-                  ]),
-                  class: 'max-h-[85vh] overflow-auto',
-                  onCancel: close,
-                },
-                {
-                  default: () =>
-                    h(
-                      'div',
-                      {
-                        class: 'min-w-0 rounded-lg border p-4',
-                        'data-slot': 'palette-preview',
-                      },
-                      [
-                        h(Sample, {
-                          resource: sample,
-                          materials: props.materials,
-                        }),
-                      ],
-                    ),
-                  footer: () =>
+                h(
+                  'div',
+                  { class: 'palette-filters' },
+                  (Object.keys(tabs) as (keyof typeof tabs)[]).map((id) =>
                     h(
                       'button',
                       {
                         type: 'button',
                         class:
-                          'rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground',
+                          'flex-1 rounded px-1 py-1 text-xs aria-pressed:bg-background aria-pressed:shadow-sm focus-visible:ring-2 focus-visible:ring-ring',
+                        'aria-pressed': tab.value === id,
                         onClick: () => {
-                          props.onInsert(sample)
-                          close()
+                          tab.value = id
+                          resetScroll()
                         },
                       },
-                      message(['Insert', 'Insérer', 'Insertar']),
+                      [icon(id), tabs[id]],
                     ),
+                  ),
+                ),
+                h(
+                  'p',
+                  {
+                    class: 'palette-hint',
+                    role: term && total ? 'status' : undefined,
+                  },
+                  term && total
+                    ? message(
+                        total === 1
+                          ? [
+                              '1 result · Enter to insert',
+                              '1 résultat · Entrée pour insérer',
+                              '1 resultado · Intro para insertar',
+                            ]
+                          : ['{n} results', '{n} résultats', '{n} resultados'],
+                        { n: total },
+                      )
+                    : total
+                      ? [
+                          h(
+                            'span',
+                            { class: 'palette-pointer-hint' },
+                            message(
+                              tab.value !== 'all'
+                                ? [
+                                    'Click or press Enter to insert.',
+                                    'Cliquez ou appuyez sur Entrée pour insérer.',
+                                    'Clic o Intro para insertar.',
+                                  ]
+                                : results.some((group) => group.className)
+                                  ? [
+                                      'Drag or press Enter to insert.',
+                                      'Glissez ou appuyez sur Entrée pour insérer.',
+                                      'Arrastra o pulsa Intro para insertar.',
+                                    ]
+                                  : [
+                                      'Double-click or press Enter to insert.',
+                                      'Double-clic ou Entrée pour insérer.',
+                                      'Doble clic o Intro para insertar.',
+                                    ],
+                            ),
+                          ),
+                          h(
+                            'span',
+                            { class: 'palette-touch-hint' },
+                            message([
+                              'Tap a component to insert it.',
+                              'Touchez un composant pour l’insérer.',
+                              'Toca un componente para insertarlo.',
+                            ]),
+                          ),
+                        ]
+                      : null,
+                ),
+              ],
+            ),
+            ...results.map((group) =>
+              h(
+                ResourceWidget,
+                {
+                  key: tab.value + group.title + !!term,
+                  title: group.title,
+                  columns: 2,
+                  'data-category':
+                    tab.value === 'all' ? group.title : tab.value,
+                  style: {
+                    '--category-count': '"' + group.resources.length + '"',
+                  },
+                  className: group.className,
+                  defaultExpand: term ? true : group.defaultExpand,
+                  sources: [group.resources],
+                  doubleClick: !group.className && tab.value === 'all',
+                  onActivate: props.onInsert,
                 },
-              )
-            : null,
-        ])
+                { item: tile },
+              ),
+            ),
+            !results.length
+              ? h(
+                  'p',
+                  { role: 'status', class: 'palette-empty' },
+                  term
+                    ? message([
+                        'No matching components',
+                        'Aucun composant trouvé',
+                        'No hay coincidencias',
+                      ])
+                    : tab.value === 'favorites'
+                      ? message([
+                          'Use the star to save a component.',
+                          'Cliquez sur une étoile pour ajouter un favori.',
+                          'Usa la estrella para guardar un favorito.',
+                        ])
+                      : message([
+                          'No recent insertions',
+                          'Aucune insertion récente',
+                          'Sin inserciones recientes',
+                        ]),
+                )
+              : null,
+            sample
+              ? h(
+                  Dialog,
+                  {
+                    open: true,
+                    title: resourceLabel(sample),
+                    description: message([
+                      'Preview only. Changes here are discarded.',
+                      'Aperçu uniquement. Les modifications ici ne sont pas conservées.',
+                      'Vista previa. Los cambios no se guardan.',
+                    ]),
+                    class: 'max-h-[85vh] overflow-auto',
+                    onCancel: close,
+                  },
+                  {
+                    default: () =>
+                      h(
+                        'div',
+                        {
+                          class: 'min-w-0 rounded-lg border p-4',
+                          'data-slot': 'palette-preview',
+                        },
+                        [
+                          h(Sample, {
+                            resource: sample,
+                            materials: props.materials,
+                          }),
+                        ],
+                      ),
+                    footer: () =>
+                      h(
+                        'button',
+                        {
+                          type: 'button',
+                          class:
+                            'rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground',
+                          onClick: () => {
+                            props.onInsert(sample)
+                            close()
+                          },
+                        },
+                        message(['Insert', 'Insérer', 'Insertar']),
+                      ),
+                  },
+                )
+              : null,
+          ],
+        )
       }
     },
   }),
