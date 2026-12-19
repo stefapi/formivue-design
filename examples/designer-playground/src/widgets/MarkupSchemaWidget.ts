@@ -1,74 +1,16 @@
-// Phase 7 (7.1) — port de formivue/antd/playground/widgets/MarkupSchemaWidget :
-// vue MARKUP — le code de consommation du schéma, en lecture seule (Monaco).
-// L'ère générait du JSX React sur @formivue/antd ; la sortie vise désormais la
-// pile Vue (V1) : @formivue/vue (createSchemaField — champs markup nommés
-// `SchemaStringField`…, le fork n'expose pas les alias `.String` d'ère) +
-// carte Materials de @formivue-design/formivue-vue (bindings réelles). Le langage
-// markup (x-component/x-decorator, <SchemaField> imbriqués) est inchangé —
-// c'est celui du fork.
 import { defineComponent, h, type PropType } from 'vue'
 import { standardFamilies, type Bundle } from '../profiles'
 import type { ChartProfile } from '../chart-features'
-import { TreeNode } from '@formivue-design/core'
+import type { TreeNode, ITreeNode } from '@formivue-design/core'
 import { MonacoInput } from '@formivue-design/vue-settings-form'
-import { isEmpty, isPlainObj } from '@formivue/shared'
+import { useObserver } from '@formivue/reactive-vue'
+import { message } from '../../../shared/language'
+import { parseMarkup, printLayout } from '../service/markup'
 
-export interface IMarkupSchemaWidgetProps {
-  tree: TreeNode
-}
-
-const printAttribute = (node: TreeNode) => {
-  if (!node) return ''
-  const props = { ...node.props }
-  if (node.depth !== 0) {
-    props.name = node.props.name || node.id
-  }
-  return `${Object.keys(props)
-    .map((key) => {
-      if (
-        key === 'x-designable-id' ||
-        key === 'x-designable-source-name' ||
-        key === '_isJSONSchemaObject' ||
-        key === 'version' ||
-        key === 'type'
-      )
-        return ''
-      const value = props[key]
-      if (isPlainObj(value) && isEmpty(value)) return ''
-      if (typeof value === 'string' && !/["&<>\n]/u.test(value))
-        return `${key}="${value}"`
-      return `${key}={${JSON.stringify(value)}}`
-    })
-    .join(' ')}`
-}
-
-const printChildren = (node: TreeNode) => {
-  if (!node) return ''
-  return node.children
-    .map((child) => {
-      return printNode(child)
-    })
-    .join('\n')
-}
-
-// fork : champs markup nommés (SchemaStringField…) — pas d'alias `.String`
-const printTag = (node: TreeNode) => {
-  if (node.props.type === 'string') return 'SchemaStringField'
-  if (node.props.type === 'number') return 'SchemaNumberField'
-  if (node.props.type === 'boolean') return 'SchemaBooleanField'
-  if (node.props.type === 'date') return 'SchemaDateField'
-  if (node.props.type === 'datetime') return 'SchemaDatetimeField'
-  if (node.props.type === 'array') return 'SchemaArrayField'
-  if (node.props.type === 'object') return 'SchemaObjectField'
-  if (node.props.type === 'void') return 'SchemaVoidField'
-  return 'SchemaMarkupField'
-}
-
-const printNode = (node: TreeNode) => {
-  if (!node) return ''
-  return `<${printTag(node)} ${printAttribute(node)} ${
-    node.children.length ? `>${printChildren(node)}</${printTag(node)}>` : '/>'
-  }`
+export interface MarkupDraft {
+  base: string
+  text: string
+  error?: string
 }
 
 function chartImports(profile: ChartProfile) {
@@ -121,7 +63,7 @@ const {
   SchemaNumberField,
   SchemaBooleanField,
   SchemaDateField,
-  SchemaDatetimeField,
+  SchemaDateTimeField,
   SchemaArrayField,
   SchemaObjectField,
   SchemaVoidField,
@@ -134,11 +76,7 @@ export default defineComponent({
     const form = createForm()
     return () => (
       <FormProvider form={form}>
-        <FormLayout ${printAttribute(root)}>
-          <SchemaField>
-            ${printChildren(root)}
-          </SchemaField>
-        </FormLayout>
+        ${printLayout(root)}
       </FormProvider>
     )
   },
@@ -150,29 +88,110 @@ export const MarkupSchemaWidget = defineComponent({
   name: 'MarkupSchemaWidget',
   props: {
     tree: { type: Object as PropType<TreeNode>, required: true },
+    trusted: Boolean,
+    draft: Object as PropType<MarkupDraft>,
+    onDraft: {
+      type: Function as PropType<(draft?: MarkupDraft) => void>,
+      required: true,
+    },
+    onChange: {
+      type: Function as PropType<(tree: ITreeNode) => void>,
+      required: true,
+    },
     advanced: Boolean,
     bundle: String as PropType<Bundle>,
     charts: Boolean,
     chartProfile: String as PropType<ChartProfile>,
   },
   setup(props) {
-    return () =>
-      h(MonacoInput as any, {
-        options: {
-          readOnly: true,
-          ariaLabel: 'Form.tsx',
-          minimap: { enabled: false },
-          wordWrap: 'on',
-          automaticLayout: true,
-        },
-        value: transformToMarkupSchemaCode(
+    useObserver()
+    const generate = () =>
+      transformToMarkupSchemaCode(
+        props.tree,
+        props.advanced,
+        props.charts,
+        props.chartProfile,
+        props.bundle,
+      )
+    function apply() {
+      const draft = props.draft
+      if (!draft || draft.base !== generate()) return
+      try {
+        const next = parseMarkup(
+          draft.text,
+          draft.base,
           props.tree,
-          props.advanced,
-          props.charts,
-          props.chartProfile,
-          props.bundle,
-        ),
-        language: 'typescript',
-      })
+          props.trusted,
+        )
+        props.onChange(next)
+        props.onDraft()
+      } catch (error) {
+        props.onDraft({ ...draft, error: (error as Error).message })
+      }
+    }
+    return () => {
+      const base = generate()
+      const draft = props.draft
+      const conflict = draft && draft.base !== base
+      const error = conflict
+        ? message([
+            'Canvas changed. Copy your edits before reloading.',
+            'Le canevas a changé. Copiez vos modifications avant de recharger.',
+            'El lienzo cambió. Copie los cambios antes de recargar.',
+          ])
+        : draft?.error
+      return h('section', { class: 'business-json vue-source' }, [
+        h('div', [
+          h(
+            'span',
+            { role: error ? 'alert' : 'status' },
+            error ||
+              (draft
+                ? message([
+                    'Draft · Apply to sync',
+                    'Brouillon · Appliquez pour synchroniser',
+                    'Borrador · Aplique para sincronizar',
+                  ])
+                : message([
+                    'Synced with canvas',
+                    'Synchronisé avec le canevas',
+                    'Sincronizado con el lienzo',
+                  ])),
+          ),
+          draft &&
+            h(
+              'button',
+              { type: 'button', onClick: () => props.onDraft() },
+              message([
+                'Discard draft',
+                'Abandonner le brouillon',
+                'Descartar borrador',
+              ]),
+            ),
+          h(
+            'button',
+            { type: 'button', disabled: !draft || conflict, onClick: apply },
+            message(['Apply TSX', 'Appliquer le TSX', 'Aplicar TSX']),
+          ),
+        ]),
+        h('section', { class: 'vue-source-editor' }, [
+          h(MonacoInput as any, {
+            rawDraft: true,
+            options: {
+              ariaLabel: 'Form.tsx',
+              minimap: { enabled: false },
+              wordWrap: 'on',
+              automaticLayout: true,
+            },
+            value: draft?.text ?? base,
+            onChange: (text: string) =>
+              props.onDraft(
+                text === base ? undefined : { base: draft?.base ?? base, text },
+              ),
+            language: 'typescript',
+          }),
+        ]),
+      ])
+    }
   },
 })

@@ -63,9 +63,9 @@ const descriptions = {
     'Conserve cada ID y cambie su ruta para redirigir las referencias de las reglas.',
   ],
   vue: [
-    'Vue TSX generated from the canvas, without project data or business services.',
-    'Vue TSX généré depuis le canevas, sans les données du projet ni les services métier.',
-    'Vue TSX generado desde el lienzo, sin datos ni servicios de negocio.',
+    'Vue TSX generated from the canvas. Edit FormLayout and fields with static JSON values. Keep existing keys and omit key for new fields.',
+    'Modifiez FormLayout et les champs avec des valeurs JSON statiques. Conservez les key existantes et omettez key pour un nouveau champ.',
+    'Edite FormLayout y los campos con valores JSON estáticos. Conserve las claves y omita key para campos nuevos.',
   ],
 } satisfies Record<string, Message>
 export type FileKey = keyof typeof descriptions
@@ -286,8 +286,7 @@ export const ProjectFiles = defineComponent({
             ),
           h('strong', [
             location,
-            ((business && !editable) || props.markup || showCanvas) &&
-              ' · ' + readOnly,
+            ((business && !editable) || showCanvas) && ' · ' + readOnly,
           ]),
           button(
             message([

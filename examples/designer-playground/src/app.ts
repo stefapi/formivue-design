@@ -130,6 +130,7 @@ import {
   PreviewWidget,
   SchemaEditorWidget,
   MarkupSchemaWidget,
+  type MarkupDraft,
 } from './widgets'
 import {
   loadInitialSchema,
@@ -569,6 +570,7 @@ export const App = defineComponent({
       ],
       rootComponentName: 'Form',
     })
+    const markupDraft = ref<MarkupDraft>()
     const businessJson = businessTools
       ? tools.createBusinessJson(model, rules, secrets, () =>
           engine.getCurrentTree(),
@@ -588,6 +590,7 @@ export const App = defineComponent({
       })
       secrets.clear()
       businessJson?.clear()
+      markupDraft.value = undefined
       rulesSession.value++
       model.importArchive(archive, engine.getCurrentTree())
       rules.connect(engine.getCurrentTree())
@@ -801,6 +804,12 @@ export const App = defineComponent({
                   vue: () =>
                     h(MarkupSchemaWidget, {
                       tree,
+                      trusted: trusted.value,
+                      draft: markupDraft.value,
+                      onDraft: (draft?: MarkupDraft) => {
+                        markupDraft.value = draft
+                      },
+                      onChange,
                       advanced,
                       charts,
                       chartProfile: props.chartProfile,

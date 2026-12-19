@@ -1306,7 +1306,8 @@
     height: auto;
   }
   & > textarea,
-  & .business-json textarea {
+  & .business-json > textarea,
+  & .vue-source-editor > textarea {
     font:
       13px/1.65 ui-monospace,
       monospace;
@@ -1367,12 +1368,13 @@
   flex-direction: column;
   gap: 8px;
   min-height: 290px;
-  & textarea {
+  & > textarea {
     flex: 1;
     min-height: 180px;
     width: 100%;
   }
-  & textarea:focus-visible {
+  & > textarea:focus-visible,
+  & .vue-source-editor > textarea:focus-visible {
     outline: 2px solid var(--primary);
   }
   & > div {
@@ -1382,15 +1384,15 @@
     flex-wrap: wrap;
     font-size: 12px;
   }
-  & span {
+  & > div > span {
     flex: 1 1 155px;
     overflow-wrap: anywhere;
     color: #106956;
   }
-  & [role='alert'] {
+  & > div > [role='alert'] {
     color: #a02444;
   }
-  & button {
+  & > div > button {
     font-weight: 600;
     background: white;
     color: #445171;
@@ -1398,16 +1400,24 @@
     border: 1px solid var(--border);
     border-radius: 8px;
   }
-  & button:last-child {
+  & > div > button:last-child {
     background: var(--primary);
     color: white;
   }
-  & button:disabled {
+  & > div > button:disabled {
     opacity: 0.55;
     cursor: default;
   }
-  & button:enabled:hover {
+  & > div > button:enabled:hover {
     background: var(--accent-foreground);
     color: white;
+  }
+}
+
+.project-files .vue-source {
+  flex: 1;
+  & .vue-source-editor {
+    flex: 1;
+    min-height: 230px;
   }
 }
