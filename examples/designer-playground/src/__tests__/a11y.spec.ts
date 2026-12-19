@@ -212,6 +212,22 @@ describe('playground formivue-vue — a11y (V8)', () => {
         .find((button) => button.text() === label)!
         .trigger('click')
     expect(new Set(keys()).size).toBe(keys().length)
+    await palette.get('[aria-label="Collapse categories"]').trigger('click')
+    expect(palette.find('.dn-resource.expand').exists()).toBe(false)
+    await search.trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(
+      palette.get('.dn-resource-header').element,
+    )
+    await palette.get('[aria-label="Expand categories"]').trigger('click')
+    await palette.get('[aria-label="List view"]').trigger('click')
+    expect(palette.attributes('data-view')).toBe('list')
+    expect(localStorage.getItem('formivue-palette-view')).toBe('list')
+    const tiles = palette.findAll('[data-designer-source-id]')
+    await tiles[0].trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(tiles[1].element)
+    await palette.get('[aria-label="Grid view"]').trigger('click')
+    await tiles[0].trigger('keydown', { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(tiles[2].element)
     await search.setValue('PIÈCE JOINTE')
     expect(keys()).toContain('Upload')
     await search.setValue('no-such-widget')
