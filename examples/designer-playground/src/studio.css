@@ -913,3 +913,16 @@
   border-radius: 0 14px 0 10px;
   padding-inline: 13px;
 }
+
+@media (width < 23rem) {
+  [data-playground-pane] .advanced-pane-navigation {
+    grid-template-columns: repeat(4, minmax(min-content, 1fr));
+    gap: 1px;
+    padding-inline: 2px;
+    & button {
+      overflow-wrap: normal;
+      font-size: 11.5px;
+      padding-inline: 1px;
+    }
+  }
+}
