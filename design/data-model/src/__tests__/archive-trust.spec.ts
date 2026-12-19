@@ -114,3 +114,77 @@ test('filters canvas render attributes before restoring a restricted archive', (
   })
   expect(parseDocumentProject(source, { trusted: true }).canvas).toEqual(root)
 })
+
+test('restricted archives keep declarative reactions and reject mixed executable actions', () => {
+  const reaction = {
+    dependencies: [],
+    fulfill: [{ property: 'visible', value: { kind: 'literal', value: true } }],
+  }
+  const root = {
+    ...canvas(),
+    children: [
+      {
+        id: 'sample',
+        componentName: 'Field',
+        props: {
+          'x-declarative-reactions': { version: 1, entries: [{ reaction }] },
+        },
+        children: [],
+      },
+    ],
+  }
+  const save = () => stringifyDocumentProject(root, initial())
+  expect(parseDocumentProject(save()).canvas).toEqual(root)
+  Object.assign(reaction.fulfill[0], { run: 'void 0' })
+  expect(() => parseDocumentProject(save())).toThrow(restricted)
+})
+
+test('rejects unknown reaction versions even for trusted canvas, UI and drafts', () => {
+  const props = { 'x-declarative-reactions': { version: 2, entries: [] } }
+  const ui = {
+    version: 1 as const,
+    nodes: [
+      {
+        kind: 'field' as const,
+        id: 'sample',
+        key: 'sample',
+        bind: '/sample',
+        component: 'Input',
+        field: props,
+      },
+    ],
+  }
+  const files = { ui: JSON.stringify(ui), dataSchema: '{}', data: '{}' }
+  const sources = [
+    stringifyDocumentProject(
+      {
+        ...canvas(),
+        children: [
+          { id: 'sample', componentName: 'Field', props, children: [] },
+        ],
+      },
+      initial(),
+    ),
+    stringifyDocumentProject(canvas(), {
+      ...initial(),
+      drafts: { '': { renames: [], files } },
+    }),
+    stringifyDocumentProject(canvas(), {
+      ...initial(),
+      applied: {
+        ui,
+        dataSchema: {
+          type: 'object',
+          properties: { sample: { type: 'string' } },
+        },
+        data: { sample: 'abc' },
+      },
+    }),
+  ]
+  for (const source of sources)
+    for (const trusted of [true, false]) {
+      expect(() => parseDocumentProject(source, { trusted })).toThrow(
+        /x-declarative-reactions/,
+      )
+    }
+})

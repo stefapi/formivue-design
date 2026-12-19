@@ -1,5 +1,7 @@
 import {
   compileDataValidator,
+  relocateReactions,
+  type ReactionLocation,
   copyJson,
   isJsonObject,
   jsonPointer,
@@ -303,6 +305,23 @@ export function renameDocumentData(
   return result
 }
 
+const reactionsKey = 'x-declarative-reactions'
+function reactionLocations(ui: UiDocument) {
+  const locations = new Map<UiDocumentNode, ReactionLocation>()
+  visitUiNodes(ui, (node, scope, path, parent) => {
+    const prefix = parent ? locations.get(parent)!.address : []
+    const layout = node.kind === 'void'
+    const suffix =
+      parent?.item === node
+        ? [null]
+        : layout
+          ? [node.key]
+          : path.slice(scope.length)
+    locations.set(node, { data: path, address: [...prefix, ...suffix], layout })
+  })
+  return locations
+}
+
 export function renameDocumentUi(
   ui: UiDocument,
   rename: DocumentPropertyChange,
@@ -311,6 +330,7 @@ export function renameDocumentUi(
   const result = copyJson(ui) as unknown as UiDocument
   const contracts = options.contracts ?? standardDocumentContracts
   const componentIds: string[] = []
+  const before = reactionLocations(result)
   const moves: {
     node: UiDocumentNode
     from: UiDocumentNode
@@ -473,7 +493,9 @@ export function renameDocumentUi(
         return Object.fromEntries(
           Object.entries(value).map(([key, item]) => [
             key,
-            rewriteExpressions(item as JsonValue),
+            key === reactionsKey && value === node.field
+              ? item
+              : rewriteExpressions(item as JsonValue),
           ]),
         )
       return value
@@ -481,7 +503,7 @@ export function renameDocumentUi(
     if (node.props) node.props = rewriteExpressions(node.props) as JsonObject
     if (node.field) {
       const reactions = node.field['x-reactions']
-      if (reactions && JSON.stringify(reactions).includes('"dependencies"'))
+      if (reactions && (!Array.isArray(reactions) || reactions.length))
         documentError(
           'unresolved_ui_expression',
           documentPath(path),
@@ -496,6 +518,24 @@ export function renameDocumentUi(
     from.children = from.children.filter((child) => child !== node)
     const siblings = to ? (to.children ??= []) : result.nodes
     siblings.push(node)
+  }
+  const after = reactionLocations(result)
+  const locations = Array.from(before, ([node, position]) => ({
+    before: position,
+    after: after.get(node)!,
+  }))
+  for (const [node, position] of before) {
+    if (node.field?.[reactionsKey] === undefined) continue
+    const updated = relocateReactions(
+      node.field[reactionsKey],
+      { before: position, after: after.get(node)! },
+      locations,
+      { from: rename.path, to: renameDataPath(rename.path, rename) },
+    )
+    if (updated) {
+      node.field[reactionsKey] = updated as unknown as JsonObject
+      if (!componentIds.includes(node.id)) componentIds.push(node.id)
+    }
   }
   return { ui: result, componentIds }
 }

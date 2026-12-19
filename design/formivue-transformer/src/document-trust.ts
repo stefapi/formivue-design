@@ -1,6 +1,7 @@
 import type { ITreeNode } from '@formivue-design/core'
 import {
   DocumentValidationError,
+  compileDeclarativeReactions,
   isJsonObject,
   jsonPointer,
   pointerSegments,
@@ -203,6 +204,14 @@ export function assertSafeRenderMetadata(
     for (const [key, child] of Object.entries(value)) {
       const location = [...at, key]
       const name = key.toLowerCase()
+      if (key === 'x-declarative-reactions') {
+        try {
+          compileDeclarativeReactions(child)
+        } catch {
+          rejectUntrustedRendering(location)
+        }
+        continue
+      }
       if (unsafeKey.test(key)) rejectUntrustedRendering(location)
       if (
         targets.has(name) &&
@@ -239,39 +248,63 @@ export function assertSafeRenderMetadata(
   visit(source, path, schema)
 }
 
+// Trust permits executable metadata, never an unknown declarative format.
+function checkReactionVersion(
+  field: unknown,
+  path: readonly (string | number)[],
+) {
+  const key = 'x-declarative-reactions'
+  if (!isJsonObject(field) || !(key in field)) return
+  try {
+    compileDeclarativeReactions(field[key])
+  } catch {
+    throw new DocumentValidationError([
+      {
+        code: 'invalid_declarative_reactions',
+        severity: 'error',
+        path: jsonPointer([...path, key].map(String)),
+        message: 'Expected a valid version 1 reaction document',
+      },
+    ])
+  }
+}
+
 export function assertSafeDocumentUi(
   ui: UiDocument,
   { trusted }: DocumentTrustOptions = {},
 ) {
-  if (trusted === true || !isJsonObject(ui)) return
-  assertSafeRenderMetadata(ui.form, ['ui', 'form'])
+  if (!isJsonObject(ui)) return
+  if (trusted !== true) assertSafeRenderMetadata(ui.form, ['ui', 'form'])
   function nodeAt(node: unknown, path: readonly (string | number)[]) {
     if (!isJsonObject(node)) return
-    if (node.component !== undefined && !safeComponent(node.component))
-      rejectUntrustedRendering([...path, 'component'])
-    assertSafeRenderMetadata(node.field, [...path, 'field'])
-    assertSafeRenderMetadata(node.props, [...path, 'props'], true)
-    assertSafeRenderMetadata(node.options, [...path, 'options'])
-    if (
-      isJsonObject(node.props) &&
-      node.component === 'Text' &&
-      typeof node.props.mode === 'string' &&
-      !textModes.has(node.props.mode)
-    )
-      rejectUntrustedRendering([...path, 'props', 'mode'])
-    if (isJsonObject(node.bindings)) {
-      for (const key of Object.keys(node.bindings))
-        if (
-          unsafeKey.test(key) ||
-          targets.has(key.toLowerCase()) ||
-          (urlAttributes.test(key) &&
-            !(
-              (node.component === 'HoverCard' && key === 'href') ||
-              (node.component === 'Avatar' && key === 'src')
-            )) ||
-          (node.component === 'Text' && key === 'mode')
-        )
-          rejectUntrustedRendering([...path, 'bindings', key])
+    if (trusted === true) checkReactionVersion(node.field, [...path, 'field'])
+    else {
+      if (node.component !== undefined && !safeComponent(node.component))
+        rejectUntrustedRendering([...path, 'component'])
+      assertSafeRenderMetadata(node.field, [...path, 'field'])
+      assertSafeRenderMetadata(node.props, [...path, 'props'], true)
+      assertSafeRenderMetadata(node.options, [...path, 'options'])
+      if (
+        isJsonObject(node.props) &&
+        node.component === 'Text' &&
+        typeof node.props.mode === 'string' &&
+        !textModes.has(node.props.mode)
+      )
+        rejectUntrustedRendering([...path, 'props', 'mode'])
+      if (isJsonObject(node.bindings)) {
+        for (const key of Object.keys(node.bindings))
+          if (
+            unsafeKey.test(key) ||
+            targets.has(key.toLowerCase()) ||
+            (urlAttributes.test(key) &&
+              !(
+                (node.component === 'HoverCard' && key === 'href') ||
+                (node.component === 'Avatar' && key === 'src')
+              )) ||
+            (node.component === 'Text' && key === 'mode')
+          )
+            rejectUntrustedRendering([...path, 'bindings', key])
+      }
     }
     if (Array.isArray(node.children))
       node.children.forEach((child, index) =>
@@ -288,28 +321,30 @@ export function assertSafeDocumentCanvas(
   { trusted }: DocumentTrustOptions = {},
   formName = 'Form',
 ) {
-  if (trusted === true) return
   function nodeAt(node: unknown, path: readonly (string | number)[]) {
     if (!isJsonObject(node)) return
-    assertSafeRenderMetadata(
-      node.props,
-      [...path, 'props'],
-      node.componentName !== formName,
-      node.componentName !== formName,
-    )
-    if (isJsonObject(node.props) && node.props['x-component'] === 'Text') {
-      const props = node.props['x-component-props']
-      if (
-        isJsonObject(props) &&
-        props.mode !== undefined &&
-        (typeof props.mode !== 'string' || !textModes.has(props.mode))
+    if (trusted === true) checkReactionVersion(node.props, [...path, 'props'])
+    else {
+      assertSafeRenderMetadata(
+        node.props,
+        [...path, 'props'],
+        node.componentName !== formName,
+        node.componentName !== formName,
       )
-        rejectUntrustedRendering([
-          ...path,
-          'props',
-          'x-component-props',
-          'mode',
-        ])
+      if (isJsonObject(node.props) && node.props['x-component'] === 'Text') {
+        const props = node.props['x-component-props']
+        if (
+          isJsonObject(props) &&
+          props.mode !== undefined &&
+          (typeof props.mode !== 'string' || !textModes.has(props.mode))
+        )
+          rejectUntrustedRendering([
+            ...path,
+            'props',
+            'x-component-props',
+            'mode',
+          ])
+      }
     }
     if (Array.isArray(node.children))
       node.children.forEach((child, index) =>
@@ -324,8 +359,8 @@ export function filterDocumentCanvas(
   options: DocumentTrustOptions = {},
   formName = 'Form',
 ): ITreeNode {
-  if (options.trusted === true) return canvas
   assertSafeDocumentCanvas(canvas, options, formName)
+  if (options.trusted === true) return canvas
   function filterNode(node: ITreeNode): ITreeNode {
     return {
       ...node,

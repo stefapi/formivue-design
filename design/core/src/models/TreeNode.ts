@@ -1,3 +1,4 @@
+import { renameCanvasReactions } from './reaction-rename'
 import { action, define, observable, toJS } from '@formivue/reactive'
 import { uid, isFn, each } from '@formivue-design/shared'
 import { Operation } from './Operation'
@@ -504,8 +505,19 @@ export class TreeNode {
       }),
       () => {
         const previousName = this.props.name
+        const original =
+          props && 'name' in props ? { ...this.props } : undefined
         Object.assign(this.props, props)
-        this.notifyFieldRename(previousName)
+        try {
+          this.notifyFieldRename(previousName)
+        } catch (error) {
+          if (original) {
+            for (const key of Object.keys(props))
+              if (!(key in original)) delete this.props[key]
+            Object.assign(this.props, original)
+          }
+          throw error
+        }
       },
     )
   }
@@ -517,6 +529,13 @@ export class TreeNode {
       previousKey === (this.props.name || this.id)
     )
       return
+    try {
+      renameCanvasReactions(this, previousKey)
+    } catch (error) {
+      if (previousName === undefined) delete this.props.name
+      else this.props.name = previousName
+      throw error
+    }
     this.root.eachChildren((node) => {
       node.designerProps.onFieldRename?.(node, this, previousKey)
     })

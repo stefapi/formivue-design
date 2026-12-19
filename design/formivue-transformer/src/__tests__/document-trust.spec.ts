@@ -180,3 +180,47 @@ test('applies the same trust policy to the legacy schema import', () => {
     ],
   ).toEqual(serialized.schema.properties.sample['x-reactions'])
 })
+
+test('restricted imports preserve versioned declarative data and reject executable fragments', () => {
+  const documents = plain()
+  const reaction = {
+    dependencies: [],
+    fulfill: [
+      { property: 'visible', value: { kind: 'literal', value: false } },
+    ],
+  }
+  const value = { version: 1, entries: [{ reaction }] }
+  const field = { 'x-declarative-reactions': value }
+  documents.ui.nodes[0].field = field
+  const files = stringifyFormDocuments(documents)
+  const session = createFormDocument(parseFormDocuments(files))
+  expect(session.schema.properties.sample['x-declarative-reactions']).toEqual(
+    value,
+  )
+  for (const invalid of [
+    { ...value, version: 99 },
+    { ...value, run: 'code' },
+    {
+      version: 1,
+      entries: [{ reaction: { ...reaction, when: '{{ code }}' } }],
+    },
+  ]) {
+    documents.ui.nodes[0].field = { 'x-declarative-reactions': invalid }
+    expect(() => parseFormDocuments(stringifyFormDocuments(documents))).toThrow(
+      restricted,
+    )
+    expect(() =>
+      transformToTreeNode({
+        schema: {
+          type: 'object',
+          properties: {
+            sample: {
+              type: 'string',
+              'x-declarative-reactions': invalid as any,
+            },
+          },
+        },
+      }),
+    ).toThrow(restricted)
+  }
+})
