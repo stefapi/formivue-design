@@ -801,3 +801,63 @@ describe('playground formivue-vue — a11y (V8)', () => {
     await runAxe()
   }, 30000)
 })
+
+test('announces translation steps and returns focus after cancelling a batch', async () => {
+  localStorage.setItem(
+    'formivue-vue-schema',
+    JSON.stringify({
+      canvas: {
+        componentName: 'Form',
+        props: { i18n: { locales: ['en', 'fr'], defaultLocale: 'en' } },
+        children: [
+          {
+            id: 'city',
+            componentName: 'Field',
+            props: {
+              type: 'string',
+              name: 'city',
+              title: 'City',
+              'x-component': 'Input',
+            },
+          },
+        ],
+      },
+    }),
+  )
+  const wrapper = mount(App, { attachTo: document.body })
+  mounted.push({ wrapper, engine: (globalThis as any).engine })
+  const body = new DOMWrapper(document.body)
+  const trigger = wrapper.get('[data-translation-manager]')
+  const click = async (label: string) =>
+    body
+      .findAll('[role=dialog] button')
+      .find((button) => button.text() === label)!
+      .trigger('click')
+  await trigger.trigger('click')
+  await vi.waitFor(() =>
+    expect(
+      document.activeElement ===
+        body.get('[role=dialog] input[type=search]').element,
+    ).toBe(true),
+  )
+  await runAxe()
+  await click('Bulk edit')
+  await vi.waitFor(() =>
+    expect(document.activeElement?.textContent).toMatch(/^Bulk edit/),
+  )
+  await runAxe()
+  await body.get('[role=dialog] textarea').setValue('Ville')
+  await click('Preview')
+  await vi.waitFor(() =>
+    expect(document.activeElement?.textContent).toBe('Preview changes'),
+  )
+  await runAxe()
+  await click('Cancel')
+  await vi.waitFor(() =>
+    expect(document.activeElement?.textContent).toBe('Bulk edit'),
+  )
+  await body.get('[role=dialog]').trigger('keydown', { key: 'Escape' })
+  await vi.waitFor(() =>
+    expect(document.activeElement === trigger.element).toBe(true),
+  )
+}, 20000)

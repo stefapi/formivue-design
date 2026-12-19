@@ -48,6 +48,8 @@ export default defineConfig(async ({ mode }) => {
         })
       },
     })
+  // Minify the playground assets in both standalone and profile builds.
+  config.build = { ...config.build, minify: true, cssMinify: true }
   const alias = []
   if (!charts)
     alias.push({

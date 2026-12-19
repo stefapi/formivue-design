@@ -5,6 +5,7 @@ import {
   createFormDocument,
   createFormDocumentProject,
   createFormDocumentVariant,
+  materializeFormDocumentVariant,
   exportFormDocumentVariant,
   reconcileFormDocumentProject,
   renameFormDocumentProperty,
@@ -1941,4 +1942,67 @@ test('Tour follows renamed targets and Calendar keeps its events in documents', 
     expect.objectContaining({ property: 'steps[1].path', path: ['email'] }),
   )
   expect(JSON.stringify(documents)).toContain('2026-03-04')
+})
+
+test('grouped columns bind only leaves, inherit mapped titles and keep translations across renames', () => {
+  const docs = documents()
+  docs.ui.i18n = { defaultLocale: 'fr', locales: ['fr', 'en'] }
+  const definitions = docs.dataSchema.$defs as Record<
+    string,
+    FormDocuments['dataSchema']
+  >
+  const amount = definitions.sale.properties
+    .amount as FormDocuments['dataSchema']
+  amount['x-i18n'] = {
+    en: { title: 'Revenue' },
+  }
+  const table = docs.ui.nodes[1]
+  table.bindings.rows.columnPaths = { total: '/amount' }
+  table.props.columns = [
+    {
+      title: 'Ventes',
+      'x-i18n': { en: { title: 'Sales' } },
+      children: [
+        { key: 'month', title: 'Mois', 'x-i18n': { en: { title: 'Month' } } },
+        {
+          key: 'total',
+          title: 'Total',
+          'x-i18n': { fr: { title: 'Montant' } },
+        },
+      ],
+    },
+  ]
+  const compiled = compileFormDocuments(docs, { contracts, locale: 'en' })
+  expect(compiled.rowBindings.get('table')).toEqual({
+    path: ['sales'],
+    columns: { total: ['amount'] },
+  })
+  expect(compiled.schema.properties.table['x-component-props'].columns).toEqual(
+    [
+      {
+        title: 'Sales',
+        children: [
+          { key: 'month', title: 'Month' },
+          { key: 'total', title: 'Revenue' },
+        ],
+      },
+    ],
+  )
+  const project = createFormDocumentVariant(
+    createFormDocumentProject(docs, { contracts }),
+    'API',
+  )
+  const renamed = renameFormDocumentProperty(
+    project,
+    'API',
+    { path: ['sales', null, 'month'], key: 'period' },
+    { contracts },
+  )
+  const result = materializeFormDocumentVariant(renamed.project, 'API', {
+    contracts,
+  })
+  expect(result.ui.nodes[1].props.columns[0].children[0]).toMatchObject({
+    key: 'period',
+    'x-i18n': { en: { title: 'Month' } },
+  })
 })

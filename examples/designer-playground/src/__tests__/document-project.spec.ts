@@ -105,6 +105,10 @@ test.each(displayResources)(
       model.generate(canvas)
       const restored = parseFormDocuments(model.files.value)
       expect(restored).toEqual(moved)
+      if (component === 'DataTable')
+        expect(
+          model.translationModel(restored.ui.nodes[0].id)?.rows?.path,
+        ).toEqual(['metrics', 'series'])
       const document = createFormDocument(restored, options)
       const view = mount(PreviewWidget, {
         props: {

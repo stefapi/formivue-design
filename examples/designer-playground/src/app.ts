@@ -22,6 +22,8 @@ import {
   defineComponent,
   h,
   nextTick,
+  shallowRef,
+  watch,
   onMounted,
   provide,
   onUnmounted,
@@ -76,6 +78,7 @@ import { useObserver } from '@formivue/reactive-vue'
 
 import {
   SettingsForm,
+  translationReactionWrites,
   useCodeEditor,
   type SettingsProfile,
 } from '@formivue-design/vue-settings-form'
@@ -145,6 +148,7 @@ import {
 } from '@formivue-design/data-model'
 import {
   DataModelWidget,
+  TranslationManager,
   DocumentEditorWidget,
 } from '@formivue-design/data-model/ui'
 import { WorkspaceActions } from './widgets/WorkspaceActions'
@@ -157,7 +161,10 @@ import {
   restoreDemoDestinations,
 } from './service/business-demo'
 import { projectTemplates } from '@formivue-design/templates'
-import { transformToTreeNode } from '@formivue-design/formivue-transformer'
+import {
+  transformToTreeNode,
+  type TranslationRecord,
+} from '@formivue-design/formivue-transformer'
 import { BusinessDemoGuide } from './widgets/BusinessDemoGuide'
 import { createVariantsDemo } from './service/variants-demo'
 import type { WorkflowDisplay } from '@formivue-design/shadcn-advanced-runtime'
@@ -380,6 +387,14 @@ export const App = defineComponent({
       (version) => url.searchParams.get('legacy') === version,
     )
     const business = url.searchParams.get('demo') === 'business'
+    const translations =
+      business && !template && url.searchParams.get('translations') === '1'
+    const workshop = new URL(url)
+    workshop.searchParams.set('translations', '1')
+    workshop.searchParams.delete('legacy')
+    const translationManager = ref<{
+      openReport(language: string, state: string, id: string): void
+    }>()
     const reactionsDemo =
       business &&
       !!businessTools &&
@@ -410,6 +425,7 @@ export const App = defineComponent({
                 (props.bundle ?? 'default')
               : 'variants-demo'
             : '',
+      translations ? 'translations' : '',
     ]
       .filter(Boolean)
       .join('-')
@@ -424,6 +440,9 @@ export const App = defineComponent({
       },
       documentOptions,
       applyPreview: preview.apply,
+      translationReactionWrites,
+      applyTranslationPreview: preview.applyTranslations,
+      clearTranslationPreview: preview.clear,
       persistence: localProjectPersistence(
         [
           'formivue-document-project',
@@ -434,6 +453,18 @@ export const App = defineComponent({
           .join('-'),
       ),
     })
+    // Post-flush also sees the restored canvas after undo, redo or a history jump.
+    watch(
+      model.translationRevision,
+      () => {
+        try {
+          saveSchema(engine, workspace.advanced, profile)
+        } catch (error) {
+          restoreError.value = documentError(error)
+        }
+      },
+      { flush: 'post' },
+    )
     const projectConnectors = () =>
       model.extensions.value?.connectors as ConnectorDocument | undefined
     const secrets = createConnectorSecrets()
@@ -593,7 +624,21 @@ export const App = defineComponent({
         )
       : undefined
     if (businessJson) onUnmounted(businessJson.clear)
+    const definition = ref<string>()
+    const focusModel = shallowRef<{
+      property: string
+      takeFocus: () => string | undefined
+    }>()
+    const focusSetting = shallowRef<{
+      componentId: string
+      setting: string
+      itemPath?: string
+      takeFocus: () => string | undefined
+    }>()
+    const settingsRevision = ref(0)
     const openDataModel = () => {
+      focusModel.value = undefined
+      definition.value = undefined
       activePane.value = 'workspace'
       engine.workbench.setWorkbenchType('DATAMODEL')
     }
@@ -661,6 +706,7 @@ export const App = defineComponent({
               hasMaterial(materials, 'Progress'),
             businessTools && !legacyBusiness ? tools.travelConnectors() : [],
             reactionsDemo,
+            translations,
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
@@ -690,6 +736,7 @@ export const App = defineComponent({
       }
       if (business && businessTools && !legacyBusiness)
         tools.seedTravelSecrets(secrets, workflowActions.value.connectors)
+      onUnmounted(model.connectTranslations(engine.getCurrentTree()))
       rules.connect(engine.getCurrentTree())
       if (demo) openDataModel()
     })
@@ -703,6 +750,35 @@ export const App = defineComponent({
       if (!node) return
       operation.selection.select(node)
       viewport.findElementById(id)?.scrollIntoView?.({ block: 'nearest' })
+    }
+    function openTranslationJson() {
+      activePane.value = 'workspace'
+      selectedFile.value = 'ui'
+      engine.workbench.setWorkbenchType('JSONTREE')
+    }
+    async function navigateTranslation(record: TranslationRecord) {
+      const { componentId, property, setting, itemPath } = record
+      let pending = true
+      const takeFocus = () => {
+        if (!pending) return
+        pending = false
+        return record.locale
+      }
+      if (!componentId) {
+        openDataModel()
+        definition.value = record.pointer
+        focusModel.value = { property, takeFocus }
+        return
+      }
+      const node = engine
+        .getCurrentTree()
+        .find((child) => child.id === componentId)
+      if (!node || !setting || model.hasDraft.value)
+        return openTranslationJson()
+      focusSetting.value = { componentId, setting, itemPath, takeFocus }
+      settingsRevision.value++
+      await navigateToCanvas(componentId)
+      activePane.value = 'settings'
     }
     const palette: PaletteGroup[] = [
       {
@@ -1160,6 +1236,15 @@ export const App = defineComponent({
                             h(BusinessDemoGuide, {
                               connected: !!businessTools && !legacyBusiness,
                               reactions: reactionsDemo,
+                              workshopHref: translations
+                                ? undefined
+                                : workshop.href,
+                              onReport: (language, state, id) =>
+                                translationManager.value?.openReport(
+                                  language,
+                                  state,
+                                  id,
+                                ),
                               onNavigate: navigateToCanvas,
                             }),
                           template &&
@@ -1178,6 +1263,20 @@ export const App = defineComponent({
                           h(ToolbarPanel, null, {
                             default: () => [
                               h(DesignerToolsWidget),
+                              h(TranslationManager, {
+                                ref: translationManager,
+                                tree: engine.getCurrentTree(),
+                                model,
+                                locale: exampleLocale.value,
+                                onNavigate: navigateTranslation,
+                                onJson: openTranslationJson,
+                                onConfigure: async () => {
+                                  await navigateToCanvas(
+                                    engine.getCurrentTree().id,
+                                  )
+                                  activePane.value = 'settings'
+                                },
+                              }),
                               h(ViewToolsWidget, {
                                 use: [
                                   'FORMIVUEDESIGN',
@@ -1210,6 +1309,19 @@ export const App = defineComponent({
                                 'Full no está disponible en esta versión. Business está activo.',
                               ]),
                             ),
+                          model.translationError.value &&
+                            h(
+                              'p',
+                              {
+                                role: 'alert',
+                                class: 'p-2 text-sm text-destructive',
+                              },
+                              message([
+                                'Translation conflict. Apply or discard pending drafts and check the canvas.',
+                                'Conflit de traduction. Appliquez ou abandonnez les brouillons en attente et vérifiez le canevas.',
+                                'Conflicto de traducción. Aplique o descarte los borradores pendientes y revise el lienzo.',
+                              ]),
+                            ),
                           restoreError.value &&
                             h(
                               'p',
@@ -1236,6 +1348,11 @@ export const App = defineComponent({
                                           tree,
                                           model,
                                           options: previewOptions,
+                                          initialTranslation: definition.value,
+                                          translationFocus: focusModel.value,
+                                          onVnodeUnmounted: () => {
+                                            definition.value = undefined
+                                          },
                                           locale: exampleLocale.value,
                                           searchable: true,
                                           demoHref: demo ? undefined : url.href,
@@ -1336,9 +1453,27 @@ export const App = defineComponent({
                     default: () => [
                       h(SettingsTools),
                       h(SettingsForm, {
+                        key: settingsRevision.value,
+                        translationFocus: focusSetting.value,
                         profile: props.profile,
                         sections: props.advanced?.sections,
                         scope: settingsScope,
+                        contracts: documentOptions.contracts,
+                        commitTranslation: model.commitTranslation,
+                        translationModel: (id: string) => {
+                          const bound = model.translationModel(
+                            id,
+                            engine.getCurrentTree(),
+                          )
+                          if (!bound) return
+                          return {
+                            ...bound,
+                            openDefinition: (pointer: string) => {
+                              openDataModel()
+                              definition.value = pointer
+                            },
+                          }
+                        },
                         // setters de la phase 6, référencés PAR NOM par les
                         // behaviors de la phase 4 — résolus ici (registre d'ère)
                         components: {

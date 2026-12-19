@@ -1,3 +1,9 @@
+import {
+  useDocumentProject,
+  useDocumentPreview,
+  type DocumentProject,
+} from '@formivue-design/data-model'
+import { advancedDocumentContracts } from '@formivue-design/data-schema-advanced'
 import { richTextRuntime } from '@formivue-design/rich-text-runtime'
 import { richTextDesigner } from '@formivue-design/rich-text-designer'
 import { codeEditor } from '@formivue-design/code-editor'
@@ -7,7 +13,11 @@ import {
   TreeNode,
   type ITreeNode,
 } from '@formivue-design/core'
-import { transformToSchema } from '@formivue-design/formivue-transformer'
+import {
+  createDocumentContractRegistry,
+  splitFormSchema,
+  transformToSchema,
+} from '@formivue-design/formivue-transformer'
 import {
   ArrayTable,
   DatePicker,
@@ -147,6 +157,8 @@ function designerFor(
   setup?: (node: TreeNode, root: TreeNode) => void,
   trusted = false,
   settingsScope = {},
+  contracts = createDocumentContractRegistry([advancedDocumentContracts]),
+  commitTranslation?: DocumentProject['commitTranslation'],
 ) {
   const engine = createDesigner({ rootComponentName: 'Form' })
   const { operation } = engine.workbench.ensureWorkspace({
@@ -205,6 +217,8 @@ function designerFor(
                 },
               ),
               h(SettingsForm, {
+                commitTranslation,
+                contracts,
                 sections: [
                   ...ChartSettingsSections,
                   ...richTextDesigner.sections,
@@ -3458,4 +3472,563 @@ test('Address restores configured inputs on the canvas and after JSON import', a
   expect(
     view.get<HTMLInputElement>('input[aria-label="Code postal"]').element.value,
   ).toBe('06000')
+})
+
+test('form languages edit the root in one step and keep inactive translations', async () => {
+  GlobalRegistry.registerDesignerBehaviors({ Form })
+  const { designer, operation, root, node } = designerFor('Combobox')
+  node.props.name = 'city'
+  node.props['x-component'] = 'Input'
+  node.props['x-i18n'] = { 'en-GB': { title: 'Town' }, es: { title: 'Ciudad' } }
+  operation.selection.select(root.id)
+  const trigger = 'button[aria-label="Form languages"]'
+  await vi.waitFor(() => expect(designer.find(trigger).exists()).toBe(true))
+  const dialog = () => new DOMWrapper(document.querySelector('[role=dialog]')!)
+  const show = async () => {
+    await designer.get(trigger).trigger('click')
+    await vi.waitFor(() =>
+      expect(document.querySelector('[role=dialog] input')).toBeTruthy(),
+    )
+  }
+  const click = async (label: string) =>
+    dialog()
+      .findAll('button')
+      .find((b) => b.text() === label)!
+      .trigger('click')
+  const add = async (tag: string) => {
+    await dialog().get('input').setValue(tag)
+    await click('Add')
+  }
+  await show()
+  await add('bad_tag')
+  expect(dialog().get('[role=alert]').text()).toContain('Invalid')
+  await add('fr')
+  await add('FR')
+  expect(dialog().get('[role=alert]').text()).toContain('already')
+  await click('Cancel')
+  expect(root.props.i18n).toBeUndefined()
+  await show()
+  await add('fr')
+  await add('EN-gb')
+  await add('es')
+  await dialog().get('[aria-label="Move up · en-GB"]').trigger('click')
+  const [primary, fallback] = dialog().findAll('select')
+  await primary.setValue('en-GB')
+  await fallback.setValue('es')
+  expect(root.props.i18n).toBeUndefined()
+  await click('Apply')
+  const expected = {
+    locales: ['en-GB', 'fr', 'es'],
+    defaultLocale: 'en-GB',
+    fallbackLocale: 'es',
+  }
+  expect(root.props.i18n).toEqual(expected)
+  const documents = () =>
+    splitFormSchema(JSON.parse(JSON.stringify(transformToSchema(root))))
+  expect(documents().ui.i18n).toEqual(expected)
+  const preview = mount(PreviewWidget, {
+    props: { tree: root, studioPreview: true, canvasOptions: {} },
+  })
+  try {
+    expect(preview.text()).toContain('Town')
+    expect(
+      preview
+        .findAll('.preview-language button')
+        .map((b) => b.attributes('lang')),
+    ).toEqual(expected.locales)
+    await preview.get('.preview-language button[lang=fr]').trigger('click')
+    await vi.waitFor(() => expect(preview.text()).toContain('Ciudad'))
+  } finally {
+    preview.unmount()
+  }
+  await show()
+  await dialog().get('[aria-label="Deactivate · en-GB"]').trigger('click')
+  await dialog().get('[aria-label="Deactivate · es"]').trigger('click')
+  expect(
+    dialog().get('[aria-label="Deactivate · fr"]').attributes('disabled'),
+  ).toBeDefined()
+  await click('Apply')
+  expect(documents().ui.i18n).toEqual({ locales: ['fr'], defaultLocale: 'fr' })
+  await show()
+  await add('en-GB')
+  await click('Apply')
+  expect(documents().ui.i18n.locales).toEqual(['fr', 'en-GB'])
+  expect(documents().dataSchema.properties.city['x-i18n']).toEqual({
+    'en-GB': { title: 'Town' },
+    es: { title: 'Ciudad' },
+  })
+})
+
+test('translation controls share canvas UI edits without replacing model translations', async () => {
+  GlobalRegistry.setDesignerLanguage('fr-FR')
+  const live = useDocumentPreview({ locale: 'en-GB' })
+  const project = useDocumentProject({
+    applyPreview: live.apply,
+    applyTranslationPreview: live.applyTranslations,
+    clearTranslationPreview: live.clear,
+  })
+  const { designer, operation, node, root } = designerFor(
+    'Combobox',
+    (node, root) => {
+      root.setProps({ i18n: { defaultLocale: 'fr', locales: ['fr', 'en-GB'] } })
+      node.setProps({
+        name: 'city',
+        title: 'Ville',
+        'x-component': 'Input',
+        'x-component-props': { placeholder: 'Votre ville' },
+        'x-i18n': {
+          'EN-gb': { title: 'City' },
+          es: { field: { title: 'Ciudad' } },
+        },
+      })
+    },
+    false,
+    {},
+    undefined,
+    project.commitTranslation,
+  )
+  project.generate(root)
+  cleanups.push(project.connectTranslations(root), live.clear)
+  operation.selection.select(node.id)
+  const section = '[data-settings-section="translations"]'
+  const inline = (path: string) =>
+    designer.get(
+      '[data-translation-setting="' + path + '"] button[aria-haspopup=dialog]',
+    )
+  const row = (path: string) =>
+    designer.get(
+      '[data-translation-path="' + path + '"] button[aria-haspopup=dialog]',
+    )
+  await vi.waitFor(() => expect(designer.find(section).exists()).toBe(true))
+  await designer.get(section + ' > button').trigger('click')
+  await vi.waitFor(() =>
+    expect(designer.findAll('[data-translation-path] button')).toHaveLength(3),
+  )
+  expect(designer.get(section).text()).toContain('Traductions')
+  expect(row('title').text()).toBe('0/2')
+  expect(inline('title').attributes('aria-label')).toContain('Titre')
+  expect(designer.find('[data-translation-setting=name]').exists()).toBe(false)
+  const edit = async (trigger: ReturnType<typeof inline>, text: string) => {
+    await trigger.trigger('click')
+    await vi.waitFor(() =>
+      expect(
+        document.querySelector('[role=dialog] input[lang="en-GB"]'),
+      ).toBeTruthy(),
+    )
+    const dialog = new DOMWrapper(document.querySelector('[role=dialog]')!)
+    if (text === 'Town') {
+      expect(dialog.get('[data-translation-origin=model]').text()).toContain(
+        'City',
+      )
+      await dialog.findAll('select')[1].setValue('hide')
+      expect(dialog.text()).toContain('Masqué')
+      await dialog.findAll('select')[1].setValue('inherit')
+      expect(dialog.get('[data-translation-origin=model]').text()).toContain(
+        'City',
+      )
+    }
+    await dialog.get('input[lang="en-GB"]').setValue(text)
+    expect(
+      dialog
+        .findAll('[data-translation-origin=ui]')
+        .some((row) => row.text().includes(text)),
+    ).toBe(true)
+    if (text === 'Town') {
+      project.edit({ ...project.files.value, ui: '{' })
+      await dialog
+        .findAll('button')
+        .find((b) => b.text() === 'Appliquer')!
+        .trigger('click')
+      expect(dialog.get('[role=alert]').text()).toContain('brouillons')
+      expect(project.files.value.ui).toBe('{')
+      expect(node.props['x-i18n']['EN-gb'].field).toBeUndefined()
+      expect(
+        (dialog.get('input[lang="en-GB"]').element as HTMLInputElement).value,
+      ).toBe('Town')
+      project.resetDraft()
+    }
+    await dialog
+      .findAll('button')
+      .find((b) => b.text() === 'Appliquer')!
+      .trigger('click')
+    await flushPromises()
+  }
+  await edit(inline('title'), 'Town')
+  await vi.waitFor(() => expect(row('title').text()).toBe('1/2'))
+  await edit(row('x-component-props.placeholder'), 'Your town')
+  expect(node.props['x-i18n']).toEqual({
+    'EN-gb': {
+      title: 'City',
+      field: { title: 'Town' },
+      props: { placeholder: 'Your town' },
+    },
+    es: { field: { title: 'Ciudad' } },
+  })
+  const docs = splitFormSchema(
+    JSON.parse(JSON.stringify(transformToSchema(root))),
+  )
+  expect(docs.ui.nodes[0]['x-i18n']['EN-gb']).toEqual({
+    field: { title: 'Town' },
+    props: { placeholder: 'Your town' },
+  })
+  expect(docs.dataSchema.properties.city['x-i18n']).toEqual({
+    'EN-gb': { title: 'City' },
+  })
+  expect(JSON.parse(project.files.value.ui).nodes[0]['x-i18n']).toEqual(
+    docs.ui.nodes[0]['x-i18n'],
+  )
+  expect(live.document.value.schema.properties.city.title).toBe('Town')
+  expect(node.props.title).toBe('Ville')
+  expect(node.props['x-component-props'].placeholder).toBe('Votre ville')
+  const preview = mount(PreviewWidget, {
+    props: {
+      tree: root,
+      studioPreview: true,
+      canvasOptions: { locale: 'en-GB' },
+    },
+  })
+  try {
+    expect(preview.text()).toContain('Town')
+    expect(preview.get('input').attributes('placeholder')).toBe('Your town')
+  } finally {
+    preview.unmount()
+  }
+})
+
+test('translation controls respect the language policy, hidden editors, and advanced binding slots', async () => {
+  const { designer, operation, node, root } = designerFor(
+    'Badge',
+    (node, root) => {
+      node.setProps({ 'x-component-props': { text: 'Approved' } })
+      root.setProps({ i18n: { defaultLocale: 'fr', locales: ['fr'] } })
+    },
+  )
+  operation.selection.select(node.id)
+  await vi.waitFor(() =>
+    expect(designer.find('input[id$="x-component-props.text"]').exists()).toBe(
+      true,
+    ),
+  )
+  const section = '[data-settings-section="translations"]'
+  expect(designer.find(section).exists()).toBe(false)
+  expect(designer.find('[data-translation-setting]').exists()).toBe(false)
+  root.setProps({ i18n: { defaultLocale: 'fr', locales: ['fr', 'en'] } })
+  await vi.waitFor(() =>
+    expect(
+      designer
+        .find(section + ' [data-translation-disabled="reserved"]')
+        .exists(),
+    ).toBe(true),
+  )
+  expect(designer.get(section).text()).toContain('Reserved for data binding')
+  expect(designer.find('[data-translation-path="title"]').exists()).toBe(false)
+  expect(
+    designer
+      .get('[data-translation-setting="x-component-props.text"] button')
+      .attributes('disabled'),
+  ).toBeDefined()
+  root.setProps({ i18n: undefined })
+  await vi.waitFor(() => expect(designer.find(section).exists()).toBe(false))
+  expect(node.props['x-component-props'].text).toBe('Approved')
+})
+
+test('translation controls protect computed texts and remove only the last local override', async () => {
+  const { designer, operation, node } = designerFor(
+    'Combobox',
+    (node, root) => {
+      root.setProps({ i18n: { defaultLocale: 'fr', locales: ['fr', 'en'] } })
+      node.setProps({
+        name: 'city',
+        'x-component': 'Input',
+        title: 'City',
+        'x-component-props': { placeholder: '{{expression}}' },
+        'x-i18n': { en: { title: 'Model', field: { title: 'Override' } } },
+      })
+      root.append(
+        new TreeNode({
+          componentName: 'Field',
+          props: {
+            name: 'country',
+            type: 'string',
+            'x-component': 'Input',
+            'x-declarative-reactions': {
+              version: 1,
+              entries: [
+                {
+                  target: { kind: 'ref', scope: 'field', path: 'city' },
+                  reaction: {
+                    dependencies: [],
+                    fulfill: [
+                      {
+                        property: 'description',
+                        value: { kind: 'literal', value: 'automatic' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      )
+    },
+  )
+  operation.selection.select(node.id)
+  const row = (path: string) =>
+    designer.get('[data-translation-path="' + path + '"] button')
+  await vi.waitFor(() =>
+    expect(
+      designer.find('[data-translation-path="title"] button').exists(),
+    ).toBe(true),
+  )
+  expect(row('description').attributes('data-translation-disabled')).toBe(
+    'reaction',
+  )
+  expect(
+    row('x-component-props.placeholder').attributes(
+      'data-translation-disabled',
+    ),
+  ).toBe('expression')
+  await designer
+    .get('[data-settings-section="translations"] >button')
+    .trigger('click')
+  await row('title').trigger('click')
+  await vi.waitFor(() =>
+    expect(document.querySelector('[role=dialog] select')).toBeTruthy(),
+  )
+  const dialog = new DOMWrapper(document.querySelector('[role=dialog]')!)
+  await dialog.findAll('select')[1].setValue('inherit')
+  await dialog
+    .findAll('button')
+    .find((b) => b.text() === 'Apply')!
+    .trigger('click')
+  await vi.waitFor(() => expect(row('title').text()).toBe('0/2'))
+  expect(node.props['x-i18n']).toEqual({ en: { title: 'Model' } })
+})
+
+test('edits nested field and component options from the translation section and opens the same matrix in the list editor', async () => {
+  GlobalRegistry.setDesignerLanguage('en-US')
+  const { designer, operation, node, root } = designerFor(
+    'Combobox',
+    (node, root) => {
+      root.setProps({ i18n: { locales: ['en', 'fr'], defaultLocale: 'en' } })
+      node.setProps({
+        name: 'region',
+        type: 'string',
+        'x-component': 'Select',
+        enum: [
+          {
+            label: 'Parent',
+            value: 'p',
+            children: [{ label: 'Town', value: 'city' }],
+          },
+        ],
+        'x-component-props': {
+          allowClear: true,
+          options: [{ label: 'Capital', value: 'p' }],
+        },
+      })
+    },
+  )
+  operation.selection.select(node.id)
+  const section = '[data-settings-section="translations"]'
+  await vi.waitFor(() => designer.get(section))
+  await designer.get(section + ' >button').trigger('click')
+  const body = new DOMWrapper(document.body)
+  async function edit(i: number, path: string, text: string) {
+    await vi.waitFor(() =>
+      expect(
+        designer.findAll(section + ' [data-translation-matrix]'),
+      ).toHaveLength(2),
+    )
+    await designer
+      .findAll(section + ' [data-translation-matrix]')
+      [i].trigger('click')
+    const input = await vi.waitFor(() =>
+      body.get('[data-choice-path="' + path + '"] input[lang=fr]'),
+    )
+    await input.setValue(text)
+    await input.trigger('keydown', { key: 'Enter', ctrlKey: true })
+    await flushPromises()
+  }
+  await edit(0, '/0/children/0', 'Ville')
+  await edit(1, '/0', 'Capitale')
+  expect(node.props.enum[0].children[0]).toEqual({
+    label: 'Town',
+    value: 'city',
+    'x-i18n': { fr: { label: 'Ville' } },
+  })
+  expect(node.props['x-component-props'].allowClear).toBe(true)
+  const docs = splitFormSchema(
+    JSON.parse(JSON.stringify(transformToSchema(root))),
+  )
+  expect(docs.ui.nodes[0].props.options[0]['x-i18n']).toEqual({
+    fr: { label: 'Capitale' },
+  })
+  expect(docs.ui.nodes[0].options[0].children[0]['x-i18n']).toEqual({
+    fr: { label: 'Ville' },
+  })
+  const configure = designer
+    .findAll('button')
+    .find((button) => button.text() === 'Configure')
+  expect(configure).toBeTruthy()
+  await configure!.trigger('click')
+  await vi.waitFor(() =>
+    body.get('[role=dialog] [data-translation-matrix=options]'),
+  )
+})
+
+test.each(['DataTable', 'TableTransfer'] as const)(
+  '%s translates grouped headers in settings and the exported form',
+  async (name) => {
+    const columns = [
+      {
+        title: 'Person',
+        children: [
+          { key: 'label', title: 'Name' },
+          { key: 'team', title: 'Team' },
+        ],
+      },
+      { key: 'code', title: 'Code' },
+    ]
+    const data = [{ label: 'Alice', team: 'R&D', code: 'x', value: 1 }]
+    const contracts = createDocumentContractRegistry([
+      advancedDocumentContracts,
+    ])
+    const live = useDocumentPreview({ contracts, locale: 'fr' })
+    const project = useDocumentProject({
+      documentOptions: { contracts },
+      applyPreview: live.apply,
+      applyTranslationPreview: live.applyTranslations,
+      clearTranslationPreview: live.clear,
+    })
+    const { designer, operation, node, root } = designerFor(
+      name,
+      (node, root) => {
+        root.setProps({ i18n: { locales: ['en', 'fr'], defaultLocale: 'en' } })
+        node.setProps({
+          name: 'people',
+          ...(name === 'TableTransfer' ? { enum: data } : {}),
+          'x-component-props': {
+            columns,
+            ...(name === 'DataTable' ? { rows: data } : {}),
+          },
+        })
+      },
+      false,
+      {},
+      contracts,
+      project.commitTranslation,
+    )
+    project.generate(root)
+    cleanups.push(project.connectTranslations(root), live.clear)
+    operation.selection.select(node.id)
+    const selector = '[data-translation-matrix=columns]'
+    const inline = await vi.waitFor(() =>
+      designer.get(
+        '[data-translation-setting="x-component-props.columns"] ' + selector,
+      ),
+    )
+    expect(designer.get('th[scope=colgroup]').text()).toBe('Person')
+    expect(designer.get('th[scope=colgroup]').attributes('colspan')).toBe('2')
+    const section = designer.get('[data-settings-section=translations]')
+    await section.get('button').trigger('click')
+    await vi.waitFor(() => section.get(selector))
+    await inline.trigger('click')
+    const body = new DOMWrapper(document.body)
+    const title = await vi.waitFor(() =>
+      body.get('[data-choice-path="/0"] input[lang=fr]'),
+    )
+    await title.setValue('Personne')
+    const leaf = body.get('[data-choice-path="/0/children/1"] input[lang=fr]')
+    await leaf.setValue('Équipe')
+    await leaf.trigger('keydown', { key: 'Enter', ctrlKey: true })
+    await flushPromises()
+    const docs = splitFormSchema(
+      JSON.parse(JSON.stringify(transformToSchema(root))),
+      undefined,
+      {
+        contracts: createDocumentContractRegistry([advancedDocumentContracts]),
+      },
+    )
+    expect(JSON.parse(project.files.value.ui).nodes[0].props.columns).toEqual(
+      docs.ui.nodes[0].props.columns,
+    )
+    expect(
+      live.document.value.schema.properties.people['x-component-props']
+        .columns[0].title,
+    ).toBe('Personne')
+    expect(docs.ui.nodes[0].props.columns[0]).toMatchObject({
+      title: 'Person',
+      'x-i18n': { fr: { title: 'Personne' } },
+      children: [
+        columns[0].children[0],
+        { key: 'team', title: 'Team', 'x-i18n': { fr: { title: 'Équipe' } } },
+      ],
+    })
+    const preview = mount(PreviewWidget, {
+      props: {
+        tree: root,
+        materials,
+        studioPreview: true,
+        canvasOptions: {
+          locale: 'fr',
+          contracts: createDocumentContractRegistry([
+            advancedDocumentContracts,
+          ]),
+        },
+      },
+    })
+    try {
+      expect(preview.get('th[scope=colgroup]').text()).toBe('Personne')
+      expect(preview.get('thead').text()).toContain('Équipe')
+      expect(
+        preview.get('thead tr:first-child th:last-child').attributes('rowspan'),
+      ).toBe('2')
+      expect(preview.get('tbody').text()).toContain('R&D')
+    } finally {
+      preview.unmount()
+    }
+  },
+)
+test('keeps axis labels outside the title column matrix', async () => {
+  const { designer, operation, node } = designerFor('MatrixTable', (_, root) =>
+    root.setProps({ i18n: { locales: ['en', 'fr'], defaultLocale: 'en' } }),
+  )
+  operation.selection.select(node.id)
+  await vi.waitFor(() => designer.get('[data-settings-section=translations]'))
+  expect(designer.find('[data-translation-matrix=columns]').exists()).toBe(
+    false,
+  )
+})
+
+test('protects the column matrix when an extension reserves the whole collection', async () => {
+  const contracts = createDocumentContractRegistry([
+    {
+      name: 'bound-grid',
+      components: {
+        DataTable: {
+          kind: 'void',
+          bindings: { columns: { types: ['array'] } },
+        },
+      },
+    },
+  ])
+  const { designer, operation, node } = designerFor(
+    'DataTable',
+    (_, root) =>
+      root.setProps({ i18n: { locales: ['en', 'fr'], defaultLocale: 'en' } }),
+    false,
+    {},
+    contracts,
+  )
+  operation.selection.select(node.id)
+  await vi.waitFor(() =>
+    designer.get(
+      '[data-translation-setting="x-component-props.columns"] [data-translation-disabled=reserved]',
+    ),
+  )
+  expect(designer.find('[data-translation-matrix=columns]').exists()).toBe(
+    false,
+  )
 })

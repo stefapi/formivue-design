@@ -375,3 +375,38 @@
     display: none;
   }
 }
+
+.dn-settings-panel [data-settings-section='translations'] {
+  --badge: #e2f5f7;
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23097882' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5h12M8 2v3M5 8l6 7M12 5Q10 13 3 17M12 21l5-12 5 12M14 17h6'/%3E%3C/svg%3E");
+}
+.dn-settings-panel
+  :is([data-translation-setting], [data-translation-path])
+  > button {
+  min-height: 30px;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border-color: transparent;
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--primary);
+  }
+  &:disabled {
+    color: #626985;
+    background: #f3f5fa;
+    opacity: 1;
+    cursor: help;
+  }
+}
+.dn-settings-panel [data-translation-setting] > button {
+  width: 30px;
+  padding: 0;
+}
+.dn-settings-panel [data-translation-path] > button {
+  max-width: 55%;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

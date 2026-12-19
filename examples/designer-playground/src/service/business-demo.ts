@@ -65,7 +65,29 @@ export function installBusinessDemo(
   indicators = false,
   posts: ConnectorDocument['connectors'] = [],
   reactions = false,
+  translations = false,
 ) {
+  const rail = travelOption('rail', ['Train', 'Train', 'Tren'])
+  if (translations) delete rail['x-i18n'].es
+  const employee = field(
+    'employee',
+    ['Traveller', 'Voyageur', 'Viajero'],
+    'Input',
+    'Camille Martin',
+  )
+  if (translations) {
+    const hints = [
+      'Name on ID',
+      'Nom sur la pièce d’identité',
+      'Nombre del documento',
+    ] as const
+    Object.assign(employee, {
+      'x-component-props': { placeholder: message(hints) },
+    })
+    Object.assign(employee['x-i18n'].en, { props: { placeholder: hints[0] } })
+    Object.assign(employee['x-i18n'].fr, { props: { placeholder: hints[1] } })
+    Object.assign(employee['x-i18n'].es, { props: { placeholder: '' } })
+  }
   const initialBudget = 320
   const initialRate = 50
   const share: Message = [
@@ -147,12 +169,7 @@ export function installBusinessDemo(
             [
               {
                 employee: {
-                  ...field(
-                    'employee',
-                    ['Traveller', 'Voyageur', 'Viajero'],
-                    'Input',
-                    'Camille Martin',
-                  ),
+                  ...employee,
                   required: true,
                   minLength: 3,
                   maxLength: 80,
@@ -200,7 +217,7 @@ export function installBusinessDemo(
                   ),
                   required: true,
                   enum: [
-                    travelOption('rail', ['Train', 'Train', 'Tren']),
+                    rail,
                     travelOption('air', ['Flight', 'Avion', 'Avión']),
                   ],
                 },

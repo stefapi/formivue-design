@@ -339,9 +339,27 @@ can send a real request. No external API or personal credentials are needed. **E
    `formivue.project.json`. **Import project** shows the archive for
    confirmation before replacing the open project.
 
+## Translation workshop
+
+Open the [travel translation workshop](http://127.0.0.1:3004/?demo=business&bundle=business&translations=1).
+It saves a separate local project. Use the guide to inspect a French title
+inherited from the data model, translate the Spanish train option without
+changing `rail`, reveal a hidden hint and review a filtered CSV import.
+See the [English](../../manager/vue/docs/guide/document-languages.md#translation-workshop)
+and [French](../../manager/vue/docs/fr/guide/document-languages.md#atelier-de-traduction) walkthroughs.
+
 ## Preview language
 
-Add `i18n` at the root of `ui.json`, then use **Apply to preview**.
+Select the root Form and open **General → Languages** in the properties
+panel. Add language tags, reorder the list and choose the default and optional
+fallback. **Apply** updates the canvas, `ui.json` and the preview together.
+
+With two or more languages, select a component and use the translation
+icon next to a text setting, or expand **Translations** in the properties
+panel. Use **Inherit** to remove a local override and **Hide** to explicitly
+display an empty string. The data schema keeps its original translations.
+
+You can also set `i18n` at the root of `ui.json` and use **Apply to preview**.
 
 ```json
 {

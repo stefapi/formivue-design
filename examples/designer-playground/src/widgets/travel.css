@@ -183,11 +183,11 @@
   }
 }
 .travel-guide summary:focus-visible,
-.travel-reactions button:focus-visible {
+:is(.travel-reactions, .travel-translations) button:focus-visible {
   outline: 3px solid #0e9485;
   outline-offset: -3px;
 }
-.travel-reactions {
+:is(.travel-reactions, .travel-translations) {
   padding: 14px 12px 2px;
   & h3 {
     font-size: 15px;
@@ -247,4 +247,13 @@
     margin-inline-start: auto;
     margin-top: 12px;
   }
+}
+
+.travel-workshop {
+  display: inline-block;
+  margin: 12px 12px 0;
+  color: #0a594b;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
 }

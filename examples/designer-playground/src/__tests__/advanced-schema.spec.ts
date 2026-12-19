@@ -238,7 +238,8 @@ describe('advanced schema contract', () => {
     })
     expect(columns.items).toMatchObject({
       type: 'object',
-      required: ['key', 'title'],
+      required: ['title'],
+      anyOf: [{ required: ['key'] }, { required: ['children'] }],
       properties: {
         key: { type: 'string' },
         title: { type: 'string' },

@@ -15,6 +15,8 @@ function hint(
 }
 
 interface GuideProps {
+  workshopHref?: string
+  onReport?: (language: string, state: string, id: string) => void
   connected?: boolean
   reactions?: boolean
   onNavigate?: (id: string) => void
@@ -105,8 +107,10 @@ export const BusinessDemoGuide = ({
   connected,
   reactions,
   onNavigate,
+  workshopHref,
+  onReport,
 }: GuideProps) =>
-  h('details', { class: 'travel-guide' }, [
+  h('details', { class: 'travel-guide', open: !!onReport && !workshopHref }, [
     h('summary', [
       businessIcon('workflow'),
       h(
@@ -119,6 +123,17 @@ export const BusinessDemoGuide = ({
       ),
       h('span', message(['Test guide', 'Guide de test', 'Guía de prueba'])),
     ]),
+    workshopHref
+      ? h(
+          'a',
+          { href: workshopHref, class: 'travel-workshop' },
+          message([
+            'Open the translation workshop in a separate project →',
+            'Ouvrir l’atelier de traduction dans un projet séparé →',
+            'Abrir el taller de traducción en otro proyecto →',
+          ]),
+        )
+      : onReport && workshop(onReport),
     reactions && examples(onNavigate),
     h('ol', [
       hint(
@@ -203,3 +218,95 @@ export const BusinessDemoGuide = ({
         : []),
     ]),
   ])
+
+function workshop(open: NonNullable<GuideProps['onReport']>) {
+  const step = (
+    title: Message,
+    body: Message,
+    language: string,
+    state: string,
+    id: string,
+  ) =>
+    h('li', [
+      h('strong', message(title)),
+      message(body),
+      h('div', [
+        h(
+          'button',
+          {
+            type: 'button',
+            onClick: () => open(language, state, 'travel-' + id),
+          },
+          message(['Inspect', 'Examiner', 'Examinar']) +
+            ' · ' +
+            language.toUpperCase() +
+            ' · ' +
+            message(title),
+        ),
+      ]),
+    ])
+  return h('section', { class: 'travel-translations' }, [
+    h(
+      'h3',
+      message([
+        'Translation workshop',
+        'Atelier de traduction',
+        'Taller de traducción',
+      ]),
+    ),
+    h(
+      'p',
+      message([
+        'Open a result to edit it. Check the language in Preview.',
+        'Ouvrez un résultat pour le modifier. Vérifiez le rendu dans la langue choisie en aperçu.',
+        'Abre un resultado para editarlo. Comprueba el idioma en la vista previa.',
+      ]),
+    ),
+    h('ul', [
+      step(
+        ['Inheritance', 'Héritage', 'Herencia'],
+        [
+          'Follow the French traveller title to the data model.',
+          'Retrouvez le titre Voyageur dans le modèle de données.',
+          'Busca el título francés del viajero en el modelo de datos.',
+        ],
+        'fr',
+        'inherited',
+        'employee',
+      ),
+      step(
+        ['Fallback', 'Repli', 'Respaldo'],
+        [
+          'Translate Train as Tren in Spanish. The value stays rail.',
+          'Traduisez Train par Tren en espagnol. La valeur reste rail.',
+          'Traduce Train como Tren. El valor sigue siendo rail.',
+        ],
+        'es',
+        'fallback',
+        'transport',
+      ),
+      step(
+        ['Hidden hint', 'Indication masquée', 'Ayuda oculta'],
+        [
+          'Set the Spanish placeholder to Nombre completo and clear the name in Preview.',
+          'Saisissez Nombre completo puis effacez le nom dans l’aperçu espagnol.',
+          'Escribe Nombre completo y borra el nombre en la vista previa.',
+        ],
+        'es',
+        'hidden',
+        'employee',
+      ),
+      step(
+        ['Bulk edit', 'Édition en masse', 'Edición masiva'],
+        [
+          'Export transport labels as CSV or preview a batch edit.',
+          'Exportez les libellés de transport en CSV ou prévisualisez une modification groupée.',
+          'Exporta las etiquetas de transporte en CSV o revisa los cambios en lote.',
+        ],
+        'es',
+        '',
+        'transport',
+      ),
+    ]),
+  ])
+}
