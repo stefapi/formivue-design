@@ -1,3 +1,4 @@
+import { WorkflowNavigation } from './WorkflowNavigation'
 import { businessButton, businessIcon } from './businessButton'
 import {
   defineComponent,
@@ -15,6 +16,7 @@ import type {
   WorkflowResources,
 } from '@formivue-design/workflow-builder/editor'
 import '@formivue-design/workflow-builder/styles.css'
+import './workflow.css'
 import { localWorkflowSimulations } from '../service/workflow-simulations'
 import { scalarFields } from '../service/scalar-fields'
 import { exampleLanguage, message } from '../../../shared/language'
@@ -52,6 +54,21 @@ export const WorkflowWidget = defineComponent({
       await nextTick()
       modal.value?.showModal()
     }
+    function navigate(selector: string) {
+      const target = modal.value?.querySelector<HTMLElement>(selector)
+      if (!target) return
+      if (target.matches('summary')) {
+        const details = target.closest('details')
+        if (details) details.open = true
+      }
+      if (!target.matches('input,button,select,textarea,summary'))
+        target.tabIndex = -1
+      target.focus({ preventScroll: true })
+      target.scrollIntoView?.({ block: 'center' })
+    }
+    function step(index: number) {
+      navigate(`.fv-wf-steps > li:nth-child(${index + 1}) input`)
+    }
     function close() {
       modal.value?.close()
       draft.value = undefined
@@ -74,6 +91,9 @@ export const WorkflowWidget = defineComponent({
         'Circuit de validation',
         'Circuito de aprobación',
       ])
+      const valid =
+        draft.value &&
+        editor.validWorkflowDraft(draft.value, fields.value, props.resources)
       return h('div', [
         businessButton(
           'workflow',
@@ -125,24 +145,39 @@ export const WorkflowWidget = defineComponent({
                     emit('update:modelValue', draft.value)
                     close()
                   },
-                  !editor.validWorkflowDraft(
-                    draft.value,
-                    fields.value,
-                    props.resources,
-                  ),
+                  !valid,
                 ),
               ]),
-              h(editor.WorkflowBuilder, {
-                modelValue: draft.value,
-                fields: fields.value,
-                simulationStore,
-                execute: props.execute,
-                resources: props.resources,
-                locale: exampleLanguage.value,
-                'onUpdate:modelValue': (doc: WorkflowDocument) => {
-                  draft.value = doc
+              h(
+                'div',
+                {
+                  class: 'workflow-workspace',
+                  'data-graph': draft.value.version === '2.0',
                 },
-              }),
+                [
+                  h(WorkflowNavigation, {
+                    document: draft.value,
+                    valid,
+                    onStep: step,
+                    onNavigate: navigate,
+                  }),
+                  h(editor.WorkflowBuilder, {
+                    modelValue: draft.value,
+                    fields: fields.value,
+                    simulationStore,
+                    execute: props.execute,
+                    resources: props.resources,
+                    locale: exampleLanguage.value,
+                    'onUpdate:modelValue': (doc: WorkflowDocument) => {
+                      const added =
+                        doc.version === '1.0' &&
+                        doc.steps.length > draft.value!.steps.length
+                      draft.value = doc
+                      if (added) nextTick(() => step(doc.steps.length - 1))
+                    },
+                  }),
+                ],
+              ),
             ],
           ),
       ])

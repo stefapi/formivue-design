@@ -194,50 +194,12 @@ dialog.business-dialog {
   box-shadow: 0 3px 9px #20264406;
   padding: 18px;
 }
-.business-dialog .fv-wf-steps > li > .fv-wf-row:first-child strong {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  font-weight: 700;
-  color: white;
-  background: var(--violet);
-}
 .business-dialog .fv-rest-editor legend {
   color: var(--teal);
   font-size: 15px;
   padding: 3px 12px;
   background: #dff7f0;
   border-radius: 8px;
-}
-.business-dialog .fv-wf-steps > li {
-  border-left: 4px solid #50bfa9;
-}
-.business-dialog .fv-wf-steps > li > .fv-wf-row:first-child strong {
-  background: var(--teal);
-}
-.business-dialog .fv-wf-steps > li + li::before {
-  color: var(--teal);
-  font-weight: bold;
-  font-size: 16px;
-}
-.business-dialog .fv-workflow .fv-wf-simulation {
-  background: #edfaf6;
-  border-color: #bee6dd;
-}
-.business-dialog .fv-wf-simulation textarea {
-  font:
-    13px/1.6 ui-monospace,
-    monospace;
-}
-.business-dialog .fv-workflow > .fv-wf-row:first-child label {
-  font-size: 13px;
-}
-.business-dialog .fv-wf-row small {
-  font-size: 12px;
-  color: var(--soft);
-  align-self: center;
 }
 .business-dialog .fv-trace.fv-scenarios,
 .business-dialog .fv-rule-debugger .fv-trace {
