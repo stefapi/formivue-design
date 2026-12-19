@@ -49,6 +49,8 @@ export function inspectProfile(profile, ids) {
         profile + ': ' + (expected ? 'missing ' : 'unexpected ') + name,
       )
   }
+  check('structure-editor', workspaces.has('structure-editor'), true)
+  check('jsonc-parser', packages.has('jsonc-parser'), true)
   for (const name of Object.values(layers).flat())
     check(name, workspaces.has(name), !excluded.includes(name))
   const business = profile === 'business' || profile === 'full'

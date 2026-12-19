@@ -6,7 +6,8 @@
     "design/charts-runtime": 86,
     "design/shadcn-advanced-runtime": 37,
     "design/vue-ui": 21,
-    "manager/json-schema": 14
+    "manager/json-schema": 14,
+    "design/structure-editor": 1
   },
   "designer-playground": {
     "staticBytes": 314623,
@@ -26,26 +27,26 @@
   "light": {
     "staticBytes": 299375,
     "staticGzip": 62656,
-    "totalBytes": 3413920,
-    "totalGzip": 731997,
+    "totalBytes": 3592972,
+    "totalGzip": 777474,
     "largestJsGzip": 669341,
-    "packages": 34
+    "packages": 35
   },
   "standard": {
     "staticBytes": 299947,
     "staticGzip": 62875,
     "totalBytes": 3903602,
-    "totalGzip": 842773,
+    "totalGzip": 887743,
     "largestJsGzip": 552971,
-    "packages": 35
+    "packages": 36
   },
   "business": {
     "staticBytes": 305293,
     "staticGzip": 64435,
-    "totalBytes": 5262993,
-    "totalGzip": 1203155,
+    "totalBytes": 5588455,
+    "totalGzip": 1286799,
     "largestJsGzip": 225873,
-    "packages": 69
+    "packages": 70
   },
   "full": {
     "staticBytes": 307955,
@@ -53,7 +54,7 @@
     "totalBytes": 10623204,
     "totalGzip": 2423662,
     "largestJsGzip": 527766,
-    "packages": 108,
-    "monacoBytes": 25628423
+    "packages": 109,
+    "monacoBytes": 14706259
   }
 }
