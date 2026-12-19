@@ -260,3 +260,90 @@ test('upgrades displayed subtotals only for legacy projects and preserves new ro
     designer.unmount()
   }
 })
+
+test('binding redirects are simultaneous, projected to variants and persisted with the new field IDs', () => {
+  const { tree, paths, model, designer } = setup()
+  const [layout, code, details] = tree.children
+  const country = layout.children[0]
+  const name = details.children[0]
+  try {
+    model.addVariant('Service', false)
+    model.reviewRename({ path: ['country'], key: 'region' }).confirm()
+    model.apply(parseFormDocuments(model.files.value))
+    paths.applyBindings(
+      [
+        [name.id, 'details.name'],
+        [country.id, 'code'],
+        [code.id, 'country'],
+      ],
+      tree,
+    )
+    expect(references(paths.canvasRules.value)).toEqual([
+      'code',
+      'country',
+      'details.name',
+    ])
+    expect(references(paths.editorRules.value)).toEqual([
+      'code',
+      'region',
+      'details.name',
+    ])
+    expect(paths.previewRules.value).toEqual(paths.editorRules.value)
+    expect(paths.canvasRules.value.rules[0].when).toMatchObject({
+      value: 'country',
+    })
+    expect(model.extensions.value.ruleBindings).toEqual([
+      [code.id, 'code'],
+      [country.id, 'country'],
+      [name.id, 'details.name'],
+    ])
+    code.setProps({ name: 'number' })
+    expect(references(paths.canvasRules.value)).toEqual([
+      'number',
+      'country',
+      'details.name',
+    ])
+    const archive = model.readArchive(model.exportArchive(tree.serialize()))
+    expect(archive.state.extensions.ruleBindings).toEqual(
+      model.extensions.value.ruleBindings,
+    )
+    paths.disconnect()
+    const restored = new TreeNode(archive.canvas)
+    model.importArchive(archive, restored)
+    paths.connect(restored)
+    expect(references(paths.canvasRules.value)).toEqual([
+      'number',
+      'country',
+      'details.name',
+    ])
+  } finally {
+    paths.disconnect()
+    designer.unmount()
+  }
+})
+
+test('incomplete, duplicate, ambiguous and unknown bindings do not mutate project state', () => {
+  const { tree, paths, model, designer } = setup()
+  const snapshot = model.exportArchive(tree.serialize())
+  const [first, second, third] = model.extensions.value
+    .ruleBindings as string[][]
+  try {
+    for (const entries of [
+      null,
+      [],
+      [first, second],
+      [first, second, first],
+      [first, second, [third[0], second[1]]],
+      [first, second, ['absent', third[1]]],
+      [first, second, [third[0], 'missing']],
+    ]) {
+      expect(() => paths.applyBindings(entries, tree)).toThrow()
+      expect(model.exportArchive(tree.serialize())).toBe(snapshot)
+    }
+    tree.children[1].setProps({ name: 'country' })
+    expect(() => paths.applyBindings([first, second, third], tree)).toThrow()
+  } finally {
+    paths.disconnect()
+    designer.unmount()
+  }
+})

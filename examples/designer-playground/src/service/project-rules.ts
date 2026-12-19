@@ -1,3 +1,4 @@
+import { message } from '../../../shared/language'
 import type { RuleScenario } from '@formivue/rules-inspector'
 import { computed, shallowRef } from 'vue'
 import { reaction } from '@formivue/reactive'
@@ -6,6 +7,7 @@ import {
   mapRulePaths,
   remapRulePath,
   upgradeLegacySubtotalValues,
+  validateRuleDocument,
   type RuleDocument,
 } from '@formivue/rules'
 import type { TreeNode } from '@formivue-design/core'
@@ -18,8 +20,17 @@ import {
 // Each project stores canvas paths. The selected draft and the applied preview
 // can refer to different versions of the same fields at the same time.
 type Bindings = [id: string, path: string][]
-export function validateRuleBindings(value: unknown) {
-  if (!Array.isArray(value)) throw new Error('Invalid rule bindings')
+export function validateRuleBindings(
+  value: unknown,
+): asserts value is Bindings {
+  if (!Array.isArray(value))
+    throw new Error(
+      message([
+        'Invalid rule bindings',
+        'Tableau de liaisons attendu',
+        'Se requiere una lista de enlaces',
+      ]),
+    )
   const ids = new Set<string>()
   const paths = new Set<string>()
   for (const entry of value) {
@@ -32,7 +43,13 @@ export function validateRuleBindings(value: unknown) {
       ids.has(entry[0]) ||
       paths.has(entry[1])
     )
-      throw new Error('Invalid rule binding')
+      throw new Error(
+        message([
+          'Invalid rule binding',
+          'Chaque paire doit contenir un identifiant et un chemin valides et uniques',
+          'Cada par debe contener un ID y una ruta válidos y únicos',
+        ]),
+      )
     ids.add(entry[0])
     paths.add(entry[1])
   }
@@ -168,8 +185,59 @@ export function createProjectRules(model: DocumentProject) {
     const mapped = mapRulePaths(doc, projection(new Map(previous), next))
     persist(mapped, previous)
   }
+  // The ID identifies the original rule reference, not the new target.
+  // Resolve the full set in one pass so swapping two paths never merges them.
+  function applyBindings(value: unknown, tree: TreeNode) {
+    validateRuleBindings(value)
+    const previous = model.extensions.value?.ruleBindings as
+      Bindings | undefined
+    const doc = rules.value
+    if (!doc || !previous || previous.length !== value.length)
+      throw new Error(
+        message([
+          'Keep one entry per bound field',
+          'Gardez une entrée par champ lié',
+          'Conserve una entrada por campo vinculado',
+        ]),
+      )
+    const targets = new Map(value)
+    const live = canvasPaths(tree)
+    const paths = new Set(live.values())
+    if (paths.size !== live.size)
+      throw new Error(
+        message([
+          'Ambiguous canvas paths',
+          'Plusieurs champs ont le même chemin sur le canevas',
+          'Varios campos tienen la misma ruta en el lienzo',
+        ]),
+      )
+    for (const [id] of previous) {
+      const path = targets.get(id)
+      if (!path)
+        throw new Error(
+          message([
+            'Missing binding: ',
+            'Liaison manquante pour ',
+            'Falta el enlace de ',
+          ]) + id,
+        )
+      if (!paths.has(path))
+        throw new Error(
+          message([
+            'Unknown field: ',
+            'Champ inconnu sur le canevas · ',
+            'Campo desconocido en el lienzo · ',
+          ]) + path,
+        )
+    }
+    const next = mapRulePaths(doc, projection(new Map(previous), targets))
+    validateRuleDocument(next)
+    persist(next)
+  }
   let dispose: (() => void) | undefined
   return {
+    applyBindings,
+    availablePaths: computed(() => Array.from(canvas.value.values())),
     fieldPath: (id: string) => canvas.value.get(id),
     canvasRules: rules,
     editorPath,
