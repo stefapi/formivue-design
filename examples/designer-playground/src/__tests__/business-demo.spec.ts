@@ -546,9 +546,7 @@ test('project files expose saved extensions and compare the canvas without overw
       'ruleScenarios',
     ]) {
       await app.get(select).setValue(key)
-      expect(file().element.readOnly).toBe(
-        ['ruleBindings', 'ruleScenarios'].includes(key),
-      )
+      expect(file().element.readOnly).toBe(key === 'ruleBindings')
       expect(JSON.parse(file().element.value)).toEqual(extensions[key])
       expect(file().element.value).not.toContain('demo-travel-')
     }

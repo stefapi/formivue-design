@@ -1464,3 +1464,90 @@ test('replays declarative reactions and diagnoses business rule conflicts withou
     view.unmount()
   }
 })
+
+test('scenario JSON and the simulator share applied cases and preserve conflicting edits', async () => {
+  const storage = 'formivue-document-project'
+  const canvas = 'formivue-vue-schema'
+  localStorage.setItem(
+    canvas,
+    JSON.stringify({ canvas: sampleTree().serialize() }),
+  )
+  const app = mount(App, { attachTo: document.body })
+  const extensions = () => JSON.parse(localStorage.getItem(storage)!).extensions
+  const select = 'select[aria-label="JSON document"]'
+  const editor = () => app.get<HTMLTextAreaElement>('.business-json textarea')
+  const click = async (label: string) => {
+    const button = app.findAll('button').find((b) => b.text() === label)
+    expect(button, label).toBeDefined()
+    await button!.trigger('click')
+  }
+  const scenario = {
+    name: 'France',
+    input: { country: 'FR' },
+    expected: { code: { readOnly: true } },
+  }
+  try {
+    await vi.waitFor(() =>
+      expect(app.find('.rules-dialog').exists()).toBe(true),
+    )
+    const dialog = app.get<HTMLDialogElement>('.rules-dialog').element
+    dialog.showModal = vi.fn()
+    dialog.close = () => dialog.dispatchEvent(new Event('close'))
+    await app.get('[aria-label="Project JSON files"]').trigger('click')
+    await vi.waitFor(() => expect(app.find(select).exists()).toBe(true))
+    await app.get(select).setValue('rules')
+    await editor().setValue(JSON.stringify(rules))
+    await click('Apply JSON')
+    const before = extensions()
+    await app.get(select).setValue('ruleScenarios')
+    expect(editor().element.value).toBe('[]')
+    await editor().setValue(JSON.stringify([scenario]))
+    await click('Apply JSON')
+    expect(extensions()).toEqual({ ...before, ruleScenarios: [scenario] })
+    await click('Simulator')
+    const panel = () => app.get('.fv-scenarios')
+    await vi.waitFor(() => expect(panel().text()).toContain('Passed 1/1'))
+    expect(panel().text()).toContain('France')
+    await click('Edit scenario')
+    await panel().get('[aria-label="Scenario name"]').setValue('From simulator')
+    await click('Save scenario')
+    await click('Apply')
+    const saved = [{ ...scenario, name: 'From simulator' }]
+    expect(JSON.parse(editor().element.value)).toEqual(saved)
+    for (const invalid of [
+      {},
+      [scenario, scenario],
+      [{ ...scenario, expected: {} }],
+    ]) {
+      await editor().setValue(JSON.stringify(invalid))
+      await click('Apply JSON')
+      expect(app.find('.business-json [role=alert]').exists()).toBe(true)
+      expect(extensions().ruleScenarios).toEqual(saved)
+    }
+    await editor().setValue('[')
+    await click('Simulator')
+    await click('Delete scenario')
+    await click('Cancel')
+    expect(extensions().ruleScenarios).toEqual(saved)
+    await click('Simulator')
+    await click('Delete scenario')
+    await click('Apply')
+    expect(editor().element.value).toBe('[')
+    expect(app.get('.business-json [role=alert]').text()).toContain(
+      'Project changed',
+    )
+    await click('Discard draft')
+    expect(editor().element.value).toBe('[]')
+    await editor().setValue(JSON.stringify([scenario]))
+    await click('Apply JSON')
+    await editor().setValue('[]')
+    await click('Apply JSON')
+    expect(extensions()).toEqual(before)
+    await click('Simulator')
+    expect(panel().text()).not.toContain('France')
+  } finally {
+    app.unmount()
+    localStorage.removeItem(storage)
+    localStorage.removeItem(canvas)
+  }
+})
