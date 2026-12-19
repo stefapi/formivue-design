@@ -1,3 +1,4 @@
+import { compileScript, parse } from 'vue/compiler-sfc'
 import { TreeNode } from '@formivue-design/core'
 import { transformToTreeNode } from '@formivue-design/formivue-transformer'
 import { replayFields } from '@formivue-design/formivue-setters/reaction-editor'
@@ -571,7 +572,47 @@ test('project files expose saved extensions and compare the canvas without overw
     await vi.waitFor(() =>
       expect(file().element.value).toContain('From canvas'),
     )
+    await action('Form.vue')
+    expect(file().attributes('aria-label')).toBe('Form.vue')
+    const vue = file().element.value
+    expect(vue).toContain('<script setup>')
+    expect(vue).toContain('From canvas')
+    const { descriptor, errors } = parse(vue, { filename: 'Form.vue' })
+    expect(errors).toEqual([])
+    expect(
+      compileScript(descriptor, { id: 'travel', inlineTemplate: true }).content,
+    ).toContain('From canvas')
+    const create = URL.createObjectURL
+    const revoke = URL.revokeObjectURL
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {})
+    URL.createObjectURL = () => 'blob:travel'
+    URL.revokeObjectURL = vi.fn()
+    try {
+      await action('Download Form.vue')
+      expect(click.mock.contexts[0]).toMatchObject({ download: 'Form.vue' })
+      await vi.waitFor(() =>
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:travel'),
+      )
+    } finally {
+      click.mockRestore()
+      URL.createObjectURL = create
+      URL.revokeObjectURL = revoke
+    }
+    await file().setValue(vue.replace('From canvas', 'Vue mission'))
+    await action('Apply .vue')
+    expect(app.get('.vue-source span').text()).toBe('Synced with canvas')
+    expect(engine.getCurrentTree().children[0].props.title).toBe('Vue mission')
+    await file().setValue('unfinished SFC')
+    await action('Vue TSX')
+    expect(file().element.value).toContain('Vue mission')
     await file().setValue('incomplete')
+    await action('Form.vue')
+    expect(file().element.value).toBe('unfinished SFC')
+    await action('Discard draft')
+    await action('Vue TSX')
+    expect(file().element.value).toBe('incomplete')
     await action('Apply TSX')
     expect(app.find('.vue-source [role=alert]').exists()).toBe(true)
     await action('Form')

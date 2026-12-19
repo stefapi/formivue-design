@@ -1,3 +1,4 @@
+import { parse, compileScript } from 'vue/compiler-sfc'
 import { h } from 'vue'
 import { mount } from '@vue/test-utils'
 import { createForm } from '@formivue/core'
@@ -131,4 +132,80 @@ test('edited fields reach runtime materials inside their layout after JSON expor
   } finally {
     runtime.unmount()
   }
+})
+
+test.each(['light', 'standard', 'business', 'full'] as const)(
+  'Vue compiles the generated %s SFC with inline template and static layout settings',
+  (profile) => {
+    const { tree } = sample()
+    tree.children[0].children[0].setProps({
+      'x-component-props': {
+        placeholder: 'L\'été <Paris> & "Lyon"',
+        options: [true, 2],
+      },
+      required: true,
+    })
+    const code = transformToMarkupSchemaCode(
+      tree,
+      profile !== 'light',
+      profile === 'full',
+      'all',
+      profile,
+      true,
+    )
+    const { descriptor, errors } = parse(code, { filename: 'Form.vue' })
+    expect(errors).toEqual([])
+    expect(descriptor.scriptSetup).toBeTruthy()
+    expect(
+      compileScript(descriptor, { id: 'form', inlineTemplate: true }).content,
+    ).toContain('SchemaStringField')
+    expect(transformToSchema(parseMarkup(code, code, tree))).toEqual(
+      transformToSchema(tree),
+    )
+    const edited = code
+      .replace('vertical', 'horizontal')
+      .replace('name="city"', 'name="town"')
+      .replace(":required='true'", 'v-bind:required="false"')
+      .replace(
+        '</SchemaVoidField>',
+        `<SchemaNumberField name="qty" :minimum="0" x-component="NumberPicker" /></SchemaVoidField>`,
+      )
+    tree.from(parseMarkup(edited, code, tree))
+    expect(tree.props.layout).toBe('horizontal')
+    expect(tree.children[0].children[0].id).toBe('first')
+    expect(tree.children[0].children[0].props).toMatchObject({
+      name: 'town',
+      required: false,
+    })
+    expect(tree.children[0].children[1].props.minimum).toBe(0)
+    expect(transformToMarkupSchemaCode(tree, false)).toContain('name="town"')
+  },
+)
+
+test('Vue rejects executable script edits, directives, duplicate bindings and dynamic expressions', () => {
+  const { tree } = sample()
+  const code = transformToMarkupSchemaCode(
+    tree,
+    false,
+    false,
+    'all',
+    undefined,
+    true,
+  )
+  const original = tree.serialize()
+  for (const edited of [
+    code.replace('createForm()', 'createForm(run())'),
+    code.replace('"vertical"', 'run()'),
+    code.replace('</script>', ';run()</script>'),
+    code.replace('<template>', '<template v-if="ok">'),
+    ...[
+      '@click="run()"',
+      'v-html="html"',
+      ':title="run()"',
+      'v-bind:name=\'"other"\'',
+      ':default=\'{"constructor":true}\'',
+    ].map((attr) => code.replace('name="when"', attr + ' name="when"')),
+  ])
+    expect(() => parseMarkup(edited, code, tree)).toThrow()
+  expect(tree.serialize()).toEqual(original)
 })
