@@ -252,7 +252,7 @@ server data. Cross-origin APIs must allow the origin and configured headers.
 Open **Business example** or [launch the travel request](http://127.0.0.1:3004/?demo=business).
 The example stores its canvas, project and simulations separately in each
 designer mode. Earlier saved projects remain available with
-`?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+`?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
 
 1. In **Preview**, choose Paris and Flight to require a reason. Switch back to
    Train and adjust the advance rate. The budget must be between €1 and €10,000.
@@ -271,8 +271,19 @@ designer mode. Earlier saved projects remain available with
    transitions and test other inputs. New workflows open as graphs. Existing
    sequential workflows can be converted with **Edit as graph**.
 
-All three GET requests use local JSON fixtures. No credentials or external
-API are needed. **Exit example** returns to the regular designer.
+6. In Business or Full, approve €720 twice. Inspect the reservation, XML ticket,
+   accounting entry and message. Try €999 to route a booking conflict to the
+   travel desk. The workflow simulator starts with an editable Madrid request.
+7. In **Connectors**, open **Reserve trip**. Preview the JSON with its prefilled
+   samples, change the list of services or destination, and test the response.
+   Compare the mapped booking reference with the XML, URL-encoded and text steps.
+8. Select a local file in Preview and run **Submit receipts**. The multipart
+   connector uses temporary demonstration credentials. The file stays local.
+   Upload again after reloading to repeat the test.
+
+The three GET requests use local JSON fixtures. The five POST routes under
+`/__formivue_demo__/travel/` are simulated in the playground. Changing a URL
+can send a real request. No external API or personal credentials are needed. **Exit example** returns to the regular designer.
 
 ## Data model workflow
 

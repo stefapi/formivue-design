@@ -28,6 +28,17 @@ Dans les profils Business et Full, la section **Métier** de la barre de gauche 
 
 Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le menu du studio regroupe la langue, le profil des extensions et l’activation du JavaScript de confiance.
 
+### De la demande de déplacement au billet
+
+Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=2` et `&legacy=1`.
+
+1. Dans **Aperçu**, choisissez Madrid, renseignez le contact et lancez **Devis de voyage**. Justifiez les 720 €, sélectionnez des services et démarrez le circuit. Approuvez comme responsable puis au nom de la Finance. Vous pouvez sauvegarder entre les deux décisions et reprendre le dossier.
+2. Consultez la carte **Réservation et comptabilité**. Le POST JSON transforme les services en liste d’objets, ajoute le contact pour Madrid, calcule le solde et reprend les acteurs des validations. Le billet XML utilise la référence de réservation. La comptabilité reçoit les deux références en URL-encoded. La dernière étape prépare un message texte dans la langue du playground.
+3. Dans **Connecteurs**, ouvrez **Réserver la mission**. Modifiez les données de test préremplies, prévisualisez la requête puis testez-la. Repérez `booking.reference` dans la réponse. À 999 €, la simulation renvoie HTTP 409. Dans le circuit, ce refus mène à **Assistance voyages**. À 1 500 €, le barème et la règle d’écart déclenchent un accord de la Direction avant la réservation.
+4. Dans l’aperçu, joignez un fichier et exécutez **Déposer les justificatifs**. Le POST multipart utilise un jeton Bearer et une clé API fictifs, masqués dans l’inspecteur. Seul l’accusé de dépôt est mappé. Sélectionnez de nouveau le fichier après rechargement.
+
+Les cinq POST de voyage sont simulés localement. Modifier une URL peut déclencher une requête réelle. Le message reste dans la démo.
+
 ## Choisir un export
 
 Conservez une archive du projet pour reprendre l’édition avec les documents associés. Pour le [rendu](./json-schema.md#render-a-designer-export), utilisez `formivue-schema.json`. Il contient la mise en page et le schéma. Enregistrez les composants nécessaires et configurez les règles métier séparément dans l’application hôte.

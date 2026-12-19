@@ -28,6 +28,17 @@ In Business and Full, the **Business** section of the left sidebar groups rules,
 
 Select **Add a component** to start on an empty canvas. The studio menu contains language, extension profile and trusted JavaScript settings.
 
+### From travel request to ticket
+
+Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=2` or `&legacy=1` for earlier saves.
+
+1. In **Preview**, choose Madrid, enter a contact and run **Travel quote**. Justify the €720, select services and start the workflow. Approve as Manager and Finance. You can save between decisions and resume the instance.
+2. Inspect **Booking & accounting**. The JSON POST maps services to objects, includes the contact for Madrid, calculates the balance and reads the reviewers. The XML ticket uses the booking reference. Accounting receives both references as URL-encoded fields. The final step prepares a text message with the playground locale.
+3. Under **Connectors**, open **Reserve trip**. Edit the sample inputs, preview the request and test it. Find `booking.reference` in the response. A €999 booking returns HTTP 409 and routes the workflow to **Travel desk**. At €1,500 the policy lookup and variance rule require Director approval before booking.
+4. Attach a file in Preview and run **Submit receipts**. The multipart POST uses a mock Bearer token and API key, masked in the inspector. Only the deposit receipt is mapped. Select the file again after reloading.
+
+The playground simulates all five travel POSTs locally. Changing a URL can send a real request. The message stays in the demo.
+
 ## Choose an export
 
 Keep a project archive to resume editing with its associated documents. Use `formivue-schema.json` for [rendering](./json-schema.md#render-a-designer-export). It contains layout and schema. Register the required components and configure business rules separately in the host application.
