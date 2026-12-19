@@ -6,7 +6,7 @@ Une réaction observe des données ou un événement et modifie une propriété 
 
 Lancez `pnpm start:playground` à la racine du dépôt. Ouvrez [la demande de déplacement](http://127.0.0.1:3004/?demo=business&bundle=business), puis **Guide de test → Explorer les réactions**. Les boutons sélectionnent les champs dans le canevas. Dans les propriétés, ouvrez **Conditions → Éditeur visuel**.
 
-Utilisez le profil d’extensions Business ou Full avec les propriétés développeur par défaut. Les paramètres `profile=business` et `profile=advanced` masquent ce réglage. Light et Standard conservent les réactions déclaratives. Full ajoute Monaco pour le JSON. Les sauvegardes de la démo précédente restent accessibles avec `&legacy=3`.
+Utilisez le profil d’extensions Business ou Full avec les propriétés développeur par défaut. Les paramètres `profile=business` et `profile=advanced` masquent ce réglage. Light et Standard conservent les réactions déclaratives. Full ajoute Monaco pour le JSON. Les sauvegardes de la démo précédente restent accessibles avec `&legacy=4`.
 
 ### Contact à Madrid
 

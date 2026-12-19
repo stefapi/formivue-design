@@ -275,7 +275,13 @@ server data. Cross-origin APIs must allow the origin and configured headers.
 Open **Business example** or [launch the travel request](http://127.0.0.1:3004/?demo=business).
 The example stores its canvas, project and simulations separately in each
 designer mode. Earlier saved projects remain available with
-`?demo=business&legacy=3`, `?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+`?demo=business&legacy=4`, `?demo=business&legacy=3`, `?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+
+Open **Preview** and choose **English**, **Français** or **Español** under
+**Form language**. Edit the traveller and change the hotel quantity to 3
+before switching. The estimate stays at €345. The form reads its labels
+from the project’s `x-i18n` entries. The designer and workflow keep the
+playground language.
 
 Use **Explore reactions** to select a field on the canvas. In Business or Full,
 open **Conditions → Visual editor** with the default developer settings.
