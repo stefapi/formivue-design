@@ -14,7 +14,7 @@ import {
 import type { WorkflowExecutor } from '@formivue/workflow'
 import { message } from '../../../shared/language'
 
-import { isOrderDemo, playgroundTransport } from './structure-demo'
+import { isPlaygroundPost, playgroundTransport } from './structure-demo'
 
 interface Resources {
   context?: Record<string, unknown>
@@ -37,7 +37,7 @@ export function workflowResources({ rules, connectors }: Resources) {
 // Only the playground owns network authorization. Imported definitions
 // cannot silently submit form data from the simulator.
 const browserTransport: ConnectorTransport = (url, init) => {
-  if (init.method === 'POST' && isOrderDemo({ url, method: init.method }))
+  if (init.method === 'POST' && isPlaygroundPost({ url, method: init.method }))
     return playgroundTransport(url, init)
   const fixture =
     init.method === 'GET' &&

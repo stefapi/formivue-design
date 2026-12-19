@@ -1,4 +1,8 @@
-import { playgroundTransport, isOrderDemo } from '../service/structure-demo'
+import { isTravelPost, travelSamples } from '../service/travel-connectors'
+import {
+  playgroundTransport,
+  isPlaygroundPost,
+} from '../service/structure-demo'
 import { useCodeEditor } from '@formivue-design/vue-settings-form'
 import { defineComponent, h, nextTick, ref, type PropType } from 'vue'
 import type {
@@ -290,9 +294,13 @@ export const ConnectorWorkspace = defineComponent({
             modelValue: props.modelValue,
             loadMonaco: loader ? () => loader.init() : undefined,
             fields: props.fields,
+            samples:
+              current?.method === 'POST' && isTravelPost(current.url)
+                ? travelSamples()
+                : undefined,
             secrets: props.secrets,
             transport: playgroundTransport,
-            isSimulated: isOrderDemo,
+            isSimulated: isPlaygroundPost,
             locale: exampleLanguage.value,
             activeConnectorId: current?.id,
             onBodyValidity: (id: string, valid: boolean) =>

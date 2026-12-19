@@ -1,4 +1,7 @@
-import { playgroundTransport, isOrderDemo } from '../service/structure-demo'
+import {
+  playgroundTransport,
+  isPlaygroundPost,
+} from '../service/structure-demo'
 import { ConnectorTest } from '@formivue-design/connector-builder'
 import { ConnectorSecretsKey } from '../service/connector-secrets'
 import {
@@ -101,7 +104,7 @@ export const ConnectorActions = defineComponent({
                 connector: item,
                 secrets,
                 transport: props.transport ?? playgroundTransport,
-                simulated: !props.transport && isOrderDemo(item),
+                simulated: !props.transport && isPlaygroundPost(item),
                 locale: exampleLanguage.value,
                 read: (path: string) => props.form.getValuesIn(path),
               }),

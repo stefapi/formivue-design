@@ -1,3 +1,4 @@
+import { isTravelPost, travelResponse } from './travel-connectors'
 import type {
   ConnectorDocument,
   ConnectorTransport,
@@ -10,11 +11,12 @@ import type { WorkflowGraph } from '@formivue/workflow'
 
 const confirmation = '/__formivue_demo__/confirm'
 const endpoint = '/__formivue_demo__/order'
-export const isOrderDemo = ({
+export const isPlaygroundPost = ({
   method,
   url,
 }: Pick<RestConnector, 'url' | 'method'>) =>
-  (url === endpoint || url === confirmation) && method === 'POST'
+  (url === endpoint || url === confirmation || isTravelPost(url)) &&
+  method === 'POST'
 
 export function orderConnectors(): ConnectorDocument {
   const parts: ConnectorPart[] = [
@@ -142,6 +144,8 @@ export function approvalDemo() {
 
 // Reserved playground route. Return only the order summary, never headers or file contents.
 export const playgroundTransport: ConnectorTransport = async (url, init) => {
+  if (init.method === 'POST' && isTravelPost(url))
+    return travelResponse(url, init)
   if (url === confirmation && init.method === 'POST') {
     const { order, requester, reviewer, locale, total } = JSON.parse(
       String(init.body),
