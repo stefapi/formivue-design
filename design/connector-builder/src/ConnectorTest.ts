@@ -27,6 +27,7 @@ class InvalidSample extends Error {}
 
 export const ConnectorTest = defineComponent({
   props: {
+    samples: Object as PropType<Readonly<Record<string, string>>>,
     simulated: Boolean,
     connector: { type: Object as PropType<RestConnector>, required: true },
     transport: {
@@ -67,10 +68,19 @@ export const ConnectorTest = defineComponent({
       },
     )
     const fileVersion = ref(0)
+    function sample(path: string) {
+      return (
+        inputs.value.get(path) ??
+        (props.samples &&
+        Object.prototype.hasOwnProperty.call(props.samples, path)
+          ? props.samples[path]
+          : undefined)
+      )
+    }
     function read(path: string) {
       if (props.read) return props.read(path)
       if (files.has(path)) return files.get(path)
-      const raw = inputs.value.get(path) ?? ''
+      const raw = sample(path) ?? ''
       const type = props.fields?.find((f) => f.path === path)?.type
       if (type === 'object' || type === 'array') {
         if (!raw.trim()) return undefined
@@ -340,8 +350,7 @@ export const ConnectorTest = defineComponent({
                   ],
                 )
               const attrs = {
-                value:
-                  inputs.value.get(path) ?? (type === 'boolean' ? 'false' : ''),
+                value: sample(path) ?? (type === 'boolean' ? 'false' : ''),
                 onInput: (e: Event) => {
                   reset()
                   inputs.value.set(path, (e.target as HTMLInputElement).value)

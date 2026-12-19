@@ -121,6 +121,7 @@ export const ConnectorBuilder = defineComponent({
     loadMonaco: Function as PropType<LoadMonaco>,
     activeConnectorId: String,
     transport: Function as PropType<ConnectorTransport>,
+    samples: Object as PropType<Readonly<Record<string, string>>>,
     isSimulated: Function as PropType<(item: RestConnector) => boolean>,
     secrets: {
       type: Object as PropType<ConnectorSecrets>,
@@ -307,6 +308,7 @@ export const ConnectorBuilder = defineComponent({
               secrets: props.secrets,
               fields: props.fields,
               transport: props.transport,
+              samples: props.samples,
               simulated: props.isSimulated?.(item),
               onMap: (output: ConnectorOutput) => patch({ output }),
             }),

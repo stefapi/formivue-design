@@ -186,6 +186,8 @@ After reload the user must select local files again.
 
 ## Testing in the editor and at runtime
 
+Pass `samples` as a record of field paths to editable test strings. Use JSON strings for arrays and objects. Keep credentials and files out of samples. The test inputs stay separate from the connector document.
+
 Use **Preview** without a transport to resolve the URL, headers and JSON
 body locally. Missing session secrets appear by header name. The **Request**,
 **Body** and **Response** tabs share a single snapshot. Switch tabs with
