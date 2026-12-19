@@ -3,7 +3,8 @@ dialog.business-dialog.workflow-dialog {
   scrollbar-width: thin;
   scrollbar-color: #cdd2e4 transparent;
 }
-.workflow-workspace {
+.workflow-workspace,
+[data-studio-preview]:has(.travel-card) + .fv-workflow {
   --surface: #f7f8fd;
   --accent: #efedff;
   --purple: #4935ba;

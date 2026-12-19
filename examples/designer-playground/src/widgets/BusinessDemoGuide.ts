@@ -1,56 +1,69 @@
 import { h } from 'vue'
-import { message } from '../../../shared/language'
+import { message, type Message } from '../../../shared/language'
+import { businessIcon } from './businessButton'
+import './travel.css'
+
+function hint(
+  icon: Parameters<typeof businessIcon>[0],
+  title: Message,
+  body: Message,
+) {
+  return h('li', [
+    h('strong', [businessIcon(icon), message(title)]),
+    message(body),
+  ])
+}
 
 export const BusinessDemoGuide = () =>
-  h(
-    'details',
-    {
-      class:
-        'mb-1 max-h-[30vh] shrink-0 overflow-auto rounded border bg-background px-2 py-1 text-xs',
-    },
-    [
+  h('details', { class: 'travel-guide' }, [
+    h('summary', [
+      businessIcon('workflow'),
       h(
-        'summary',
-        { class: 'cursor-pointer font-medium' },
+        'strong',
         message([
-          'Travel request · Test guide',
-          'Demande de déplacement · Guide de test',
-          'Solicitud de viaje · Guía de prueba',
+          'Travel request',
+          'Demande de déplacement',
+          'Solicitud de viaje',
         ]),
       ),
-      h('ol', { class: 'list-decimal space-y-1 py-2 pl-5' }, [
-        h(
-          'li',
-          message([
-            'Review both local GET requests in Connectors. In Preview, select Madrid to reveal the contact field.',
-            'Dans Connecteurs, consultez les deux requêtes GET locales. Dans Aperçu, choisissez Madrid pour afficher le contact.',
-            'Revisa las dos solicitudes GET locales en Conectores. En Vista previa, selecciona Madrid para mostrar el contacto.',
-          ]),
-        ),
-        h(
-          'li',
-          message([
-            'Run Travel quote. At €720, justification becomes mandatory. Try €499, then inspect the threshold in Rules.',
-            'Exécutez Devis de voyage. À 720 €, la justification devient obligatoire. Essayez 499 €, puis consultez le seuil dans Règles.',
-            'Ejecuta Presupuesto de viaje. Con 720 € se exige una justificación. Prueba 499 € y consulta el umbral en Reglas.',
-          ]),
-        ),
-        h(
-          'li',
-          message([
-            'In Simulator, replay both scenarios and inspect the rule debugger.',
-            'Dans Simulateur, rejouez les deux scénarios et consultez le débogueur.',
-            'En Simulador, repite ambos escenarios y consulta el depurador.',
-          ]),
-        ),
-        h(
-          'li',
-          message([
-            'In Preview, enter a justification and start the workflow. Approve once and reopen Preview to resume at Finance.',
-            'Dans Aperçu, justifiez le budget et lancez le circuit. Approuvez une fois puis rouvrez l’aperçu pour reprendre à l’étape Finance.',
-            'En Vista previa, justifica el presupuesto e inicia el circuito. Aprueba una vez y vuelve a la vista previa para reanudar en Finanzas.',
-          ]),
-        ),
-      ]),
-    ],
-  )
+      h('span', message(['Test guide', 'Guide de test', 'Guía de prueba'])),
+    ]),
+    h('ol', [
+      hint(
+        'rules',
+        ['1 · Preview', '1 · Aperçu', '1 · Vista previa'],
+        [
+          'Choose Paris and Flight to require a reason. Switch to Train and adjust the advance rate.',
+          'Choisissez Paris et Avion pour rendre le motif obligatoire. Revenez au train et ajustez le taux d’avance.',
+          'Elige París y Avión para exigir un motivo. Vuelve al tren y ajusta el anticipo.',
+        ],
+      ),
+      hint(
+        'connectors',
+        ['2 · Travel quote', '2 · Devis de voyage', '2 · Presupuesto de viaje'],
+        [
+          'Choose Madrid and run Travel quote. Justify the €720 budget and start the workflow.',
+          'Choisissez Madrid et exécutez le devis. Justifiez les 720 € et lancez le circuit.',
+          'Elige Madrid y ejecuta el presupuesto. Justifica los 720 € e inicia el circuito.',
+        ],
+      ),
+      hint(
+        'workflow',
+        ['3 · Finance', '3 · Finance', '3 · Finanzas'],
+        [
+          'Approve as manager. Return for changes, enter €1,500 and resubmit. Approve twice to trigger the policy check and director review.',
+          'Approuvez, puis renvoyez pour correction. Soumettez 1 500 € et approuvez deux fois pour passer en Direction.',
+          'Aprueba y pide cambios. Sube a 1500 € y reenvía. Dos aprobaciones activan el control del límite y la revisión de Dirección.',
+        ],
+      ),
+      hint(
+        'simulate',
+        ['4 · Simulator', '4 · Simulateur', '4 · Simulador'],
+        [
+          'Replay all four scenarios. Open Workflow and select a node to inspect its conditions.',
+          'Rejouez les quatre scénarios. Ouvrez le circuit et sélectionnez un nœud pour voir ses conditions.',
+          'Reproduce los cuatro escenarios. Abre el circuito y selecciona un nodo para ver sus condiciones.',
+        ],
+      ),
+    ]),
+  ])
