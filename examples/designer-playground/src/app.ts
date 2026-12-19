@@ -12,6 +12,7 @@ import './studio.css'
 import './form-surface.css'
 import './properties.css'
 import './palette.css'
+import './data-model.css'
 import { SettingsTools } from './widgets/SettingsTools'
 import type { SimulationHttpAdapter } from '@formivue-design/rule-debugger'
 import {
@@ -1013,6 +1014,7 @@ export const App = defineComponent({
                                             h(PreviewWidget, {
                                               tree,
                                               draft,
+                                              studioPreview: true,
                                               materials:
                                                 props.advanced?.materials,
                                             }),

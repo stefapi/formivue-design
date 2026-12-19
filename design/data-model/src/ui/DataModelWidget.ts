@@ -541,115 +541,125 @@ export const DataModelWidget = defineComponent({
               ]),
             ],
           ),
-          h('div', { class: 'flex flex-wrap items-end gap-2' }, [
-            action(
-              [
-                'Generate from canvas',
-                'Générer depuis le canevas',
-                'Generar desde el lienzo',
-              ],
-              () => run(props.onGenerate),
-            ),
-            project &&
-              h('label', { class: 'grid gap-1 text-sm' }, [
-                message(['Variant', 'Variante', 'Variante']),
-                h(
-                  'select',
-                  {
-                    class: selectClass,
-                    value: selected,
-                    'aria-label': message(['Variant', 'Variante', 'Variante']),
-                    onChange: (event: Event) =>
-                      run(() =>
-                        props.model.choose(
-                          (event.target as HTMLSelectElement).value,
-                        ),
-                      ),
-                  },
-                  [
-                    h('option', { value: '' }, message(baseName)),
-                    ...project.variants.map(({ name }) =>
-                      h('option', { key: name, value: name }, name),
-                    ),
-                  ],
-                ),
-              ]),
-            h('details', { class: 'data-model-project' }, [
-              h(
-                'summary',
-                { class: 'cursor-pointer text-sm font-medium' },
-                message([
-                  'Project and variants',
-                  'Projet et variantes',
-                  'Proyecto y variantes',
-                ]),
+          h(
+            'div',
+            { class: 'data-model-tools flex flex-wrap items-end gap-2' },
+            [
+              action(
+                [
+                  'Generate from canvas',
+                  'Générer depuis le canevas',
+                  'Generar desde el lienzo',
+                ],
+                () => run(props.onGenerate),
               ),
-              h('div', { class: 'data-model-project-content' }, [
-                h(ProjectArchiveWidget, {
-                  tree: props.tree,
-                  model: props.model,
-                  locale: props.locale,
-                  onImport: (archive) => {
-                    props.onImport(archive)
-                    name.value = ''
-                    error.value = undefined
-                    applied.value = false
-                    reconciledFiles.value = undefined
-                    tab.value = 'schema'
-                  },
-                }),
-                h('div', { class: 'flex flex-wrap items-end gap-2' }, [
-                  project &&
-                    h('label', { class: 'grid gap-1 text-sm' }, [
-                      message([
-                        'Variant name',
-                        'Nom de la variante',
-                        'Nombre de la variante',
+              project &&
+                h('label', { class: 'grid gap-1 text-sm' }, [
+                  message(['Variant', 'Variante', 'Variante']),
+                  h(
+                    'select',
+                    {
+                      class: selectClass,
+                      value: selected,
+                      'aria-label': message([
+                        'Variant',
+                        'Variante',
+                        'Variante',
                       ]),
-                      h('input', {
-                        class: selectClass,
-                        value: name.value,
-                        onInput: (event: Event) => {
-                          name.value = (event.target as HTMLInputElement).value
-                        },
-                      }),
-                    ]),
-                  ...(project
-                    ? [
-                        action(
-                          [
-                            'Create variant',
-                            'Créer une variante',
-                            'Crear variante',
-                          ],
-                          () =>
-                            run(() => {
-                              props.model.addVariant(name.value, false)
-                              name.value = ''
-                            }),
-                          !name.value.trim(),
+                      onChange: (event: Event) =>
+                        run(() =>
+                          props.model.choose(
+                            (event.target as HTMLSelectElement).value,
+                          ),
                         ),
-                        selected
-                          ? action(
-                              [
-                                'Duplicate variant',
-                                'Dupliquer la variante',
-                                'Duplicar variante',
-                              ],
-                              () =>
-                                run(() => {
-                                  props.model.addVariant(name.value, true)
-                                  name.value = ''
-                                }),
-                              !name.value.trim(),
-                            )
-                          : null,
-                      ]
-                    : []),
+                    },
+                    [
+                      h('option', { value: '' }, message(baseName)),
+                      ...project.variants.map(({ name }) =>
+                        h('option', { key: name, value: name }, name),
+                      ),
+                    ],
+                  ),
+                ]),
+              h('details', { class: 'data-model-project' }, [
+                h(
+                  'summary',
+                  { class: 'cursor-pointer text-sm font-medium' },
+                  message([
+                    'Project and variants',
+                    'Projet et variantes',
+                    'Proyecto y variantes',
+                  ]),
+                ),
+                h('div', { class: 'data-model-project-content' }, [
+                  h(ProjectArchiveWidget, {
+                    tree: props.tree,
+                    model: props.model,
+                    locale: props.locale,
+                    onImport: (archive) => {
+                      props.onImport(archive)
+                      name.value = ''
+                      error.value = undefined
+                      applied.value = false
+                      reconciledFiles.value = undefined
+                      tab.value = 'schema'
+                    },
+                  }),
+                  h('div', { class: 'flex flex-wrap items-end gap-2' }, [
+                    project &&
+                      h('label', { class: 'grid gap-1 text-sm' }, [
+                        message([
+                          'Variant name',
+                          'Nom de la variante',
+                          'Nombre de la variante',
+                        ]),
+                        h('input', {
+                          class: selectClass,
+                          value: name.value,
+                          onInput: (event: Event) => {
+                            name.value = (
+                              event.target as HTMLInputElement
+                            ).value
+                          },
+                        }),
+                      ]),
+                    ...(project
+                      ? [
+                          action(
+                            [
+                              'Create variant',
+                              'Créer une variante',
+                              'Crear variante',
+                            ],
+                            () =>
+                              run(() => {
+                                props.model.addVariant(name.value, false)
+                                name.value = ''
+                              }),
+                            !name.value.trim(),
+                          ),
+                          selected
+                            ? action(
+                                [
+                                  'Duplicate variant',
+                                  'Dupliquer la variante',
+                                  'Duplicar variante',
+                                ],
+                                () =>
+                                  run(() => {
+                                    props.model.addVariant(name.value, true)
+                                    name.value = ''
+                                  }),
+                                !name.value.trim(),
+                              )
+                            : null,
+                        ]
+                      : []),
+                  ]),
                 ]),
               ]),
-            ]),
-          ]),
+            ],
+          ),
           props.model.storageError.value
             ? h(
                 'p',
@@ -689,7 +699,10 @@ export const DataModelWidget = defineComponent({
             ? [
                 h(
                   'div',
-                  { class: 'flex flex-wrap items-center gap-2 border-b pb-2' },
+                  {
+                    class:
+                      'data-model-tabs flex flex-wrap items-center gap-2 border-b pb-2',
+                  },
                   [
                     ...(
                       [
