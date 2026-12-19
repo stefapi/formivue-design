@@ -56,6 +56,12 @@ renaming fields on the canvas also update this file.
 Unapplied business drafts stay in memory until a page reload or
 project import. **Download project** includes applied business definitions.
 
+Open **Form.vue** to edit the schema fields inside `<template>` and the
+`layoutProps` JSON object in `<script setup>`. Use static bindings such as
+`:required="true"`. **Apply .vue** synchronizes the canvas and TSX.
+Each format keeps a separate draft and checks for concurrent canvas edits.
+**Download Form.vue** exports the synchronized component.
+
 In **Vue TSX**, edit the generated `FormLayout` and its schema field tags.
 **Apply TSX** updates the canvas. Edits on the canvas regenerate `Form.tsx`.
 Keep the `key` when moving or renaming a field. Omit it on a new field and

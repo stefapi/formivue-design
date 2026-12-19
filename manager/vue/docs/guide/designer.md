@@ -50,11 +50,33 @@ Open **Project JSON files** in the canvas toolbar. The selector identifies the c
 | Form     | `ui.json` describes components and bindings. `data.schema.json` defines types and validation. `data.json` supplies initial values. |
 | Canvas   | Valid edits to `formivue-schema.json` update the canvas directly.                                                                  |
 | Business | Edit `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and `ruleBindings.json`.                               |
+| Form.vue | Edit fields in `<template>` and layout settings in `<script setup>`.                                                               |
 | Vue TSX  | Edit the form in `Form.tsx` and apply changes to the canvas.                                                                       |
 
 **Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
 
 **Download project** creates a `formivue.project.json` archive for further editing. **Export canvas** downloads only `formivue-schema.json`.
+
+### Edit the Form.vue component
+
+Open **Vue code → Form.vue**. In the `<template>` block, add a field between `<SchemaField>` and `</SchemaField>`.
+
+```vue
+<SchemaStringField
+  name="city"
+  title="City"
+  x-component="Input"
+  x-decorator="FormItem"
+  :required="true"
+  :x-component-props="{ placeholder: 'Paris' }"
+/>
+```
+
+In `<script setup>`, edit the `layoutProps` JSON object, for example `const layoutProps = {"layout":"vertical"}`. Other declarations and the `v-bind="layoutProps"` binding stay generated. Use plain strings for attributes and JSON values after `:` or `v-bind:`. Function calls, events and dynamic directives are unsupported.
+
+Click **Apply .vue**. The field appears on the canvas and in **Vue TSX**. Rename it in the property panel to update both files. Keep the `key` when moving a field. Omit it and supply a unique name when creating a field.
+
+Each format keeps an independent draft in memory. If another view changes the canvas, copy your edits before discarding a conflicting draft. **Download Form.vue** exports the synchronized version. The host provides data and business services.
 
 ### Edit the form in Vue TSX
 
@@ -72,7 +94,7 @@ In **Vue TSX**, add this line between `<SchemaField>` and `</SchemaField>`, then
 
 Change the field title in the visual editor. Return to **Vue TSX** to see the new title and a generated `key`. Keep that key when moving or renaming the field. To duplicate a field, remove the key from the copy and choose a different `name`.
 
-Edit `FormLayout`, nest or reorder field tags and use strings, booleans or JSON values in braces such as `x-component-props={{"placeholder":"Paris"}}`. Imports, `setup()` and the component wrapper stay generated. Arbitrary JavaScript expressions are rejected. The host provides data and business services.
+Edit `FormLayout`, nest or reorder field tags and use strings, booleans or JSON values in braces such as `x-component-props={ {"placeholder":"Paris"} }`. Imports, `setup()` and the component wrapper stay generated. Arbitrary JavaScript expressions are rejected. The host provides data and business services.
 
 Drafts stay in memory when switching views. Invalid edits leave the canvas intact. If the canvas has changed, copy your edits before clicking **Discard draft**. Applying TSX updates the canvas. Variants and JSON drafts remain independent.
 
