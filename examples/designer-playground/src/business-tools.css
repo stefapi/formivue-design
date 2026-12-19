@@ -194,17 +194,6 @@ dialog.business-dialog {
   box-shadow: 0 3px 9px #20264406;
   padding: 18px;
 }
-.business-dialog .fv-rule-builder > section {
-  counter-increment: rule;
-}
-.business-dialog .fv-rule-builder > section > .fv-row:first-child {
-  padding: 12px 16px;
-  margin: -18px -18px 16px;
-  background: #f0effe;
-  border-radius: 14px 14px 0 0;
-  align-items: center;
-}
-.business-dialog .fv-rule-builder > section > .fv-row:first-child::before,
 .business-dialog .fv-wf-steps > li > .fv-wf-row:first-child strong {
   display: grid;
   place-items: center;
@@ -214,34 +203,6 @@ dialog.business-dialog {
   font-weight: 700;
   color: white;
   background: var(--violet);
-}
-.business-dialog .fv-rule-builder > section > .fv-row:first-child::before {
-  content: counter(rule);
-}
-.business-dialog .fv-rule-builder > section > .fv-row:first-child > input {
-  flex: 1 1 200px;
-  font-weight: 600;
-}
-.business-dialog .fv-rule-builder fieldset {
-  margin-top: 16px;
-}
-.business-dialog .fv-rule-builder legend {
-  font-size: 13px;
-  color: #4533b8;
-  margin-bottom: 8px;
-}
-.business-dialog .fv-rule-builder .fv-condition {
-  border-color: #a496fa;
-  padding: 11px 12px 6px;
-  margin-top: 10px;
-  background: #f7f8fd;
-  border-radius: 0 10px 10px 0;
-}
-.business-dialog .fv-rule-builder .fv-row {
-  gap: 8px;
-}
-.business-dialog .fv-rule-builder .fv-row > select:first-of-type {
-  min-width: min(100%, 165px);
 }
 .business-dialog .fv-rest-editor legend {
   color: var(--teal);
@@ -314,11 +275,6 @@ dialog.business-dialog {
   margin-block: 16px;
 }
 .business-dialog .fv-trace article header button:last-child,
-.business-dialog
-  .fv-rule-builder
-  > section
-  > .fv-row:first-child
-  > button:last-child,
 .business-dialog
   .fv-rest-editor
   fieldset

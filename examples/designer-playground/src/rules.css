@@ -1,0 +1,399 @@
+dialog.business-dialog.rules-dialog {
+  width: min(73rem, 96vw);
+  scrollbar-width: thin;
+  scrollbar-color: #cdd2e4 transparent;
+  & > p:not([role='alert']) {
+    margin: 12px 0;
+  }
+  & .rules-source {
+    margin-top: 14px;
+    padding: 13px;
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    & textarea {
+      display: block;
+      background: #20223e;
+      color: #eef0ff;
+      line-height: 1.7;
+      border-radius: 10px;
+      height: 49dvh;
+      min-height: 180px;
+      font-size: 13px;
+    }
+  }
+}
+.rule-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 15px;
+  margin-top: 14px;
+  align-items: start;
+  & .rule-editor {
+    min-width: 0;
+  }
+  & .rule-list,
+  & .rule-empty {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    padding: 13px;
+    min-width: 0;
+    box-shadow: 0 3px 9px #20264406;
+  }
+  & h3 {
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 650;
+    gap: 8px;
+    letter-spacing: -0.02em;
+  }
+  & h3::before {
+    content: '';
+    width: 4px;
+    height: 17px;
+    border-radius: 4px;
+    background: var(--violet);
+  }
+  & h3 > span {
+    font-size: 12px;
+    padding: 2px 7px;
+    background: #efedff;
+    color: #4935ba;
+    border-radius: 7px;
+  }
+  & .rule-empty p,
+  & .rule-links p {
+    font-size: 13px;
+    color: var(--soft);
+    margin-top: 8px;
+  }
+  & .rule-list input {
+    font-size: 13px;
+    margin: 12px 0;
+    width: 100%;
+    padding: 8px 8px 8px 33px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    background: #f7f8fd
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23606981' stroke-width='2' fill='none'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E")
+      no-repeat 10px center / 16px;
+    &::placeholder {
+      color: var(--soft);
+    }
+  }
+  & .rule-links {
+    display: grid;
+    gap: 6px;
+    overflow: auto;
+    max-height: 46dvh;
+    scrollbar-width: thin;
+    & button {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      text-align: left;
+      padding: 10px 9px;
+      border-radius: 10px;
+      background: #f8f9fd;
+      border: 1px solid transparent;
+      cursor: pointer;
+      &:hover {
+        border-color: #d3d0f4;
+      }
+      &:focus-visible {
+        outline-offset: -2px;
+      }
+      &[aria-current='true'] {
+        color: #4734b4;
+        background: #f0eeff;
+        border-color: #c9c4fa;
+        & .rule-number {
+          background: var(--violet);
+          color: white;
+        }
+      }
+    }
+  }
+  & .rule-number {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #e8ebf5;
+    font-weight: 650;
+    font-size: 12px;
+  }
+  & .rule-label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    & strong {
+      font-weight: 600;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    & small {
+      color: #57627e;
+      overflow-wrap: anywhere;
+    }
+  }
+  & .rule-state {
+    margin: 6px 0 0 auto;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+    flex: none;
+    background: #969bb0;
+    &[data-enabled='true'] {
+      background: #15866c;
+      box-shadow: 0 0 0 3px #d8f6ec;
+    }
+  }
+  @media (width >= 60rem) {
+    &:has(.rule-list) {
+      grid-template-columns: clamp(235px, 22vw, 275px) minmax(0, 1fr);
+    }
+    & .rule-list {
+      position: sticky;
+      top: 88px;
+    }
+  }
+  @media (width < 60rem) {
+    & .rule-links {
+      max-height: 150px;
+    }
+    & .rule-list {
+      padding: 10px;
+    }
+    & .rule-list input {
+      margin: 8px 0;
+    }
+  }
+}
+
+.rules-dialog .rule-workspace .fv-rule-builder {
+  & > section {
+    margin: 0 0 12px;
+    padding: 14px;
+    min-width: 0;
+  }
+  & > section > strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--soft);
+  }
+  & .fv-row {
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+  }
+  & .fv-rule-heading {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e8ebf4;
+    & > input {
+      flex: 1 1 190px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    & label {
+      margin: 0;
+      min-height: 34px;
+    }
+    & label:has(input[type='checkbox']) {
+      background: #f0f2f7;
+      padding: 5px 9px;
+      border-radius: 9px;
+      cursor: pointer;
+      &:has(:checked) {
+        background: #e2f7f1;
+        color: #106851;
+      }
+    }
+    & label input[type='number'] {
+      width: 64px;
+    }
+  }
+  & :is(input:not([type='checkbox']), select) {
+    background: white;
+    color: var(--ink);
+    border-radius: 9px;
+    box-shadow: 0 1px 2px #20264405;
+    min-width: 0;
+    min-height: 36px;
+    &:hover:not(:disabled) {
+      border-color: #a9a0ed;
+    }
+    &:focus-visible {
+      outline: 2px solid #8673fa;
+      outline-offset: 1px;
+    }
+  }
+  & select {
+    cursor: pointer;
+  }
+  & fieldset {
+    --tone: #5240bd;
+    --tint: #eeebff;
+    border: 1px solid #e4e6f3;
+    background: #fbfbff;
+    padding: 10px 12px 12px;
+    border-radius: 12px;
+    margin-top: 13px;
+    &[data-branch='then'] {
+      --tone: #126958;
+      --tint: #e1f7f0;
+    }
+    &[data-branch='else'] {
+      --tone: #915515;
+      --tint: #fff0d9;
+    }
+    & legend {
+      color: var(--tone);
+      background: var(--tint);
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin: 0;
+      font-weight: 650;
+      &::before {
+        content: '?';
+        margin-right: 7px;
+        font-weight: 700;
+      }
+    }
+    &[data-branch='then'] legend::before {
+      content: '✓';
+    }
+    &[data-branch='else'] legend::before {
+      content: '↳';
+    }
+    & > .fv-row + .fv-row {
+      margin-top: 7px;
+    }
+    & > .fv-row > select:nth-of-type(-n + 2) {
+      flex: 1 1 145px;
+    }
+    & > button:not(.fv-remove) {
+      margin-top: 9px;
+      color: var(--tone);
+      background: var(--tint);
+      border-color: transparent;
+      &:hover {
+        border-color: var(--tone);
+      }
+    }
+  }
+  & .fv-condition {
+    border-left: 3px solid #aea3f5;
+    border-radius: 0 10px 10px 0;
+    background: #f2f2fc;
+    padding: 10px;
+    margin: 9px 0 0;
+    & .fv-row + .fv-row,
+    & .fv-condition + .fv-row {
+      margin-top: 8px;
+    }
+    & label {
+      margin-bottom: 0;
+    }
+    & .fv-row > select:first-of-type {
+      flex: 1 1 145px;
+    }
+    & .fv-row > input:not([type='checkbox']) {
+      flex: 1 1 95px;
+    }
+    & .fv-condition {
+      background: white;
+    }
+  }
+  & button {
+    background: white;
+    color: var(--violet);
+    border-color: #ddd9fc;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    &:hover:enabled {
+      background: #eeeaff;
+    }
+    &.fv-remove {
+      padding: 0;
+      width: 33px;
+      font-size: 18px;
+      line-height: 1;
+      color: #b43253;
+      background: #fff6f8;
+      border-color: #f6d5de;
+      &:hover {
+        background: #ffe5ec;
+        border-color: #f1a9bc;
+      }
+    }
+  }
+  & > .fv-row > button {
+    color: #4935ba;
+    background: #e9e6ff;
+    border-color: #d6d1fb;
+    min-height: 38px;
+  }
+  & > p {
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+    border: 1px dashed #c3baf8;
+    margin-bottom: 10px;
+  }
+}
+@media (width < 40rem) {
+  dialog.business-dialog.rules-dialog {
+    --space: 10px;
+    scroll-padding-top: 124px;
+  }
+  .rules-dialog .rule-workspace .fv-rule-builder {
+    & .fv-rule-heading > input {
+      flex-basis: 100%;
+    }
+    & .fv-rule-heading > .fv-remove {
+      margin-left: auto;
+    }
+    & > section {
+      padding: 10px;
+    }
+    & fieldset {
+      padding-inline: 9px;
+    }
+    & .fv-condition {
+      padding: 7px;
+    }
+    & .fv-condition .fv-condition {
+      padding-inline: 4px;
+    }
+    & .fv-row > label {
+      max-width: 100%;
+    }
+    & fieldset > .fv-row > select:first-of-type {
+      flex-basis: 100%;
+    }
+  }
+}
+
+/* Keep the native modal in the top layer if the rail disappears on resize. */
+@media (width < 64rem) {
+  [data-playground-pane]:not([data-playground-pane='palette'])
+    .dn-main-panel
+    > .dn-composite-panel:has(.rules-dialog[open]) {
+    display: flex;
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+}
