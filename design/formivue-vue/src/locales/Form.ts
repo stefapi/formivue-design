@@ -28,12 +28,15 @@ export const Form = createLocales(
   {
     'en-US': {
       title: 'Form',
+      settings: { i18n: 'Languages' },
     },
     'fr-FR': {
       title: 'Formulaire',
+      settings: { i18n: 'Langues' },
     },
     'es-ES': {
       title: 'Formulario',
+      settings: { i18n: 'Idiomas' },
     },
   },
 )

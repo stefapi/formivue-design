@@ -14,6 +14,7 @@ In your Tailwind CSS 4 entry, register the package sources and the [shared UI th
 
 ```css
 @source '../node_modules/@formivue-design/formivue-setters/dist';
+@source '../node_modules/@formivue-design/i18n-editor/dist';
 ```
 
 ## Quick start
@@ -311,3 +312,11 @@ The material schemas
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-setters) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Multilingual options
+
+For multilingual forms, SettingsForm supplies `translationOptions` to
+DataSourceSetter. Standalone callers can pass a function returning
+`{ i18n: ui.i18n }`. Apply the matrix, then confirm the options dialog to
+publish the updated tree. Canceling the options dialog discards all edits.
+The custom key editor reserves `x-i18n` for option translations.

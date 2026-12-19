@@ -2,6 +2,10 @@ export default {
   'es-ES': {
     SettingComponents: {
       SettingsForm: {
+        reservedColumns: 'Columnas reservadas para vínculos de datos',
+        controlledColumns: 'Columnas definidas por una reacción',
+        translations: 'Traducciones',
+        invalidTranslations: 'Traducciones no válidas en x-i18n',
         general: 'General',
         data: 'Datos',
         appearance: 'Apariencia',

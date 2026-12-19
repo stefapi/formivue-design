@@ -197,3 +197,28 @@ describe('@formivue-design/vue-settings-form — a11y (axe, cible 0)', () => {
     expect((await runAxe()).map((v) => v.id)).toEqual([])
   })
 })
+
+test('language dialog announces controls and supports regional tags with extensions', async () => {
+  const { FormLanguages } = await import('../components/FormLanguages')
+  const previous = GlobalRegistry.getDesignerLanguage()
+  GlobalRegistry.setDesignerLanguage('fr-FR')
+  const wrapper = mount(FormLanguages, {
+    attachTo: document.body,
+    props: {
+      value: { locales: ['en-GB', 'de-u-ca-gregory'], defaultLocale: 'en-GB' },
+    },
+  })
+  try {
+    await wrapper
+      .get('button[aria-label="Langues du formulaire"]')
+      .trigger('click')
+    await delay(100)
+    expect(document.querySelector('[role=dialog]')?.textContent).toContain(
+      'de-u-ca-gregory',
+    )
+    expect((await runAxe()).map((v) => v.id)).toEqual([])
+  } finally {
+    wrapper.unmount()
+    GlobalRegistry.setDesignerLanguage(previous)
+  }
+})

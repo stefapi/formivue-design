@@ -4,7 +4,7 @@
 // MoveUp/MoveDown + Remove, ajout de nœud/paire, allowExtendOption.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { GlobalRegistry } from '@formivue-design/core'
 import { DataSourceSetter } from '../index'
 import {
@@ -269,4 +269,101 @@ describe('DataSourceSetter — dialog arbre + propriétés', () => {
     ] as HTMLInputElement[]
     expect(inputs[0].disabled).toBe(true)
   })
+})
+
+test('keeps translations outside custom keys and carries them with moved and remaining options', async () => {
+  const value = [
+    {
+      value: 1,
+      label: 'One',
+      'x-i18n': { de: { label: 'Eins' } },
+      children: [{ value: 'x', label: 'Leaf' }],
+    },
+    { value: 2, label: 'Two' },
+  ]
+  const { wrapper, onChange } = mountSetter({
+    value,
+    translationOptions: () => ({
+      i18n: { locales: ['en', 'fr'], defaultLocale: 'en' },
+    }),
+  })
+  const body = new DOMWrapper(document.body)
+  const edit = async () => {
+    const matrix = await vi.waitFor(() =>
+      body.get('[data-translation-matrix=options]'),
+    )
+    await matrix.trigger('click')
+    const leaf = await vi.waitFor(() =>
+      body.get('[data-choice-path="/0/children/0"] input[lang=fr]'),
+    )
+    await leaf.setValue('Feuille')
+    await body.get('[data-choice-path="/0"] input[lang=fr]').setValue('Un')
+    await leaf.trigger('keydown', { key: 'Enter', ctrlKey: true })
+    await vi.waitFor(() =>
+      expect(
+        body.find('table[data-choice-path], [data-choice-path]').exists(),
+      ).toBe(false),
+    )
+  }
+  await openDialog(wrapper)
+  await edit()
+  bodyButtons()
+    .find((el) => el.textContent === 'Cancel')!
+    .click()
+  await nextTick()
+  expect(onChange).not.toHaveBeenCalled()
+  await openDialog(wrapper)
+  await edit()
+  bodyTreeItems()[0]
+    .querySelector<HTMLButtonElement>('[aria-label="Move down"]')!
+    .click()
+  await nextTick()
+  bodyTreeItems()[0]
+    .querySelector<HTMLButtonElement>('[aria-label="Remove"]')!
+    .click()
+  await nextTick()
+  bodyTreeItems()[0].click()
+  await nextTick()
+  expect(body.findAll('input').map((el) => el.element.value)).not.toContain(
+    'x-i18n',
+  )
+  bodyButtons()
+    .find((el) => el.textContent === 'OK')!
+    .click()
+  expect(onChange).toHaveBeenCalledWith([
+    {
+      value: 1,
+      label: 'One',
+      'x-i18n': { de: { label: 'Eins' }, fr: { label: 'Un' } },
+      children: [
+        {
+          value: 'x',
+          label: 'Leaf',
+          children: [],
+          'x-i18n': { fr: { label: 'Feuille' } },
+        },
+      ],
+    },
+  ])
+  expect(value[0]['x-i18n']).toEqual({ de: { label: 'Eins' } })
+})
+
+test('blocks a reserved translation key typed into the custom pairs', async () => {
+  const { wrapper, onChange } = mountSetter({
+    value: [{ label: 'City', value: 'c' }],
+  })
+  await openDialog(wrapper)
+  bodyTreeItems()[0].click()
+  const body = new DOMWrapper(document.body)
+  const key = await vi.waitFor(() => body.get('input'))
+  await key.setValue('x-i18n')
+  await vi.waitFor(() =>
+    expect(body.get('[role=alert]').text()).toContain('x-i18n'),
+  )
+  const ok = bodyButtons().find((el) => el.textContent === 'OK')!
+  expect(ok.disabled).toBe(true)
+  ok.click()
+  expect(onChange).not.toHaveBeenCalled()
+  await key.setValue('label')
+  await vi.waitFor(() => expect(body.find('[role=alert]').exists()).toBe(false))
 })

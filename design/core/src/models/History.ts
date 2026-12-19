@@ -79,43 +79,41 @@ export class History<T extends ISerializable = any> {
     return this.history.length > this.current + 1
   }
 
-  redo() {
-    if (this.allowRedo) {
-      const item = this.history[this.current + 1]
-      this.locking = true
-      this.context.from(item.data)
-      this.locking = false
-      this.current++
-      if (this.props?.onRedo) {
-        this.props.onRedo(item)
-      }
+  /** Let a linked document validate and restore the whole jump before the canvas moves. */
+  private navigationGuard?: (from: number, to: number) => boolean
+
+  guardNavigation(guard: (from: number, to: number) => boolean) {
+    if (this.navigationGuard) throw new Error('History already linked')
+    this.navigationGuard = guard
+    return () => {
+      if (this.navigationGuard === guard) this.navigationGuard = undefined
     }
+  }
+
+  private restore(index: number, notify: keyof IHistoryProps<HistoryItem<T>>) {
+    const item = this.history[index]
+    if (!item || this.locking) return
+    this.locking = true
+    try {
+      if (this.navigationGuard?.(this.current, index) === false) return
+      this.context.from(item.data)
+      this.current = index
+    } finally {
+      this.locking = false
+    }
+    this.props?.[notify]?.(item)
+  }
+
+  redo() {
+    if (this.allowRedo) this.restore(this.current + 1, 'onRedo')
   }
 
   undo() {
-    if (this.allowUndo) {
-      const item = this.history[this.current - 1]
-      this.locking = true
-      this.context.from(item.data)
-      this.locking = false
-      this.current--
-      if (this.props?.onUndo) {
-        this.props.onUndo(item)
-      }
-    }
+    if (this.allowUndo) this.restore(this.current - 1, 'onUndo')
   }
 
   goTo(index: number) {
-    const item = this.history[index]
-    if (item) {
-      this.locking = true
-      this.context.from(item.data)
-      this.locking = false
-      this.current = index
-      if (this.props?.onGoto) {
-        this.props.onGoto(item)
-      }
-    }
+    this.restore(index, 'onGoto')
   }
 
   clear() {

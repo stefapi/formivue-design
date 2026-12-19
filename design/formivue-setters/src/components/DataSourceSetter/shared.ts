@@ -1,4 +1,4 @@
-import { uid, clone, toArr } from '@formivue/shared'
+import { uid, clone } from '@formivue/shared'
 import { IDataSourceItem, INodeItem } from './types'
 
 export interface INode {
@@ -30,38 +30,45 @@ export const findTreeNode = (
   }
 }
 
-export const transformValueToData = (value: IDataSourceItem[]): INodeItem[] => {
-  const data = clone(value)
-  traverseTree(data, (item, i, dataSource) => {
-    const dataItem = {
-      key: '',
-      duplicateKey: '',
-      map: [],
-      children: [],
+export function transformValueToData(value: IDataSourceItem[]): INodeItem[] {
+  function convert(item: IDataSourceItem): INodeItem {
+    const key = uid()
+    return {
+      key,
+      duplicateKey: key,
+      map: Object.entries(item)
+        .filter(([name]) => name !== 'children' && name !== 'x-i18n')
+        .map(([label, value]) => ({ label, value })),
+      translations: item['x-i18n'],
+      children: (item.children ?? []).map(convert),
     }
-    for (const [key, value] of Object.entries(dataSource[i] || {})) {
-      if (key !== 'children') dataItem.map.push({ label: key, value: value })
-    }
-    const uuid = uid()
-    dataItem.key = uuid
-    dataItem.duplicateKey = uuid
-    dataItem.children = dataSource[i].children || []
-    dataSource[i] = dataItem
-  })
-  return data
+  }
+  return (clone(value) as IDataSourceItem[]).map(convert)
 }
 
-export const transformDataToValue = (data: INodeItem[]): IDataSourceItem[] => {
-  const value = clone(data)
-  traverseTree(value, (item, i, dataSource) => {
-    const valueItem: IDataSourceItem = {
-      children: [],
+export function transformDataToValue(nodes: INodeItem[]): IDataSourceItem[] {
+  function convert(node: INodeItem): IDataSourceItem {
+    return {
+      ...Object.fromEntries(
+        (node.map ?? [])
+          .filter((pair) => pair.label && pair.label !== 'x-i18n')
+          .map((pair) => [pair.label, pair.value]),
+      ),
+      ...(node.translations !== undefined && { 'x-i18n': node.translations }),
+      children: (node.children ?? []).map(convert),
     }
-    toArr(dataSource[i].map).forEach((item) => {
-      if (item.label) valueItem[item.label] = item.value
-    })
-    valueItem.children = dataSource[i]?.children || []
-    dataSource[i] = valueItem
+  }
+  return clone(nodes.map(convert))
+}
+
+export function setOptionTranslations(
+  nodes: INodeItem[],
+  items: IDataSourceItem[],
+) {
+  nodes.forEach((node, i) => {
+    const item = items[i]
+    node.translations = item['x-i18n']
+    if (node.children?.length)
+      setOptionTranslations(node.children, item.children)
   })
-  return value
 }

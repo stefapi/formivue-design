@@ -7,6 +7,7 @@ import { TransformHelper } from './TransformHelper'
 import { MoveHelper } from './MoveHelper'
 import {
   cancelIdle,
+  clone,
   ICustomEvent,
   isFn,
   requestIdle,
@@ -64,6 +65,11 @@ export class Operation {
     if (isFn(callback)) return callback()
   }
 
+  snapshotNow(type: string) {
+    cancelIdle(this.requests.snapshot)
+    this.workspace.history.push(type)
+  }
+
   snapshot(type?: string) {
     cancelIdle(this.requests.snapshot)
     if (
@@ -80,7 +86,7 @@ export class Operation {
   from(operation?: IOperation) {
     if (!operation) return
     if (operation.tree) {
-      this.tree.from(operation.tree)
+      this.tree.from(clone(operation.tree))
     }
     if (operation.selected) {
       this.selection.selected = operation.selected

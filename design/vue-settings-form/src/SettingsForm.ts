@@ -28,9 +28,10 @@ import {
   type SettingsProfile,
   type SettingsSection,
 } from './sections'
+import { translationSettings, multilingual } from './translations'
 import { SchemaField } from './SchemaField'
 import type { ISettingFormProps } from './types'
-import { SettingsFormContext } from './shared/context'
+import { commitLanguages, SettingsFormContext } from './shared/context'
 import { useLocales, useSnapshot } from './effects'
 import cls from 'classnames'
 
@@ -79,6 +80,10 @@ const SettingsFormContent = observer(
     setup(props) {
       const prefix = usePrefix('settings-form')
       const node = props.node
+      if (node.isRoot && props.settingsProps.commitTranslation)
+        provide(commitLanguages, (i18n) =>
+          props.settingsProps.commitTranslation(node, { i18n }),
+        )
       const schema = groupSettings(
         node,
         node.designerProps.propsSchema,
@@ -116,6 +121,9 @@ const SettingsFormContent = observer(
           props.settingsProps?.effects?.(form)
         },
       })
+      const translations = multilingual(node)
+        ? translationSettings(node, schema, form, props.settingsProps)
+        : undefined
       return () =>
         h(
           'div',
@@ -145,7 +153,8 @@ const SettingsFormContent = observer(
                       default: () =>
                         h(SchemaField as any, {
                           schema,
-                          components: props.settingsProps?.components,
+                          components:
+                            translations ?? props.settingsProps?.components,
                           scope: {
                             $node: props.node,
                             ...props.settingsProps?.scope,
@@ -176,6 +185,19 @@ export const SettingsForm = observer(
       },
       uploadAction: { type: String, default: undefined },
       components: { type: Object, default: undefined },
+      translationFocus: Object as PropType<
+        ISettingFormProps['translationFocus']
+      >,
+      commitTranslation: Function as PropType<
+        ISettingFormProps['commitTranslation']
+      >,
+      translationModel: Function as PropType<
+        ISettingFormProps['translationModel']
+      >,
+      contracts: {
+        type: Object as PropType<ISettingFormProps['contracts']>,
+        default: undefined,
+      },
       effects: {
         type: null as unknown as PropType<(form: Form) => void>,
         default: undefined,
@@ -209,6 +231,7 @@ export const SettingsForm = observer(
             return h(SettingsFormContent as any, {
               key: JSON.stringify([
                 node.id,
+                multilingual(node),
                 node.props['x-component'],
                 props.profile,
                 ...sections.map((section) => section.id),

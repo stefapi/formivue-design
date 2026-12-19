@@ -6,6 +6,7 @@
 // chaque OUVERTURE (sémantique useMemo [value, modalVisible] d'ère — le
 // contenu du dialog ne monte qu'ouvert), commit OK → transformDataToValue.
 import {
+  defineAsyncComponent,
   defineComponent,
   h,
   ref,
@@ -22,10 +23,21 @@ import { Button, Dialog } from '@formivue-design/vue-ui'
 import cls from 'classnames'
 import { DataSettingPanel } from './DataSettingPanel'
 import { TreePanel } from './TreePanel'
-import { transformDataToValue, transformValueToData } from './shared'
+import {
+  transformDataToValue,
+  transformValueToData,
+  traverseTree,
+  setOptionTranslations,
+} from './shared'
 import type { IDataSourceItem, ITreeDataSource } from './types'
 
+import type { TranslationEditorOptions } from '@formivue-design/i18n-editor'
+const Matrix = defineAsyncComponent(
+  async () => (await import('@formivue-design/i18n-editor')).TranslationMatrix,
+)
+
 export interface IDataSourceSetterProps {
+  translationOptions?: () => TranslationEditorOptions
   className?: string
   style?: CSSProperties
   onChange: (dataSource: IDataSourceItem[]) => void
@@ -39,11 +51,29 @@ export interface IDataSourceSetterProps {
   effects?: (form: Form<any>) => void
 }
 
+// The setter normalizes absent children to an empty list. Preserve the
+// source representation for a translation-only transaction.
+function restoreShape(source: IDataSourceItem[], items: IDataSourceItem[]) {
+  return items.map((item, i) => {
+    const original = source[i]
+    if (!original?.children && !item.children?.length) delete item.children
+    else if (item.children)
+      item.children = restoreShape(original?.children ?? [], item.children)
+    return item
+  })
+}
+
 export const DataSourceSetter = observer(
   defineComponent({
     name: 'DDataSourceSetter',
     inheritAttrs: false,
     props: {
+      commitOptionTranslations: Function as PropType<
+        (items: IDataSourceItem[]) => void
+      >,
+      translationOptions: Function as PropType<
+        IDataSourceSetterProps['translationOptions']
+      >,
       className: { type: String, default: undefined },
       style: { type: Object as PropType<CSSProperties>, default: undefined },
       value: {
@@ -74,7 +104,13 @@ export const DataSourceSetter = observer(
       // shallowRef : un ref() profond « vue-reactifie » le proxy observable
       // formivue (isObservable → faux → createForm clone → write-through mort)
       const treeDataSourceRef = shallowRef<ITreeDataSource | null>(null)
+      const conflict = ref(false)
+      let initial: string
+      let translated = false
       const openModal = () => {
+        conflict.value = false
+        translated = false
+        initial = JSON.stringify(props.value)
         treeDataSourceRef.value = observable({
           dataSource: transformValueToData(props.value ?? []),
           selectedKey: '',
@@ -86,6 +122,18 @@ export const DataSourceSetter = observer(
       }
       return () => {
         const treeDataSource = treeDataSourceRef.value
+        const options = modalVisible.value && props.translationOptions?.()
+        const items =
+          treeDataSource && options
+            ? transformDataToValue(treeDataSource.dataSource)
+            : []
+        let reserved = false
+        if (modalVisible.value && treeDataSource)
+          traverseTree(treeDataSource.dataSource, (node) => {
+            if (node.map?.some((pair) => pair.label === 'x-i18n'))
+              reserved = true
+          })
+        const language = GlobalRegistry.getDesignerLanguage()
         return [
           h(
             Button,
@@ -124,6 +172,41 @@ export const DataSourceSetter = observer(
               default: () =>
                 modalVisible.value && treeDataSource
                   ? [
+                      conflict.value &&
+                        h(
+                          'p',
+                          { role: 'alert', class: 'text-destructive' },
+                          language.startsWith('fr')
+                            ? 'Vérifiez les brouillons et la liste des options.'
+                            : language.startsWith('es')
+                              ? 'Revise los borradores y las opciones.'
+                              : 'Check pending drafts and options.',
+                        ),
+                      reserved &&
+                        h(
+                          'p',
+                          { role: 'alert', class: 'text-destructive' },
+                          language.startsWith('fr')
+                            ? 'La clé x-i18n est réservée aux traductions.'
+                            : language.startsWith('es')
+                              ? 'La clave x-i18n está reservada para las traducciones.'
+                              : 'The x-i18n key is reserved for translations.',
+                        ),
+                      options &&
+                        items.length > 0 &&
+                        h(Matrix, {
+                          kind: 'options',
+                          items,
+                          options,
+                          language,
+                          onApply: (updated: IDataSourceItem[]) => {
+                            translated = true
+                            setOptionTranslations(
+                              treeDataSource.dataSource,
+                              updated,
+                            )
+                          },
+                        }),
                       h(
                         'div',
                         {
@@ -181,6 +264,7 @@ export const DataSourceSetter = observer(
                   Button,
                   {
                     type: 'primary',
+                    disabled: reserved,
                     'aria-label':
                       String(
                         GlobalRegistry.getDesignerMessage(
@@ -188,10 +272,23 @@ export const DataSourceSetter = observer(
                         ) ?? '',
                       ) || 'OK',
                     onClick: () => {
+                      if (reserved) return
                       if (treeDataSource) {
-                        props.onChange?.(
-                          transformDataToValue(treeDataSource.dataSource),
+                        const next = transformDataToValue(
+                          treeDataSource.dataSource,
                         )
+                        if (translated && props.commitOptionTranslations) {
+                          try {
+                            if (initial !== JSON.stringify(props.value))
+                              throw new Error('Options changed')
+                            props.commitOptionTranslations(
+                              restoreShape(props.value, next),
+                            )
+                          } catch {
+                            conflict.value = true
+                            return
+                          }
+                        } else props.onChange?.(next)
                       }
                       closeModal()
                     },

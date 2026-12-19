@@ -14,6 +14,7 @@ In your Tailwind CSS 4 entry, register the package sources and the [shared UI th
 
 ```css
 @source '../node_modules/@formivue-design/vue-settings-form/dist';
+@source '../node_modules/@formivue-design/i18n-editor/dist';
 ```
 
 ## Quick start
@@ -29,6 +30,33 @@ import { SettingsForm } from '@formivue-design/vue-settings-form'
   <SettingsForm />
 </template>
 ```
+
+## Form languages
+
+Select the root Form and open **General → Languages**. Add language tags
+such as `fr` or `en-GB`, move them up or down and choose a default and an
+optional fallback. Reordering leaves the default unchanged. Deactivating
+the default selects the first remaining language. Removing an explicit
+fallback restores fallback to the default. At least one language stays active.
+
+**Apply** writes the validated configuration to the root node’s `i18n`
+property. The transformer exports it as `ui.i18n`. Deactivating a language
+keeps its `x-i18n` translations. **Cancel** discards the entire draft.
+
+## Translate a component property
+
+With at least two active form languages, select a field and use the translation
+icon beside a text setting or expand **Translations**. Both open the same
+[lazy editor](../i18n-editor/README.md). The summary counts non-empty local
+translations in active languages. Disabled entries explain what controls
+the text, such as a binding or a declarative reaction.
+
+The panel writes view overrides under `field` or `props` in the canvas
+annotation. It preserves model translations. Pass the same component
+contract registry used to compile your documents via
+`<SettingsForm :contracts="contracts" />` so extension binding slots stay
+protected. If your package manager isolates nested dependencies, point
+Tailwind's second source above at the installed editor's `dist` directory.
 
 ## Integration
 
