@@ -13,6 +13,7 @@ import { createStandardPlayground } from '../standard-extensions'
 import { App } from '../app'
 import { readFileSync } from 'node:fs'
 
+// Three full designer mounts, workflow recovery and scenario replay share this timeout.
 test('the travel example loads isolated project tools and replays its rules after reload', async () => {
   const url = location.href
   const project = 'formivue-document-project-business-demo-v8'
@@ -263,7 +264,7 @@ test('the travel example loads isolated project tools and replays its rules afte
     localStorage.removeItem(canvas)
     history.replaceState(null, '', url)
   }
-})
+}, 20000)
 
 test('the travel preview deposits a local file and completes the four POSTs after finance approval', async () => {
   const url = location.href
