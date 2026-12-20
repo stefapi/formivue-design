@@ -667,7 +667,13 @@ export const PaletteWidget = observer(
                       'Aperçu uniquement. Les modifications ici ne sont pas conservées.',
                       'Vista previa. Los cambios no se guardan.',
                     ]),
-                    class: 'max-h-[85vh] overflow-auto',
+                    'data-palette-dialog': resourceKey(sample),
+                    width: 620,
+                    style: {
+                      maxWidth: 'calc(100vw - 24px)',
+                      maxHeight: '90dvh',
+                    },
+                    class: 'overflow-hidden',
                     onCancel: close,
                   },
                   {
@@ -675,7 +681,7 @@ export const PaletteWidget = observer(
                       h(
                         'div',
                         {
-                          class: 'min-w-0 rounded-lg border p-4',
+                          'data-studio-preview': '',
                           'data-slot': 'palette-preview',
                         },
                         [
