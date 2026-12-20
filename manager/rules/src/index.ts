@@ -1,3 +1,8 @@
+import type {
+  ActionRegistry,
+  ActionTarget,
+  ActionOutcome,
+} from '@formivue/actions'
 import {
   validFooterReference,
   footerIndex,
@@ -114,6 +119,7 @@ export interface Rule {
   id: string
   name: string
   enabled?: boolean
+  mode?: 'manual'
   priority?: number
   when: Condition
   then: RuleAction[]
@@ -302,10 +308,20 @@ export function validateRuleDocument(
         typeof rule.name === 'string',
       'name or duplicate id',
     )
-    keys(rule, ['id', 'name', 'enabled', 'priority', 'when', 'then', 'else'])
+    keys(rule, [
+      'id',
+      'name',
+      'enabled',
+      'mode',
+      'priority',
+      'when',
+      'then',
+      'else',
+    ])
     ids.add(rule.id)
     check(
-      (rule.enabled === undefined || typeof rule.enabled === 'boolean') &&
+      (rule.mode === undefined || rule.mode === 'manual') &&
+        (rule.enabled === undefined || typeof rule.enabled === 'boolean') &&
         (rule.priority === undefined || Number.isFinite(rule.priority)),
       rule.id,
     )
@@ -512,18 +528,32 @@ export function createRuleEngine({
       /* diagnostic subscriber */
     }
   }
-  function run(trigger: RuleTrace['trigger'], initializedPath?: string) {
+  function run(
+    trigger: RuleTrace['trigger'],
+    initializedPath?: string,
+    selection?: { id: string; apply: boolean; current: () => boolean },
+  ) {
+    const result = {
+      matched: false,
+      matches: 0,
+      evaluated: 0,
+      planned: 0,
+      applied: 0,
+    }
+
     if (running) {
+      if (selection) throw new Error('Recursive rule action')
       pending = true
       return
     }
     running = true
     let trace: RuleTrace | undefined
+    let passes = 0
     try {
-      let passes = 0
       do {
         pending = false
         passes++
+        const selected = passes === 1 ? selection : undefined
         if (onTrace)
           trace = {
             trigger: passes === 1 ? trigger : 'cascade',
@@ -545,6 +575,8 @@ export function createRuleEngine({
         if (initializedPath === undefined)
           aggregate = aggregateReader(form, footers)
         for (const rule of ordered) {
+          if (selected ? rule.id !== selected.id : rule.mode === 'manual')
+            continue
           if (rule.enabled === false) {
             trace?.evaluations.push(evaluation(rule, 'disabled'))
             continue
@@ -591,6 +623,13 @@ export function createRuleEngine({
                 read,
                 record?.conditions,
               )
+              if (selected) {
+                result.evaluated++
+                if (matched) {
+                  result.matches++
+                  result.matched = true
+                }
+              }
               if (record) record.status = matched ? 'matched' : 'unmatched'
               const branch = matched ? rule.then : rule.else
               for (const item of branch ?? []) {
@@ -629,6 +668,26 @@ export function createRuleEngine({
           )
             trace.evaluations.push(evaluation(rule, 'empty'))
         }
+        if (selected) {
+          result.planned = winners.size
+          if (!selected.apply) {
+            for (const item of winners.values())
+              if (item.detail) item.detail.status = 'planned'
+            if (trace) publish(trace)
+            return result
+          }
+          // Check every resolved destination before the first explicit write.
+          for (const item of winners.values()) {
+            const field = form.query(item.target).take()
+            if (
+              !field ||
+              field.destroyed ||
+              (item.action === 'setValue' && !isField(field)) ||
+              (item.action === 'setRequired' && !isDataField(field))
+            )
+              throw new Error('Unavailable rule target')
+          }
+        }
         if (initializedPath === undefined)
           for (const field of undo.keys())
             if (!attached(field)) undo.delete(field)
@@ -639,12 +698,14 @@ export function createRuleEngine({
             if (detail) detail.status = 'missing'
             continue
           }
+          if (selection && !selection.current()) throw new Error('Stale action')
           if (restoreStateOnStop) remember(field, item.action)
           if (detail) {
             detail.status = 'failed'
             detail.before = untracked(() => actionState(field, item.action))
           }
           registry.actions.get(item.action)!.apply(field, item.value)
+          if (selected) result.applied++
           if (detail) {
             detail.status = 'applied'
             detail.after = untracked(() => actionState(field, item.action))
@@ -653,8 +714,10 @@ export function createRuleEngine({
         if (trace) publish(trace)
         initializedPath = undefined
       } while (pending)
+      return result
     } catch (error) {
       if (trace) publish({ ...trace, error: String(error) })
+      if (selection && passes === 1) throw error
       stop()
       if (onError) onError(error)
       else throw error
@@ -688,5 +751,58 @@ export function createRuleEngine({
     })
     run('start')
   }
-  return { start, stop, evaluate }
+  const available = (id: string) =>
+    ordered.some((rule) => rule.id === id && rule.enabled !== false)
+  function select(id: string, apply: boolean, current = () => true) {
+    if (!available(id)) throw new Error('Unavailable rule')
+    const result = run('manual', undefined, { id, apply, current })
+    if (!result) throw new Error('Rule execution failed')
+    return result
+  }
+  return {
+    start,
+    stop,
+    evaluate,
+    available,
+    evaluateRule: (id: string) => select(id, false),
+    applyRule: (id: string, current?: () => boolean) =>
+      select(id, true, current),
+  }
+}
+
+export function registerRuleActions(
+  registry: ActionRegistry,
+  engine: ReturnType<typeof createRuleEngine>,
+  allow?: (id: string, apply: boolean, target: ActionTarget) => boolean,
+) {
+  function register(type: 'rules.evaluate' | 'rules.apply') {
+    const apply = type === 'rules.apply'
+    return registry.register(
+      type,
+      (step, ctx): ActionOutcome => {
+        try {
+          const data = apply
+            ? engine.applyRule(step.rule, ctx.isCurrent)
+            : engine.evaluateRule(step.rule)
+          return { status: 'success', data }
+        } catch {
+          return { status: 'failed', error: { code: 'rule_failed' } }
+        }
+      },
+      (step, target) =>
+        engine.available(step.rule) &&
+        (!allow || allow(step.rule, apply, target)),
+    )
+  }
+  const remove = register('rules.evaluate')
+  try {
+    const undo = register('rules.apply')
+    return () => {
+      remove()
+      undo()
+    }
+  } catch (error) {
+    remove()
+    throw error
+  }
 }

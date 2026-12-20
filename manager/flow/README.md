@@ -56,3 +56,12 @@ operation succeeded.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/flow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Page shortcuts
+
+`await flow.goTo(destination)` accepts an ID on the active route. Forward jumps
+validate each page being left and stop on the first invalid page. Backward jumps
+preserve values. The method returns false if the route changes during validation
+or the optional second argument, a session guard, returns false. Use the separate
+finish operation for completion. The optional `@formivue/actions` adapter uses
+this method for next, previous and direct page commands.

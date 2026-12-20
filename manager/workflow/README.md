@@ -232,3 +232,31 @@ access to the record and use a revision check when updating shared storage.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/workflow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Form actions
+
+Install `@formivue/actions` to connect one registry per session. Supply a stable
+instance, an authenticated actor and a function that validates and reads the form.
+
+```ts
+import { createActionEngine } from '@formivue/actions'
+import { registerWorkflowActions } from '@formivue/workflow'
+
+const engine = createActionEngine()
+const release = registerWorkflowActions(engine.registry, {
+  instance: () => session.workflow,
+  actor: () => session.actor,
+  allow: (step, target) => session.canRun(step.type, target.nodeId),
+  readValues: async () => session.validateAndRead(),
+  changed: async (state, context, submitted) => {
+    await session.runAutomationAndSave(state, submitted, context.signal)
+  },
+  refresh: async () => session.reload(),
+})
+```
+
+The example uses application methods on `session`. Recheck permissions and the
+stored revision on the server. An in-memory transition precedes `changed`.
+If persistence fails, reload authoritative state before accepting another decision.
+Call `release()` on teardown. Only the original requester can resubmit a returned
+request. The adapter waits for publication before returning `status` and `stepId`.

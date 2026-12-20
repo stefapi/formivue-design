@@ -39,5 +39,16 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependencies": {
+    "@formivue/actions": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@formivue/actions": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@formivue/actions": "workspace:*"
   }
 }

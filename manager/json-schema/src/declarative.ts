@@ -1,3 +1,4 @@
+import { isActionIdentifier } from '@formivue/actions'
 import {
   ExpressionError,
   compileExpression,
@@ -54,7 +55,11 @@ export interface ReactionRequest {
   mode: 'auto' | 'manual'
   debounceMs: number
 }
+export const isReactionId = isActionIdentifier
 export interface ReactionEntry {
+  /** Without a mode, this entry is automatic and cannot be called by an action. */
+  id?: string
+  mode?: 'manual' | 'mixed'
   request?: ReactionRequest
   target?: Reference
   effects?: ReactionEffect[]
@@ -109,7 +114,8 @@ function checkData(input: unknown) {
 export function reactionTriggers({
   target,
   effects,
-}: Pick<ReactionEntry, 'target' | 'effects'>): readonly (
+  mode,
+}: Pick<ReactionEntry, 'target' | 'effects' | 'mode'>): readonly (
   ReactionEffect | 'observe'
 )[] {
   if (effects !== undefined)
@@ -118,6 +124,7 @@ export function reactionTriggers({
         new Set(effects).size === effects.length &&
         Array.from(effects).every((e) => reactionEffects.includes(e)),
     )
+  if (mode === 'manual') return []
   if (target && !effects?.length) return ['onFieldInit', 'onFieldValueChange']
   return effects ?? ['observe']
 }
@@ -176,9 +183,19 @@ export function compileDeclarativeReactions(input: unknown) {
   const { version, entries } = input as DeclarativeReactions
   requireValid(version === 1)
   list(entries)
+  const ids = new Set<string>()
   const requests = new Set<string>()
   return entries.map((entry) => {
-    shape(entry, ['target', 'effects', 'reaction', 'request'])
+    shape(entry, ['id', 'mode', 'target', 'effects', 'reaction', 'request'])
+    if (entry.mode !== undefined || entry.id !== undefined) {
+      requireValid(
+        (entry.mode === 'manual' || entry.mode === 'mixed') &&
+          isActionIdentifier(entry.id) &&
+          !ids.has(entry.id) &&
+          entry.request === undefined,
+      )
+      ids.add(entry.id)
+    }
     const request = entry.request
     if (request !== undefined) {
       shape(request, ['connector', 'mode', 'debounceMs'])
@@ -201,6 +218,7 @@ export function compileDeclarativeReactions(input: unknown) {
         ? undefined
         : fieldReference(entry.target, false)
     const triggers = reactionTriggers(entry).slice()
+    requireValid(entry.mode !== 'mixed' || triggers.length > 0)
     const body = entry.reaction
     shape(body, ['dependencies', 'when', 'fulfill', 'otherwise'])
     list(body.dependencies)
@@ -276,6 +294,7 @@ export function compileDeclarativeReactions(input: unknown) {
       no = actions(body.otherwise === undefined ? [] : body.otherwise)
     requireValid(request || yes.length || no.length)
     return {
+      id: entry.id,
       target,
       triggers,
       request: request && { ...request },

@@ -581,3 +581,14 @@ actions and complete rule documents.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Explicit rule actions
+
+Set `mode: 'manual'` to exclude a rule from automatic passes. Keep `enabled` true to make it callable. Disabling a rule blocks both paths.
+
+- `engine.evaluateRule(id)` evaluates a single enabled rule and plans operations without changing the form. Traces mark these operations as `planned`.
+- `engine.applyRule(id)` reads current values, checks destinations and applies the winning operations for that rule. A subscribed engine can then run automatic cascades.
+- Both return `matched`, `evaluated`, `matches`, `planned` and `applied`. For tables, `matched` means at least one row matched. Counts exclude subsequent cascades.
+- `engine.evaluate()` retains its existing behavior of applying automatic rules.
+
+For button commands, install the optional `@formivue/actions` peer and call `registerRuleActions(registry, engine, allow)`. The optional policy receives the rule ID, a boolean indicating write access and the action target. Keep the returned release function for cleanup.

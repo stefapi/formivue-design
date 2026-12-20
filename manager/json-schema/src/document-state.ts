@@ -447,6 +447,27 @@ export function createDataDocument(options: DataDocumentOptions) {
       )
     return validateDraft()
   }
+  function restoreBaseline() {
+    syncing = true
+    try {
+      batch(() => reconcile.sync(form.values, baseline, form))
+    } finally {
+      syncing = false
+    }
+    state.conflicts = []
+    publishDraft()
+  }
+
+  // Document values come from data.json, independently of field defaults.
+  // Restore keyed rows before resetting their interaction state.
+  const originalReset = form.reset
+  form.reset = async (pattern = '*', options) => {
+    if (pattern !== '*' || options?.forceClear || options?.preserveValues)
+      return originalReset(pattern, options)
+    restoreBaseline()
+    return originalReset(pattern, { ...options, preserveValues: true })
+  }
+
   const originalValidate = form.validate
   form.validate = async (pattern = '*') => {
     if (pattern === '*') requireSubmission()
@@ -503,14 +524,7 @@ export function createDataDocument(options: DataDocumentOptions) {
       )
     },
     resolveConflicts(keepDraft: boolean) {
-      if (!keepDraft) {
-        syncing = true
-        try {
-          batch(() => reconcile.sync(form.values, baseline, form))
-        } finally {
-          syncing = false
-        }
-      }
+      if (!keepDraft) return restoreBaseline()
       state.conflicts = []
       publishDraft()
     },

@@ -24,7 +24,8 @@ export interface RuleRead {
 export interface ActionTrace {
   target: string
   action: string
-  status: 'pending' | 'applied' | 'overridden' | 'missing' | 'failed'
+  status:
+    'pending' | 'planned' | 'applied' | 'overridden' | 'missing' | 'failed'
   value?: Literal
   before?: Literal
   after?: Literal

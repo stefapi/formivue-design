@@ -280,6 +280,7 @@ export type ISchema<
   // Component props
   ['x-component-props']?: ComponentProps
   // Component reactions
+  ['x-actions']?: import('@formivue/actions').ActionDocument
   ['x-declarative-reactions']?: import('./declarative').DeclarativeReactions
   ['x-reactions']?: SchemaReactions<ReactionField>
   // Content

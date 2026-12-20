@@ -87,3 +87,43 @@ describe('headless form flow', () => {
     expect(flow.errors).toEqual(['Flow returns to step "a".'])
   })
 })
+
+test('goTo validates each crossed page, refuses skipped destinations and never completes the form', async () => {
+  const form = createForm()
+  const required = form.createField({ name: 'required', required: true })
+  const flow = createFormFlow(form, {
+    steps: [
+      { id: 'one', branches: [{ path: 'skip', equals: true, next: 'three' }] },
+      { id: 'two', fields: ['required'] },
+      { id: 'three' },
+    ],
+  })
+  expect(await flow.goTo('three')).toBe(false)
+  expect(flow.current).toBe('two')
+  required.setValue('yes')
+  expect(await flow.goTo('three')).toBe(true)
+  expect(flow.completed).toBe(false)
+  await flow.goTo('one')
+  form.setValuesIn('skip', true)
+  expect(await flow.goTo('two')).toBe(false)
+  expect(flow.current).toBe('one')
+  expect(await flow.goTo('three')).toBe(true)
+})
+test('does not navigate on a stale validation or a route change', async () => {
+  const form = createForm()
+  const flow = createFormFlow(form, {
+    steps: [
+      { id: 'start', branches: [{ path: 'skip', equals: true, next: 'end' }] },
+      { id: 'details' },
+      { id: 'end' },
+    ],
+  })
+  const pending = flow.goTo('details')
+  form.setValuesIn('skip', true)
+  expect(await pending).toBe(false)
+  let current = true
+  const stop = flow.goTo('end', () => current)
+  current = false
+  expect(await stop).toBe(false)
+  expect(flow.current).toBe('start')
+})

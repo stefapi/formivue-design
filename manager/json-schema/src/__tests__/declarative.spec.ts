@@ -382,3 +382,89 @@ test('context and step aliases are read-only, scoped to a form and replaced atom
     ).toThrow()
   }
 })
+
+test('manual reactions read current values only on dispatch, choose a branch and expire with the field', async () => {
+  const { createActionEngine } = await import('@formivue/actions')
+  const { registerReactionActions } = await import('../index')
+  const form = createForm()
+  const engine = createActionEngine()
+  registerReactionActions(engine.registry, form)
+  const click = { event: 'click', nodeId: 'check' } as const
+  const doc = {
+    version: 1,
+    events: {
+      click: [
+        { id: 'run', type: 'reaction.run', field: 'note', reaction: 'limit' },
+      ],
+    },
+  }
+  expect(engine.check(doc, click)?.code).toBe('denied')
+  const source = form.createField({ name: 'price', value: 200 })
+  const field = form.createField(
+    props('note', [{ id: 'limit', mode: 'manual', reaction: required }]),
+  )
+  expect(field.required).toBe(false)
+  expect(await engine.dispatch(doc, click)).toMatchObject({
+    status: 'success',
+    results: {
+      run: { data: { branch: 'fulfill', matched: true, applied: 1 } },
+    },
+  })
+  expect(field.required).toBe(true)
+  source.setValue(20)
+  expect(field.required).toBe(true)
+  expect(await engine.dispatch(doc, click)).toMatchObject({
+    status: 'success',
+    results: { run: { data: { branch: 'otherwise', matched: false } } },
+  })
+  expect(field.required).toBe(false)
+  field.dispose()
+  expect(engine.check(doc, click)?.code).toBe('denied')
+})
+test('mixed reactions retain automatic triggers. A missing manual destination never queues a later write', async () => {
+  const { createActionEngine } = await import('@formivue/actions')
+  const { registerReactionActions } = await import('../index')
+  const form = createForm()
+  const engine = createActionEngine()
+  registerReactionActions(engine.registry, form)
+  const source = form.createField({ name: 'price', value: 200 })
+  const field = form.createField(
+    props('note', [
+      { id: 'limit', mode: 'mixed', reaction: required },
+      { id: 'late', mode: 'manual', target, reaction: title('New') },
+    ]),
+  )
+  const run = (reaction: string) =>
+    engine.dispatch(
+      {
+        version: 1,
+        events: {
+          click: [{ id: 'run', type: 'reaction.run', field: 'note', reaction }],
+        },
+      },
+      { nodeId: 'check', event: 'click' },
+    )
+  expect(field.required).toBe(true)
+  field.required = false
+  expect((await run('limit')).status).toBe('success')
+  expect(field.required).toBe(true)
+  source.setValue(10)
+  expect(field.required).toBe(false)
+  expect((await run('late')).status).toBe('failed')
+  const total = form.createField({ name: 'total', title: 'Old' })
+  expect(total.title).toBe('Old')
+  expect((await run('late')).status).toBe('success')
+  expect(total.title).toBe('New')
+})
+test('requires unique, explicit, callable IDs and separates remote requests', () => {
+  const entry = { id: 'go', mode: 'manual', reaction: required }
+  for (const entries of [
+    [entry, entry],
+    [{ ...entry, id: '__proto__' }],
+    [{ mode: 'manual', reaction: required }],
+    [{ ...entry, mode: 'unknown' }],
+    [{ ...entry, request: { connector: 'go', mode: 'manual', debounceMs: 0 } }],
+  ]) {
+    expect(() => compileDeclarativeReactions({ version: 1, entries })).toThrow()
+  }
+})

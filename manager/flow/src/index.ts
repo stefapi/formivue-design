@@ -1,4 +1,4 @@
-import { isVoidField, type Form } from '@formivue/core'
+import { isVoidField, LifeCycleTypes, type Form } from '@formivue/core'
 import { observable, toJS } from '@formivue/reactive'
 
 export type FlowAnswer = string | number | boolean | null
@@ -172,6 +172,45 @@ export function createFormFlow<Values extends object>(
       setIndex(route, index - 1)
       state.errors = []
       return true
+    },
+    goTo(destination: string, current = () => true) {
+      return run(async () => {
+        const { route, index, error } = getPosition()
+        const end = route.indexOf(destination)
+        if (error || end < 0 || !current() || state.completed) return false
+        if (end === index) return true
+        let changed = false
+        const listener = form.subscribe(({ type }) => {
+          if (
+            type === LifeCycleTypes.ON_FORM_VALUES_CHANGE ||
+            type === LifeCycleTypes.ON_FORM_UNMOUNT
+          )
+            changed = true
+        })
+        try {
+          for (let i = index; i < end; i++) {
+            const valid = await validate(route[i])
+            const next = getPosition()
+            if (
+              changed ||
+              !current() ||
+              next.error ||
+              next.index !== index ||
+              next.route.length !== route.length ||
+              route.some((id, j) => next.route[j] !== id)
+            )
+              return false
+            if (!valid) {
+              if (i !== index) setIndex(route, i)
+              return false
+            }
+          }
+          setIndex(route, end)
+          return true
+        } finally {
+          form.unsubscribe(listener)
+        }
+      })
     },
     next() {
       return run(async () => {

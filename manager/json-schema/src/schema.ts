@@ -1,3 +1,4 @@
+import { parseActionDocument } from '@formivue/actions'
 import {
   ISchema,
   SchemaEnum,
@@ -160,6 +161,7 @@ export class Schema<
   // Component props
   ['x-component-props']?: ComponentProps;
 
+  ['x-actions']?: import('@formivue/actions').ActionDocument;
   ['x-declarative-reactions']?: import('./declarative').DeclarativeReactions;
   ['x-reactions']?: SchemaReaction<ReactionField>[];
 
@@ -474,6 +476,10 @@ export class Schema<
     each(this, (value, key) => {
       if (isFn(value) && !key.includes('x-')) return
       if (key === 'parent' || key === 'root') return
+      if (key === 'x-actions') {
+        schema[key] = parseActionDocument(value)
+        return
+      }
       if (key === 'x-declarative-reactions') {
         schema[key] = this['x-declarative-reactions']
         return
@@ -503,7 +509,9 @@ export class Schema<
     if (Schema.isSchemaInstance(json)) return json
     each(reducePatches(json), (value, key) => {
       if (isFn(value) && !key.includes('x-')) return
-      if (key === 'properties') {
+      if (key === 'x-actions') {
+        this[key] = parseActionDocument(value)
+      } else if (key === 'properties') {
         this.setProperties(value)
       } else if (key === 'patternProperties') {
         this.setPatternProperties(value)

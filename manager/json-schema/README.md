@@ -315,3 +315,9 @@ fixture produces a diagnostic. Replay never uses HTTP or calls user scripts.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/json-schema) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Named reaction entries
+
+Add `id: 'refresh'` and `mode: 'manual'` to a local entry in `x-declarative-reactions.entries` for explicit execution only. Choose `mode: 'mixed'` to keep automatic triggers too. IDs must be unique within the field. Remote request entries use connector actions separately.
+
+Call `registerReactionActions(registry, form, allow)` to enable `reaction.run`. The optional authorization callback receives the source field path, reaction ID and action target. Results contain `branch` (`fulfill` or `otherwise`), `matched` and the number of properties applied. A missing destination fails the call without scheduling a future write. Disposing the source removes its callable entries.

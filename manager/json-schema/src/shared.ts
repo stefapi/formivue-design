@@ -21,6 +21,7 @@ export const SchemaNestedMap = {
   items: true,
   additionalItems: true,
   'x-linkages': true,
+  'x-actions': true,
   'x-reactions': true,
   'x-declarative-reactions': true,
 }
