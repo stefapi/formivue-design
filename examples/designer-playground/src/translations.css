@@ -1,11 +1,19 @@
-/* Translation and option dialogs are portalled outside the studio panels. */
+/* Studio editor dialogs are portalled outside the studio panels. */
 [data-slot='dialog-overlay']:has(
-  + :is([data-translation-dialog], [data-options-dialog])
+  + :is(
+    [data-translation-dialog],
+    [data-options-dialog],
+    [data-validator-dialog]
+  )
 ) {
   background: #12183370;
   backdrop-filter: blur(4px);
 }
-:is([data-translation-dialog], [data-options-dialog])[role='dialog'] {
+:is(
+  [data-translation-dialog],
+  [data-options-dialog],
+  [data-validator-dialog]
+)[role='dialog'] {
   --primary: #5742cd;
   --primary-foreground: white;
   --muted: #f2f4fb;
@@ -104,7 +112,7 @@
     outline: 2px solid var(--ring);
     outline-offset: -2px;
   }
-  & :is(input:not([type='file']), textarea, select) {
+  & :is(input:not([type='file'], [type='checkbox']), textarea, select) {
     border-radius: 9px;
     border: 1px solid var(--input);
     background-color: white;
