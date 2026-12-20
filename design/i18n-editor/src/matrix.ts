@@ -197,6 +197,7 @@ const MatrixRow = defineComponent({
             'td',
             {
               key: locale,
+              'data-translation-mode': mode,
               class: 'min-w-52 border-t p-2 align-top',
             },
             [
@@ -316,8 +317,51 @@ export const TranslationMatrix = defineComponent({
     const session = shallowRef<ReturnType<typeof createChoiceMatrix>>()
     const rejected = ref(false)
     const failed = ref(false)
+    const query = ref('')
+    const searchInput = ref<HTMLInputElement>()
+    const scroller = ref<HTMLElement>()
+    const normalize = (text: string) =>
+      text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    const visible = computed(() => {
+      const filter = normalize(query.value.trim())
+      return (session.value?.rows ?? [])
+        .map((row, index) => ({ row, index }))
+        .filter(
+          ({ row }) =>
+            !filter ||
+            normalize(
+              [...row.parents, row.draft.source, row.value].join(' '),
+            ).includes(filter),
+        )
+    })
+    const changed = computed(
+      () =>
+        session.value?.rows.filter(({ draft }) => draft.dirty.value).length ??
+        0,
+    )
+    function jumpToColumn(column: number) {
+      const cells = scroller.value?.querySelectorAll<HTMLTableCellElement>(
+        'tbody td:nth-child(' + (column + 2) + ')',
+      )
+      const target = Array.from(cells ?? []).find((cell) =>
+        cell.querySelector(':enabled'),
+      )
+      const control =
+        target?.querySelector<HTMLElement>('input:enabled') ??
+        target?.querySelector<HTMLElement>('select:enabled')
+      control?.focus()
+      ;(target ?? cells?.[0])?.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'start',
+      })
+    }
+    const names =
+      typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames(props.language, { type: 'language' })
+        : undefined
     const trigger = ref<HTMLButtonElement>()
     function close() {
+      query.value = ''
       session.value = undefined
       rejected.value = false
       failed.value = false
@@ -404,11 +448,19 @@ export const TranslationMatrix = defineComponent({
               ),
             ),
         ]
+      const filter = query.value.trim()
+      const searchLabel = t(
+        'Search sources and values',
+        'Rechercher un texte source ou une valeur',
+        'Buscar textos originales y valores',
+      )
+      const languages = matrix.rows[0]?.draft.rows ?? []
       const header =
         'sticky top-0 z-10 bg-muted px-3 py-2 text-start font-semibold'
       return h(
         Dialog,
         {
+          'data-translation-dialog': 'matrix',
           open: true,
           title,
           width: 960,
@@ -445,6 +497,81 @@ export const TranslationMatrix = defineComponent({
         },
         {
           default: () => [
+            matrix.rows.length > 0 &&
+              h(
+                'div',
+                {
+                  class: 'flex flex-wrap items-center gap-2 mb-3',
+                  'data-matrix-search': '',
+                },
+                [
+                  h('input', {
+                    ref: searchInput,
+                    type: 'search',
+                    class: 'min-w-0 grow rounded-md border px-3 py-2',
+                    placeholder: searchLabel,
+                    'aria-label': searchLabel,
+                    value: query.value,
+                    onInput: (event: Event) => {
+                      query.value = (event.target as HTMLInputElement).value
+                    },
+                  }),
+                  h('span', { role: 'status', class: 'text-xs' }, [
+                    visible.value.length + ' / ' + matrix.rows.length,
+                    changed.value
+                      ? ' · ' +
+                        t('Edited rows', 'Lignes modifiées', 'Filas editadas') +
+                        ' ' +
+                        changed.value
+                      : '',
+                  ]),
+                  filter &&
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        onClick: () => {
+                          query.value = ''
+                          searchInput.value?.focus()
+                        },
+                      },
+                      t('Show all', 'Tout afficher', 'Mostrar todo'),
+                    ),
+                ],
+              ),
+            visible.value.length > 0 &&
+              h(
+                'div',
+                {
+                  'data-matrix-jump': '',
+                  class:
+                    'flex gap-2 mb-2 overflow-auto ' +
+                    (languages.length <= 3 ? 'lg:hidden' : ''),
+                },
+                languages.map(({ locale }, index) =>
+                  h(
+                    'button',
+                    {
+                      type: 'button',
+                      class: 'px-2 py-1 rounded-md bg-muted text-xs',
+                      onClick: () => jumpToColumn(index),
+                    },
+                    names?.of(new Intl.Locale(locale).baseName) ?? locale,
+                  ),
+                ),
+              ),
+            filter &&
+              changed.value > 0 &&
+              !matrix.canApply.value &&
+              h(
+                'p',
+                { role: 'alert' },
+                t(
+                  'Check all rows for errors.',
+                  'Vérifiez les erreurs sur toutes les lignes.',
+                  'Revisa los errores en todas las filas.',
+                ),
+              ),
             rejected.value &&
               h(
                 'p',
@@ -465,68 +592,87 @@ export const TranslationMatrix = defineComponent({
                   'La lista cambió. Vuelva a abrir la matriz.',
                 ),
               ),
-            !matrix.rows.length
+            !visible.value.length && matrix.rows.length
               ? h(
                   'p',
+                  { class: 'p-4 text-center' },
                   t(
-                    'No translatable choices.',
-                    'Aucun choix traduisible.',
-                    'No hay opciones traducibles.',
+                    'No matching rows',
+                    'Aucune ligne correspondante',
+                    'No hay coincidencias',
                   ),
                 )
-              : h(
-                  'div',
-                  {
-                    class:
-                      'max-h-[60dvh] min-w-0 overflow-auto rounded-lg border',
-                  },
-                  [
-                    h(
-                      'table',
-                      {
-                        'aria-label': title,
-                        class:
-                          'w-full border-separate border-spacing-0 text-sm',
-                      },
-                      [
-                        h(
-                          'thead',
-                          h('tr', [
-                            h(
-                              'th',
-                              { scope: 'col', class: header + ' left-0 z-20' },
-                              props.kind === 'columns'
-                                ? t(
-                                    'Title · Key',
-                                    'Titre · Clé',
-                                    'Título · Clave',
-                                  )
-                                : t(
-                                    'Source · Value',
-                                    'Source · Valeur',
-                                    'Origen · Valor',
-                                  ),
-                            ),
-                            ...matrix.rows[0].draft.rows.map(({ locale }) =>
-                              h('th', { scope: 'col', class: header }, locale),
-                            ),
-                          ]),
-                        ),
-                        h(
-                          'tbody',
-                          matrix.rows.map((row, index) =>
-                            h(MatrixRow, {
-                              row,
-                              index,
-                              key: row.path,
-                              language: props.language,
-                            }),
-                          ),
-                        ),
-                      ],
+              : !matrix.rows.length
+                ? h(
+                    'p',
+                    t(
+                      'No translatable choices.',
+                      'Aucun choix traduisible.',
+                      'No hay opciones traducibles.',
                     ),
-                  ],
-                ),
+                  )
+                : h(
+                    'div',
+                    {
+                      ref: scroller,
+                      'data-matrix-scroll': '',
+                      class:
+                        'max-h-[60dvh] min-w-0 overflow-auto rounded-lg border',
+                    },
+                    [
+                      h(
+                        'table',
+                        {
+                          'aria-label': title,
+                          class:
+                            'w-full border-separate border-spacing-0 text-sm',
+                        },
+                        [
+                          h(
+                            'thead',
+                            h('tr', [
+                              h(
+                                'th',
+                                {
+                                  scope: 'col',
+                                  class: header + ' left-0 z-20',
+                                },
+                                props.kind === 'columns'
+                                  ? t(
+                                      'Title · Key',
+                                      'Titre · Clé',
+                                      'Título · Clave',
+                                    )
+                                  : t(
+                                      'Source · Value',
+                                      'Source · Valeur',
+                                      'Origen · Valor',
+                                    ),
+                              ),
+                              ...languages.map(({ locale }) =>
+                                h('th', { scope: 'col', class: header }, [
+                                  names?.of(new Intl.Locale(locale).baseName) ??
+                                    locale,
+                                  h('code', { class: 'ml-2 text-xs' }, locale),
+                                ]),
+                              ),
+                            ]),
+                          ),
+                          h(
+                            'tbody',
+                            visible.value.map(({ row, index }) =>
+                              h(MatrixRow, {
+                                row,
+                                index,
+                                key: row.path,
+                                language: props.language,
+                              }),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
           ],
           footer: () => [
             h(
@@ -547,6 +693,7 @@ export const TranslationMatrix = defineComponent({
               Button,
               {
                 type: 'primary',
+                'aria-keyshortcuts': 'Control+Enter Meta+Enter',
                 disabled: failed.value || !matrix.canApply.value,
                 onClick: apply,
               },

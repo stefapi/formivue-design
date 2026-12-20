@@ -131,6 +131,13 @@ test('validates all rows, cancels and applies an atomic nested edit', async () =
     const again = await open()
     expect(again.findAll('tbody tr')).toHaveLength(2)
     await again.get('input[lang=fr]').setValue('Racine')
+    const search = again.get('input[type=search]')
+    await search.setValue('unmatched')
+    expect(again.findAll('tbody tr')).toHaveLength(0)
+    await search.setValue('FALSE')
+    expect(again.findAll('tbody tr')).toHaveLength(1)
+    await again.findAll('[data-matrix-jump] button')[1].trigger('click')
+    expect(document.activeElement?.getAttribute('lang')).toBe('en')
     const input = again.get('[data-choice-path="/0/children/0"] input[lang=en]')
     await input.setValue('{{invalid}}')
     expect(button('Apply').attributes('disabled')).toBeDefined()
@@ -139,6 +146,11 @@ test('validates all rows, cancels and applies an atomic nested edit', async () =
       [],
     )
     await input.setValue('Child')
+    await button('Show all').trigger('click')
+    expect(again.findAll('tbody tr')).toHaveLength(2)
+    expect(again.get<HTMLInputElement>('input[lang=fr]').element.value).toBe(
+      'Racine',
+    )
     await button('Apply').trigger('click')
     expect(view.emitted('apply')).toEqual([
       [

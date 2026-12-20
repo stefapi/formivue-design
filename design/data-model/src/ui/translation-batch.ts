@@ -106,6 +106,7 @@ export function useTranslationBatch(
     h(
       'button',
       {
+        'data-batch-action': primary ? 'primary' : 'secondary',
         ref: target,
         type: 'button',
         disabled: disabled || busy.value,
@@ -501,6 +502,7 @@ export function useTranslationBatch(
             'div',
             {
               key: String(!!result) + page.value,
+              'data-batch-rows': '',
               class: 'max-h-[55dvh] divide-y overflow-auto rounded-xl border',
             },
             items

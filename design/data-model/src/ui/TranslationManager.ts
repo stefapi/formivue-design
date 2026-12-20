@@ -57,6 +57,13 @@ export const TranslationManager = defineComponent({
   setup(props, { expose }) {
     const messages = createDocumentMessages(() => props.locale)
     const { message: t, documentError } = messages
+    const names = computed(() =>
+      typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames(props.locale || 'en', { type: 'language' })
+        : undefined,
+    )
+    const languageName = (locale: string) =>
+      names.value?.of(new Intl.Locale(locale).baseName) ?? locale
     const open = ref(false)
     const language = ref('')
     const state = ref('')
@@ -198,6 +205,7 @@ export const TranslationManager = defineComponent({
           class:
             'grid w-full min-w-0 grid-cols-[1fr_auto] items-center gap-2 px-4 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring md:grid-cols-[1fr_1fr_7rem_1rem]',
           'data-translation-result': row.pointer,
+          'data-state': row.state,
           title: row.pointer,
           onClick: () => go(() => props.onNavigate(row)),
         },
@@ -323,221 +331,284 @@ export const TranslationManager = defineComponent({
         'Rechercher un texte ou chemin',
         'Buscar textos y rutas',
       ])
-      return h('div', { class: 'grid min-w-0 gap-3 pt-2' }, [
-        h(
-          'div',
-          { class: 'flex gap-2 overflow-x-auto py-1' },
-          coverage.value.map((item) => {
-            const percent = item.total
-              ? Math.floor((item.covered * 100) / item.total)
-              : 0
-            return h(
-              'button',
-              {
-                key: item.locale,
-                title: (Object.keys(states) as TranslationState[])
-                  .map((key) => t(states[key]) + ' ' + item[key])
-                  .join(' · '),
-                type: 'button',
-                'data-coverage': item.locale,
-                'aria-pressed': language.value === item.locale,
-                class:
-                  'grid min-w-40 grow gap-2 rounded-xl border p-3 text-left hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary/5',
-                onClick: () => {
-                  language.value =
-                    language.value === item.locale ? '' : item.locale
+      return h(
+        'div',
+        { 'data-translation-report': '', class: 'grid min-w-0 gap-3 pt-2' },
+        [
+          h(
+            'div',
+            {
+              'data-coverage-list': '',
+              class: 'flex gap-2 overflow-x-auto py-1',
+            },
+            coverage.value.map((item) => {
+              const percent = item.total
+                ? Math.floor((item.covered * 100) / item.total)
+                : 0
+              return h(
+                'button',
+                {
+                  key: item.locale,
+                  title: (Object.keys(states) as TranslationState[])
+                    .map((key) => t(states[key]) + ' ' + item[key])
+                    .join(' · '),
+                  type: 'button',
+                  'data-coverage': item.locale,
+                  'aria-pressed': language.value === item.locale,
+                  class:
+                    'grid min-w-40 grow gap-2 rounded-xl border p-3 text-left hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary/5',
+                  onClick: () => {
+                    language.value =
+                      language.value === item.locale ? '' : item.locale
+                  },
                 },
+                [
+                  h(
+                    'span',
+                    {
+                      class: 'flex items-center justify-between font-semibold',
+                    },
+                    [
+                      h('span', { class: 'flex items-center gap-2 min-w-0' }, [
+                        h('code', item.locale),
+                        h(
+                          'span',
+                          { class: 'truncate' },
+                          languageName(item.locale),
+                        ),
+                      ]),
+                      h(
+                        'span',
+                        { class: 'shrink-0' },
+                        item.total ? percent + ' %' : '—',
+                      ),
+                    ],
+                  ),
+                  h(
+                    'span',
+                    { class: 'h-1.5 overflow-hidden rounded-full bg-muted' },
+                    [
+                      h('span', {
+                        class: 'block h-full rounded-full bg-primary',
+                        style: { width: percent + '%' },
+                      }),
+                    ],
+                  ),
+                  h(
+                    'span',
+                    { class: 'text-xs text-muted-foreground' },
+                    item.covered +
+                      ' / ' +
+                      item.total +
+                      ' · ' +
+                      item.missing +
+                      ' ' +
+                      t(['missing', 'sans traduction', 'sin traducción']),
+                  ),
+                ],
+              )
+            }),
+          ),
+          h(
+            'p',
+            { class: 'text-xs text-muted-foreground' },
+            t([
+              'Coverage counts local translations and explicit hides. Inherited and fallback texts are shown separately.',
+              'La couverture compte les traductions locales et les masquages explicites. Les héritages et les replis sont indiqués séparément.',
+              'La cobertura incluye traducciones locales y ocultaciones explícitas. Las herencias y los respaldos se indican por separado.',
+            ]),
+          ),
+          props.model.hasDraft.value &&
+            h(
+              'p',
+              {
+                class:
+                  'rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950',
+              },
+              t([
+                'Showing the draft. Component links open the UI JSON until the draft is applied.',
+                'Brouillon affiché. Les liens des composants ouvrent le JSON de la UI jusqu’à l’application du brouillon.',
+                'Borrador visible. Los enlaces de componentes abren el JSON de la interfaz hasta aplicar el borrador.',
+              ]),
+            ),
+          h(
+            'div',
+            {
+              'data-translation-filters': '',
+              class: 'grid grid-cols-2 gap-2 md:flex',
+            },
+            [
+              h('input', {
+                type: 'search',
+                ref: searchInput,
+                class: field + ' grow col-span-2',
+                placeholder: query,
+                'aria-label': query,
+                value: search.value,
+                onInput: (event: Event) => {
+                  search.value = (event.target as HTMLInputElement).value
+                },
+              }),
+              select(
+                t(['All languages', 'Toutes les langues', 'Todos los idiomas']),
+                language,
+                Object.fromEntries(
+                  coverage.value.map((item) => [
+                    item.locale,
+                    languageName(item.locale) + ' · ' + item.locale,
+                  ]),
+                ),
+              ),
+              select(
+                t(['All origins', 'Toutes les origines', 'Todos los orígenes']),
+                origin,
+                labels(origins),
+              ),
+              select(
+                t(['All states', 'Tous les états', 'Todos los estados']),
+                state,
+                Object.fromEntries(
+                  Object.entries(labels(states)).map(([key, text]) => [
+                    key,
+                    text +
+                      ' (' +
+                      matching.value.filter((row) => row.state === key).length +
+                      ')',
+                  ]),
+                ),
+              ),
+              h(
+                'button',
+                {
+                  class: button,
+                  type: 'button',
+                  disabled: !(
+                    origin.value ||
+                    language.value ||
+                    state.value ||
+                    search.value
+                  ),
+                  onClick: () => {
+                    reset()
+                    searchInput.value?.focus()
+                  },
+                },
+                t(['Reset', 'Réinitialiser', 'Restablecer']),
+              ),
+            ],
+          ),
+          h(
+            'div',
+            {
+              'data-report-actions': '',
+              class: 'flex flex-wrap items-center justify-between gap-2',
+            },
+            [
+              batch.toolbar(),
+              h(
+                'div',
+                {
+                  class:
+                    'flex justify-between items-center gap-2 text-xs text-muted-foreground',
+                },
+                [
+                  h(
+                    'span',
+                    { role: 'status' },
+                    (total
+                      ? start +
+                        1 +
+                        '–' +
+                        Math.min(start + pageSize, total) +
+                        ' / '
+                      : '') +
+                      total +
+                      ' ' +
+                      t(['results', 'résultats', 'resultados']),
+                  ),
+                  total > pageSize &&
+                    h('div', { class: 'flex gap-2' }, [
+                      h(
+                        'button',
+                        {
+                          class: button,
+                          type: 'button',
+                          disabled: !start,
+                          onClick: () => page.value--,
+                        },
+                        t(['Previous', 'Précédent', 'Anterior']),
+                      ),
+                      h(
+                        'button',
+                        {
+                          class: button,
+                          type: 'button',
+                          disabled: start + pageSize >= total,
+                          onClick: () => page.value++,
+                        },
+                        t(['Next', 'Suivant', 'Siguiente']),
+                      ),
+                    ]),
+                ],
+              ),
+            ],
+          ),
+          total > 0 &&
+            h(
+              'div',
+              {
+                class:
+                  'hidden md:grid grid-cols-[1fr_1fr_8rem] px-4 font-medium text-xs text-muted-foreground',
               },
               [
                 h(
                   'span',
-                  { class: 'flex items-center justify-between font-semibold' },
-                  [item.locale, h('span', item.total ? percent + ' %' : '—')],
+                  t([
+                    'Property and source',
+                    'Propriété et source',
+                    'Propiedad y origen',
+                  ]),
                 ),
                 h(
                   'span',
-                  { class: 'h-1.5 overflow-hidden rounded-full bg-muted' },
-                  [
-                    h('span', {
-                      class: 'block h-full rounded-full bg-primary',
-                      style: { width: percent + '%' },
-                    }),
-                  ],
+                  t(['Displayed text', 'Texte affiché', 'Texto mostrado']),
                 ),
                 h(
                   'span',
-                  { class: 'text-xs text-muted-foreground' },
-                  item.covered +
-                    ' / ' +
-                    item.total +
-                    ' · ' +
-                    item.missing +
-                    ' ' +
-                    t(['missing', 'sans traduction', 'sin traducción']),
+                  { class: 'text-right' },
+                  t(['State', 'État', 'Estado']),
                 ),
               ],
-            )
-          }),
-        ),
-        h(
-          'p',
-          { class: 'text-xs text-muted-foreground' },
-          t([
-            'Coverage counts local translations and explicit hides. Inherited and fallback texts are shown separately.',
-            'La couverture compte les traductions locales et les masquages explicites. Les héritages et les replis sont indiqués séparément.',
-            'La cobertura incluye traducciones locales y ocultaciones explícitas. Las herencias y los respaldos se indican por separado.',
-          ]),
-        ),
-        props.model.hasDraft.value &&
-          h(
-            'p',
-            {
-              class: 'rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-950',
-            },
-            t([
-              'Showing the draft. Component links open the UI JSON until the draft is applied.',
-              'Brouillon affiché. Les liens des composants ouvrent le JSON de la UI jusqu’à l’application du brouillon.',
-              'Borrador visible. Los enlaces de componentes abren el JSON de la interfaz hasta aplicar el borrador.',
-            ]),
-          ),
-        h('div', { class: 'grid grid-cols-2 gap-2 md:flex' }, [
-          h('input', {
-            type: 'search',
-            ref: searchInput,
-            class: field + ' grow col-span-2',
-            placeholder: query,
-            'aria-label': query,
-            value: search.value,
-            onInput: (event: Event) => {
-              search.value = (event.target as HTMLInputElement).value
-            },
-          }),
-          select(
-            t(['All languages', 'Toutes les langues', 'Todos los idiomas']),
-            language,
-            Object.fromEntries(
-              coverage.value.map((item) => [item.locale, item.locale]),
             ),
-          ),
-          select(
-            t(['All origins', 'Toutes les origines', 'Todos los orígenes']),
-            origin,
-            labels(origins),
-          ),
-          select(
-            t(['All states', 'Tous les états', 'Todos los estados']),
-            state,
-            Object.fromEntries(
-              Object.entries(labels(states)).map(([key, text]) => [
-                key,
-                text +
-                  ' (' +
-                  matching.value.filter((row) => row.state === key).length +
-                  ')',
-              ]),
-            ),
-          ),
-          h(
-            'button',
-            { class: button, type: 'button', onClick: reset },
-            t(['Reset', 'Réinitialiser', 'Restablecer']),
-          ),
-        ]),
-        batch.toolbar(),
-        h(
-          'div',
-          {
-            class:
-              'flex justify-between items-center gap-2 text-xs text-muted-foreground',
-          },
-          [
-            h(
-              'span',
-              { role: 'status' },
-              (total
-                ? start + 1 + '–' + Math.min(start + pageSize, total) + ' / '
-                : '') +
-                total +
-                ' ' +
-                t(['results', 'résultats', 'resultados']),
-            ),
-            total > pageSize &&
-              h('div', { class: 'flex gap-2' }, [
-                h(
-                  'button',
-                  {
-                    class: button,
-                    type: 'button',
-                    disabled: !start,
-                    onClick: () => page.value--,
-                  },
-                  t(['Previous', 'Précédent', 'Anterior']),
-                ),
-                h(
-                  'button',
-                  {
-                    class: button,
-                    type: 'button',
-                    disabled: start + pageSize >= total,
-                    onClick: () => page.value++,
-                  },
-                  t(['Next', 'Suivant', 'Siguiente']),
-                ),
-              ]),
-          ],
-        ),
-        total > 0 &&
-          h(
-            'div',
-            {
-              class:
-                'hidden md:grid grid-cols-[1fr_1fr_8rem] px-4 font-medium text-xs text-muted-foreground',
-            },
-            [
-              h(
-                'span',
+          total
+            ? h(
+                'div',
+                {
+                  'data-translation-results': '',
+                  key: page.value,
+                  class:
+                    'max-h-[45dvh] overflow-auto rounded-xl border divide-y',
+                },
+                filtered.value.slice(start, start + pageSize).map(resultRow),
+              )
+            : h(
+                'p',
+                { class: 'text-center text-muted-foreground py-8' },
                 t([
-                  'Property and source',
-                  'Propriété et source',
-                  'Propiedad y origen',
+                  'No matching text',
+                  'Aucun texte correspondant',
+                  'Ningún texto coincide',
                 ]),
               ),
-              h(
-                'span',
-                t(['Displayed text', 'Texte affiché', 'Texto mostrado']),
-              ),
-              h(
-                'span',
-                { class: 'text-right' },
-                t(['State', 'État', 'Estado']),
-              ),
-            ],
-          ),
-        total
-          ? h(
-              'div',
-              {
-                key: page.value,
-                class: 'max-h-[45dvh] overflow-auto rounded-xl border divide-y',
-              },
-              filtered.value.slice(start, start + pageSize).map(resultRow),
-            )
-          : h(
-              'p',
-              { class: 'text-center text-muted-foreground py-8' },
-              t([
-                'No matching text',
-                'Aucun texte correspondant',
-                'Ningún texto coincide',
-              ]),
-            ),
-      ])
+        ],
+      )
     }
     return () => {
       const title = t(['Translations', 'Traductions', 'Traducciones'])
       return h(
         Dialog,
         {
+          'data-translation-dialog': 'manager',
           open: open.value,
           closable: !batch.active(),
           'onUpdate:open': (value: boolean) => {

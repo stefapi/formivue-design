@@ -109,6 +109,7 @@ export default defineComponent({
         'div',
         {
           key: locale,
+          'data-translation-mode': mode,
           class: 'grid gap-2 border-b border-border py-3 last:border-0',
         },
         [
@@ -234,6 +235,7 @@ export default defineComponent({
       h(
         Dialog,
         {
+          'data-translation-dialog': 'quick',
           open: true,
           title: props.title,
           width: 560,
@@ -255,25 +257,35 @@ export default defineComponent({
         },
         {
           default: () => [
-            h('div', { class: 'mt-2 rounded-lg bg-muted p-3' }, [
-              h(
-                'span',
-                { class: 'text-xs font-medium text-muted-foreground' },
-                t('Source text', 'Texte source', 'Texto original'),
-              ),
-              h(
-                'p',
-                {
-                  dir: 'auto',
-                  class:
-                    'max-h-24 overflow-auto whitespace-pre-wrap break-words',
-                },
-                draft.source ?? '—',
-              ),
-            ]),
             h(
               'div',
-              { class: 'max-h-[48dvh] overflow-y-auto px-1' },
+              {
+                'data-translation-source': '',
+                class: 'mt-2 rounded-lg bg-muted p-3',
+              },
+              [
+                h(
+                  'span',
+                  { class: 'text-xs font-medium text-muted-foreground' },
+                  t('Source text', 'Texte source', 'Texto original'),
+                ),
+                h(
+                  'p',
+                  {
+                    dir: 'auto',
+                    class:
+                      'max-h-24 overflow-auto whitespace-pre-wrap break-words',
+                  },
+                  draft.source ?? '—',
+                ),
+              ],
+            ),
+            h(
+              'div',
+              {
+                'data-translation-fields': '',
+                class: 'max-h-[48dvh] overflow-y-auto px-1',
+              },
               draft.rows.map(row),
             ),
             rejected.value &&
