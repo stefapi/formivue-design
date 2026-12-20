@@ -1551,3 +1551,38 @@
     }
   }
 }
+
+.studio-preferences {
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+}
+.studio-workshops {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  & strong {
+    padding: 2px 8px 6px;
+    color: #505875;
+    font-size: 12px;
+  }
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 8px;
+    gap: 8px;
+    border-radius: 8px;
+    color: var(--foreground);
+  }
+  & a:is(:hover, :focus-visible) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  & i {
+    color: #5657b1;
+    font-style: normal;
+  }
+}

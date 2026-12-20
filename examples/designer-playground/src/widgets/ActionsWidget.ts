@@ -31,7 +31,12 @@ const Github = defineComponent({
 })
 import { LanguagePicker, message } from '../../../shared/language'
 import { syncDesignerLanguage } from '../../../shared/designer-language'
-import { bundles, fullAvailable, fixedBundle } from '../profiles'
+import {
+  bundles,
+  fullAvailable,
+  fixedBundle,
+  hasBusinessTools,
+} from '../profiles'
 import { TemplateLibrary } from '@formivue-design/template-library'
 import {
   projectTemplates,
@@ -76,17 +81,36 @@ export const ActionsWidget = observer(
         if (!props.skipAutoSave)
           saveSchema(designer, props.advanced, props.profile)
       }
-      const businessUrl = new URL(window.location.href)
-      const business = props.business
-      if (business) businessUrl.searchParams.delete('demo')
-      else {
-        businessUrl.searchParams.set('demo', 'business')
-        if (
-          !fixedBundle &&
-          (props.bundle === 'light' || props.bundle === 'standard')
-        )
-          businessUrl.searchParams.set('bundle', 'business')
+      function exampleUrl(demo: string, extra: Record<string, string> = {}) {
+        const url = new URL(window.location.href)
+        for (const key of ['demo', 'translations', 'legacy'])
+          url.searchParams.delete(key)
+        if (demo) {
+          if (demo === 'business') url.searchParams.delete('profile')
+          url.searchParams.set('demo', demo)
+          if (
+            !fixedBundle &&
+            (props.bundle === 'light' || props.bundle === 'standard')
+          )
+            url.searchParams.set('bundle', 'business')
+        }
+        for (const [key, value] of Object.entries(extra))
+          url.searchParams.set(key, value)
+        return url.href
       }
+      function workshop(
+        demo: string,
+        title: Parameters<typeof message>[0],
+        extra?: Record<string, string>,
+      ) {
+        return h(
+          'a',
+          { href: exampleUrl(demo, extra), target: '_blank', rel: 'noopener' },
+          [message(title), h('i', { 'aria-hidden': true }, '↗')],
+        )
+      }
+
+      const business = props.business
       const modes = props.chartsAvailable
         ? (['standard', 'advanced', 'charts', 'live-documents'] as const)
         : (['standard', 'advanced'] as const)
@@ -159,21 +183,12 @@ export const ActionsWidget = observer(
                 'Abre un ejemplo en otra pestaña. Cada plantilla conserva tus cambios por separado.',
               ]),
               templates: projectTemplates(message),
-              href: (item: ProjectTemplate) => {
-                const url = new URL(window.location.href)
-                url.searchParams.set('demo', item.id)
-                if (
-                  !fixedBundle &&
-                  (props.bundle === 'light' || props.bundle === 'standard')
-                )
-                  url.searchParams.set('bundle', 'business')
-                return url.href
-              },
+              href: (item: ProjectTemplate) => exampleUrl(item.id),
             }),
             h(
               'a',
               {
-                href: businessUrl.href,
+                href: exampleUrl(business ? '' : 'business'),
                 target: business ? undefined : '_blank',
                 rel: 'noopener',
                 class:
@@ -256,6 +271,63 @@ export const ActionsWidget = observer(
               h(LanguagePicker),
             ]),
             slots.trust?.(),
+            h(
+              'nav',
+              {
+                class: 'studio-workshops',
+                'aria-label': message(['Examples', 'Exemples', 'Ejemplos']),
+              },
+              [
+                h(
+                  'strong',
+                  message([
+                    'Guided examples · new tab',
+                    'Ateliers · nouvel onglet',
+                    'Ejemplos · pestaña nueva',
+                  ]),
+                ),
+                workshop('variants', [
+                  'Data model and variants',
+                  'Modèle de données et variantes',
+                  'Modelo de datos y variantes',
+                ]),
+                workshop('structures', [
+                  'Order · tree and JSON',
+                  'Commande · arbre et JSON',
+                  'Pedido · árbol y JSON',
+                ]),
+                hasBusinessTools(fixedBundle) && [
+                  workshop('business', [
+                    'Travel · preview versions',
+                    'Déplacement · versions à tester',
+                    'Viaje · versiones de vista previa',
+                  ]),
+                  workshop(
+                    'business',
+                    [
+                      'Translations and CSV',
+                      'Traductions et CSV',
+                      'Traducciones y CSV',
+                    ],
+                    { translations: '1' },
+                  ),
+                  workshop(
+                    'business',
+                    [
+                      'Build the six buttons',
+                      'Créer les six boutons',
+                      'Crear los seis botones',
+                    ],
+                    { legacy: '5' },
+                  ),
+                  workshop('approval', [
+                    'Approval and POST requests',
+                    'Validation et requêtes POST',
+                    'Aprobación y peticiones POST',
+                  ]),
+                ],
+              ],
+            ),
           ]),
           h('div', { class: 'studio-files' }, [
             slots.previewSource?.(),

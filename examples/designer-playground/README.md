@@ -22,6 +22,16 @@ saved in Advanced mode before the split are available under **Advanced + charts*
 The variants demo also supports `?mode=advanced&demo=variants` and
 `?mode=charts&demo=variants`.
 
+Open **Studio menu → Guided examples** to start a workshop in a new tab.
+Choose the travel request, translation workshop, six-button exercise or
+approval demo for business features. Fixed Light and Standard builds offer
+the model and order exercises without business editors.
+
+In **Live demo**, each JSON tab identifies the role of the file. A dot
+marks pending edits. **Discard this draft** restores the selected file
+from the live session. Download uses the live version. Applying checks the
+three documents together.
+
 ## Tree and JSON
 
 Try the [approval demo](http://127.0.0.1:3004/?demo=approval&bundle=business) in Business or Full. Start the workflow in Preview, resume at manager approval and approve. The local confirmation POST combines the first receipt, reviewer, requester, locale and amount. Try a zero amount in the simulator for manual review.
@@ -195,7 +205,8 @@ In the sidebar search box, press ↓ to focus the first tile or Enter to
 insert a single remaining match.
 
 Use the star to save a favorite. The eye opens a separate sample form.
-Insert adds the original template to the end of the canvas and selects it.
+Leave **Include sample data** off to insert the original template. Turn
+it on to use the localized catalog example. Trial input stays in the dialog.
 Double-click a tile or focus it and press Enter. Advanced controls and charts
 also support single-click insertion. Drag a tile to choose a specific location.
 
@@ -274,8 +285,12 @@ server data. Cross-origin APIs must allow the origin and configured headers.
 
 Open **Business example** or [launch the travel request](http://127.0.0.1:3004/?demo=business).
 The example stores its canvas, project and simulations separately in each
-designer mode. Earlier saved projects remain available with
-`?demo=business&legacy=4`, `?demo=business&legacy=3`, `?demo=business&legacy=2` or `?demo=business&legacy=1`. Expand **Travel request · Test guide** above the canvas.
+designer mode. Use **Version to preview** to compare Madrid (€720, draft €1,440) and Paris
+(€380, draft €840) without applying either draft. Choose **Designer** to
+return to the current canvas. The preview starts there after a reload.
+Append `&legacy=7` for the earlier shared layout, `&legacy=6` for the
+button example without variants or `&legacy=5` for the exercise without
+buttons. Versions 1 through 4 also keep their own saves. Expand **Travel request · Test guide** above the canvas.
 
 Open **Preview** and choose **English**, **Français** or **Español** under
 **Form language**. Edit the traveller and change the hotel quantity to 3

@@ -39,6 +39,10 @@ Dans les quatre petits designers, modifiez le titre d’un champ, enregistrez pu
 
 Dans la démo moteur, changez le montant des frais puis passez à un autre modèle. La note de frais conserve ses valeurs tant que le composant reste monté. Dans la galerie en français, recherchez `boite a moustaches` pour tester la recherche sans accents.
 
+Dans le **Menu du studio**, ouvrez les ateliers dans un nouvel onglet. Dans la démo en direct, un point signale chaque fichier JSON modifié. Abandonnez un brouillon pour retrouver la version active du fichier sélectionné.
+
+Dans les quatre petits studios, modifiez les valeurs dans l’aperçu et téléchargez `preview-values.json` pour conserver uniquement la saisie de test. Dans la démo moteur, **Envoyer localement** conserve la dernière soumission de chaque exemple dans l’onglet. Dans la démo graphique, comparez les totaux de tous les canaux aux graphiques filtrés et téléchargez `sales.json`.
+
 ## VitePress
 
 `pnpm demo:docs` sert les guides sur le port 5175. `pnpm demo:all` lance les guides et la démo moteur. Changez les ports avec `FORMIVUE_DEMO_PORT` et `FORMIVUE_DOCS_PORT`. Réservez `FORMIVUE_NO_BUILD=1` aux paquets déjà compilés et à jour.

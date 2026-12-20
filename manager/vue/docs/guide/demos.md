@@ -39,6 +39,10 @@ In the four small studios, change a field title, save and reload in the same bro
 
 In the engine demo, change the expense amount and switch templates. Returning to the expense report restores its values while the component stays mounted. In the chart gallery, switch to French and search for `boite a moustaches` to test accent-insensitive matching.
 
+Open **Studio menu** to launch a guided exercise in a new tab. In the live demo, a dot marks each edited JSON file. Discard a draft to restore the selected file from the active session.
+
+In the four small studios, edit the preview and download `preview-values.json` to keep just your trial input. In the engine demo, **Submit locally** keeps the latest submission for each example in the tab. In the chart demo, compare totals across all channels with the filtered charts and download `sales.json`.
+
 ## VitePress
 
 `pnpm demo:docs` serves the guides on port 5175. `pnpm demo:all` starts both the engine demo and the guides. Override the ports with `FORMIVUE_DEMO_PORT` and `FORMIVUE_DOCS_PORT`. Use `FORMIVUE_NO_BUILD=1` only when the packages are up to date.

@@ -200,6 +200,14 @@ describe('playground formivue-vue — a11y (V8)', () => {
       expect(wrapper.get('.canvas-welcome').element).toBe(welcome.element)
     }
     await menu.trigger('click')
+    const workshop = wrapper.get('.studio-workshops a[href*="translations=1"]')
+    expect(new URL(workshop.attributes('href')).searchParams.get('demo')).toBe(
+      'business',
+    )
+    expect(workshop.attributes('target')).toBe('_blank')
+    expect(
+      wrapper.get('.studio-workshops a[href*="legacy=5"]').attributes('href'),
+    ).not.toContain('translations=')
     const picker = wrapper.get('.studio-preferences select')
     ;(picker.element as HTMLSelectElement).focus()
     await picker.trigger('keydown', { key: 'Escape' })
