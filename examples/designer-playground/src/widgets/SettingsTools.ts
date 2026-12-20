@@ -39,14 +39,19 @@ function findSettings(panel: HTMLElement, query: string) {
   const words = normalize(query).split(' ')
   const matches: Match[] = []
   for (const label of panel.querySelectorAll<HTMLElement>(
-    '[data-slot="form-item-label"]',
+    '[data-slot="form-item-label"],[data-style-label]',
   )) {
-    const row = label.closest<HTMLElement>('[data-slot="form-item"]')
+    const row = label.closest<HTMLElement>(
+      '[data-slot="form-item"],[data-style-detail]',
+    )
     const title = label.textContent?.trim()
     if (!row || !title) continue
     const names: string[] = []
     for (const section of sections(row)) {
-      const name = section.querySelector(header)?.textContent?.trim()
+      const heading = section.querySelector(header)
+      const name = (
+        heading?.querySelector('[data-appearance-title]') ?? heading
+      )?.textContent?.trim()
       if (name) names.unshift(name)
     }
     const path = names.join(' › ')
@@ -80,7 +85,7 @@ export const SettingsTools = defineComponent({
       await nextTick()
       row
         .querySelector<HTMLElement>(
-          'input:not([type=hidden],:disabled),textarea:not(:disabled),button:not(:disabled),[tabindex="0"]',
+          'input:not([type=hidden],:disabled),textarea:not(:disabled),select:not(:disabled),button:not(:disabled),[tabindex="0"]',
         )
         ?.focus({ preventScroll: true })
       row.scrollIntoView?.({ block: 'center' })
