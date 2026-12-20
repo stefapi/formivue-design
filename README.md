@@ -5,18 +5,25 @@
 
 **A drag-and-drop form designer and schema-driven form engine for Vue 3.5.**
 
-[Quick start](#quick-start) · [Demos](#demos) · [Render a form](#render-a-form) · [Documentation](#documentation) · [Contributing](#contributing)
+[Quick start](#quick-start) · [Travel example](#try-the-travel-request) · [Demos](#demos) · [Render a form](#render-a-form) · [Documentation](#documentation) · [Contributing](#contributing)
 
 ## Purpose
 
 Formivue lets you design a form visually, export it as JSON and render it in a
 Vue application. You can also build forms directly with the headless engine.
 
-- **Design forms** on a canvas with a component palette, field settings,
-  layouts and repeatable rows.
-- **Edit data models** with JSON Schema validation, test data and variants.
-- **Render forms** with reactive field state, validation and the standard Vue
-  controls or your own component registry. Add advanced controls and charts as needed.
+- **Design visually.** Search the palette, preview a component and insert it
+  with or without sample data. Configure options, validation and appearance
+  in the properties panel.
+- **Edit the source.** Move between the canvas, generated Vue templates and
+  TSX. Review the UI, data schema, test values and business JSON in one place.
+- **Translate a form.** Set its languages, translate field labels, nested
+  options and columns, then review coverage or exchange translations as CSV.
+- **Automate a process.** Calculate totals with reactions, validate fields,
+  call connectors and route approvals. Build a button action once and reuse
+  it across the form. Simulate a sequence and inspect each step.
+- **Render independently.** Use the Vue runtime with standard controls or
+  register advanced components and charts as needed.
 
 ## Quick start
 
@@ -30,8 +37,32 @@ pnpm start:playground
 ```
 
 Open the [designer playground](http://127.0.0.1:3004/), then drag a field onto
-the canvas. In **Data model**, choose **Generate from canvas** to derive a data
-schema, edit the test values and apply the draft to the preview.
+the canvas. Click **Preview** to try it. The toolbar shows **Designer** while
+the preview follows your canvas. You can start here without generating JSON.
+
+## Try the travel request
+
+Open the [travel request in the Business playground](http://127.0.0.1:3004/?demo=business&bundle=business).
+With a fresh example, use the version selector beside **Preview** to compare
+the same process with different layouts and budgets.
+
+| Preview source   | What to look for                      | Amount |
+| ---------------- | ------------------------------------- | -----: |
+| Designer         | Camille Martin’s trip details         |   €320 |
+| Variant · Madrid | Nora Benali’s mission budget          |   €720 |
+| Draft · Madrid   | The same layout with revised expenses | €1,440 |
+| Variant · Paris  | Hugo Perrin’s site audit              |   €380 |
+| Draft · Paris    | The audit with revised expenses       |   €840 |
+
+Selecting a draft opens it without applying it to the project. Choose
+**Designer** to return to the canvas. Editing the canvas also restores the
+live preview.
+
+In **Preview**, change the traveller’s name and switch **Form language**
+between English, French and Spanish. The name stays in place. Follow the
+[travel test guide](./examples/designer-playground/README.md#travel-request-example)
+to test a quote, attach a receipt and follow the approval route with local
+connectors.
 
 ## Demos
 
@@ -95,15 +126,18 @@ const schema = {
 
 ## Documentation
 
-| Resource                                                                                                          | Covers                                                        |
-| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [Vue guides](./manager/vue/docs/guide/index.md)                                                                   | Form state, fields, effects, validation and schema rendering  |
-| [Designer playground](./examples/designer-playground/README.md)                                                   | Canvas editing, variants, reconciliation and project archives |
-| [Data model API](./design/data-model/README.md)                                                                   | Project sessions, drafts and preview integration              |
-| [Advanced components](./design/shadcn-advanced-runtime/README.md) and [charts](./design/charts-runtime/README.md) | Extending the runtime registry                                |
-| [Architecture](./ARCHITECTURE.md)                                                                                 | Package boundaries and the designer-to-runtime contract       |
-| [Development guide](./DEVELOPMENT.md)                                                                             | Builds, tests, demos and publishing                           |
-| [Changelog](./CHANGELOG.md)                                                                                       | Changes by release                                            |
+| Resource                                                                                                                | Covers                                                        |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [Vue guides](./manager/vue/docs/guide/index.md)                                                                         | Form state, fields, effects, validation and schema rendering  |
+| [Designer playground](./examples/designer-playground/README.md)                                                         | Canvas editing, variants, reconciliation and project archives |
+| [Button actions](./manager/vue/docs/guide/action-walkthrough.md) and [reactions](./manager/vue/docs/guide/reactions.md) | Sequences, conditions, calculations and simulation            |
+| [Translation workshop](./examples/designer-playground/README.md#translation-workshop)                                   | Language settings, coverage and CSV review                    |
+| [Extension profiles](./examples/designer-playground/README.md#extension-profiles)                                       | Choosing Light, Standard, Business or Full                    |
+| [Data model API](./design/data-model/README.md)                                                                         | Project sessions, drafts and preview integration              |
+| [Advanced components](./design/shadcn-advanced-runtime/README.md) and [charts](./design/charts-runtime/README.md)       | Extending the runtime registry                                |
+| [Architecture](./ARCHITECTURE.md)                                                                                       | Package boundaries and the designer-to-runtime contract       |
+| [Development guide](./DEVELOPMENT.md)                                                                                   | Builds, tests, demos and publishing                           |
+| [Changelog](./CHANGELOG.md)                                                                                             | Changes by release                                            |
 
 ## Contributing
 
@@ -119,9 +153,11 @@ pnpm harness
 
 **Which files should I export?**
 
-Use `ui.json`, `data.schema.json` and `data.json` to transfer a form variant.
+Use **Export canvas** for a combined `formivue-schema.json` with the current
+layout and fields. Use `ui.json`, `data.schema.json` and `data.json` to transfer
+a separate UI, schema and test values.
 Use `formivue.project.json` to reopen the full designer project with its canvas,
-variants and drafts. See the [designer playground guide](./examples/designer-playground/README.md#data-model-workflow).
+variants, model drafts and applied business definitions. See the [designer playground guide](./examples/designer-playground/README.md#data-model-workflow).
 
 **How do I render a form supplied by a user or an external source?**
 
