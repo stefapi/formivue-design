@@ -199,7 +199,7 @@ describe('a11y (V8) — formivue/setters : axe-core = 0 violation', () => {
     expect(await runAxe()).toEqual([])
   })
 
-  test('ValidatorSetter : FoldItem + règles + drawer → 0 violation', async () => {
+  test('ValidatorSetter : règles et contrôles avancés → 0 violation', async () => {
     document.title = 'setters a11y'
     document.documentElement.lang = 'en'
     const form = createForm({ values: { 'x-validator': [{ format: 'url' }] } })
@@ -237,16 +237,17 @@ describe('a11y (V8) — formivue/setters : axe-core = 0 violation', () => {
     )
     await nextTick()
     await delay(200)
-    // replié par défaut (contrat d'ère) : on déplie pour couvrir rangées +
-    // drawer + opérations dans le scan axe
-    const title = document.body.querySelector(
-      '[class*="fold-item-title"]',
-    ) as HTMLElement
-    title?.click()
+    document
+      .querySelector<HTMLButtonElement>('[data-validator-trigger]')!
+      .click()
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-validator-advanced]')).toBeTruthy(),
+    )
+    document
+      .querySelector<HTMLButtonElement>('[data-validator-advanced]')!
+      .click()
     await nextTick()
-    await delay(200)
-    // une règle → rangée + drawer trigger + ops maison
-    expect(document.body.textContent).toContain('Edit Rules')
+    expect(document.body.textContent).toContain('Custom validator')
     expect(await runAxe()).toEqual([])
   })
 })

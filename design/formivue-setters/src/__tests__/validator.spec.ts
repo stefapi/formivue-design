@@ -1,12 +1,6 @@
-// Phase 6.3/6.4 — spec ValidatorSetter : monté comme x-component du champ
-// x-validator d'un SchemaField settings (registre étendu par `components`,
-// contrat d'ère) — FoldItem (Select formats) + ArrayItems interne
-// (règles : drawer DrawerSetter, MoveUp/MoveDown/Remove, Addition).
-// Le drawer téléporte dans .settings-form-wrapper (fixture en body).
-// Le loader monaco est MOCKÉ (aucun CDN en test — recette monaco-input.spec).
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { createForm } from '@formivue/core'
 import { FormProvider } from '@formivue/vue'
 import { GlobalRegistry } from '@formivue-design/core'
@@ -16,66 +10,6 @@ import { ValidatorSetter } from '../index'
 GlobalRegistry.setDesignerLanguage('en-US')
 
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-// loader mocké — le faux éditeur adosse sa valeur à un store (recette 5.3)
-const fakeEditorValue = { current: '' }
-const fakeEditor: any = {
-  getValue: vi.fn(() => fakeEditorValue.current),
-  setValue: vi.fn((v: string) => {
-    fakeEditorValue.current = v
-  }),
-  getModel: vi.fn(() => ({
-    setValue: vi.fn((v: string) => {
-      fakeEditorValue.current = v
-    }),
-    getValue: () => fakeEditorValue.current,
-  })),
-  onDidChangeModelContent: vi.fn((cb: any) => {
-    fakeEditor.listeners.push(cb)
-    return { dispose: vi.fn() }
-  }),
-  deltaDecorations: vi.fn(() => []),
-  dispose: vi.fn(),
-  listeners: [] as any[],
-}
-const fakeMonaco: any = {
-  editor: {
-    create: vi.fn((_: any, options: any) => {
-      fakeEditorValue.current = options?.value ?? ''
-      return fakeEditor
-    }),
-    defineTheme: vi.fn(),
-    setModelMarkers: vi.fn(),
-  },
-  languages: {
-    typescript: {
-      typescriptDefaults: {
-        setCompilerOptions: vi.fn(),
-        setDiagnosticsOptions: vi.fn(),
-        addExtraLib: vi.fn(() => ({ dispose: vi.fn() })),
-      },
-      ScriptTarget: { Latest: 99 },
-      ModuleResolutionKind: { NodeJs: 1 },
-      ModuleKind: { CommonJS: 1 },
-      JsxEmit: { React: 1 },
-    },
-    registerDocumentFormattingEditProvider: vi.fn(),
-  },
-  Range: class Range {
-    constructor(
-      public startLineNumber: number,
-      public startColumn: number,
-      public endLineNumber: number,
-      public endColumn: number,
-    ) {}
-  },
-}
-vi.mock('@monaco-editor/loader', () => ({
-  default: {
-    init: vi.fn(() => Promise.resolve(fakeMonaco)),
-    config: vi.fn(),
-  },
-}))
 
 const mounted: any[] = []
 const register = (x: any) => {
@@ -125,35 +59,15 @@ const mountSetter = (value: any) => {
   return { wrapper, form }
 }
 
-const bodyText = () => document.body.textContent ?? ''
-const bodyButtons = () => [...document.body.querySelectorAll('button')]
-
-// le FoldItem rend l'Extra uniquement déplié (défaut replié, contrat d'ère) ;
-// le titre bascule l'expand (recette editors.spec 5.2)
-const expandFold = async () => {
-  // ExpandedMap persiste l'état par adresse de champ — ne PAS re-plier un
-  // fold déjà ouvert (les tests partagent l'adresse x-validator)
-  if (document.body.textContent?.includes('Edit Rules')) return
-  if (document.body.textContent?.includes('Add Validator Rules')) return
-  const title = document.body.querySelector(
-    '[class*="fold-item-title"]',
-  ) as HTMLElement
-  title.click()
-  await nextTick()
-  await delay(50)
+const body = () => new DOMWrapper(document.body)
+async function show() {
+  await body().get('[data-validator-trigger]').trigger('click')
+  await vi.waitFor(() =>
+    expect(body().find('[data-validator-dialog]').exists()).toBe(true),
+  )
+  return body().get('[data-validator-dialog]')
 }
-
-describe('ValidatorSetter — FoldItem + ArrayItems interne (x-validator)', () => {
-  beforeEach(() => {
-    // layout global minimal (Designer en production) : usePrefix → dn-*
-    ;(globalThis as any).__FORMIVUEDESIGN_LAYOUT__ = { prefixCls: 'dn-' }
-    // le DrawerSetter téléporte dans le wrapper du panneau (contrat d'ère —
-    // classe = usePrefix('settings-form-wrapper') = dn-settings-form-wrapper)
-    const wrapper = document.createElement('div')
-    wrapper.className = 'dn-settings-form-wrapper'
-    document.body.appendChild(wrapper)
-  })
-
+describe('ValidatorSetter', () => {
   test('Base : Select des formats (options ValidatorFormats, valeur/onChange)', async () => {
     const { form } = mountSetter('url')
     await nextTick()
@@ -182,61 +96,79 @@ describe('ValidatorSetter — FoldItem + ArrayItems interne (x-validator)', () =
     expect((form.values as any)['x-validator']).toBe('email')
   })
 
-  test('Extra : Addition → règle, drawer réglages (champs ère), ops maison', async () => {
+  test('keeps edits local and applies the trigger, format, bounds and message together', async () => {
     const { form } = mountSetter([])
-    await nextTick()
-    await delay(50)
-    await expandFold()
-    // pas de rangée : tableau vide → juste l'addition
-    expect(bodyText()).not.toContain('Edit Rules')
-    const add = bodyButtons().find((b) =>
-      b.textContent?.includes('Add Validator Rules'),
-    ) as HTMLElement
-    expect(add).toBeTruthy()
-    add.click()
-    await nextTick()
-    await delay(200)
-    expect((form.values as any)['x-validator']).toEqual([{}])
-    // une règle → trigger DrawerSetter par rangée + tri maison + remove
-    expect(bodyText()).toContain('Edit Rules')
-    // Les opérations ArrayBase portent un libellé accessible.
-    const rowButtons = bodyButtons().filter((b) =>
-      ['Move up', 'Move down', 'Remove'].includes(
-        b.getAttribute('aria-label') ?? '',
-      ),
-    )
-    expect(rowButtons.length).toBeGreaterThanOrEqual(3)
-    // ouverture du drawer (téléporté dans .dn-settings-form-wrapper)
-    const drawerTrigger = bodyButtons().find((b) =>
-      b.textContent?.includes('Edit Rules'),
-    ) as HTMLElement
-    drawerTrigger.click()
-    await nextTick()
-    await delay(300)
-    // champs de règle d'ère (locales settings.x-validator.* via propsSchema)
-    expect(bodyText()).toContain('Trigger Type')
-    expect(bodyText()).toContain('Custom Validator')
-    expect(bodyText()).toContain('Error Message')
-    expect(bodyText()).toContain('Format')
-    expect(bodyText()).toContain('RegExp')
-    expect(
-      bodyButtons().some((b) => b.getAttribute('aria-label') === 'Close'),
-    ).toBe(true)
+    const dialog = await show()
+    const apply = () => dialog.get('footer button:last-child')
+    expect(apply().attributes('disabled')).toBeDefined()
+    await dialog.get('select[id$=format]').setValue('email')
+    await dialog.get('select[id$=triggerType]').setValue('onBlur')
+    await dialog.get('textarea').setValue('Invalid email')
+    await dialog.get('input[id$=min]').setValue('5')
+    await dialog.get('input[id$=max]').setValue('2')
+    expect(dialog.get('[role=alert]').text()).toContain('minimum')
+    expect(apply().attributes('disabled')).toBeDefined()
+    await dialog.get('input[id$=max]').setValue('50')
+    expect(form.values['x-validator']).toEqual([])
+    await apply().trigger('click')
+    expect(form.values['x-validator']).toEqual([
+      {
+        format: 'email',
+        triggerType: 'onBlur',
+        min: 5,
+        max: 50,
+        message: 'Invalid email',
+      },
+    ])
   })
 
-  test('Remove d’une règle → valeur vidée', async () => {
-    const { form } = mountSetter([{ format: 'url' }])
-    await nextTick()
-    await delay(50)
-    await expandFold()
-    const remove = bodyButtons().filter(
-      (b) => b.getAttribute('aria-label') === 'Remove',
+  test('keeps custom settings and shorthand attached when moving or removing rules', async () => {
+    const { form } = mountSetter(['url', { min: 0, extra: 'keep' }])
+    expect(body().find('[role=combobox]').exists()).toBe(false)
+    const dialog = await show()
+    await dialog.get('[data-validator-add]').trigger('click')
+    await dialog.get('input[type=checkbox]').setValue(true)
+    await dialog.findAll('[data-validator-action=moveUp]')[2].trigger('click')
+    await dialog.get('[data-validator-action=remove]').trigger('click')
+    await dialog.get('footer button:last-child').trigger('click')
+    expect(form.values['x-validator']).toEqual([
+      { required: true },
+      { min: 0, extra: 'keep' },
+    ])
+  })
+
+  test('cancels without replacing a simple format', async () => {
+    const { form } = mountSetter('url')
+    const dialog = await show()
+    await dialog.get('select[id$=format]').setValue('email')
+    await dialog.get('footer button').trigger('click')
+    expect(form.values['x-validator']).toBe('url')
+  })
+
+  test('preserves the expression delimiters and catches invalid patterns', async () => {
+    const { form } = mountSetter([{ validator: '{{check}}' }])
+    const dialog = await show()
+    const code = dialog.get<HTMLTextAreaElement>(
+      'textarea[aria-label="Custom validator"]',
     )
-    // les Remove des rangées (le Select formats n'en a pas)
-    expect(remove.length).toBeGreaterThanOrEqual(1)
-    ;(remove[remove.length - 1] as HTMLElement).click()
-    await nextTick()
-    await delay(200)
-    expect((form.values as any)['x-validator']).toEqual([])
+    expect(code.element.value).toBe('check')
+    await code.setValue('checkCity')
+    const pattern = dialog.get('input[id$=pattern]')
+    await pattern.setValue('[')
+    expect(dialog.get('[role=alert]').text()).toContain('regular expression')
+    await pattern.setValue('^[A-Z]+$')
+    await dialog.get('footer button:last-child').trigger('click')
+    expect(form.values['x-validator']).toEqual([
+      { validator: '{{checkCity}}', pattern: '^[A-Z]+$' },
+    ])
+  })
+
+  test('removes the last rule explicitly', async () => {
+    const { form } = mountSetter([{ format: 'url' }])
+    const dialog = await show()
+    await dialog.get('[data-validator-action=remove]').trigger('click')
+    expect(form.values['x-validator']).toEqual([{ format: 'url' }])
+    await dialog.get('footer button:last-child').trigger('click')
+    expect(form.values['x-validator']).toEqual([])
   })
 })
