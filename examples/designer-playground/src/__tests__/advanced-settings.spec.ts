@@ -4078,3 +4078,67 @@ test('applies validator rules in settings and validates the serialized schema at
   await form.validate()
   expect(form.errors).toHaveLength(0)
 })
+
+test('keeps component and decorator appearance independent through JSON and runtime', async () => {
+  const { createForm } = await import('@formivue/core')
+  const { createSchemaField } = await import('@formivue/vue')
+  const { Materials } = await import('@formivue-design/formivue-vue')
+  const { node, root, operation, designer } = designerFor(
+    'Combobox',
+    (node) => {
+      node.props.name = 'email'
+      node.props.title = 'Email'
+      node.props['x-component'] = 'Input'
+      node.props['x-decorator'] = 'FormItem'
+      node.props['x-component-props'] = {
+        placeholder: 'Email',
+        style: { width: '80px' },
+      }
+      node.props['x-decorator-props'] = { style: { width: '99%' } }
+    },
+  )
+  operation.selection.select(node.id)
+  await vi.waitFor(() => designer.get('[data-appearance=decorator]'))
+  const decorator = designer.get('[data-appearance=decorator]')
+  await decorator.get('button').trigger('click')
+  await decorator.get('select').setValue('hide')
+  await vi.waitFor(() =>
+    expect(node.props['x-decorator-props'].asterisk).toBe(false),
+  )
+  await decorator.get('select').setValue('auto')
+  await vi.waitFor(() =>
+    expect(node.props['x-decorator-props'].asterisk).toBeUndefined(),
+  )
+  await decorator.get('input').setValue('contact')
+  const component = designer.get('[data-appearance=component-style]')
+  await component.get('button').trigger('click')
+  await component.get('select').setValue('%')
+  const details = component.get('[data-style-detail=margin] button')
+  await details.trigger('click')
+  expect(details.attributes('aria-expanded')).toBe('true')
+  const block = designer.get('[data-appearance=decorator-style]')
+  await block.get('button').trigger('click')
+  await block.get('select').setValue('px')
+  await vi.waitFor(() =>
+    expect(node.props['x-decorator-props']).toMatchObject({
+      labelFor: 'contact',
+      style: { width: '99px' },
+    }),
+  )
+  expect(node.props['x-component-props']).toMatchObject({
+    placeholder: 'Email',
+    style: { width: '80%' },
+  })
+  const { schema } = JSON.parse(JSON.stringify(transformToSchema(root)))
+  const form = createForm()
+  const { SchemaField } = createSchemaField({ components: Materials })
+  const runtime = mount({
+    render: () => h(FormProvider, { form }, () => h(SchemaField, { schema })),
+  })
+  cleanups.push(() => runtime.unmount())
+  expect(runtime.get('label').attributes('for')).toBe('contact')
+  expect(runtime.get('[data-slot=form-item]').attributes('style')).toContain(
+    'width: 99px',
+  )
+  expect(runtime.get('input').attributes('style')).toContain('width: 80%')
+})
