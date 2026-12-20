@@ -21,7 +21,11 @@ Choose **Layouts and lists** for the original schema, or switch to a leave
 request, expense report or quality audit from the [template catalog](../../design/templates/README.md).
 Each sample has its own form state for the lifetime of the page. Select the
 expense report and change the amount from 99 to 100 to make the justification
-required. **Show code** displays the selected schema and its rule scenarios.
+required. Try validating with an empty reason, then complete it and choose
+**Submit locally**. Compare the submitted JSON with the live values while
+editing. The snapshot stays in this tab, separately for each example.
+Reset restores form defaults. **Show code** includes the selected schema
+and the `x-actions` sequence that submits and displays a notification.
 
 ## Getting started
 

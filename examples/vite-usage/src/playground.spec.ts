@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, vi } from 'vitest'
 import { DOMWrapper, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import FormDemo from './FormDemo.vue'
@@ -196,6 +196,33 @@ test('designer templates keep separate inputs and apply their threshold rules', 
     await picker.setValue('leave')
     await nextTick()
     expect(demo.get<HTMLInputElement>('#days').element.value).toBe('5')
+  } finally {
+    app.unmount()
+  }
+})
+
+test('submits a validated snapshot locally without leaking it to another example', async () => {
+  const app = mount(FormDemo, { attachTo: document.body })
+  try {
+    const demo = app.get('#demo-designer-schema')
+    const picker = demo.get('[data-testid=project-template]')
+    await picker.setValue('expenses')
+    const amount = demo.get('#amount')
+    await amount.setValue('72')
+    await amount.trigger('blur')
+    const send = demo
+      .findAll('button')
+      .find((b) => b.text() === 'Submit locally')!
+    expect(send.attributes('disabled')).toBeUndefined()
+    await send.trigger('click')
+    await vi.waitFor(() =>
+      expect(demo.get('details pre').text()).toContain('"amount": 72'),
+    )
+    await amount.setValue('89')
+    await amount.trigger('blur')
+    expect(demo.get('details pre').text()).toContain('"amount": 72')
+    await picker.setValue('audit')
+    expect(demo.find('details pre').exists()).toBe(false)
   } finally {
     app.unmount()
   }

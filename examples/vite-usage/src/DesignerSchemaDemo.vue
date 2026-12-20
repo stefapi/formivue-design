@@ -4,8 +4,14 @@
     :index="5"
     :kicker="t('Designer · JSON Schema')"
     :title="t('Render a designer form')"
-    :apis="['Materials', 'createSchemaField', 'x-component-props']"
-    :code="JSON.stringify(selected ?? exportedForm, null, 2)"
+    :apis="['Materials', 'FormActionProvider', 'x-actions']"
+    :code="
+      JSON.stringify(
+        { ...(selected ?? exportedForm), schema: activeSchema },
+        null,
+        2,
+      )
+    "
   >
     <template #description>
       {{
@@ -49,13 +55,28 @@
       {{ selected.description }}
     </p>
     <FormProvider :key="choice" :form="form">
-      <FormLayout v-bind="exportedForm.form">
-        <SchemaField
-          :schema="selected?.schema ?? translatedSchema"
-          :scope="languageScope"
-        />
-      </FormLayout>
+      <FormActionProvider :locale="exampleLanguage" :options="actionOptions">
+        <FormLayout v-bind="exportedForm.form">
+          <SchemaField :schema="activeSchema" :scope="languageScope" />
+        </FormLayout>
+      </FormActionProvider>
     </FormProvider>
+    <details
+      v-if="submitted[choice]"
+      class="mt-3 rounded-lg border p-3 text-sm"
+      open
+    >
+      <summary class="cursor-pointer font-medium">
+        {{
+          message([
+            'Last local submission',
+            'Dernier envoi local',
+            'Último envío local',
+          ])
+        }}
+      </summary>
+      <pre class="mt-2 max-h-56 overflow-auto">{{ submitted[choice] }}</pre>
+    </details>
 
     <template #aside>
       <StateInspector :key="choice" :form="form" title="designerForm" />
@@ -65,7 +86,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { message } from '../../shared/language'
+import { exampleLanguage, message } from '../../shared/language'
 import { projectTemplates } from '@formivue-design/templates'
 import { createRuleEngine } from '@formivue/rules'
 import {
@@ -75,7 +96,10 @@ import {
 import { copy, t } from './copy'
 import { createForm } from '@formivue/core'
 import { createSchemaField, FormProvider, type ISchema } from '@formivue/vue'
-import { Materials } from '@formivue-design/formivue-runtime'
+import {
+  Materials,
+  FormActionProvider,
+} from '@formivue-design/formivue-runtime'
 import DemoSection from './ui/DemoSection.vue'
 import StateInspector from './ui/StateInspector.vue'
 
@@ -328,4 +352,63 @@ const languageScope = createExampleSchemaScope(copy)
 const translatedSchema = computed(() =>
   translateExampleSchema(exportedForm.schema, copy),
 )
+// Capture an immutable snapshot for this example only. No transport is installed.
+const submitted = ref<Record<string, string>>({})
+const actionOptions = computed(() => {
+  const id = choice.value
+  return {
+    onSubmit: (values: object) => {
+      submitted.value[id] = JSON.stringify(values, null, 2)
+    },
+  }
+})
+const activeSchema = computed<ISchema>(() => {
+  const schema = selected.value?.schema ?? translatedSchema.value
+  return {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      checkExample: {
+        type: 'void',
+        'x-component': 'Button',
+        'x-component-props': { icon: 'ClipboardCheck' },
+      },
+      submitExample: {
+        type: 'void',
+        'x-component': 'Submit',
+        'x-component-props': {
+          icon: 'Send',
+          label: message([
+            'Submit locally',
+            'Envoyer localement',
+            'Enviar localmente',
+          ]),
+        },
+        'x-actions': {
+          version: 1,
+          events: {
+            click: [
+              { id: 'submit', type: 'form.submit' },
+              {
+                id: 'saved',
+                type: 'ui.notify',
+                level: 'success',
+                message: message([
+                  'Snapshot saved in this tab.',
+                  'Copie conservée dans cet onglet.',
+                  'Copia guardada en esta pestaña.',
+                ]),
+              },
+            ],
+          },
+        },
+      },
+      resetExample: {
+        type: 'void',
+        'x-component': 'Reset',
+        'x-component-props': { icon: 'RotateCcw', variant: 'text' },
+      },
+    },
+  }
+})
 </script>
