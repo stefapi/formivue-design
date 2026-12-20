@@ -144,3 +144,7 @@ matching `*State` guards for state snapshots.
 `createEffectContext<T>(defaultValue?)` provides/consumes typed context
 between effects; `useEffectForm()` resolves the current form from an
 effect context.
+
+## Keep form state and project files separate
+
+A form instance holds live values and field state. A [designer project](./designer.md) also contains the editable tree, drafts and business definitions. Exporting current values alone cannot recreate that project. When embedding a preview, [choose when to reuse or replace the session](./preview.md) and release it on unmount.

@@ -16,6 +16,12 @@ A custom validator may return `null` (no error), a `string` (message), a
 `boolean` (`false` = default message), or a structured
 `IValidateResult` (`{ type: 'error' | 'warning' | 'success', message }`).
 
+## Test a validator in the designer
+
+Select a field, open **Validation** and edit its rules. For a required text field, add a minimum length and try an empty value, a short string and a valid one in [Preview](./preview.md). Check the saved rule in `x-validator` after applying. An asterisk is a visual setting. Verify the actual error and submission behavior.
+
+Use a [reaction](./reactions.md) for a conditional requirement such as the Madrid contact. Use a [button sequence](./actions.md) to validate before submitting. Configure validation messages separately from [translated field labels](./document-languages.md).
+
 ## Built-in rules
 
 `format`, `required`, `max`, `min`, `exclusiveMaximum`,

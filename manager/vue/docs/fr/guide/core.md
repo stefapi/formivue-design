@@ -129,3 +129,7 @@ field.move(from, to) / moveUp(index) / moveDown(index)
 ## Gardes de type et utilitaires
 
 `isField`, `isArrayField`, `isObjectField`, `isVoidField`, `isDataField`, `isForm`, `isQuery` et `isGeneralField` ont des équivalents `*State` pour les instantanés. `createEffectHook` crée un effet personnalisé, `createEffectContext` partage un contexte typé et `useEffectForm()` retrouve le formulaire courant.
+
+## Distinguer état du formulaire et fichiers du projet
+
+L’instance du formulaire contient les valeurs courantes et l’état des champs. Le [projet du designer](./designer.md) conserve aussi l’arbre éditable, les brouillons et les définitions métier. Les valeurs seules ne permettent pas de recréer le projet. Dans un aperçu intégré, [choisissez quand conserver ou remplacer la session](./preview.md) et libérez-la au démontage.

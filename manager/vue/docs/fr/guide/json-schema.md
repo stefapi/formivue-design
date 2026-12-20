@@ -22,18 +22,20 @@ const schema = {
 
 Utilisez les propriétés standard (`title`, `description`, `default`, `type`, `enum`, `required`, `properties`, `items`, `patternProperties`, `additionalProperties`, `maxItems`, `minLength`) et les extensions `x-`.
 
-| Clé                                                                                      | Rôle                                       |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `x-component` / `x-component-props`                                                      | Composant et propriétés                    |
-| `x-decorator` / `x-decorator-props`                                                      | Conteneur et propriétés                    |
-| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                  |
-| `x-validator`                                                                            | Règles de validation                       |
-| `x-declarative-reactions`                                                                | [Réactions des composants](./reactions.md) |
-| `x-reactions`                                                                            | Expressions réactives                      |
-| `x-value` / `x-index`                                                                    | Valeur initiale et ordre de rendu          |
-| `x-content` / `x-data`                                                                   | Enfants et données libres                  |
-| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | Raccourcis d’état                          |
-| `x-compile-omitted`                                                                      | Clés exclues de la compilation             |
+| Clé                                                                                      | Rôle                                                       |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `x-component` / `x-component-props`                                                      | Composant et propriétés                                    |
+| `x-decorator` / `x-decorator-props`                                                      | Conteneur et propriétés                                    |
+| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                                  |
+| `x-validator`                                                                            | Règles de validation                                       |
+| `x-actions`                                                                              | [Séquences déclenchées par les boutons](./actions.md)      |
+| `x-i18n`                                                                                 | [Libellés et propriétés traduits](./document-languages.md) |
+| `x-declarative-reactions`                                                                | [Réactions des composants](./reactions.md)                 |
+| `x-reactions`                                                                            | Expressions réactives                                      |
+| `x-value` / `x-index`                                                                    | Valeur initiale et ordre de rendu                          |
+| `x-content` / `x-data`                                                                   | Enfants et données libres                                  |
+| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | Raccourcis d’état                                          |
+| `x-compile-omitted`                                                                      | Clés exclues de la compilation                             |
 
 ## Afficher un export du designer {#render-a-designer-export}
 
@@ -91,6 +93,12 @@ Pour des fichiers externes, utilisez `@formivue-design/formivue-transformer`. Pa
 Par défaut, l’import et la compilation acceptent les liaisons déclaratives, refusent les métadonnées exécutables et filtrent les attributs des composants. Pour un export combiné, `transformToTreeNode({ form, schema })` applique ces restrictions à l’entrée du canevas. Réservez `{ trusted: true }` aux contenus explicitement approuvés par l’application.
 
 `SchemaField` rend directement le schéma fourni. Faites passer les fichiers externes par les fonctions d’import restreint avant le rendu.
+
+### Conserver les actions et les langues
+
+Dans `ui.json`, la bibliothèque partagée se trouve dans `ui.form["x-action-library"]` et chaque bouton porte ses séquences dans `field["x-actions"]`. L’hôte fournit les gestionnaires. Pour les formulaires importés, utilisez `FormActionProvider` en mode restreint et autorisez explicitement les étapes vérifiées, y compris les actions partagées. L’autorisation du JavaScript ne donne aucun droit sur les actions. Voir [l’intégration des boutons](./actions.md).
+
+Conservez `ui.i18n` et les annotations `x-i18n` d’origine. Le format combiné du canevas place les réglages de langue dans `form.i18n`. Exportez les [documents sources](./document-languages.md) pour conserver toutes les langues.
 
 ## Expressions
 

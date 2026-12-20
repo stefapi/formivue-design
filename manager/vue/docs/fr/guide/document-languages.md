@@ -286,3 +286,5 @@ Sur une session créée par `createFormDocument`, appelez `session.setLocale('en
 - Lors de la synchronisation du canevas, conservez des identifiants de composants, valeurs d’options et clés de colonnes stables et uniques dans chaque groupe. Renommer une propriété de variante actualise sa liaison et conserve ses traductions. Un schéma de canevas combiné porte les réglages dans `form.i18n` et peut regrouper les textes du modèle et de la UI dans chaque langue.
 
 Consultez aussi [les schémas JSON](./json-schema.md) et [les profils et extensions](./extensions.md).
+
+Si une langue manque, [vérifiez la source de l’aperçu](./preview.md). Une variante ou un brouillon peut déclarer sa propre liste de langues.

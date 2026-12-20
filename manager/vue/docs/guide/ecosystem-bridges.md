@@ -87,3 +87,7 @@ See [reactive vs Vue](./reactive-vs-vue.md) — `@formivue/reactive-vue`
 (`observer`) is the only glue point between the two systems; for
 local UI state, a `useFormValues` composable (tracked autorun + snapshot
 in a `ref`) is documented in `examples/vite-usage/src/useFormValues.ts`.
+
+## Choose the language of a form
+
+Keep application messages in your existing i18n system. Pass the selected locale to the [form document session](./document-languages.md) to resolve field titles, choices and column headings. Configure the [validator locale](./validation.md) separately. A locale change does not require rebuilding the form.

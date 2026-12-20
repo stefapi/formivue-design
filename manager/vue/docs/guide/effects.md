@@ -90,3 +90,7 @@ onFormSave(async (form) => {
 `LifeCycleTypes` enumerates every built-in event type
 (`ON_FORM_SUBMIT_FAILED`, `ON_FIELD_INPUT_VALUE_CHANGE`, …) if you need to
 `form.notify()` raw types.
+
+## Choose between an effect, a reaction and an action
+
+Use an effect for host code tied to a form or field lifecycle. To let a designer configure field behavior and save it in JSON, use a [declarative reaction](./reactions.md). For an explicit click, compose [button actions](./actions.md). Avoid writing the same property from multiple handlers. The reaction simulator can flag competing declarative writes, but it cannot inspect arbitrary application callbacks.

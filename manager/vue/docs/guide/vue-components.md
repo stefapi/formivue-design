@@ -89,6 +89,12 @@ const { SchemaField } = createSchemaField({
 markup shortcuts (`SchemaStringField`, `SchemaObjectField`, …) for
 composing schemas in Vue templates.
 
+## Render an interactive designer export
+
+Keep the same form instance when [switching languages](./document-languages.md). Bind the current session schema so mounted controls receive translated labels. [Changing the preview source](./preview.md) can replace that session.
+
+For a button with `x-actions`, mount `FormActionProvider` from `@formivue-design/formivue-runtime` inside `FormProvider` and around the rendered fields. Supply the registry and execution permissions in the host. See the [complete Vue integration](./actions.md).
+
 ## `<RecursionField>` / `<ExpressionScope>`
 
 - `RecursionField` renders any schema node subtree

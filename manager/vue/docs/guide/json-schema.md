@@ -26,18 +26,20 @@ Standard JSON Schema keys are honored: `title`, `description`, `default`,
 `type`, `enum`, `required`, `properties`, `items`, `patternProperties`,
 `additionalProperties`, `maxItems`, `minLength`, … plus the `x-` extensions:
 
-| Key                                                                                      | Purpose                                   |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `x-component` / `x-component-props`                                                      | Control + props                           |
-| `x-decorator` / `x-decorator-props`                                                      | Wrapper + props                           |
-| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                 |
-| `x-validator`                                                                            | Rules (string/object/function/array)      |
-| `x-declarative-reactions`                                                                | [Component reactions](./reactions.md)     |
-| `x-reactions`                                                                            | Reactive expressions (below)              |
-| `x-value` / `x-index`                                                                    | Initial value / render order              |
-| `x-content` / `x-data`                                                                   | Children / arbitrary data                 |
-| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | State shortcuts                           |
-| `x-compile-omitted`                                                                      | Keys excluded from expression compilation |
+| Key                                                                                      | Purpose                                                     |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `x-component` / `x-component-props`                                                      | Control + props                                             |
+| `x-decorator` / `x-decorator-props`                                                      | Wrapper + props                                             |
+| `x-pattern` / `x-display`                                                                | `'editable'…` / `'none'…`                                   |
+| `x-validator`                                                                            | Rules (string/object/function/array)                        |
+| `x-actions`                                                                              | [Button event sequences](./actions.md)                      |
+| `x-i18n`                                                                                 | [Translated labels and properties](./document-languages.md) |
+| `x-declarative-reactions`                                                                | [Component reactions](./reactions.md)                       |
+| `x-reactions`                                                                            | Reactive expressions (below)                                |
+| `x-value` / `x-index`                                                                    | Initial value / render order                                |
+| `x-content` / `x-data`                                                                   | Children / arbitrary data                                   |
+| `x-visible` / `x-hidden` / `x-disabled` / `x-editable` / `x-read-only` / `x-read-pretty` | State shortcuts                                             |
+| `x-compile-omitted`                                                                      | Keys excluded from expression compilation                   |
 
 ## Render a designer export
 
@@ -114,6 +116,12 @@ content explicitly approved to run JavaScript in the renderer.
 
 The direct `SchemaField` API renders a schema supplied by the application.
 Route imported files through the restricted entry points before rendering them.
+
+### Preserve actions and languages
+
+In `ui.json`, the shared library lives at `ui.form["x-action-library"]` and each button carries `field["x-actions"]`. The host supplies handlers. Use `FormActionProvider` in restricted mode for imported forms and authorize reviewed steps explicitly, including shared ones. Trusting JavaScript does not grant action permissions. See [button integration](./actions.md).
+
+Keep `ui.i18n` and the original `x-i18n` annotations when saving. The combined canvas stores language settings in `form.i18n`. Export the [source documents](./document-languages.md) to retain every locale.
 
 ## Expressions
 

@@ -12,6 +12,12 @@ field.setValidator([
 
 Une fonction peut renvoyer `null` en cas de succès, une chaîne pour un message, `false` pour le message par défaut ou un objet `IValidateResult`.
 
+## Tester un validateur dans le designer
+
+Sélectionnez un champ, ouvrez **Validation** et modifiez ses règles. Pour un texte obligatoire, ajoutez une longueur minimale et essayez une valeur vide, une chaîne trop courte puis une saisie valide dans [l’aperçu](./preview.md). Après application, retrouvez la règle dans `x-validator`. L’astérisque relève de la présentation. Vérifiez le message d’erreur et le comportement à la soumission.
+
+Utilisez une [réaction](./reactions.md) pour une obligation conditionnelle comme le contact à Madrid. Une [séquence au clic](./actions.md) peut lancer la validation avant l’envoi. Configurez les messages de validation séparément des [libellés traduits](./document-languages.md).
+
 ## Règles intégrées
 
 `format`, `required`, `max`, `min`, `exclusiveMaximum`,

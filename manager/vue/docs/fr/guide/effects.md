@@ -80,3 +80,7 @@ onFormSave(async (form) => {
 ```
 
 `LifeCycleTypes` répertorie les événements intégrés comme `ON_FORM_SUBMIT_FAILED` et `ON_FIELD_INPUT_VALUE_CHANGE`.
+
+## Choisir entre effet, réaction et action
+
+Utilisez un effet pour exécuter du code de l’hôte pendant le cycle de vie du formulaire ou d’un champ. Pour configurer le comportement d’un champ dans le designer et le conserver en JSON, utilisez une [réaction déclarative](./reactions.md). Pour un clic explicite, composez des [actions de bouton](./actions.md). Évitez les écritures multiples sur une propriété. Le simulateur peut signaler les écritures déclaratives concurrentes, mais il ne peut pas analyser les fonctions de l’application.

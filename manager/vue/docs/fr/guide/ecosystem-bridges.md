@@ -71,3 +71,7 @@ Encadrez `await form.validate()` et `await form.submit()` avec `try/catch`. En c
 ## Réactivité dans Vue
 
 Utilisez `observer` de `@formivue/reactive-vue`. Le guide [Formivue et Vue](./reactive-vs-vue.md) explique quand le choisir.
+
+## Choisir la langue du formulaire
+
+Conservez les messages de l’application dans votre système de traduction. Transmettez la langue à la [session documentaire](./document-languages.md) pour traduire les titres de champs, les options et les colonnes. Réglez séparément la [langue du validateur](./validation.md). Un changement de langue ne nécessite pas de recréer le formulaire.

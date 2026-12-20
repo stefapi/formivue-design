@@ -271,3 +271,5 @@ For direct control, call `session.setLocale('en-GB')` on a session returned by `
 - When synchronizing the canvas, keep component IDs, option values and column keys stable and unique within their group. Renaming a variant property updates the binding and retains the translations. A combined canvas schema carries settings in `form.i18n` and can group model and UI text in each language entry.
 
 See [JSON import](./json-schema.md#import-documents) and [profiles and extensions](./extensions.md).
+
+If the expected locale is missing, [check the active preview source](./preview.md). A saved variant or draft can have its own list of locales.

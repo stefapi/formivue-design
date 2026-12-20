@@ -77,6 +77,12 @@ const { SchemaField } = createSchemaField({
 
 `SchemaField` accepte `schema`, `scope`, `components`, `name`, `basePath`, `onlyRenderProperties`, `onlyRenderSelf`, `mapProperties` et `filterProperties`. La fabrique fournit aussi `SchemaStringField` et `SchemaObjectField`.
 
+## Afficher un export interactif du designer
+
+Conservez l’instance du formulaire pour [changer de langue](./document-languages.md). Liez le schéma courant de la session pour actualiser les libellés des composants déjà montés. Un [changement de source de l’aperçu](./preview.md) peut remplacer cette session.
+
+Pour un bouton avec `x-actions`, placez `FormActionProvider` de `@formivue-design/formivue-runtime` dans `FormProvider` autour des champs affichés. L’application hôte fournit le registre et les autorisations d’exécution. Voir [l’intégration Vue complète](./actions.md).
+
 ## `<RecursionField>` / `<ExpressionScope>`
 
 `RecursionField` rend un sous-arbre du schéma et permet de filtrer ou transformer ses propriétés. `ExpressionScope` enrichit le contexte des expressions pour ses descendants.
