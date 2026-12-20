@@ -819,7 +819,7 @@ test('switches travel form languages without resetting edits, expenses or the de
     expect(read()).toBe('345')
     expect(app.get('[id$=".employee"]').element).toBe(employee.element)
     expect(employee.element.value).toBe('Nora Martin')
-    expect(app.find('[aria-label="Preview"]').exists()).toBe(true)
+    expect(app.find('[aria-label="Exit preview"]').exists()).toBe(true)
 
     // Reopen the preview from an applied model, including a custom translation.
     const workbench = (globalThis as any).engine.workbench

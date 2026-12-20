@@ -467,7 +467,7 @@
     padding-inline: 7px;
   }
 }
-@media (width < 75rem) {
+@media (width < 85rem) {
   [data-playground-pane] .dn-main-panel-header {
     grid-template-areas: 'brand files menu' 'modes modes modes';
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -736,14 +736,6 @@
 [data-playground-pane] .dn-empty {
   background: radial-gradient(ellipse at 50% 45%, #f6f5ff, white 65%);
 }
-[data-playground-pane] .dn-view-tools button:last-child {
-  color: var(--primary);
-  background: var(--accent);
-}
-[data-playground-pane] .dn-view-tools button:last-child:hover {
-  background: var(--primary);
-  color: white;
-}
 [data-playground-pane]
   .dn-composite-panel-tabs-pane
   svg
@@ -823,7 +815,7 @@
     padding-inline: 6px;
   }
 }
-@media (width < 42rem) {
+@media (width < 46rem) {
   [data-playground-pane] .dn-main-panel-header-logo > .dn-icon {
     width: 31px !important;
     overflow: hidden;
@@ -1426,46 +1418,83 @@
 .studio-preview-source {
   position: relative;
   min-width: 0;
-  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px;
+  color: #382789;
+  border: 1px solid #dcd7fa;
+  border-radius: 12px;
+  background: #f5f3ff;
+  & .studio-preview-toggle {
+    background: linear-gradient(120deg, #6649e4, #4931ba);
+    color: white;
+    padding-inline: 12px;
+    gap: 7px;
+    font-weight: 650;
+    white-space: nowrap;
+    box-shadow: 0 2px 4px #30218b20;
+    cursor: pointer;
+    &:hover {
+      filter: brightness(0.91);
+    }
+    & svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+  &[data-running='true'] {
+    background: #effbf7;
+    border-color: #b6e3d6;
+    color: #115c4c;
+    & .studio-preview-toggle {
+      background: #106753;
+    }
+  }
   & label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-inline: 9px 4px;
-    min-height: 32px;
-    border-radius: 9px;
-    border: 1px solid #d5e5e3;
-    background: #f0faf7;
-    color: #176454;
-    font-size: 12px;
-    font-weight: 600;
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 1px;
+    padding-inline: 3px;
+    cursor: pointer;
   }
-  & label::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: currentColor;
-    flex: none;
-  }
-  &:not([data-source='canvas']) label {
-    background: #f1eeff;
-    border-color: #ddd6fe;
-    color: #4832b8;
+  & label span {
+    font-size: 10px;
+    font-weight: 550;
+    line-height: 1.15;
+    padding-inline-start: 4px;
+    white-space: nowrap;
   }
   & select {
     min-width: 0;
-    max-width: clamp(7rem, 13vw, 14rem);
-    font: inherit;
+    max-width: clamp(9rem, 12vw, 13rem);
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 700;
     color: inherit;
     background: transparent;
     text-overflow: ellipsis;
-    padding: 4px;
     cursor: pointer;
   }
-  & option {
+  & .studio-preview-refresh {
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 20px;
+    color: inherit;
+    cursor: pointer;
+    &:hover {
+      background: #ffffff;
+    }
+  }
+  & :is(option, optgroup) {
+    font-size: 13px;
     color: CanvasText;
     background: Canvas;
+  }
+  & option {
+    font-weight: 450;
   }
   & [role='alert'] {
     position: absolute;
@@ -1484,29 +1513,41 @@
     overflow-wrap: anywhere;
   }
 }
-@media (width < 85rem) {
-  .studio-preview-source label span {
-    display: none;
+@media (46rem <= width < 61rem) {
+  .studio-files {
+    display: contents;
+  }
+  [data-playground-pane] .dn-main-panel-header {
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: 'menu brand github insert export save' 'source source source source source source' 'modes modes modes modes modes modes';
+  }
+  [data-menu-open='true'] .dn-main-panel-header {
+    grid-template-areas: 'menu brand github insert export save' 'source source source source source source' 'modes modes modes modes modes modes' 'prefs prefs prefs prefs prefs prefs';
+  }
+  .studio-github {
+    grid-area: github;
+  }
+  .quick-insert {
+    grid-area: insert;
+  }
+  .studio-files [data-variant='outline'] {
+    grid-area: export;
+  }
+  .studio-files [data-variant='default'] {
+    grid-area: save;
   }
 }
-@media (42rem <= width < 60rem) {
-  .studio-preview-source [role='alert'] {
-    inset-inline: 0 auto;
-  }
-}
-@media (width < 42rem) {
+@media (width < 61rem) {
   .studio-preview-source {
     grid-area: source;
     & [role='alert'] {
-      position: static;
+      position: absolute;
       width: 100%;
-    }
-    & label span {
-      display: inline;
+      z-index: 3;
     }
     & select {
-      flex: 1;
       max-width: none;
+      width: 100%;
     }
   }
 }

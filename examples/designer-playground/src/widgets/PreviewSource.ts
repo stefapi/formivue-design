@@ -7,6 +7,7 @@ import {
   shallowRef,
   watch,
 } from 'vue'
+import { IconWidget } from '@formivue-design/vue'
 import { reaction } from '@formivue/reactive'
 import { isEqual } from '@formivue/shared'
 import type { Engine } from '@formivue-design/core'
@@ -41,7 +42,12 @@ export function useStudioPreview(options: CompileFormDocumentOptions): {
   canvas: () => void
   ui: Ref<FormDocuments['ui'] | undefined>
   revision: Ref<number>
-  picker: (model: DocumentProject, open: () => void) => VNode
+  picker: (
+    model: DocumentProject,
+    running: boolean,
+    open: () => void,
+    close: () => void,
+  ) => VNode
   connect: (engine: Engine) => () => void
 } {
   const preview = useDocumentPreview(options)
@@ -94,82 +100,178 @@ export function useStudioPreview(options: CompileFormDocumentOptions): {
   function sourceLabel() {
     return active.value ? title(active.value) : message(labels.canvas)
   }
-  function picker(model: DocumentProject, open: () => void) {
+  function picker(
+    model: DocumentProject,
+    running: boolean,
+    open: () => void,
+    close: () => void,
+  ) {
     const sources = model.previewSources.value
     const selected = active.value
     const current = selected?.id ?? 'canvas'
-    const label = message([
-      'Preview source',
-      'Source de l’aperçu',
-      'Origen de la vista previa',
+    const action = running
+      ? message([
+          'Exit preview',
+          'Quitter l’aperçu',
+          'Salir de la vista previa',
+        ])
+      : message(['Preview', 'Prévisualiser', 'Vista previa'])
+    const hint = message([
+      'Choose a version to open the form preview without changing the designer.',
+      'Choisissez une version pour ouvrir son aperçu sans modifier le formulaire du designer.',
+      'Elige una versión para abrir la vista previa sin cambiar el formulario del diseñador.',
     ])
-    const canvasLabel = message(labels.canvas)
+    const refresh = message([
+      'Reload this source',
+      'Actualiser cette source',
+      'Actualizar este origen',
+    ])
+    const available = sources.some((item) => item.id === current)
+    function show(id: string) {
+      try {
+        if (id === 'canvas') canvas()
+        else {
+          const source = sources.find((item) => item.id === id)
+          if (!source) return
+          const documents = source.read()
+          preview.replace(documents)
+          select({ id, kind: source.kind, name: source.name }, documents)
+        }
+        open()
+      } catch (cause) {
+        error.value = documentError(cause)
+      }
+    }
+    const group = (kind: Source['kind'], label: string) => {
+      const entries = sources.filter((item) => item.kind === kind)
+      return entries.length
+        ? h(
+            'optgroup',
+            { label, key: kind },
+            entries.map((item) =>
+              h('option', { key: item.id, value: item.id }, title(item)),
+            ),
+          )
+        : null
+    }
     return h(
       'div',
       {
         class: 'studio-preview-source',
         'data-source': selected?.kind ?? 'canvas',
+        'data-running': running,
       },
       [
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'studio-preview-toggle',
+            'aria-label': action,
+            title: running
+              ? message([
+                  'Return to the designer',
+                  'Retour au designer',
+                  'Volver al diseñador',
+                ])
+              : action + ' · ' + sourceLabel(),
+            onClick: () => {
+              error.value = ''
+              if (running) close()
+              else open()
+            },
+          },
+          [
+            h(IconWidget, {
+              infer: running ? 'Close' : 'Play',
+              'aria-hidden': true,
+            }),
+            action,
+          ],
+        ),
         h('label', [
-          h('span', message(['Preview', 'Aperçu', 'Vista previa'])),
+          h(
+            'span',
+            running
+              ? message([
+                  'Now previewing',
+                  'Aperçu en cours',
+                  'Vista previa activa',
+                ])
+              : message([
+                  'Version to preview',
+                  'Version à tester',
+                  'Versión para probar',
+                ]),
+          ),
           h(
             'select',
             {
-              'aria-label': label,
-              title: label + ' · ' + sourceLabel(),
+              title: sourceLabel() + ' — ' + hint,
               value: current,
               onChange: (event: Event) => {
                 const input = event.target as HTMLSelectElement
-                const id = input.value === 'refresh' ? current : input.value
-                try {
-                  if (id === 'canvas') canvas()
-                  else {
-                    const source = sources.find((item) => item.id === id)
-                    if (!source) return
-                    const documents = source.read()
-                    preview.replace(documents)
-                    select(
-                      { id, kind: source.kind, name: source.name },
-                      documents,
-                    )
-                  }
-                  open()
-                } catch (cause) {
-                  error.value = documentError(cause)
-                } finally {
-                  input.value = active.value?.id ?? 'canvas'
-                }
+                show(input.value)
+                input.value = active.value?.id ?? 'canvas'
               },
             },
             [
-              h('option', { value: 'canvas' }, canvasLabel),
-              ...sources.map((source) =>
-                h(
-                  'option',
-                  { key: source.id, value: source.id },
-                  title(source),
-                ),
+              h('option', { value: 'canvas' }, message(labels.canvas)),
+              group(
+                'variant',
+                message([
+                  'Saved variants',
+                  'Variantes enregistrées',
+                  'Variantes guardadas',
+                ]),
+              ),
+              group(
+                'draft',
+                message([
+                  'Unpublished drafts',
+                  'Brouillons non publiés',
+                  'Borradores sin publicar',
+                ]),
+              ),
+              group(
+                'base',
+                message([
+                  'Original project files',
+                  'Fichiers du projet',
+                  'Archivos del proyecto',
+                ]),
+              ),
+              group(
+                'applied',
+                message([
+                  'Last applied version',
+                  'Dernière version appliquée',
+                  'Última versión aplicada',
+                ]),
               ),
               selected &&
-                (sources.some((item) => item.id === current)
-                  ? h(
-                      'option',
-                      { value: 'refresh' },
-                      message([
-                        'Reload this source',
-                        'Actualiser cette source',
-                        'Actualizar este origen',
-                      ]),
-                    )
-                  : h(
-                      'option',
-                      { value: current, disabled: true },
-                      title(selected),
-                    )),
+                !available &&
+                h(
+                  'option',
+                  { value: current, disabled: true },
+                  title(selected),
+                ),
             ],
           ),
         ]),
+        selected &&
+          available &&
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'studio-preview-refresh',
+              title: refresh,
+              'aria-label': refresh,
+              onClick: () => show(current),
+            },
+            '↻',
+          ),
         error.value &&
           h('div', { role: 'alert' }, [
             error.value,

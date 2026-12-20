@@ -70,20 +70,21 @@ test('starts with the live canvas, switches snapshots without publishing, and fo
     await source().setValue('draft:Service')
     await vi.waitFor(() => expect(field('renamed').element.value).toBe('Draft'))
     await field('renamed').setValue('Temporary input')
-    await source().setValue('refresh')
+    await app.get('[aria-label="Reload this source"]').trigger('click')
     expect(source().element.value).toBe('draft:Service')
     await vi.waitFor(() => expect(field('renamed').element.value).toBe('Draft'))
     expect(JSON.parse(localStorage.getItem(key)!).drafts).toEqual(saved.drafts)
     expect(JSON.parse(localStorage.getItem(key)!).applied).toEqual(
       saved.applied,
     )
-    engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
+    await app.get('[aria-label="Exit preview"]').trigger('click')
+    expect(engine.workbench.type).toBe('FORMIVUEDESIGN')
     await flushPromises()
     expect(source().element.value).toBe('draft:Service')
     const node = engine.getCurrentTree().children[0]
     node.setProps({ title: 'Last change' })
     await vi.waitFor(() => expect(source().element.value).toBe('canvas'))
-    engine.workbench.setWorkbenchType('PREVIEW')
+    await app.get('[aria-label="Preview"]').trigger('click')
     await vi.waitFor(() =>
       expect(app.get('[data-studio-preview]').text()).toContain('Last change'),
     )

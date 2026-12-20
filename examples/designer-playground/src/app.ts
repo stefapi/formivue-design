@@ -1167,10 +1167,15 @@ export const App = defineComponent({
                   },
                   {
                     previewSource: () =>
-                      preview.picker(model, () => {
-                        activePane.value = 'workspace'
-                        engine.workbench.setWorkbenchType('PREVIEW')
-                      }),
+                      preview.picker(
+                        model,
+                        engine.workbench.type === 'PREVIEW',
+                        () => {
+                          activePane.value = 'workspace'
+                          engine.workbench.setWorkbenchType('PREVIEW')
+                        },
+                        () => navigateToCanvas(),
+                      ),
                     trust: () =>
                       h(
                         'button',
@@ -1432,12 +1437,7 @@ export const App = defineComponent({
                                 },
                               }),
                               h(ViewToolsWidget, {
-                                use: [
-                                  'FORMIVUEDESIGN',
-                                  'JSONTREE',
-                                  'MARKUP',
-                                  'PREVIEW',
-                                ],
+                                use: ['FORMIVUEDESIGN', 'JSONTREE', 'MARKUP'],
                               }),
                             ],
                           }),
