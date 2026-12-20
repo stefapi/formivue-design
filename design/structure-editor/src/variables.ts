@@ -30,6 +30,9 @@ const messages = {
     dependency: 'Dependency',
     context: 'Context',
     steps: 'Steps',
+    results: 'Action results',
+    event: 'Event',
+    error: 'Caught error',
   },
   fr: {
     browse: 'Parcourir les variables',
@@ -44,6 +47,9 @@ const messages = {
     dependency: 'Dépendance',
     context: 'Contexte',
     steps: 'Étapes',
+    results: 'Résultats des actions',
+    event: 'Événement',
+    error: 'Erreur interceptée',
   },
   es: {
     browse: 'Explorar variables',
@@ -58,6 +64,9 @@ const messages = {
     dependency: 'Dependencia',
     context: 'Contexto',
     steps: 'Pasos',
+    results: 'Resultados de acciones',
+    event: 'Evento',
+    error: 'Error capturado',
   },
 }
 

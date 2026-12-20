@@ -16,6 +16,7 @@ export interface SettingsSection {
 
 const categories = [
   'general',
+  'actions',
   'data',
   'appearance',
   'validation',
@@ -61,6 +62,7 @@ function visible(profile: SettingsProfile, path: string, editor: ISchema) {
 function category(path: string, editor: ISchema): Category {
   const explicit = editor['x-settings-category']
   if (categories.some((id) => id === explicit)) return explicit as Category
+  if (path === 'x-actions') return 'actions'
   if (path === 'required' || path === 'x-validator') return 'validation'
   if (path === 'x-display' || path === 'x-pattern' || path === 'x-reactions')
     return 'conditions'

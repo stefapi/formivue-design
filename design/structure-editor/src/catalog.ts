@@ -1,5 +1,14 @@
 export interface VariableReference {
-  scope: 'field' | 'row' | 'self' | 'dependency' | 'context' | 'steps'
+  scope:
+    | 'field'
+    | 'row'
+    | 'self'
+    | 'dependency'
+    | 'context'
+    | 'steps'
+    | 'results'
+    | 'event'
+    | 'error'
   path: string
 }
 export interface VariableSource extends VariableReference {
@@ -10,7 +19,7 @@ export interface VariableSource extends VariableReference {
 }
 
 export function variablePath({ scope, path }: VariableReference) {
-  return scope === 'context' || scope === 'steps'
+  return ['context', 'steps', 'results', 'event', 'error'].includes(scope)
     ? '$' + scope + '.' + path
     : path
 }

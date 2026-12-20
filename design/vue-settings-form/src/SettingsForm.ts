@@ -175,6 +175,13 @@ export const SettingsForm = observer(
     name: 'DSettingsForm',
     inheritAttrs: false,
     props: {
+      actionHost: Array as PropType<ISettingFormProps['actionHost']>,
+      actionWorkflow: Array as PropType<ISettingFormProps['actionWorkflow']>,
+      actionRules: Array as PropType<ISettingFormProps['actionRules']>,
+      actionConnectors: Array as PropType<
+        ISettingFormProps['actionConnectors']
+      >,
+      actionSources: Array as PropType<ISettingFormProps['actionSources']>,
       profile: {
         type: String as PropType<SettingsProfile>,
         default: 'developer',
@@ -210,6 +217,9 @@ export const SettingsForm = observer(
       const workbench = useWorkbench()
       // contexte d'ère (uploadAction…) — fourni aux éditeurs (ImageInput…)
       provide(SettingsFormContext, props as ISettingFormProps)
+      // Undo/redo can restore the same node ID with a new write-through target.
+      let boundProps: object | undefined
+      let generation = 0
       return () => {
         const currentWorkspace =
           workbench?.activeWorkspace || workbench?.currentWorkspace
@@ -217,6 +227,10 @@ export const SettingsForm = observer(
         const tree = operation?.tree
         const selected = operation?.selection?.selected || []
         const node = tree?.findById?.(selected[0])
+        if (boundProps !== node?.props) {
+          boundProps = node?.props
+          generation++
+        }
         const isEmpty = !(
           node &&
           node.designerProps?.propsSchema &&
@@ -232,6 +246,7 @@ export const SettingsForm = observer(
             return h(SettingsFormContent as any, {
               key: JSON.stringify([
                 node.id,
+                generation,
                 multilingual(node),
                 node.props['x-component'],
                 props.profile,

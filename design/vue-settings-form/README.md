@@ -79,14 +79,14 @@ Tailwind's second source above at the installed editor's `dist` directory.
 
 ## Contextual sections
 
-SettingsForm organizes standard field schemas into General, Data, Appearance,
+SettingsForm organizes standard field schemas into General, Actions, Data, Appearance,
 Validation and Conditions. Sections with no settings are omitted. Collapsing
 a section leaves its editors mounted. Legacy settings schemas outside the
 field and form templates retain their layout unless a section applies.
 
 Categories affect only the property panel. To override the default category
 for a component editor, set `x-settings-category` on its **settings schema**
-to `general`, `data`, `appearance`, `validation` or `conditions`.
+to `general`, `actions`, `data`, `appearance`, `validation` or `conditions`.
 The original material schema and property paths stay unchanged.
 
 ### Module integration
@@ -126,11 +126,19 @@ const renderSettings = () => h(SettingsForm, { sections })
 ```
 
 Choose an ID starting with a letter, followed by letters, digits, hyphens
-or underscores. The five category IDs are reserved. Each matching section
+or underscores. The six category IDs are reserved. Each matching section
 must have a unique ID. Sections appear in registration order after the
 built-in categories. The first matching section to claim a path moves its
 existing editor. Missing paths are skipped. Use `properties` only for new
 paths supported by the material. Register custom editors with `components`.
+
+## Button actions
+
+Select Button, Submit or Reset in any settings profile to open the **Actions** section. Choose a trigger, a command and, for field commands, a target. The sentence below the controls previews the change. **Apply** writes one validated `x-actions` document. **Cancel** discards the draft.
+
+Click supports form validation, submission, reset and clearing errors. Field commands can validate, reset, focus, assign a scalar value, change visibility, enable editing or require a value. Blur supports validation only. The target list uses data paths and skips repeated row templates. A missing target prevents applying the change. Multi-step sequences, dynamic expressions and unsupported commands remain read-only.
+
+Register `ActionBuilder` from [the optional action builder](https://github.com/stefapi/formivue-design/blob/main/design/action-builder/README.md) in `components` for nested click sequences. Include its stylesheet. The advanced editor uses the same `simpleActions` helpers for field paths, command parameters and typed constants.
 
 ## Settings profiles
 

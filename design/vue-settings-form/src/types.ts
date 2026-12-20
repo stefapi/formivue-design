@@ -9,6 +9,15 @@ import type { Form } from '@formivue/core'
 
 import type { SettingsProfile, SettingsSection } from './sections'
 export interface ISettingFormProps {
+  actionHost?: readonly import('@formivue/actions').HostActionChoice[]
+  actionWorkflow?:
+    readonly import('./components/ActionSetter/model').ApprovalChoice[] | null
+  actionRules?: readonly import('./components/ActionSetter/model').RuleChoice[]
+  actionConnectors?: readonly import('./components/ActionSetter/model').ConnectorChoice[]
+  actionSources?: readonly (Omit<
+    import('@formivue/shared/expressions').Reference,
+    'kind'
+  > & { label?: string; type?: string })[]
   translationFocus?: {
     componentId: string
     setting: string

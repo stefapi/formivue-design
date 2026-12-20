@@ -7,6 +7,7 @@ export default {
         translations: 'Traducciones',
         invalidTranslations: 'Traducciones no válidas en x-i18n',
         general: 'General',
+        actions: 'Acciones',
         data: 'Datos',
         appearance: 'Apariencia',
         validation: 'Validación',

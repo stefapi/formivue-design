@@ -6,7 +6,12 @@ import { onFieldInputValueChange } from '@formivue/core'
 let timeRequest: any = null
 
 export const useSnapshot = (operation: Operation) => {
-  onFieldInputValueChange('*', () => {
+  onFieldInputValueChange('*', (field) => {
+    // Action editors publish an entire document once per explicit Apply.
+    if (field.path.toString() === 'x-actions') {
+      operation.snapshotNow('update:node:actions')
+      return
+    }
     const history = operation.workspace.history
     const checkpoint = history.list()[history.current]
     clearTimeout(timeRequest)
