@@ -8,6 +8,10 @@ Track changes to JavaScript objects, derive values and batch updates. This is th
 npm install @formivue/reactive
 ```
 
+## Dependencies
+
+This package has no runtime or peer dependencies.
+
 ## Usage
 
 - **`observable`** — makes an object/array/map deeply observable;
@@ -22,6 +26,8 @@ npm install @formivue/reactive
   tracking instance for host **and** iframe sandbox).
 
 ## Example
+
+Two writes inside a batch trigger one update. Dispose the observer when its owner stops listening.
 
 ```ts
 import { observable, autorun, batch } from '@formivue/reactive'
@@ -39,4 +45,4 @@ Vue adapter: [`@formivue/reactive-vue`](https://github.com/stefapi/formivue-desi
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/reactive) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/reactive) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/reactive) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

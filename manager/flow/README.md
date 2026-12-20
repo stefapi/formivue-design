@@ -7,10 +7,22 @@ navigation and uses the same form values throughout the session.
 ## Installation
 
 ```sh
-npm install @formivue/flow @formivue/core
+npm install @formivue/flow
 ```
 
+The example imports `@formivue/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/core
+```
+
+## Dependencies
+
+- **Installed by npm** — `@formivue/core`, `@formivue/reactive`.
+
 ## Usage
+
+A personal account skips the company step. The final callback receives values from the same form that was used for navigation.
 
 ```ts
 import { createForm } from '@formivue/core'
@@ -53,9 +65,6 @@ Bind a UI to `current`, `route`, `index`, `canGoBack`, `isLast`, `pending`,
 `completed`, and `errors`. `back`, `next`, and `finish` report whether the
 operation succeeded.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/flow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Page shortcuts
 
@@ -65,3 +74,7 @@ preserve values. The method returns false if the route changes during validation
 or the optional second argument, a session guard, returns false. Use the separate
 finish operation for completion. The optional `@formivue/actions` adapter uses
 this method for next, previous and direct page commands.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/flow) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/flow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

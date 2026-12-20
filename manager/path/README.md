@@ -8,6 +8,10 @@ Read and update nested form values and match field addresses with path patterns.
 npm install @formivue/path
 ```
 
+## Dependencies
+
+This package has no runtime or peer dependencies.
+
 ## Usage
 
 - **`Path`** — parser/manipulator for paths like `a.b[0].c` (alias
@@ -30,6 +34,8 @@ They skip paths with the reserved segments `__proto__`, `constructor` and
 
 ## Example
 
+Read and update the first item of a nested list. Keep the destination object if you want to inspect it after the write.
+
 ```ts
 import { Path } from '@formivue/path'
 
@@ -40,4 +46,4 @@ path.setIn({}, 42) // { a: { b: [{ c: 42 }] } } — destructive set
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/path) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/path) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/path) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

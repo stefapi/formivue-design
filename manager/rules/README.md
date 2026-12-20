@@ -5,10 +5,23 @@ Run declarative conditions and actions on a Formivue form without Vue. The [Node
 ## Installation
 
 ```sh
-npm install @formivue/rules @formivue/core
+npm install @formivue/rules
 ```
 
+The example imports `@formivue/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/core
+```
+
+## Dependencies
+
+- **Optional peer** — `@formivue/actions@3.1.0` for registering form actions.
+- **Installed by npm** — `@formivue/core`, `@formivue/reactive`, `@formivue/shared`, `decimal.js`.
+
 ## Usage
+
+This leave request requires a substitute for absences of five days or more. Start the engine after creating the fields and stop it when the form closes.
 
 ```ts
 import { createForm } from '@formivue/core'
@@ -578,9 +591,6 @@ actions and complete rule documents.
 
 - `@formivue/rules/conditions` — Import `createConditionOperators` and `isRulePath` independently of the rule engine.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Explicit rule actions
 
@@ -592,3 +602,7 @@ Set `mode: 'manual'` to exclude a rule from automatic passes. Keep `enabled` tru
 - `engine.evaluate()` retains its existing behavior of applying automatic rules.
 
 For button commands, install the optional `@formivue/actions` peer and call `registerRuleActions(registry, engine, allow)`. The optional policy receives the rule ID, a boolean indicating write access and the action target. Keep the returned release function for cleanup.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/rules) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

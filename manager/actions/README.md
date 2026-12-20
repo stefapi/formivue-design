@@ -5,11 +5,21 @@ The default entry only depends on the shared expression library. The optional
 [form adapter](#form-and-field-actions) uses the Formivue core peer. Reading
 a document never dispatches events, contacts a service or changes form data.
 
+## Installation
+
 ```sh
-pnpm add @formivue/actions
+npm install @formivue/actions
 ```
 
+## Dependencies
+
+- **Optional peer** — `@formivue/core@3.1.0` for the `/form` adapter.
+- **Optional peer** — `@formivue/connectors@3.1.0` for the `/connectors` adapter.
+- **Installed by npm** — `@formivue/shared`.
+
 ## Usage
+
+Parse an action document at the boundary of your application. Handle validation errors before passing the result to the [execution engine](#headless-execution).
 
 ```ts
 import { parseActionDocument, ActionDocumentError } from '@formivue/actions'
@@ -365,7 +375,7 @@ It cannot undo external side effects that have already occurred.
 
 ## Form and field actions
 
-Install the optional peer with `pnpm add @formivue/core`. Register the adapter
+Install the optional peer with `npm install @formivue/core`. Register the adapter
 on the engine that owns this particular form. Importing the main package
 alone does not load the form runtime.
 
@@ -655,3 +665,7 @@ capability or override an adapter denial. Only an explicit `true` grants
 access. Granting `action.call` also requires authorizing its nested commands.
 The engine checks unused branches too. Dispose the session when changing
 projects. This policy covers actions dispatched through this engine.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/actions) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/actions) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

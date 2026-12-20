@@ -8,6 +8,11 @@ Translate Formivue schemas into field properties, reactions and component bindin
 npm install @formivue/json-schema
 ```
 
+## Dependencies
+
+- **Formivue dependencies** (installed by npm) — `@formivue/actions`, `@formivue/core`, `@formivue/reactive`, `@formivue/shared`.
+- **Third-party dependencies** (installed by npm) — `ajv`, `ajv-formats`, `json-schema-library`.
+
 ## Usage
 
 - **`Schema`** — observable JSON schema model: parses the JSON into a tree
@@ -23,6 +28,8 @@ npm install @formivue/json-schema
   to form values and applies revisions, snapshots and JSON Patch updates.
 
 ## Example
+
+Describe a text field in a schema. The renderer must register components for the names in `x-component` and `x-decorator`.
 
 ```ts
 import { Schema } from '@formivue/json-schema'
@@ -312,12 +319,13 @@ For remote reactions, include connector metadata on the field as
 Supply the mapped scalar or options under its ID in `responses`. A missing
 fixture produces a diagnostic. Replay never uses HTTP or calls user scripts.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/json-schema) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Named reaction entries
 
 Add `id: 'refresh'` and `mode: 'manual'` to a local entry in `x-declarative-reactions.entries` for explicit execution only. Choose `mode: 'mixed'` to keep automatic triggers too. IDs must be unique within the field. Remote request entries use connector actions separately.
 
 Call `registerReactionActions(registry, form, allow)` to enable `reaction.run`. The optional authorization callback receives the source field path, reaction ID and action target. Results contain `branch` (`fulfill` or `otherwise`), `matched` and the number of properties applied. A missing destination fails the call without scheduling a future write. Disposing the source removes its callable entries.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/json-schema) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/json-schema) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

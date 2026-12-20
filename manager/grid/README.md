@@ -8,6 +8,10 @@ Calculate responsive rows and columns from a container and its children. The gri
 npm install @formivue/grid
 ```
 
+## Dependencies
+
+- **Installed by npm** — `@formivue/reactive`.
+
 ## Usage
 
 Create a `Grid` after its container mounts. Set column limits and gaps
@@ -19,6 +23,8 @@ Children with CSS `position: absolute` or `fixed` are excluded from grid
 measurement. Floating controls can share the grid container with its cells.
 
 ## Example
+
+Add a container with `id="grid"` to the page and run this code after it mounts. The grid observes its available width.
 
 ```ts
 import { Grid } from '@formivue/grid'
@@ -41,4 +47,4 @@ container is removed.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/grid) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/grid) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/grid) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -10,7 +10,13 @@ does not initiate requests.
 npm install @formivue/connectors
 ```
 
+## Dependencies
+
+This package has no runtime or peer dependencies.
+
 ## Usage
+
+Load city options for a selected country. This example supplies a local response to exercise the mapping without making an HTTP request.
 
 ```ts
 import {
@@ -45,9 +51,12 @@ const values: Record<string, string> = { 'address.country': 'FR' }
 const result = await executeConnector(
   connector,
   (field) => values[field],
-  fetch,
+  async () => Response.json({ data: { items: [{ id: 'lyon', name: 'Lyon' }] } }),
 )
+console.log(result)
 ```
+
+Replace the last argument with `fetch` to call your own `/api/cities` endpoint.
 
 Use a root-relative path or an HTTPS URL without embedded credentials,
 query or fragment. Set parameters separately with `{ name, field }` or
@@ -309,10 +318,11 @@ scalar `$context` and `$steps` inputs with `setReactionContext` from
 The host must approve both the destination and the data it may receive.
 Create a new adapter and session after editing a definition.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/connectors) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Action parameters
 
 The optional sixth argument to `executeConnector` supplies scalar overrides by declared parameter name for GET and flat POST requests. Unspecified parameters retain their configured values. For a custom body, the field reader supplies substitutions. The optional `@formivue/actions/connectors` adapter handles both modes, propagates cancellation and guards field writes.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/connectors) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/connectors) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

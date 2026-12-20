@@ -6,10 +6,22 @@ memory. The inspector needs neither Vue nor a reference to the form.
 ## Installation
 
 ```sh
-npm install @formivue/rules-inspector @formivue/core @formivue/rules
+npm install @formivue/rules-inspector
 ```
 
+The example imports `@formivue/core` and `@formivue/rules` directly. To run it, declare these packages in your application as well.
+
+```sh
+npm install @formivue/core @formivue/rules
+```
+
+## Dependencies
+
+- **Installed by npm** — `@formivue/rules`.
+
 ## Usage
+
+Attach the inspector before starting the engine to capture the initial pass. Stop the engine and release the subscription when the session ends.
 
 ```ts
 import { createForm } from '@formivue/core'
@@ -483,4 +495,4 @@ only. They do not change HTTP expectations or the duplicate failure.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules-inspector) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/rules-inspector) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/rules-inspector) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

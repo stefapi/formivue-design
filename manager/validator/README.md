@@ -5,8 +5,15 @@ Validate values with built-in rules, custom functions or Zod schemas. The result
 ## Installation
 
 ```sh
-npm install @formivue/validator zod@^4.6.7
+npm install @formivue/validator zod@^4
 ```
+
+## Dependencies
+
+- **Required peer** — `zod@^3 || ^4`.
+- **Installed by npm** — `@formivue/shared`.
+
+If your application already uses Zod 3, keep that version. The installation command uses Zod 4 for new projects.
 
 ## Usage
 
@@ -18,6 +25,8 @@ npm install @formivue/validator zod@^4.6.7
   `error`, `warning` and `success`. The field engine consumes this result.
 
 ## Example
+
+Check a six-character value against a five-character limit. The `error` array contains the validation message.
 
 ```ts
 import { validate, parseValidatorDescriptions } from '@formivue/validator'
@@ -42,4 +51,4 @@ Reference for the built-in rules: [`rules.ts`/`locale.ts`/`formats.ts`](https://
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/validator) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/validator) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/validator) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

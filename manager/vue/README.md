@@ -5,8 +5,19 @@ Connect a Formivue form to Vue 3.5. Use field components in templates or render 
 ## Installation
 
 ```sh
-npm install @formivue/vue vue@^3.5.0 @formivue/core
+npm install @formivue/vue vue@^3.5.0
 ```
+
+The example imports `@formivue/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/core
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue/core`, `@formivue/json-schema`, `@formivue/reactive`, `@formivue/reactive-vue`, `@formivue/shared`.
 
 ## Usage
 
@@ -26,6 +37,8 @@ npm install @formivue/vue vue@^3.5.0 @formivue/core
   `@formivue/json-schema`).
 
 ## Example
+
+The input below forwards edits through the `change` event. Render `ContactForm` in a Vue app to bind the email field to the form.
 
 ```ts
 import { createForm } from '@formivue/core'
@@ -61,4 +74,4 @@ rendered with
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/vue) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

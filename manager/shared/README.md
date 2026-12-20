@@ -8,6 +8,10 @@ Normalize values, merge configuration objects and work with field paths using th
 npm install @formivue/shared
 ```
 
+## Dependencies
+
+- **Installed by npm** — `@formivue/path`.
+
 ## Usage
 
 - **`merge`** — normalized deep merge (`deepmerge`, merge protocol for
@@ -23,6 +27,8 @@ npm install @formivue/shared
   designer).
 
 ## Example
+
+Merge two nested settings objects while keeping both keys.
 
 ```ts
 import { merge } from '@formivue/shared'
@@ -123,4 +129,4 @@ rewrite archives or change the execution policy for historical reactions.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/shared) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/shared) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/shared) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

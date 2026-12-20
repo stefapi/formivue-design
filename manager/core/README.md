@@ -8,6 +8,10 @@ Create forms, register fields, validate values and subscribe to lifecycle events
 npm install @formivue/core
 ```
 
+## Dependencies
+
+- **Installed by npm** — `@formivue/reactive`, `@formivue/shared`, `@formivue/validator`.
+
 ## Usage
 
 - **`createForm`** — factory for an observable form instance
@@ -25,6 +29,8 @@ npm install @formivue/core
 
 ## Example
 
+Register a field, update its value and observe the change. The effect receives the form, so you can read the entire values object after each change.
+
 ```ts
 import { createForm, onFormValuesChange } from '@formivue/core'
 
@@ -39,4 +45,4 @@ Read the [Vue guides](https://github.com/stefapi/formivue-design/tree/main/manag
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/core) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -5,8 +5,19 @@ Render Vue 3 components from Formivue observables. The adapter tracks which valu
 ## Installation
 
 ```sh
-npm install @formivue/reactive-vue vue@^3.5.0 @formivue/reactive
+npm install @formivue/reactive-vue vue@^3.5.0
 ```
+
+The example imports `@formivue/reactive` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/reactive
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue/reactive`.
 
 ## Usage
 
@@ -17,6 +28,8 @@ npm install @formivue/reactive-vue vue@^3.5.0 @formivue/reactive
   the composable's body, stopped on unmount).
 
 ## Example
+
+Render this component in a Vue application. The observable belongs to Formivue and the component subscribes to it while rendering.
 
 ```ts
 import { defineComponent, h } from 'vue'
@@ -43,4 +56,4 @@ Used by the entire rendering layer of the Vue form designer
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/reactive-vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue/reactive-vue) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/reactive-vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

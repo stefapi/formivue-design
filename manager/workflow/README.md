@@ -10,6 +10,31 @@ a form, use `@formivue/flow`.
 npm install @formivue/workflow
 ```
 
+## Dependencies
+
+- **Optional peer** — `@formivue/actions@3.1.0` for registering form actions.
+- **Installed by npm** — `@formivue/rules`.
+
+## Usage
+
+Submit a travel request and approve it with a manager account. In an application, obtain the actor ID and roles from your authenticated host.
+
+```ts
+import { createWorkflow } from '@formivue/workflow'
+
+const trip = createWorkflow({
+  version: '2.0',
+  name: 'Travel request',
+  steps: [{ id: 'review', name: 'Review', role: 'manager' }],
+  transitions: [{ from: null, on: 'submit', to: 'review' }],
+})
+
+trip.submit('camille', { amount: 320 })
+console.log(trip.state.current?.id) // review
+trip.decide('review', 'approve', { id: 'ana', roles: ['manager'] })
+console.log(trip.state.status) // approved
+```
+
 ## Document-only hosts
 
 Import `validateWorkflowDocument`, `toWorkflowGraph` and `workflowOperators`
@@ -229,9 +254,6 @@ access to the record and use a revision check when updating shared storage.
 
 - `@formivue/workflow/document` — Validate and convert workflow documents without loading execution.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/manager/workflow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Form actions
 
@@ -260,3 +282,7 @@ stored revision on the server. An in-memory transition precedes `changed`.
 If persistence fails, reload authoritative state before accepting another decision.
 Call `release()` on teardown. Only the original requester can resubmit a returned
 request. The adapter waits for publication before returning `status` and `stepId`.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue/workflow) · [Source](https://github.com/stefapi/formivue-design/tree/main/manager/workflow) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
