@@ -38,6 +38,10 @@
       "types": "./dist/data.d.mts",
       "import": "./dist/data.mjs"
     },
+    "./actions": {
+      "types": "./dist/actions.d.mts",
+      "import": "./dist/actions.mjs"
+    },
     "./navigation": {
       "types": "./dist/navigation.d.mts",
       "import": "./dist/navigation.mjs"
@@ -75,6 +79,7 @@
     "build": "tsdown --config-loader tsx"
   },
   "dependencies": {
+    "@formivue/actions": "workspace:*",
     "@formivue-design/vue-ui": "workspace:*",
     "@formivue/core": "workspace:*",
     "@formivue/flow": "workspace:*",

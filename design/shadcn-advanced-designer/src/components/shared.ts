@@ -33,7 +33,7 @@ interface MaterialOptions {
   fieldProps?: Partial<ISchema>
   children?: ITreeNode[]
   parent?: string
-  child?: string
+  child?: string | readonly string[]
   droppable?: boolean
 }
 
@@ -78,7 +78,11 @@ export function createMaterial(options: MaterialOptions) {
       ...(child
         ? {
             allowAppend: (_, nodes) =>
-              nodes?.every((node) => node.props['x-component'] === child),
+              nodes?.every((node) =>
+                typeof child === 'string'
+                  ? node.props['x-component'] === child
+                  : child.includes(node.props['x-component']),
+              ),
           }
         : {}),
       propsSchema: (type === 'void'

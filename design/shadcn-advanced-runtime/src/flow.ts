@@ -1,4 +1,13 @@
-import { computed, defineComponent, h, nextTick, ref, useId } from 'vue'
+import { navigationKey, type NavigationScope } from '@formivue/actions'
+import {
+  provide,
+  computed,
+  defineComponent,
+  h,
+  nextTick,
+  ref,
+  useId,
+} from 'vue'
 import { createForm } from '@formivue/core'
 import { createFormFlow, type FormFlow } from '@formivue/flow'
 import { observer } from '@formivue/reactive-vue'
@@ -79,6 +88,14 @@ function createFlowComponent(
           }
         })
         const failed = ref('')
+        provide<NavigationScope>(navigationKey, {
+          flow: () => configuration.value.flow,
+          focus: async () => {
+            failed.value = ''
+            await nextTick()
+            heading.value?.focus()
+          },
+        })
         const navigate = async (action: () => unknown) => {
           const current = configuration.value.flow?.current
           failed.value = ''

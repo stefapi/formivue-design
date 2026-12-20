@@ -45,6 +45,11 @@ export function familySources(
       components.Questionnaire,
       components.Stepper,
     ].filter(Boolean),
+    actions: [
+      components.ButtonGroup,
+      components.DropdownButton,
+      components.ActionBar,
+    ].filter(Boolean),
     layouts: [
       components.Carousel,
       components.Resizable,

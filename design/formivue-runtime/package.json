@@ -28,6 +28,7 @@
     "build": "tsdown --config-loader tsx"
   },
   "dependencies": {
+    "@formivue/actions": "workspace:*",
     "@formivue-design/vue-ui": "workspace:*",
     "@formivue/core": "workspace:*",
     "@formivue/grid": "workspace:*",

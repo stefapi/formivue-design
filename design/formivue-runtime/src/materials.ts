@@ -1,3 +1,4 @@
+import { Button, Submit, Reset } from './components/ActionButton'
 import { Card, FormLayout, Space } from '@formivue-design/vue-ui'
 import { ArrayCards } from './components/ArrayCards'
 import { ArrayTable } from './components/ArrayTable'
@@ -24,6 +25,9 @@ import { Upload } from './fields/Upload'
 import { ComposedPreviewText, PreviewText } from './preview-text'
 
 export const Materials = {
+  Button,
+  Submit,
+  Reset,
   FormItem,
   Input,
   Password,

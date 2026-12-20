@@ -7,7 +7,7 @@ import {
   transformToSchema,
   transformToTreeNode,
 } from '@formivue-design/formivue-transformer'
-import { Materials } from '@formivue-design/formivue-vue'
+import { Materials, FormActionProvider } from '@formivue-design/formivue-vue'
 import { TreeNode, type ITreeNode } from '@formivue-design/core'
 import {
   AdvancedMaterials,
@@ -1738,3 +1738,69 @@ test('grouped headers retain the right leaf when pinning, filtering and opening 
     view.unmount()
   }
 })
+
+test.each(['Stepper', 'Questionnaire'])(
+  'serialized %s buttons validate navigation and cannot act outside the enclosing flow',
+  async (component) => {
+    const button = (name: string, type: string, step?: string) =>
+      field('Button', name, {
+        props: {
+          'x-actions': {
+            version: 1,
+            events: { click: [{ id: name, type, ...(step ? { step } : {}) }] },
+          },
+        },
+      })
+    const tree = new TreeNode({
+      componentName: 'Form',
+      children: [
+        button('outside', 'flow.next'),
+        field(component, 'survey', {
+          children: [
+            field(component + 'Step', 'start', {
+              children: [input('email', 'Email'), button('next', 'flow.next')],
+            }),
+            field(component + 'Step', 'summary', {
+              children: [
+                button('back', 'flow.previous'),
+                button('jump', 'flow.goTo', 'start'),
+              ],
+            }),
+          ],
+        }),
+      ],
+    })
+    const exported = JSON.parse(JSON.stringify(transformToSchema(tree)))
+    const form = createForm()
+    const view = mount(() =>
+      h(FormProvider, { form }, () =>
+        h(FormActionProvider, {}, () =>
+          h(SchemaField, { schema: exported.schema }),
+        ),
+      ),
+    )
+    const click = async (i: number) => {
+      await view.findAll('[data-action-button]')[i].trigger('click')
+      await flushPromises()
+    }
+    try {
+      await flushPromises()
+      expect(
+        view.findAll('[data-action-button]')[0].attributes('disabled'),
+      ).toBeDefined()
+      await click(1)
+      expect(view.get('h3').text()).toBe('start')
+      await view.get('input').setValue('user@example.test')
+      await click(1)
+      expect(view.get('h3').text()).toBe('summary')
+      await click(2)
+      expect(view.get('h3').text()).toBe('start')
+      await click(1)
+      await click(3)
+      expect(view.get('h3').text()).toBe('start')
+      expect(view.get('input').element.value).toBe('user@example.test')
+    } finally {
+      view.unmount()
+    }
+  },
+)

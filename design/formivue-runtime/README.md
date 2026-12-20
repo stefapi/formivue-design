@@ -487,6 +487,98 @@ Search and cascading selection operate on loaded nodes.
   separator and use Left and Right. Designer resizing saves the column width
   in the schema. Runtime resizing is local to the view.
 
+## Explicit form actions
+
+Wrap `SchemaField` in `FormActionProvider` inside the existing `FormProvider`.
+The provider manages one engine per form and disposes pending work on unmount.
+Pass stable options and registry objects. Replacing either starts a new session.
+
+```ts
+import { FormActionProvider } from '@formivue-design/formivue-runtime'
+
+// Reuse h, form, FormProvider and SchemaField from the example above.
+const actions = {
+  onSubmit: async (values: object) => {
+    // Replace this local example with the application's delivery callback.
+    console.log('Validated field count', Object.keys(values).length)
+  },
+}
+const page = {
+  type: 'object',
+  properties: {
+    ...schema.properties,
+    check: { type: 'void', 'x-component': 'Button' },
+    send: { type: 'void', 'x-component': 'Submit' },
+    undo: { type: 'void', 'x-component': 'Reset' },
+  },
+}
+const renderPage = () =>
+  h(FormProvider, { form }, () =>
+    h(FormActionProvider, { options: actions, locale: 'fr' }, () =>
+      h(SchemaField, { schema: page }),
+    ),
+  )
+```
+
+The default click commands are `form.validate`, `form.submit` and `form.reset`.
+An explicit `x-actions` document replaces that default. A single
+`form.validate` or `field.validate` command under `events.blur` without
+`events.click` runs when the button loses focus. The click itself does
+nothing in this mode. Provide `options.focus` for `field.focus` when the
+target field has no focus handler. Buttons remain disabled
+without a provider or a required capability. The provider accepts a base
+`registry`, an authorized expression reader `read` and a `result` listener.
+`options.allow` can restrict individual form commands.
+
+Use `x-component-props` for `label`, `variant` (primary, default, text, link or
+danger), `size` (small, middle or large), `block`, `iconPosition` (start or end)
+and `icon` (none, ClipboardCheck, Send, RotateCcw, Check, Save, Plus, ArrowRight,
+Download or Trash2). Translate labels through the UI document's
+`x-i18n[locale].props.label`. An empty label follows the provider locale
+in English, French or Spanish.
+
+### Reusable sequences
+
+Take `x-action-library` out of the form layout attributes and pass its value
+as the `library` prop on `FormActionProvider`. A button references an entry
+through `action.call`. Keep the library stable during a run and replace it
+when a new revision arrives. Scoped navigation buttons inherit the library.
+The optional library remains separate from submitted values.
+
+### Confirmation and execution feedback
+
+A button can run the following `x-actions` document when the provider has an
+`onSubmit` callback.
+
+```json
+{
+  "version": 1,
+  "events": {
+    "click": [
+      { "id": "ask", "type": "ui.confirm", "message": "Send the request?" },
+      { "id": "send", "type": "form.submit" },
+      {
+        "id": "sent",
+        "type": "ui.notify",
+        "level": "success",
+        "message": "Request sent."
+      }
+    ]
+  }
+}
+```
+
+The provider presents one question at a time, invalidates the question when
+values or fields change, and shows up to four dismissible messages. User-facing
+errors use localized summaries. Application messages remain plain text in the
+language supplied by the author. The button exposes `aria-busy` and
+`data-action-state` for pending and terminal states. A new activation starts the
+sequence from the beginning. No failed submission is automatically retried.
+
+Listen to `start` to clear previous application status and `result` to consume
+the execution result. Register your own `ui.confirm` or `ui.notify` handler on
+the base registry to replace the corresponding default.
+
 ## Additional entry points
 
 - `@formivue-design/formivue-runtime/bindings` — Use the field adapters without importing the full material registry.
@@ -494,3 +586,13 @@ Search and cascading selection operate on loaded nodes.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Restricting button actions
+
+Set `restricted` on `FormActionProvider` when rendering an imported project.
+The provider disables all commands unless its host-supplied `authorize`
+callback explicitly grants them. This includes implicit Submit and Reset
+presets. An unavailable button exposes its reason via `aria-describedby`.
+Changing the authorization props disposes the previous engine and cancels
+pending actions. Keep permissions in the host, separate from form metadata
+and the rendering trust setting.

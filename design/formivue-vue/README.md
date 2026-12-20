@@ -39,7 +39,7 @@ designer sources.
   Checkbox, Radio, Slider, Rate, Switch, DatePicker, TimePicker,
   Cascader, TreeSelect, Transfer, Upload, FormItem, FormLayout,
   FormGrid, FormTab, FormCollapse, Card, Space, Text, ObjectContainer,
-  ArrayCards, ArrayTable (+ `PreviewText` for `readPretty` rendering).
+  Button, Submit, Reset, ArrayCards, ArrayTable (+ `PreviewText` for `readPretty` rendering).
 - **Form-friendly contract** — every control follows `value` +
   `onChange(value)`; in Vue the component's events are received **as
   props** (`@change` → `onChange` prop).
@@ -50,6 +50,20 @@ designer sources.
   `'DataSourceSetter'`, `'ValidatorSetter'` **by name**; the settings
   panel (`@formivue-design/vue-settings-form`) resolves them in its
   component registry — the schemas stay framework-agnostic.
+
+## Action buttons
+
+Add `Button`, `Submit` and `Reset` to both the canvas component map and
+the palette. Their resources create void nodes with a click action for
+validation, submission or reset. The canvas is inert. Render exported
+schemas under `FormActionProvider` in the preview. It is also available
+from this package. The host supplies `options.onSubmit` for submission.
+
+The settings panel exposes a translatable label, visual variant, size,
+full width, icon and icon position. An empty label uses the current locale.
+Use the **Actions** section of `@formivue-design/vue-settings-form` to
+configure a click command or validation on blur. Each button owns its own
+`x-actions`, including buttons nested inside action groups.
 
 ## Component reactions
 

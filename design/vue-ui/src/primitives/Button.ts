@@ -31,6 +31,10 @@ export const Button = defineComponent({
       default: 'middle',
     },
     block: { type: Boolean, default: false },
+    htmlType: {
+      type: String as PropType<'button' | 'submit' | 'reset'>,
+      default: 'button',
+    },
   },
   setup(props, { attrs, slots }) {
     return () =>
@@ -38,7 +42,7 @@ export const Button = defineComponent({
         UiButton,
         {
           ...attrs,
-          type: (attrs.type as 'button' | 'submit' | 'reset') ?? 'button',
+          type: props.htmlType,
           variant: variantOf[props.type] ?? props.type,
           size: sizeOf[props.size] ?? props.size,
           class: cn(props.block && 'w-full', attrs.class as string),

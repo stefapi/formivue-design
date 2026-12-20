@@ -60,6 +60,9 @@ const numbers: DocumentDataType[] = ['number', 'integer', 'string', 'null']
 const choices = ['string', 'number'] as const
 const scalarTypes = ['string', 'number', 'boolean', 'null'] as const
 const layouts = [
+  'ButtonGroup',
+  'ActionBar',
+  'DropdownButton',
   'Carousel',
   'CarouselSlide',
   'Drawer',

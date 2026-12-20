@@ -199,3 +199,7 @@ DataTable and TableTransfer support nested column groups with `title` and
 `children`. In a multilingual form, open **Translate columns** below the
 columns editor or in **Translations**. Leaf keys and source titles are
 preserved. The matrix applies all changed titles in one operation.
+
+## Action groups
+
+Register `advancedExtension` from `@formivue-design/shadcn-advanced-designer/actions` alongside the standard designer materials. Drag Button, Submit or Reset into ButtonGroup or DropdownButton. The canvas keeps the dropdown expanded so each command remains selectable. ActionBar accepts individual buttons and both group types. Set the label and alignment on the container, then edit each button independently. Moving a button preserves its own `x-actions` and translations.

@@ -1,3 +1,4 @@
+import { ActionBar, ButtonGroup, DropdownButton } from './actions'
 import { Address } from './Address'
 import { MediaUpload } from './MediaUpload'
 import { RichText } from './RichText'
@@ -20,6 +21,9 @@ import { Questionnaire, Stepper } from './flow'
 import { SectionContent } from './sections'
 
 export const AdvancedBaseMaterials = {
+  ActionBar,
+  ButtonGroup,
+  DropdownButton,
   Avatar,
   Matrix,
   MatrixTable,

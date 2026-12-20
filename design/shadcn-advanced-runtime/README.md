@@ -18,6 +18,7 @@ and the Formivue renderer for advanced JSON schemas.
 | Form inputs | Address, Images and files, Rich Text, Signature, Matrix, MatrixTable, AutoComplete, Mentions, Combobox, Tags Input, Input OTP, Toggle Group, Tree Transfer, Table Transfer, Range Slider, Multi Date Picker, Color Picker |
 | Displays    | Avatar, Badge, Hover Card, Data Table, Descriptions, Timeline, Result, Statistic, Progress, QRCode, Calendar, Tour                                                                                                        |
 | Layout      | Carousel, Resizable, Scroll Area, Sheet, Drawer                                                                                                                                                                           |
+| Actions     | ButtonGroup, DropdownButton, ActionBar                                                                                                                                                                                    |
 | Form flows  | Questionnaire, Stepper                                                                                                                                                                                                    |
 
 ## Select component families
@@ -31,6 +32,7 @@ Choose the same entries as the [designer](https://github.com/stefapi/formivue-de
 | `/inputs`     | TagsInput, InputOTP, AutoComplete, Mentions, RangeSlider                                      |
 | `/display`    | Avatar, Badge, HoverCard, Descriptions, Timeline, Result, Statistic, Progress, QRCode         |
 | `/data`       | DataTable, Matrix, MatrixTable                                                                |
+| `/actions`    | ButtonGroup, DropdownButton, ActionBar                                                        |
 | `/navigation` | Calendar, Tour, Carousel, CarouselSlide, Resizable, ResizablePanel, ScrollArea, Sheet, Drawer |
 | `/flow`       | Questionnaire, QuestionnaireStep, Stepper, StepperStep                                        |
 | `/signature`  | Signature                                                                                     |
@@ -693,3 +695,9 @@ access leaves manual entry available.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Action groups
+
+Merge `AdvancedMaterials` from `@formivue-design/shadcn-advanced-runtime/actions` with the standard `Materials`. Mount `FormActionProvider` inside `FormProvider` around the schema and provide `options.onSubmit` to enable Submit.
+
+Use a `void` schema with Button, Submit or Reset children in `properties`. Each child owns its click sequence in `x-actions`. ButtonGroup supports `direction` and `compact` spacing. ActionBar also accepts groups and dropdowns, with an optional heading in `label` and a `sticky` bottom position. DropdownButton supports a translated `label`, `start` or `end` alignment and keyboard navigation. Closing it leaves pending actions mounted.

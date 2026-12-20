@@ -18,6 +18,9 @@ import {
   ListTreeIcon,
   LockKeyholeIcon,
   MoveHorizontalIcon,
+  MousePointerClickIcon,
+  SendIcon,
+  RotateCcwIcon,
   PanelLeftIcon,
   PanelTopIcon,
   SlidersHorizontalIcon,
@@ -63,6 +66,9 @@ export const CollapseSource = sourceIcon(ListCollapseIcon)
 export const ArrayCardsSource = sourceIcon(GalleryVerticalEndIcon)
 export const ArrayTableSource = sourceIcon(TablePropertiesIcon)
 export const TextSource = sourceIcon(TypeIcon)
+export const ActionButtonSource = sourceIcon(MousePointerClickIcon)
+export const ActionSubmitSource = sourceIcon(SendIcon)
+export const ActionResetSource = sourceIcon(RotateCcwIcon)
 
 export const ButtonSource = (p?: any) =>
   h(
