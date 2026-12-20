@@ -704,7 +704,6 @@ the user can request device coordinates explicitly. This does not perform
 reverse geocoding or send the position to the suggestions provider. Denying
 access leaves manual entry available.
 
-
 ## Action groups
 
 Merge `AdvancedMaterials` from `@formivue-design/shadcn-advanced-runtime/actions` with the standard `Materials`. Mount `FormActionProvider` inside `FormProvider` around the schema and provide `options.onSubmit` to enable Submit.

@@ -319,7 +319,6 @@ For remote reactions, include connector metadata on the field as
 Supply the mapped scalar or options under its ID in `responses`. A missing
 fixture produces a diagnostic. Replay never uses HTTP or calls user scripts.
 
-
 ## Named reaction entries
 
 Add `id: 'refresh'` and `mode: 'manual'` to a local entry in `x-declarative-reactions.entries` for explicit execution only. Choose `mode: 'mixed'` to keep automatic triggers too. IDs must be unique within the field. Remote request entries use connector actions separately.

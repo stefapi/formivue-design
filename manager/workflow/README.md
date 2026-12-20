@@ -254,7 +254,6 @@ access to the record and use a revision check when updating shared storage.
 
 - `@formivue/workflow/document` — Validate and convert workflow documents without loading execution.
 
-
 ## Form actions
 
 Install `@formivue/actions` to connect one registry per session. Supply a stable

@@ -594,7 +594,6 @@ the base registry to replace the corresponding default.
 
 - `@formivue-design/formivue-runtime/bindings` — Use the field adapters without importing the full material registry.
 
-
 ## Restricting button actions
 
 Set `restricted` on `FormActionProvider` when rendering an imported project.

@@ -591,7 +591,6 @@ actions and complete rule documents.
 
 - `@formivue/rules/conditions` — Import `createConditionOperators` and `isRulePath` independently of the rule engine.
 
-
 ## Explicit rule actions
 
 Set `mode: 'manual'` to exclude a rule from automatic passes. Keep `enabled` true to make it callable. Disabling a rule blocks both paths.

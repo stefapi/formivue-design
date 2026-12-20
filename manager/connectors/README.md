@@ -51,7 +51,8 @@ const values: Record<string, string> = { 'address.country': 'FR' }
 const result = await executeConnector(
   connector,
   (field) => values[field],
-  async () => Response.json({ data: { items: [{ id: 'lyon', name: 'Lyon' }] } }),
+  async () =>
+    Response.json({ data: { items: [{ id: 'lyon', name: 'Lyon' }] } }),
 )
 console.log(result)
 ```
@@ -317,7 +318,6 @@ scalar `$context` and `$steps` inputs with `setReactionContext` from
 `@formivue/json-schema`. A linked request waits for every scoped input.
 The host must approve both the destination and the data it may receive.
 Create a new adapter and session after editing a definition.
-
 
 ## Action parameters
 

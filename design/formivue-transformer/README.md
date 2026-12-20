@@ -517,7 +517,6 @@ settings in the schema. The Vue Field canvas shows an unresolved component
 by name and preserves the node for a later session. Document validation
 still reports unknown components. See the [playground integration](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/extensions.ts).
 
-
 ### Inspecting translation provenance
 
 `translationPreview(target, options)` returns a function that resolves the

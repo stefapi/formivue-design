@@ -43,13 +43,15 @@ const engine = createRuleEngine({
   onTrace: props.trace,
   rules: {
     version: '1.0',
-    rules: [{
-      id: 'cover',
-      name: 'Arrange cover',
-      when: { field: 'days', operator: 'gte', value: 5 },
-      then: [{ action: 'setRequired', target: 'substitute', value: true }],
-      else: [{ action: 'setRequired', target: 'substitute', value: false }],
-    }],
+    rules: [
+      {
+        id: 'cover',
+        name: 'Arrange cover',
+        when: { field: 'days', operator: 'gte', value: 5 },
+        then: [{ action: 'setRequired', target: 'substitute', value: true }],
+        else: [{ action: 'setRequired', target: 'substitute', value: false }],
+      },
+    ],
   },
 })
 

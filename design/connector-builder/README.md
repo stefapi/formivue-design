@@ -223,7 +223,6 @@ Supply `onMap(output)` to edit the mapping. Tests send actual requests,
 including POST bodies, without writing the response into the form. Review
 destinations before testing imported projects.
 
-
 When the host supplies a simulated transport, pass `isSimulated(connector)` to `ConnectorBuilder` or `simulated` to `ConnectorTest` to identify a local test. These flags only affect the notice. The host must provide the transport that handles the request locally.
 
 ## Package links

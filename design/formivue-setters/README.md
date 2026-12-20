@@ -319,7 +319,6 @@ The material schemas
 ([`@formivue-design/formivue-vue`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-vue)) reference these setters
 **by name**; the `SettingsForm` resolves them via its `components` prop.
 
-
 ## Multilingual options
 
 For multilingual forms, SettingsForm supplies `translationOptions` to

@@ -160,7 +160,6 @@ The **Sum of rounded subtotals** indicator identifies totals that add the
 rounded group values. For these totals **Raw value** reads their sum
 before the final rounding step.
 
-
 Select **Action only** to store `mode: 'manual'` and keep an enabled rule out of automatic evaluation. Buttons can still evaluate or apply it explicitly. Clearing **Enabled** also blocks explicit execution.
 
 ## Package links

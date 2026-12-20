@@ -175,7 +175,6 @@ to reactions and enforce authorization in the application.
 
 The optional `initialValues` object on `WorkflowBuilder` and `WorkflowSimulation` seeds the editable simulator input. A resumed instance uses its saved input. Form preview still reads the submitted form.
 
-
 ## Preview buttons
 
 Listen to `WorkflowSimulation` with `onActions` to receive a binding for the

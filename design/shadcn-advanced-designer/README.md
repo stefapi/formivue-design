@@ -201,7 +201,6 @@ second line, region and coordinates can be hidden. The location button
 is optional and disabled by default. The canvas makes no requests.
 See [provider registration](https://github.com/stefapi/formivue-design/blob/main/design/shadcn-advanced-runtime/README.md#address-and-location).
 
-
 ## Multilingual table headers
 
 DataTable and TableTransfer support nested column groups with `title` and

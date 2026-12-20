@@ -65,7 +65,6 @@ Bind a UI to `current`, `route`, `index`, `canGoBack`, `isLast`, `pending`,
 `completed`, and `errors`. `back`, `next`, and `finish` report whether the
 operation succeeded.
 
-
 ## Page shortcuts
 
 `await flow.goTo(destination)` accepts an ID on the active route. Forward jumps
