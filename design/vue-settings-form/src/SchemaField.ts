@@ -8,6 +8,7 @@
 // (DataSourceSetter/ReactionsSetter/ValidatorSetter, phase 6) sont résolus
 // via le registre étendu par `components` (props de SettingsForm).
 import { createSchemaField } from '@formivue/vue'
+import { DecoratorInput } from './components/DecoratorInput'
 import { FormLanguages } from './components/FormLanguages'
 import { Materials } from '@formivue-design/formivue-vue'
 import {
@@ -37,6 +38,7 @@ const fields = createSchemaField({
   components: {
     FormItem: M.FormItem,
     FormLanguages,
+    DecoratorInput,
     CollapseItem,
     Input: M.Input,
     'Input.TextArea': M.Input?.TextArea,

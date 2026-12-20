@@ -6,6 +6,7 @@ import {
   defineComponent,
   h,
   ref,
+  provide,
   useId,
   type CSSProperties,
   type PropType,
@@ -13,11 +14,13 @@ import {
 import { observer } from '@formivue/reactive-vue'
 import { useField } from '@formivue/vue'
 import { usePrefix, IconWidget, TextWidget } from '@formivue-design/vue'
+import { appearanceKey, appearanceText, type Appearance } from '../appearance'
 import cls from 'classnames'
 
 export interface ICollapseItemProps {
   className?: string
   style?: CSSProperties
+  appearance?: Appearance
   sectionId?: string
   sectionTitle?: string | Record<string, string>
   defaultExpand?: boolean
@@ -28,6 +31,7 @@ export const CollapseItem = observer(
     name: 'DCollapseItem',
     inheritAttrs: false,
     props: {
+      appearance: String as PropType<Appearance>,
       sectionId: String,
       sectionTitle: [String, Object],
       defaultExpand: {
@@ -36,6 +40,7 @@ export const CollapseItem = observer(
       },
     },
     setup(props, { attrs, slots }) {
+      if (props.appearance) provide(appearanceKey, props.appearance)
       const prefix = usePrefix('collapse-item')
       const field = useField<any>()
       const contentId = useId()
@@ -45,6 +50,7 @@ export const CollapseItem = observer(
           'div',
           {
             'data-settings-section': props.sectionId,
+            'data-appearance': props.appearance,
             class: cls(
               prefix,
               attrs.class as string,
@@ -94,7 +100,20 @@ export const CollapseItem = observer(
                   },
                   props.sectionTitle
                     ? h(TextWidget, { token: props.sectionTitle })
-                    : (field.value?.title ?? null),
+                    : props.appearance
+                      ? [
+                          h(
+                            'span',
+                            { 'data-appearance-title': '' },
+                            field.value?.title,
+                          ),
+                          h(
+                            'small',
+                            { class: 'block' },
+                            appearanceText(props.appearance),
+                          ),
+                        ]
+                      : (field.value?.title ?? null),
                 ),
               ],
             ),

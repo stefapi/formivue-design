@@ -31,7 +31,7 @@ export const createComponentSchema = (
     'decorator-group': decorator && {
       type: 'void',
       'x-component': 'CollapseItem',
-      'x-component-props': { defaultExpand: false },
+      'x-component-props': { defaultExpand: false, appearance: 'decorator' },
       'x-reactions': {
         fulfill: {
           state: {
@@ -46,7 +46,10 @@ export const createComponentSchema = (
     'component-style-group': {
       type: 'void',
       'x-component': 'CollapseItem',
-      'x-component-props': { defaultExpand: false },
+      'x-component-props': {
+        defaultExpand: false,
+        appearance: 'component-style',
+      },
       'x-reactions': {
         fulfill: {
           state: {
@@ -61,7 +64,10 @@ export const createComponentSchema = (
     'decorator-style-group': {
       type: 'void',
       'x-component': 'CollapseItem',
-      'x-component-props': { defaultExpand: false },
+      'x-component-props': {
+        defaultExpand: false,
+        appearance: 'decorator-style',
+      },
       'x-reactions': {
         fulfill: {
           state: {

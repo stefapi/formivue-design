@@ -9,12 +9,13 @@ export const FormItem: ISchema = {
     asterisk: {
       type: 'boolean',
       'x-decorator': 'FormItem',
-      'x-component': 'Switch',
+      'x-component': 'DecoratorInput',
+      'x-component-props': { mark: true },
     },
     labelFor: {
       type: 'string',
       'x-decorator': 'FormItem',
-      'x-component': 'Input',
+      'x-component': 'DecoratorInput',
     },
   },
 }

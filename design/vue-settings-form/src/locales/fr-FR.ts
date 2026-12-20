@@ -32,6 +32,21 @@ export default {
         hex: 'Hex',
         opacityPercent: "Pourcentage d'opacité",
       },
+      Appearance: {
+        decorator: 'Libellé et marque obligatoire',
+        'component-style': 'Le champ seul, sans son libellé',
+        'decorator-style': 'Le bloc entier, libellé et aide inclus',
+        mark: 'L’astérisque est un repère visuel. Pour imposer la saisie, activez « Obligatoire » dans Validation.',
+        association:
+          'Laissez « for » vide pour associer automatiquement le libellé au champ.',
+        unit: 'Unité',
+        inherit: 'Hérité',
+        auto: 'Auto',
+        show: 'Afficher',
+        hide: 'Masquer',
+        all: 'Tous les côtés',
+        details: 'Détails',
+      },
       PolyInput: {
         changeValueType: 'Changer le type de valeur',
       },

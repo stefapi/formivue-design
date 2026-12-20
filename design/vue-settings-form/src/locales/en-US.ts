@@ -32,6 +32,21 @@ export default {
         hex: 'Hex',
         opacityPercent: 'Opacity percent',
       },
+      Appearance: {
+        decorator: 'Label and required mark',
+        'component-style': 'The control without its label',
+        'decorator-style': 'The entire block, including label and help',
+        mark: 'The asterisk is a visual cue. Enable Required under Validation to require a value.',
+        association:
+          'Leave “for” blank to link the label to the field automatically.',
+        unit: 'Unit',
+        inherit: 'Inherited',
+        auto: 'Auto',
+        show: 'Show',
+        hide: 'Hide',
+        all: 'All sides',
+        details: 'Details',
+      },
       PolyInput: {
         changeValueType: 'Change value type',
       },

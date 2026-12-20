@@ -32,6 +32,21 @@ export default {
         hex: 'Hex',
         opacityPercent: 'Porcentaje de opacidad',
       },
+      Appearance: {
+        decorator: 'Etiqueta y marca de obligatorio',
+        'component-style': 'El campo sin su etiqueta',
+        'decorator-style': 'Todo el bloque, con etiqueta y ayuda',
+        mark: 'El asterisco es visual. Activa Obligatorio en Validación para exigir un valor.',
+        association:
+          'Deja «for» vacío para asociar la etiqueta al campo automáticamente.',
+        unit: 'Unidad',
+        inherit: 'Heredado',
+        auto: 'Auto',
+        show: 'Mostrar',
+        hide: 'Ocultar',
+        all: 'Todos los lados',
+        details: 'Detalles',
+      },
       PolyInput: {
         changeValueType: 'Cambiar el tipo de valor',
       },
