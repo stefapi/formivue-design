@@ -12,6 +12,7 @@ import {
 export { ReactionReplay, replayFields } from './reaction-editor/replay'
 import {
   compileDeclarativeReactions,
+  isReactionId,
   type DeclarativeReactions,
   type ReactionRequest,
 } from '@formivue/json-schema'
@@ -92,6 +93,8 @@ export const ReactionSequenceEditor = defineComponent({
     function create(entry?: ReactionEntry) {
       if (entry) reactionTriggers(entry)
       const id = ++serial
+      const mode = shallowRef(entry?.mode)
+      const identifier = shallowRef(entry?.id ?? '')
       const editor = shallowRef<SingleEditor>()
       const target = shallowRef(
         entry?.target ? reference(entry.target) : undefined,
@@ -121,12 +124,17 @@ export const ReactionSequenceEditor = defineComponent({
         reactionContext(props.context, target.value),
       )
       const triggers = computed(() =>
-        reactionTriggers({ target: target.value, effects: effects.value }),
+        reactionTriggers({
+          target: target.value,
+          effects: effects.value,
+          mode: mode.value,
+        }),
       )
       const snapshot = computed<ReactionEntry | undefined>(() => {
         const reaction = editor.value?.snapshot()
         if (!reaction || !context.value || unavailable.value) return
         return {
+          ...(mode.value ? { id: identifier.value, mode: mode.value } : {}),
           ...(request.value ? { request: request.value } : {}),
           ...(target.value ? { target: target.value } : {}),
           ...(effects.value ? { effects: effects.value } : {}),
@@ -135,6 +143,8 @@ export const ReactionSequenceEditor = defineComponent({
       })
       return {
         id,
+        mode,
+        identifier,
         request,
         connector,
         automatic,
@@ -248,6 +258,8 @@ export const ReactionSequenceEditor = defineComponent({
           )
             return row
           previous.editor.value.replace(row.initial)
+          previous.mode.value = row.mode.value
+          previous.identifier.value = row.identifier.value
           previous.request.value = row.request.value
           previous.effects.value = row.effects.value
           return previous
@@ -274,8 +286,13 @@ export const ReactionSequenceEditor = defineComponent({
         document: document.value,
       })
     })
+    function freshId() {
+      let i = 1
+      while (rows.value.some((r) => r.identifier.value === 'reaction_' + i)) i++
+      return 'reaction_' + i
+    }
     function add(copy?: ReactionEntry) {
-      const next = create(copy)
+      const next = create(copy?.id ? { ...copy, id: freshId() } : copy)
       const list = rows.value.slice()
       list.splice(list.indexOf(active.value) + 1, 0, next)
       rows.value = list
@@ -357,9 +374,11 @@ export const ReactionSequenceEditor = defineComponent({
                   i +
                     1 +
                     ' · ' +
-                    (item.connector.value?.name ??
-                      item.target.value?.path ??
-                      t('self')),
+                    (item.mode.value
+                      ? item.identifier.value
+                      : (item.connector.value?.name ??
+                        item.target.value?.path ??
+                        t('self'))),
                   !item.snapshot.value &&
                     h('span', { 'aria-label': t('invalid') }, ' !'),
                 ],
@@ -412,7 +431,7 @@ export const ReactionSequenceEditor = defineComponent({
                 h('input', {
                   type: 'checkbox',
                   checked: !!effects,
-                  disabled: !!request,
+                  disabled: !!request || row.mode.value === 'manual',
                   onChange: () =>
                     (row.effects.value = effects ? undefined : []),
                 }),
@@ -425,7 +444,7 @@ export const ReactionSequenceEditor = defineComponent({
                     'select',
                     {
                       value: request?.connector ?? '',
-                      disabled: !!target || !!effects,
+                      disabled: !!target || !!effects || !!row.mode.value,
                       onChange: (e: Event) => {
                         const id = (e.target as HTMLSelectElement).value
                         const choice = props.connectors.find((c) => c.id === id)
@@ -511,15 +530,65 @@ export const ReactionSequenceEditor = defineComponent({
                   ),
                 ]),
               !request &&
+                h('label', [
+                  t('runMode'),
+                  h(
+                    'select',
+                    {
+                      'data-reaction-mode': '',
+                      value: row.mode.value ?? 'auto',
+                      onChange: (event: Event) => {
+                        const mode = (event.target as HTMLSelectElement).value
+                        row.mode.value =
+                          mode === 'manual' || mode === 'mixed'
+                            ? mode
+                            : undefined
+                        if (row.mode.value && !row.identifier.value)
+                          row.identifier.value = freshId()
+                      },
+                    },
+                    [
+                      h('option', { value: 'auto' }, t('byEvent')),
+                      h('option', { value: 'manual' }, t('byAction')),
+                      h('option', { value: 'mixed' }, t('mixed')),
+                    ],
+                  ),
+                ]),
+              row.mode.value &&
+                h('label', [
+                  t('reactionId'),
+                  h('input', {
+                    'data-reaction-id': '',
+                    type: 'text',
+                    value: row.identifier.value,
+                    onInput: (event: Event) =>
+                      (row.identifier.value = (
+                        event.target as HTMLInputElement
+                      ).value.trim()),
+                  }),
+                ]),
+              row.mode.value &&
+                (!isReactionId(row.identifier.value) ||
+                  list.some(
+                    (other) =>
+                      other !== row &&
+                      other.mode.value &&
+                      other.identifier.value === row.identifier.value,
+                  )) &&
+                h('small', { role: 'alert' }, t('idIssue')),
+              !request &&
                 h(
                   'small',
                   { role: 'status' },
                   t('trigger') +
                     ' · ' +
-                    (row.triggers.value.map((e) => t(e)).join(', ') ||
-                      t('none')),
+                    ([
+                      ...(row.mode.value ? [t('commandTrigger')] : []),
+                      ...row.triggers.value.map((e) => t(e)),
+                    ].join(', ') || t('none')),
                 ),
               effects &&
+                row.mode.value !== 'manual' &&
                 h('fieldset', [
                   h('legend', t('events')),
                   ...reactionEffects.map((e) =>

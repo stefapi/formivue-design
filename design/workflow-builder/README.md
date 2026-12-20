@@ -171,3 +171,12 @@ The optional `initialValues` object on `WorkflowBuilder` and `WorkflowSimulation
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/workflow-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Preview buttons
+
+Listen to `WorkflowSimulation` with `onActions` to receive a binding for the
+preview action registry. Release the previous binding when it changes or the
+simulator emits undefined on unmount. Supply `readValues` for validated form
+values and `execute` for automatic steps. The simulator plays each role locally
+and refreshes its current instance. Production hosts supply authenticated actors
+and persistence through `registerWorkflowActions` from `@formivue/workflow`.

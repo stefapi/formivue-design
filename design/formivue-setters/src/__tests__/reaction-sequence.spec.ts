@@ -283,3 +283,24 @@ test('keyboard selection and ordering keep focus on the same reaction', async ()
   expect(view.get('.fv-rx-heading span').text()).toBe('1 / 2')
   expect(view.emitted('confirm')).toBeUndefined()
 })
+
+test('names action triggers, copies them under independent IDs and preserves mixed mode in JSON', async () => {
+  const { view, click, json } = await setup([{ reaction: threshold }])
+  await view.get('[data-reaction-mode]').setValue('manual')
+  await view.get('[data-reaction-id]').setValue('checkPrice')
+  expect(json()[0]).toMatchObject({ mode: 'manual', id: 'checkPrice' })
+  expect(planReactionEvent(json(), 'observe', context, () => 100)).toEqual([])
+  await click('Duplicate reaction')
+  expect(json()[1].id).not.toBe('checkPrice')
+  await view.get('[data-reaction-id]').setValue('checkPrice')
+  expect(view.find('.fv-rx-footer textarea').exists()).toBe(false)
+  await view.get('[data-reaction-id]').setValue('second')
+  await view.get('[data-reaction-mode]').setValue('mixed')
+  await click('Move up')
+  expect(json().map(({ mode, id }) => [mode, id])).toEqual([
+    ['mixed', 'second'],
+    ['manual', 'checkPrice'],
+  ])
+  await click('Save reactions')
+  expect(view.emitted('confirm')[0][0]).toEqual(json())
+})

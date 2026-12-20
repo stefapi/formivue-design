@@ -1,3 +1,10 @@
+import {
+  parseActionLibrary,
+  checkActionCalls,
+  type GlobalAction,
+  parseActionDocument,
+  ActionDocumentError,
+} from '@formivue/actions'
 import { validateUiTranslations, type UiTextIndex } from './document-i18n'
 import type { ITreeNode } from '@formivue-design/core'
 import {
@@ -85,6 +92,7 @@ function filterRenderProps(props: JsonObject, component: unknown) {
     Object.entries(props).filter(([key, value]) => {
       if (component === 'FormLayout') {
         return (
+          key === 'x-action-library' ||
           presentationAttrs.test(key) ||
           layoutProps.test(key) ||
           (key === 'tag' &&
@@ -206,6 +214,24 @@ export function assertSafeRenderMetadata(
     for (const [key, child] of Object.entries(value)) {
       const location = [...at, key]
       const name = key.toLowerCase()
+      if (
+        key === 'x-action-library' &&
+        at === path &&
+        (path[path.length - 1] === 'form' ||
+          (path[path.length - 1] === 'props' && !schema))
+      ) {
+        checkActions(child, location, true)
+        continue
+      }
+      if (
+        key === 'x-actions' &&
+        (isSchema || (at === path && path[path.length - 1] === 'field'))
+      ) {
+        checkActions(child, location)
+        continue
+      }
+      if (name === 'x-actions' || name === 'x-action-library')
+        rejectUntrustedRendering(location)
       if (key === 'x-declarative-reactions') {
         try {
           compileDeclarativeReactions(child)
@@ -250,11 +276,60 @@ export function assertSafeRenderMetadata(
   visit(source, path, schema)
 }
 
+function checkActionPlacement(
+  value: unknown,
+  path: readonly (string | number)[],
+  slot: 'form' | 'field' | 'props',
+) {
+  if (!isJsonObject(value)) return
+  for (const key of ['x-actions', 'x-action-library']) {
+    if (!(key in value)) continue
+    if (slot === (key === 'x-actions' ? 'field' : 'form')) continue
+    throw new DocumentValidationError([
+      {
+        code: 'invalid_actions',
+        severity: 'error',
+        path: jsonPointer([...path, key]),
+        message: 'Action metadata is not allowed at this location',
+      },
+    ])
+  }
+}
+
 // Trust permits executable metadata, never an unknown declarative format.
-function checkReactionVersion(
+function checkActions(
+  value: unknown,
+  path: readonly (string | number)[],
+  library = false,
+  globals?: readonly GlobalAction[],
+) {
+  try {
+    if (library) parseActionLibrary(value)
+    else {
+      const doc = parseActionDocument(value)
+      if (globals) checkActionCalls(doc, globals)
+    }
+  } catch (error) {
+    if (!(error instanceof ActionDocumentError)) throw error
+    throw new DocumentValidationError([
+      {
+        code: 'invalid_actions',
+        severity: 'error',
+        path: jsonPointer(path) + error.path,
+        message: error.message,
+      },
+    ])
+  }
+}
+
+function checkDeclarativeMetadata(
   field: unknown,
   path: readonly (string | number)[],
 ) {
+  if (isJsonObject(field) && 'x-action-library' in field)
+    checkActions(field['x-action-library'], [...path, 'x-action-library'], true)
+  if (isJsonObject(field) && 'x-actions' in field)
+    checkActions(field['x-actions'], [...path, 'x-actions'])
   const key = 'x-declarative-reactions'
   if (!isJsonObject(field) || !(key in field)) return
   try {
@@ -275,21 +350,31 @@ export function assertSafeDocumentUi(
   ui: UiDocument,
   options: DocumentTrustOptions = {},
 ) {
-  indexDocumentUi(ui, options)
+  indexDocumentUi(ui, options, false)
 }
 
 export function indexDocumentUi(
   ui: UiDocument,
   { trusted }: DocumentTrustOptions = {},
+  complete = true,
 ) {
   const index: UiTextIndex = new WeakMap()
   if (!isJsonObject(ui)) return index
+  checkActionPlacement(ui.form, ['ui', 'form'], 'form')
   if (ui.i18n !== undefined) readDocumentI18n(ui.i18n)
   if (trusted !== true) assertSafeRenderMetadata(ui.form, ['ui', 'form'])
+  else checkDeclarativeMetadata(ui.form, ['ui', 'form'])
+  const globals =
+    complete && ui.form?.['x-action-library'] !== undefined
+      ? parseActionLibrary(ui.form['x-action-library']).actions
+      : []
   function nodeAt(node: unknown, path: readonly (string | number)[]) {
     if (!isJsonObject(node)) return
+    checkActionPlacement(node.field, [...path, 'field'], 'field')
+    checkActionPlacement(node.props, [...path, 'props'], 'props')
     validateUiTranslations(index, node, path)
-    if (trusted === true) checkReactionVersion(node.field, [...path, 'field'])
+    if (trusted === true)
+      checkDeclarativeMetadata(node.field, [...path, 'field'])
     else {
       if (node.component !== undefined && !safeComponent(node.component))
         rejectUntrustedRendering([...path, 'component'])
@@ -318,6 +403,17 @@ export function indexDocumentUi(
             rejectUntrustedRendering([...path, 'bindings', key])
       }
     }
+    if (
+      complete &&
+      isJsonObject(node.field) &&
+      node.field['x-actions'] !== undefined
+    )
+      checkActions(
+        node.field['x-actions'],
+        [...path, 'field', 'x-actions'],
+        false,
+        globals,
+      )
     if (Array.isArray(node.children))
       node.children.forEach((child, index) =>
         nodeAt(child, [...path, 'children', index]),
@@ -334,9 +430,16 @@ export function assertSafeDocumentCanvas(
   { trusted }: DocumentTrustOptions = {},
   formName = 'Form',
 ) {
+  let globals: GlobalAction[] = []
   function nodeAt(node: unknown, path: readonly (string | number)[]) {
     if (!isJsonObject(node)) return
-    if (trusted === true) checkReactionVersion(node.props, [...path, 'props'])
+    checkActionPlacement(
+      node.props,
+      [...path, 'props'],
+      node === canvas && node.componentName === formName ? 'form' : 'field',
+    )
+    if (trusted === true)
+      checkDeclarativeMetadata(node.props, [...path, 'props'])
     else {
       assertSafeRenderMetadata(
         node.props,
@@ -358,6 +461,17 @@ export function assertSafeDocumentCanvas(
             'mode',
           ])
       }
+    }
+    if (isJsonObject(node.props)) {
+      if (node === canvas && node.props['x-action-library'] !== undefined)
+        globals = parseActionLibrary(node.props['x-action-library']).actions
+      if (node.props['x-actions'] !== undefined)
+        checkActions(
+          node.props['x-actions'],
+          [...path, 'props', 'x-actions'],
+          false,
+          globals,
+        )
     }
     if (Array.isArray(node.children))
       node.children.forEach((child, index) =>
@@ -404,7 +518,38 @@ export function assertSafeLegacySchema(
   formivue: unknown,
   { trusted }: DocumentTrustOptions = {},
 ) {
-  if (trusted === true || !isJsonObject(formivue)) return
-  assertSafeRenderMetadata(formivue.form, ['form'])
-  assertSafeRenderMetadata(formivue.schema, ['schema'], true, true)
+  if (!isJsonObject(formivue)) return
+  checkActionPlacement(formivue.form, ['form'], 'form')
+  if (trusted === true) checkDeclarativeMetadata(formivue.form, ['form'])
+  else {
+    assertSafeRenderMetadata(formivue.form, ['form'])
+    assertSafeRenderMetadata(formivue.schema, ['schema'], true, true)
+  }
+  // Check schema fragments that may never be materialized as canvas nodes.
+  const source = isJsonObject(formivue.form)
+    ? formivue.form['x-action-library']
+    : undefined
+  const globals = source === undefined ? [] : parseActionLibrary(source).actions
+  const seen = new WeakSet<object>()
+  function visit(value: unknown, path: readonly (string | number)[]) {
+    if (!value || typeof value !== 'object' || seen.has(value)) return
+    seen.add(value)
+    if (Array.isArray(value)) {
+      value.forEach((v, i) => visit(v, [...path, i]))
+      return
+    }
+    if (!isJsonObject(value)) return
+    checkActionPlacement(value, path, path.length === 1 ? 'props' : 'field')
+    if ('x-actions' in value)
+      checkActions(value['x-actions'], [...path, 'x-actions'], false, globals)
+    for (const [key, child] of Object.entries(value)) {
+      if (nestedSchemas.has(key)) visit(child, [...path, key])
+      else if (schemaMaps.has(key) && isJsonObject(child))
+        for (const [name, node] of Object.entries(child))
+          visit(node, [...path, key, name])
+      else if (key === 'x-component-props' || key === 'x-decorator-props')
+        checkActionPlacement(child, [...path, key], 'props')
+    }
+  }
+  visit(formivue.schema, ['schema'])
 }

@@ -1,4 +1,24 @@
 const labels = {
+  commandTrigger: ['Button action', 'Action de bouton', 'Acción de botón'],
+  runMode: ['Run', 'Exécution', 'Ejecución'],
+  byEvent: ['Automatic', 'Automatique', 'Automática'],
+  byAction: ['Action only', 'Par action uniquement', 'Solo por acción'],
+  mixed: [
+    'Automatic and by action',
+    'Automatique et par action',
+    'Automática y por acción',
+  ],
+  reactionId: [
+    'Reaction ID',
+    'Identifiant de réaction',
+    'Identificador de reacción',
+  ],
+  idIssue: [
+    'Use a unique ID starting with a letter, e.g. recalculate.',
+    'Choisissez un identifiant unique commençant par une lettre, par exemple recalculer.',
+    'Usa un identificador único que empiece por una letra, por ejemplo recalcular.',
+  ],
+
   discardText: [
     'Discard text draft',
     'Abandonner la saisie',

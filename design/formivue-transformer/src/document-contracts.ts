@@ -160,6 +160,9 @@ const arrayActions = [
   'MoveUp',
 ]
 const layouts = [
+  'Button',
+  'Submit',
+  'Reset',
   'FormItem',
   'Card',
   'Space',

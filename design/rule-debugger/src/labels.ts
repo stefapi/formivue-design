@@ -37,6 +37,7 @@ export const labels = {
   empty: ['No rows', 'Aucune ligne', 'Sin filas'],
   failed: ['Failed', 'Échec', 'Error'],
   skipped: ['Skipped', 'Non évaluée', 'Sin evaluar'],
+  planned: ['Planned', 'Prévue', 'Prevista'],
   pending: ['Pending', 'En attente', 'Pendiente'],
   missing: ['Target missing', 'Cible absente', 'Falta destino'],
   overridden: ['Overridden by', 'Écartée par', 'Descartada por'],

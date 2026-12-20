@@ -202,8 +202,8 @@ export function planReactionEvent(
   read: (source: Reference, property: string) => unknown,
 ) {
   const checked = entries.map(
-    ({ reaction, target, effects, request }, index) => {
-      const triggers = reactionTriggers({ target, effects })
+    ({ reaction, target, effects, request, mode }, index) => {
+      const triggers = reactionTriggers({ target, effects, mode })
       const local = reactionContext(context, target)
       if (!local) throw new TypeError('Unavailable reaction target')
       const session = createReactionSession(reaction, local)

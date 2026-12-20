@@ -150,3 +150,5 @@ before the final rounding step.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+Select **Action only** to store `mode: 'manual'` and keep an enabled rule out of automatic evaluation. Buttons can still evaluate or apply it explicitly. Clearing **Enabled** also blocks explicit execution.

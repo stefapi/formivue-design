@@ -28,6 +28,7 @@
     "@formivue/json-schema": "^3.1.0"
   },
   "dependencies": {
+    "@formivue/actions": "workspace:*",
     "@formivue-design/core": "workspace:*",
     "@formivue-design/shared": "workspace:*"
   },

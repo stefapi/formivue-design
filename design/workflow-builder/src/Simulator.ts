@@ -3,6 +3,7 @@ import {
   defineComponent,
   h,
   onBeforeUnmount,
+  onMounted,
   ref,
   shallowRef,
   watch,
@@ -10,6 +11,8 @@ import {
 } from 'vue'
 import {
   createWorkflow,
+  registerWorkflowActions,
+  type WorkflowActionBinding,
   type WorkflowDocument,
   type WorkflowExecutor,
   type WorkflowDecision,
@@ -47,7 +50,7 @@ export const Simulation = defineComponent({
     readValues: Function as PropType<() => object | Promise<object>>,
     store: Object as PropType<WorkflowSimulationStore>,
   },
-  emits: ['snapshot', 'publication'],
+  emits: ['snapshot', 'publication', 'actions'],
   setup(props, { emit }) {
     let instance: ReturnType<typeof createWorkflow>
     const state = shallowRef<WorkflowState>()
@@ -113,6 +116,7 @@ export const Simulation = defineComponent({
       session.value++
       controller?.abort()
       emit('publication', undefined)
+      emit('actions', undefined)
     })
     const initialInput = () =>
       props.initialValues
@@ -126,6 +130,7 @@ export const Simulation = defineComponent({
       controller?.abort()
       session.value++
       busy.value = false
+      instance = undefined
       state.value = undefined
       comment.value = ''
       error.value = false
@@ -138,10 +143,13 @@ export const Simulation = defineComponent({
       },
       { deep: true },
     )
-    async function runSteps() {
+    async function runSteps(signal?: AbortSignal) {
       if (!state.value?.current?.kind || !props.execute) return
       const revision = session.value
-      controller = new AbortController()
+      const active = (controller = new AbortController())
+      const abort = () => active.abort()
+      if (signal?.aborted) abort()
+      else signal?.addEventListener('abort', abort, { once: true })
       error.value = false
       busy.value = true
       try {
@@ -154,11 +162,47 @@ export const Simulation = defineComponent({
           },
         })
       } catch {
-        if (revision === session.value) error.value = true
+        if (revision === session.value && !signal?.aborted) error.value = true
+        if (signal) throw new Error('Automatic step interrupted')
       } finally {
-        if (revision === session.value) busy.value = false
+        signal?.removeEventListener('abort', abort)
+        if (revision === session.value && !signal) busy.value = false
       }
     }
+    // Both the simulator controls and form buttons operate on this exact instance.
+    // These identities belong to the simulation only. Production hosts supply authenticated actors.
+    const bind: WorkflowActionBinding = (registry) =>
+      registerWorkflowActions(registry, {
+        instance: () => (instance ??= createWorkflow(props.document)),
+        isBusy: () => busy.value,
+        busy: (value) => {
+          busy.value = value
+        },
+        actor: () => {
+          const role = state.value?.current?.role
+          return role
+            ? { id: role, roles: [role] }
+            : { id: state.value?.history[0]?.actor ?? 'requester', roles: [] }
+        },
+        readValues: async () =>
+          props.readValues ? props.readValues() : JSON.parse(input.value),
+        refresh: () => {
+          state.value =
+            instance.state.status === 'draft' ? undefined : instance.state
+        },
+        changed: async (next, ctx, values) => {
+          if (values) input.value = JSON.stringify(values, null, 2)
+          comment.value = ''
+          error.value = false
+          state.value = next
+          if (next.history.length > 1) saves.value?.autosave()
+          if (next.status === 'automatic') {
+            if (!props.execute) throw new Error('Missing workflow executor')
+            await runSteps(ctx.signal)
+          }
+        },
+      })
+    onMounted(() => emit('actions', bind))
     return () => {
       const t = translate(props.locale)
       const current = state.value?.current
@@ -311,7 +355,7 @@ export const Simulation = defineComponent({
             (props.execute
               ? button(
                   t(state.value.status === 'failed' ? 'retry' : 'continueStep'),
-                  runSteps,
+                  () => runSteps(),
                 )
               : h('p', { role: 'alert' }, t('missingResource'))),
           current &&

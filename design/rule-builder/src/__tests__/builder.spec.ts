@@ -27,7 +27,11 @@ test('edits typed conditions and both branches without mutating the parent', asy
   await wrapper.get('[aria-label="Operator"]').setValue('gt')
   await wrapper.get('[aria-label="Value"]').setValue('25')
   await click('+ Group')
-  await wrapper.findAll('input[type=checkbox]')[1].setValue(true)
+  await wrapper.get('[data-rule-manual]').setValue(true)
+  expect(doc.value.rules[0].mode).toBe('manual')
+  await wrapper
+    .get('fieldset[data-branch="when"] input[type=checkbox]')
+    .setValue(true)
   await wrapper.findAll('fieldset')[2].get('button').trigger('click')
   expect(doc.value.rules[0].when).toMatchObject({
     not: {

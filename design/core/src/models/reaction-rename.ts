@@ -1,4 +1,5 @@
 import {
+  relocateActions,
   relocateReactions,
   type ReactionLocation,
   type ReactionRelocation,
@@ -11,9 +12,11 @@ const key = 'x-declarative-reactions'
 export function renameCanvasReactions(field: TreeNode, previous: string) {
   const owners: TreeNode[] = []
   field.root.eachChildren((node) => {
-    if (node.props[key] !== undefined) owners.push(node)
+    if (node.props[key] !== undefined || node.props['x-actions'] !== undefined)
+      owners.push(node)
   })
-  if (!owners.length) return
+  const library = field.root.props['x-action-library']
+  if (library === undefined && !owners.length) return
   const positions = new Map<TreeNode, ReactionRelocation>()
   function visit(parent: TreeNode, base: ReactionRelocation) {
     for (const node of parent.children) {
@@ -39,10 +42,59 @@ export function renameCanvasReactions(field: TreeNode, previous: string) {
   const root = { data: [], address: [] }
   visit(field.root, { before: root, after: root })
   const locations = [...positions.values()]
-  const edits = owners.map((node) =>
-    relocateReactions(toJS(node.props[key]), positions.get(node)!, locations),
-  )
-  edits.forEach((value, i) => {
-    if (value) owners[i].props[key] = value
+
+  const flow = field.parent?.props['x-component']
+  const next = field.props.name || field.id
+  const page =
+    (flow === 'Stepper' || flow === 'Questionnaire') &&
+    field.props['x-component'] === flow + 'Step'
+      ? {
+          from: previous,
+          to: next,
+          ambiguous: field.parent.children.some(
+            (other) =>
+              other !== field &&
+              other.props['x-component'] === flow + 'Step' &&
+              [previous, next].includes(other.props.name || other.id),
+          ),
+        }
+      : undefined
+  function pageFor(node: TreeNode) {
+    if (!page) return
+    for (let parent = node.parent; parent; parent = parent.parent) {
+      if (parent === field.parent) return page
+      if (['Stepper', 'Questionnaire'].includes(parent.props['x-component']))
+        return
+    }
+  }
+  const catalog =
+    library === undefined
+      ? undefined
+      : relocateActions(toJS(library), null, locations, undefined, page)
+  const edits = owners.map((node) => {
+    const location = positions.get(node)!
+    const actions = node.props['x-actions']
+    return {
+      node,
+      reactions:
+        node.props[key] === undefined
+          ? undefined
+          : relocateReactions(toJS(node.props[key]), location, locations),
+      actions:
+        actions === undefined
+          ? undefined
+          : relocateActions(
+              toJS(actions),
+              location,
+              locations,
+              undefined,
+              pageFor(node),
+            ),
+    }
   })
+  if (catalog) field.root.props['x-action-library'] = catalog
+  for (const { node, reactions, actions } of edits) {
+    if (reactions) node.props[key] = reactions
+    if (actions) node.props['x-actions'] = actions
+  }
 }

@@ -127,6 +127,7 @@ const labels = {
   rule: ['Rule', 'Règle', 'Regla'],
   name: ['Name', 'Nom', 'Nombre'],
   priority: ['Priority', 'Priorité', 'Prioridad'],
+  manualOnly: ['Action only', 'Par action uniquement', 'Solo por acción'],
   enabled: ['Enabled', 'Activée', 'Activa'],
   when: ['When', 'Quand', 'Cuando'],
   then: ['Then', 'Alors', 'Entonces'],
@@ -905,6 +906,19 @@ export const RuleBuilder = defineComponent({
                   },
                 }),
                 t('enabled'),
+              ]),
+              h('label', [
+                h('input', {
+                  type: 'checkbox',
+                  'data-rule-manual': '',
+                  checked: rule.mode === 'manual',
+                  onChange: () => {
+                    if (rule.mode === 'manual') delete rule.mode
+                    else rule.mode = 'manual'
+                    commit()
+                  },
+                }),
+                t('manualOnly'),
               ]),
               h('label', [
                 t('priority'),

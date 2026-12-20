@@ -1,5 +1,6 @@
 import {
   compileDataValidator,
+  relocateActions,
   relocateReactions,
   type ReactionLocation,
   copyJson,
@@ -493,7 +494,8 @@ export function renameDocumentUi(
         return Object.fromEntries(
           Object.entries(value).map(([key, item]) => [
             key,
-            key === reactionsKey && value === node.field
+            (key === reactionsKey || key === 'x-actions') &&
+            value === node.field
               ? item
               : rewriteExpressions(item as JsonValue),
           ]),
@@ -524,13 +526,40 @@ export function renameDocumentUi(
     before: position,
     after: after.get(node)!,
   }))
+  const fallback = {
+    from: rename.path,
+    to: renameDataPath(rename.path, rename),
+  }
+  if (result.form?.['x-action-library'] !== undefined) {
+    const library = relocateActions(
+      result.form['x-action-library'],
+      null,
+      locations,
+      fallback,
+    )
+    if (library)
+      result.form['x-action-library'] = library as unknown as JsonObject
+  }
   for (const [node, position] of before) {
+    const owner = { before: position, after: after.get(node)! }
+    if (node.field?.['x-actions'] !== undefined) {
+      const actions = relocateActions(
+        node.field['x-actions'],
+        owner,
+        locations,
+        fallback,
+      )
+      if (actions) {
+        node.field['x-actions'] = actions as unknown as JsonObject
+        if (!componentIds.includes(node.id)) componentIds.push(node.id)
+      }
+    }
     if (node.field?.[reactionsKey] === undefined) continue
     const updated = relocateReactions(
       node.field[reactionsKey],
-      { before: position, after: after.get(node)! },
+      owner,
       locations,
-      { from: rename.path, to: renameDataPath(rename.path, rename) },
+      fallback,
     )
     if (updated) {
       node.field[reactionsKey] = updated as unknown as JsonObject

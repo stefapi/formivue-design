@@ -224,3 +224,137 @@ test('restricted imports preserve versioned declarative data and reject executab
     ).toThrow(restricted)
   }
 })
+
+test.each([false, true])(
+  'checks x-actions in UI documents (trusted=%s)',
+  (trusted) => {
+    const documents = plain()
+    const actions = {
+      version: 1,
+      events: {
+        change: [{ id: 'inform', type: 'host.emit', event: 'travel.changed' }],
+      },
+    }
+    documents.ui.nodes[0].field = { 'x-actions': actions }
+    const parsed = parseFormDocuments(stringifyFormDocuments(documents), {
+      trusted,
+    })
+    const session = createFormDocument(parsed, { trusted })
+    try {
+      expect(session.schema.properties.sample['x-actions']).toEqual(actions)
+      expect(session.exportData()).toEqual(documents.data)
+    } finally {
+      session.dispose()
+    }
+    actions.events.change[0].type = 'host.eval'
+    expect(() =>
+      parseFormDocuments(stringifyFormDocuments(documents), { trusted }),
+    ).toThrow(
+      expect.objectContaining({
+        issues: [
+          expect.objectContaining({
+            code: 'invalid_actions',
+            path: '/ui/nodes/0/field/x-actions/events/change/0/type',
+          }),
+        ],
+      }),
+    )
+  },
+)
+
+test.each([false, true])(
+  'preserves a validated global library without projecting it into data (trusted=%s)',
+  (trusted) => {
+    const docs = plain()
+    const library = {
+      version: 1,
+      actions: [
+        {
+          id: 'review',
+          name: 'Review',
+          steps: [{ id: 'a', type: 'form.validate' }],
+        },
+      ],
+    }
+    docs.ui.form = { 'x-action-library': library }
+    const session = createFormDocument(
+      parseFormDocuments(stringifyFormDocuments(docs), { trusted }),
+      { trusted },
+    )
+    try {
+      expect(session.formProps['x-action-library']).toEqual(library)
+      expect(session.exportData()).toEqual(docs.data)
+    } finally {
+      session.dispose()
+    }
+    docs.ui.form = {
+      'x-action-library': {
+        version: 1,
+        actions: [
+          {
+            id: 'loop',
+            name: 'Loop',
+            steps: [{ id: 'again', type: 'action.call', action: 'loop' }],
+          },
+        ],
+      },
+    }
+    expect(() =>
+      parseFormDocuments(stringifyFormDocuments(docs), { trusted }),
+    ).toThrow(
+      expect.objectContaining({
+        issues: [
+          expect.objectContaining({
+            code: 'invalid_actions',
+            path: '/ui/form/x-action-library/actions/0/steps',
+          }),
+        ],
+      }),
+    )
+  },
+)
+
+test.each([false, true])(
+  'reserves action metadata for its correct owner and validates detached schema branches (trusted=%s)',
+  (trusted) => {
+    const actions = {
+      version: 1,
+      events: {
+        click: [{ id: 'use', type: 'action.call', action: 'missing' }],
+      },
+    }
+    const library = { version: 1, actions: [] }
+    const invalid = expect.objectContaining({
+      issues: [expect.objectContaining({ code: 'invalid_actions' })],
+    })
+    for (const key of ['items', 'additionalProperties', 'if']) {
+      expect(() =>
+        transformToTreeNode(
+          { schema: { type: 'object', [key]: { 'x-actions': actions } } },
+          { trusted },
+        ),
+      ).toThrow(invalid)
+    }
+    const docs = plain()
+    docs.ui.nodes[0].props = { 'x-actions': actions }
+    expect(() => compileFormDocuments(docs, { trusted })).toThrow(invalid)
+    delete docs.ui.nodes[0].props
+    docs.ui.nodes[0].field = { 'x-action-library': library }
+    expect(() => compileFormDocuments(docs, { trusted })).toThrow(invalid)
+    delete docs.ui.nodes[0].field
+    docs.ui.form = { 'x-actions': actions }
+    expect(() => compileFormDocuments(docs, { trusted })).toThrow(invalid)
+  },
+)
+test('rejects oversized action text and executable metadata in restricted UI imports', () => {
+  const docs = plain()
+  for (const message of ['{{ run() }}', 'a'.repeat(1048576)]) {
+    docs.ui.nodes[0].field = {
+      'x-actions': {
+        version: 1,
+        events: { click: [{ id: 'tell', type: 'ui.notify', message }] },
+      },
+    }
+    expect(() => parseFormDocuments(stringifyFormDocuments(docs))).toThrow()
+  }
+})

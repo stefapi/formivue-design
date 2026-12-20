@@ -320,3 +320,5 @@ DataSourceSetter. Standalone callers can pass a function returning
 `{ i18n: ui.i18n }`. Apply the matrix, then confirm the options dialog to
 publish the updated tree. Canceling the options dialog discards all edits.
 The custom key editor reserves `x-i18n` for option translations.
+
+In the visual reaction editor, choose **Action only** or **Automatic and by action** to expose a local reaction to buttons. Each named entry has a field-local ID. Reordering preserves it and duplication creates a new ID. Update any referring buttons when renaming an entry.
