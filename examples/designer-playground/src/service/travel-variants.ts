@@ -1,5 +1,10 @@
 import type { DocumentProject } from '@formivue-design/data-model'
-import { createFormDocumentVariant } from '@formivue-design/formivue-transformer'
+import { travelText } from './travel-language'
+import {
+  createFormDocumentVariant,
+  type UiDocument,
+  type CanvasNodeOverride,
+} from '@formivue-design/formivue-transformer'
 import { message, type Message } from '../../../shared/language'
 
 const hotel: Message = ['Hotel', 'Hôtel', 'Hotel']
@@ -29,13 +34,112 @@ function budget(rate: number, ...expenses: ReturnType<typeof line>[]) {
   }
 }
 
+// Keep field paths and component IDs stable for rules, reactions and workflow.
+// Only the card sequence, headings and presentation belong to each variant.
+function itinerary(
+  ui: UiDocument,
+  city: 'madrid' | 'paris',
+): CanvasNodeOverride[] {
+  const sections: [string, Message][] =
+    city === 'madrid'
+      ? [
+          [
+            'budgetDetails',
+            [
+              'Madrid · Mission budget',
+              'Madrid · Budget de mission',
+              'Madrid · Presupuesto de la misión',
+            ],
+          ],
+          [
+            'summary',
+            [
+              'Advance and policy limit',
+              'Avance et plafond',
+              'Anticipo y límite',
+            ],
+          ],
+          [
+            'trip',
+            [
+              'Workshop travel details',
+              'Déplacement pour l’atelier',
+              'Viaje al taller',
+            ],
+          ],
+        ]
+      : [
+          [
+            'trip',
+            [
+              'Paris · Site audit',
+              'Paris · Audit sur site',
+              'París · Auditoría presencial',
+            ],
+          ],
+          [
+            'costs',
+            [
+              'Travel and accommodation',
+              'Transport et hébergement',
+              'Transporte y alojamiento',
+            ],
+          ],
+          [
+            'budgetDetails',
+            [
+              'Audit budget',
+              'Budget de l’audit',
+              'Presupuesto de la auditoría',
+            ],
+          ],
+          [
+            'summary',
+            [
+              'Advance and policy limit',
+              'Avance et plafond',
+              'Anticipo y límite',
+            ],
+          ],
+        ]
+  const overrides: CanvasNodeOverride[] = []
+  for (const [section, title] of sections) {
+    const card = ui.nodes.find((node) => node.id === 'travel-' + section)
+    if (!card) continue // The indicators card is optional.
+    const index = overrides.length
+    overrides.push({
+      id: card.id,
+      index,
+      node: {
+        ...card,
+        ...travelText(title, 'component'),
+        props: {
+          ...card.props,
+          title: message(title),
+          class: [
+            card.props?.class,
+            'travel-' + city,
+            index === 0 ? 'travel-cover' : '',
+          ]
+            .join(' ')
+            .trim(),
+        },
+      },
+    })
+  }
+  return overrides
+}
+
 // Use ordinary project variants and editable data.json drafts. Nothing is
 // applied to the live preview, and the base remains selected in the editor.
-export function installTravelVariants(model: DocumentProject) {
+export function installTravelVariants(
+  model: DocumentProject,
+  distinctLayouts: boolean,
+) {
   const project = model.project.value!
   const madrid = {
     employee: 'Nora Benali',
-    city: 'madrid',
+    city: 'madrid' as const,
     contact: 'Lucía Herrera',
     reason: message([
       'Launch workshop with the Madrid team',
@@ -46,7 +150,7 @@ export function installTravelVariants(model: DocumentProject) {
   }
   const paris = {
     employee: 'Hugo Perrin',
-    city: 'paris',
+    city: 'paris' as const,
     reason: message([
       'Client site audit',
       'Audit sur le site du client',
@@ -117,6 +221,9 @@ export function installTravelVariants(model: DocumentProject) {
     variants: next.variants.map((variant, i) => ({
       ...variant,
       data: data(trips[i]),
+      ...(distinctLayouts && {
+        uiOverrides: itinerary(project.base.ui, trips[i].initial.city),
+      }),
     })),
   })
   for (const trip of trips) {

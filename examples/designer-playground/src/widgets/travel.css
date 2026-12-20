@@ -302,3 +302,36 @@
     min-height: 2.5rem;
   }
 }
+
+[data-studio-preview] .travel-card[data-slot='card'] {
+  &.travel-madrid {
+    --trip-color: #963541;
+    --trip-tint: #fff0dd;
+    --trip-cover: url('./madrid.svg');
+    --trip-sky: linear-gradient(110deg, #692140, #a1383d 57%, #e17a49);
+  }
+  &.travel-paris {
+    --trip-color: #155574;
+    --trip-tint: #dff7f5;
+    --trip-cover: url('./paris.svg');
+    --trip-sky: linear-gradient(110deg, #102d58, #15567a 57%, #198982);
+  }
+  &.travel-cover [data-slot='card-header'] {
+    background:
+      var(--trip-cover) right bottom / min(36%, 260px) auto no-repeat,
+      var(--trip-sky);
+    min-height: 96px;
+    display: flex;
+    align-items: center;
+    padding: 18px min(36%, 260px) 18px 22px;
+  }
+  &.travel-cover [data-slot='card-title'] {
+    font-size: clamp(18px, 2vw, 25px);
+    line-height: 1.2;
+    color: white;
+    text-wrap: balance;
+    &::before {
+      display: none;
+    }
+  }
+}
