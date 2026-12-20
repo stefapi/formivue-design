@@ -30,9 +30,11 @@ Select **Add a component** to start on an empty canvas. The studio menu contains
 
 ### From travel request to ticket
 
-Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
+Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=7`, `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
 
-Use **Preview source** in the top bar to compare four versions without applying them. **Designer** returns to Camille’s €320 trip to Lyon.
+Use **Version to preview** in the top bar to compare four versions without applying them. **Designer** returns to Camille’s €320 trip to Lyon.
+
+Madrid opens with the budget and an illustration of the Puerta de Alcalá. Paris starts with the itinerary and expenses under the Eiffel Tower. Drafts use the layout of their city.
 
 | Source           | Trip                     | What to check                         |
 | ---------------- | ------------------------ | ------------------------------------- |
@@ -68,9 +70,11 @@ Open **Project JSON files** in the canvas toolbar. The selector identifies the c
 | Form.vue | Edit fields in `<template>` and layout settings in `<script setup>`.                                                               |
 | Vue TSX  | Edit the form in `Form.tsx` and apply changes to the canvas.                                                                       |
 
-When the playground starts or imports an archive, **Designer** runs the current canvas even if the project contains an older applied JSON document. **Preview source** in the top bar shows which version is running. Select the base JSON, a variant, a draft or the last applied JSON to try that snapshot without changing the project or publishing a draft.
+When the playground starts or imports an archive, **Designer** runs the current canvas even if the project contains an older applied JSON document. Click **Preview** in the top bar to test the displayed version. Choosing another **Version to preview** immediately opens it without changing the project or publishing a draft.
 
-After editing the files, choose **Reload this source** to load the latest version. An invalid draft leaves the current form and its input values intact. Select **Designer** to return to the canvas. Editing the canvas also switches back automatically.
+**Now previewing** identifies the active version. Switch versions to compare them or select **Exit preview** to return to the designer.
+
+After editing the files, choose **↻ Reload this source** to load the latest version. An invalid draft leaves the current form and its input values intact. Select **Designer** to return to the canvas. Editing the canvas also switches back automatically.
 
 **Apply to preview** uses all three form files together. A variant or draft can differ from the canvas. **View canvas JSON** shows the generated version without changing the project. On the base without a draft, **Sync from canvas** updates the project and opens the data model if decisions are needed.
 

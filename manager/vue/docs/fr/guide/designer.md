@@ -30,9 +30,11 @@ Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le men
 
 ### De la demande de déplacement au billet
 
-Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
+Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=7`, `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
 
-Dans la barre du haut, **Source de l’aperçu** permet de comparer quatre versions de la demande sans les appliquer. **Designer** revient à la mission de Camille à Lyon (320 €).
+Dans la barre du haut, **Version à tester** permet de comparer quatre versions de la demande sans les appliquer. **Designer** revient à la mission de Camille à Lyon (320 €).
+
+Madrid présente d’abord le budget sous la Puerta de Alcalá. Paris ouvre la demande sur le trajet et les frais, sous la tour Eiffel. Les brouillons reprennent la présentation de leur ville.
 
 | Source             | Mission                    | À vérifier                         |
 | ------------------ | -------------------------- | ---------------------------------- |
@@ -68,9 +70,11 @@ Ouvrez **Fichiers JSON du projet** dans la barre du canevas. Le sélecteur indiq
 | Form.vue   | Modifiez les champs dans `<template>` et la mise en page dans `<script setup>`.                                                                      |
 | Vue TSX    | Modifiez le formulaire dans `Form.tsx` et appliquez les changements au canevas.                                                                      |
 
-À l’ouverture du playground et après l’import d’une archive, **Designer** exécute le canevas actuel, même si le projet contient un ancien JSON appliqué. Dans la barre du haut, **Source de l’aperçu** indique la version exécutée. Choisissez le JSON de base, une variante, un brouillon ou le dernier JSON appliqué pour tester cette version sans modifier le projet ni publier le brouillon.
+À l’ouverture du playground et après l’import d’une archive, **Designer** exécute le canevas actuel, même si le projet contient un ancien JSON appliqué. Cliquez sur **Prévisualiser** dans la barre du haut pour tester la version affichée. Sélectionner une autre **Version à tester** ouvre directement son aperçu, sans modifier le projet ni publier le brouillon.
 
-Après une modification des fichiers, choisissez **Actualiser cette source** pour relire la version choisie. Si un brouillon est invalide, le formulaire en cours et les valeurs saisies restent visibles. Sélectionnez **Designer** pour revenir au canevas. Une modification du canevas réactive aussi ce mode automatiquement.
+**Aperçu en cours** indique la version exécutée. Changez de version pour comparer les rendus ou cliquez sur **Quitter l’aperçu** pour revenir à l’éditeur.
+
+Après une modification des fichiers, cliquez sur **↻ Actualiser cette source** pour relire la version choisie. Si un brouillon est invalide, le formulaire en cours et les valeurs saisies restent visibles. Sélectionnez **Designer** pour revenir au canevas. Une modification du canevas réactive aussi ce mode automatiquement.
 
 **Appliquer à l’aperçu** utilise les trois fichiers du formulaire ensemble. Une variante ou un brouillon peut différer du canevas. **Voir le JSON du canevas** affiche la version générée sans modifier le projet. Sur la base sans brouillon, **Actualiser depuis le canevas** lance la mise à jour et ouvre le modèle de données si des choix sont nécessaires.
 
