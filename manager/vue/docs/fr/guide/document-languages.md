@@ -228,6 +228,8 @@ Copiez les quatre fichiers de `examples/multilingual` dans un même dossier d’
 npm install @formivue/core @formivue/vue @formivue/json-schema @formivue-design/formivue-runtime @formivue-design/formivue-transformer @formivue-design/data-model
 ```
 
+Avec `<TravelForm />`, le sélecteur intégré suit les langues de `ui.json`. Pour piloter la langue depuis l’application, passez la propriété `locale`.
+
 Insérez `<TravelForm :locale="language" />` et modifiez la référence réactive `language` du parent. Remplacez Lyon par une autre ville avant de changer de langue. La nouvelle valeur doit rester dans le champ.
 
 | Langue de l’hôte | Titre du champ | Description              | Option choisie |

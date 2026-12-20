@@ -213,6 +213,8 @@ Copy the four files from `examples/multilingual` into the same directory in a Vu
 npm install @formivue/core @formivue/vue @formivue/json-schema @formivue-design/formivue-runtime @formivue-design/formivue-transformer @formivue-design/data-model
 ```
 
+With `<TravelForm />`, the built-in picker follows the languages in `ui.json`. Pass the `locale` prop to control the language from the host instead.
+
 Mount `<TravelForm :locale="language" />` and change the parent's `language` ref. Edit Lyon before switching languages. The new value should stay in the input.
 
 | Host language   | Field title | Description              | Selected option |

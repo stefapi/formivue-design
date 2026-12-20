@@ -13,6 +13,7 @@ const { FormLayout } = Materials
 const { SchemaField } = createSchemaField({ components: Materials })
 const {
   document: session,
+  setLocale,
   apply,
   clear,
 } = useDocumentPreview({
@@ -20,10 +21,32 @@ const {
 })
 apply(parseFormDocuments({ ui, dataSchema, data }))
 onUnmounted(clear)
+function chooseLanguage(event: Event) {
+  setLocale((event.target as HTMLSelectElement).value)
+}
 </script>
 
 <template>
   <FormProvider v-if="session" :form="session.form">
+    <label
+      v-if="props.locale === undefined && session.availableLocales.length > 1"
+    >
+      {{
+        session.locale?.startsWith('fr')
+          ? 'Langue du formulaire'
+          : 'Form language'
+      }}
+      <select :value="session.locale" @change="chooseLanguage">
+        <option
+          v-for="code in session.availableLocales"
+          :key="code"
+          :value="code"
+          :lang="code"
+        >
+          {{ new Intl.DisplayNames([code], { type: 'language' }).of(code) }}
+        </option>
+      </select>
+    </label>
     <FormLayout v-bind="session.formProps">
       <SchemaField :schema="session.schema" :scope="session.scope" />
     </FormLayout>
