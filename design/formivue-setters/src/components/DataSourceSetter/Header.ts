@@ -27,8 +27,9 @@ export const Header = defineComponent({
       h(
         'div',
         {
+          'data-options-heading': '',
           class:
-            'flex h-10 shrink-0 items-center justify-between border-b border-border px-3 py-2',
+            'flex min-h-10 flex-wrap gap-1 shrink-0 items-center justify-between border-b border-border px-3 py-2',
         },
         [
           h(

@@ -4,7 +4,7 @@
 // actions) — additif vue-ui : ITreeItem.label accepte un VNode (cf. suivi).
 // defaultExpandAll d'ère → defaultExpandedKeys = toutes les clés à l'ouverture
 // (le contenu du dialog ne monte qu'ouvert) ; sélection → treeDataSource.
-import { defineComponent, h, ref, type PropType } from 'vue'
+import { defineComponent, h, ref, nextTick, type PropType } from 'vue'
 import { uid } from '@formivue/shared'
 import { observer } from '@formivue/reactive-vue'
 import { GlobalRegistry } from '@formivue-design/core'
@@ -45,6 +45,7 @@ export const TreePanel = observer(
         if (item.children?.length) initialExpandedKeys.push(item.key)
       })
       const expandedKeys = ref(initialExpandedKeys)
+      const list = ref<HTMLElement>()
       const addNode = (parent?: INodeItem) => {
         const uuid = uid()
         const siblings = parent
@@ -67,22 +68,31 @@ export const TreePanel = observer(
           map: initialKeyValuePairs,
           children: [],
         })
-        if (!parent) {
-          props.treeDataSource.dataSource = next
-          return
-        }
-        parent.children = next
-        if (!expandedKeys.value.includes(parent.key)) {
-          expandedKeys.value = [...expandedKeys.value, parent.key]
-        }
+        if (parent) {
+          parent.children = next
+          if (!expandedKeys.value.includes(parent.key))
+            expandedKeys.value = [...expandedKeys.value, parent.key]
+        } else props.treeDataSource.dataSource = next
         props.treeDataSource.selectedKey = uuid
+        void nextTick(() => {
+          list.value
+            ?.querySelector('[aria-selected=true]')
+            ?.scrollIntoView?.({ block: 'nearest' })
+          const label = list.value
+            ?.closest('[data-options-layout]')
+            ?.querySelector<HTMLInputElement>('[data-options-fields] input')
+          label?.focus()
+          label?.select()
+        })
       }
       // INodeItem → ITreeItem (label = VNode Title : libellé + actions)
       const toItems = (nodes: INodeItem[]): ITreeItem[] => {
-        return (nodes || []).map((node) => ({
+        return (nodes || []).map((node, index) => ({
           key: node.key,
           label: h(Title, {
             item: node,
+            first: index === 0,
+            last: index === nodes.length - 1,
             treeDataSource: props.treeDataSource,
           }),
           children: toItems(node.children ?? []),
@@ -113,48 +123,64 @@ export const TreePanel = observer(
             ),
           }),
           props.allowTree
-            ? h('div', { class: 'border-b border-border px-2 py-1' }, [
-                h(
-                  Button,
-                  {
-                    type: 'text',
-                    size: 'small',
-                    disabled: !selected,
-                    onClick: () => {
-                      if (selected) addNode(selected)
+            ? h(
+                'div',
+                {
+                  'data-option-children': '',
+                  class: 'border-b border-border px-2 py-1',
+                },
+                [
+                  h(
+                    Button,
+                    {
+                      type: 'text',
+                      size: 'small',
+                      disabled: !selected,
+                      onClick: () => {
+                        if (selected) addNode(selected)
+                      },
                     },
-                  },
-                  {
-                    default: () => [
-                      h(IconWidget, { infer: 'Add' }),
-                      h(TextWidget, {
-                        token: 'SettingComponents.DataSourceSetter.addChild',
-                      }),
-                    ],
-                  },
-                ),
-              ])
+                    {
+                      default: () => [
+                        h(IconWidget, { infer: 'Add' }),
+                        h(TextWidget, {
+                          token: 'SettingComponents.DataSourceSetter.addChild',
+                        }),
+                      ],
+                    },
+                  ),
+                ],
+              )
             : null,
           h(
             'div',
             {
+              ref: list,
+              'data-options-list': '',
               class:
                 'h-[300px] max-h-[300px] overflow-auto p-1 text-sm text-foreground',
             },
             [
-              h(Tree, {
-                items: toItems(dataSource),
-                selectedKey,
-                expandedKeys: expandedKeys.value,
-                'onUpdate:expandedKeys': (keys: string[]) => {
-                  expandedKeys.value = keys
-                },
-                onSelect: (key: string) => {
-                  if (key) {
-                    props.treeDataSource.selectedKey = key
-                  }
-                },
-              }),
+              !dataSource.length
+                ? h('p', { class: 'p-4 text-sm text-muted-foreground' }, [
+                    h(TextWidget, {
+                      token: 'SettingComponents.DataSourceSetter.empty',
+                    }),
+                  ])
+                : h(Tree, {
+                    selectionBehavior: 'replace',
+                    items: toItems(dataSource),
+                    selectedKey,
+                    expandedKeys: expandedKeys.value,
+                    'onUpdate:expandedKeys': (keys: string[]) => {
+                      expandedKeys.value = keys
+                    },
+                    onSelect: (key: string) => {
+                      if (key) {
+                        props.treeDataSource.selectedKey = key
+                      }
+                    },
+                  }),
             ],
           ),
         ]

@@ -1,10 +1,3 @@
-// formivue/setters — DataSourceSetter (port de l'ère) : trigger « Configurer »
-// + dialog (reka-ui Dialog vue-ui) — arbre gauche / propriétés droite.
-// Modal antd → Dialog headless : footer OK/Cancel maison (les locales antd
-// pack disparaissent — V1, labels littéraux documentés), width 65% par
-// attr style (le Dialog px par défaut), treeDataSource observable re-créé à
-// chaque OUVERTURE (sémantique useMemo [value, modalVisible] d'ère — le
-// contenu du dialog ne monte qu'ouvert), commit OK → transformDataToValue.
 import {
   defineAsyncComponent,
   defineComponent,
@@ -14,6 +7,7 @@ import {
   type CSSProperties,
   type PropType,
 } from 'vue'
+import { ListChecks, ChevronRight } from '@lucide/vue'
 import { observable } from '@formivue/reactive'
 import { observer } from '@formivue/reactive-vue'
 import type { Form } from '@formivue/core'
@@ -100,6 +94,12 @@ export const DataSourceSetter = observer(
     setup(props, { attrs }) {
       const prefix = usePrefix('data-source-setter')
       const modalVisible = ref(false)
+      const text = (key: string) =>
+        String(
+          GlobalRegistry.getDesignerMessage(
+            'SettingComponents.DataSourceSetter.' + key,
+          ) ?? '',
+        )
       // observable d'ère — recréé à chaque ouverture (montage du contenu)
       // shallowRef : un ref() profond « vue-reactifie » le proxy observable
       // formivue (isObservable → faux → createForm clone → write-through mort)
@@ -111,9 +111,10 @@ export const DataSourceSetter = observer(
         conflict.value = false
         translated = false
         initial = JSON.stringify(props.value)
+        const dataSource = transformValueToData(props.value ?? [])
         treeDataSourceRef.value = observable({
-          dataSource: transformValueToData(props.value ?? []),
-          selectedKey: '',
+          dataSource,
+          selectedKey: dataSource[0]?.key ?? '',
         })
         modalVisible.value = true
       }
@@ -134,21 +135,54 @@ export const DataSourceSetter = observer(
               reserved = true
           })
         const language = GlobalRegistry.getDesignerLanguage()
+        const source = Array.isArray(props.value) ? props.value : []
+        const action = text(
+          source.length ? 'configureDataSource' : 'createOptions',
+        )
+        const summary = source
+          .slice(0, 3)
+          .map((item) => item?.label ?? item?.value)
+          .filter((value) =>
+            ['string', 'number', 'boolean'].includes(typeof value),
+          )
+          .join(' · ')
         return [
           h(
             Button,
             {
               block: true,
               ...attrs,
+              'data-options-trigger': '',
+              ...(props.value != null &&
+                !Array.isArray(props.value) && { disabled: true }),
+              'aria-haspopup': 'dialog',
+              'aria-expanded': modalVisible.value,
+              'aria-label':
+                action + (source.length ? ' · ' + source.length : ''),
               class: cls((attrs as any).class, props.className),
               style: props.style,
               onClick: openModal,
             },
             {
               default: () => [
-                h(TextWidget, {
-                  token:
-                    'SettingComponents.DataSourceSetter.configureDataSource',
+                h(ListChecks, {
+                  'aria-hidden': true,
+                  class: 'size-4 shrink-0',
+                }),
+                h('span', { class: 'min-w-0 grid text-left' }, [
+                  h('span', action),
+                  summary &&
+                    h(
+                      'small',
+                      { class: 'truncate', title: summary },
+                      summary + (source.length > 3 ? ' …' : ''),
+                    ),
+                ]),
+                source.length > 0 &&
+                  h('span', { 'data-options-count': '' }, source.length),
+                h(ChevronRight, {
+                  'aria-hidden': true,
+                  class: 'size-4 shrink-0',
                 }),
               ],
             },
@@ -157,18 +191,20 @@ export const DataSourceSetter = observer(
             Dialog,
             {
               open: modalVisible.value,
-              style: { width: '65%' },
+              'data-options-dialog': '',
+              title: text('configureDataSource'),
+              description: text(props.allowTree ? 'treeHelp' : 'flatHelp'),
+              width: 940,
+              style: {
+                maxWidth: '96vw',
+                maxHeight: '94dvh',
+                overflowY: 'auto',
+              },
               'onUpdate:open': (open: boolean) => {
                 if (!open) closeModal()
               },
             },
             {
-              title: () => [
-                h(TextWidget, {
-                  token:
-                    'SettingComponents.DataSourceSetter.configureDataSource',
-                }),
-              ],
               default: () =>
                 modalVisible.value && treeDataSource
                   ? [
@@ -210,6 +246,7 @@ export const DataSourceSetter = observer(
                       h(
                         'div',
                         {
+                          'data-options-layout': '',
                           class: cls(
                             prefix,
                             'flex w-full justify-around rounded-md border border-border',
@@ -265,12 +302,6 @@ export const DataSourceSetter = observer(
                   {
                     type: 'primary',
                     disabled: reserved,
-                    'aria-label':
-                      String(
-                        GlobalRegistry.getDesignerMessage(
-                          'SettingComponents.Common.ok',
-                        ) ?? '',
-                      ) || 'OK',
                     onClick: () => {
                       if (reserved) return
                       if (treeDataSource) {
@@ -296,8 +327,8 @@ export const DataSourceSetter = observer(
                   {
                     default: () =>
                       h(TextWidget, {
-                        token: 'SettingComponents.Common.ok',
-                        defaultMessage: 'OK',
+                        token: 'SettingComponents.DataSourceSetter.apply',
+                        defaultMessage: 'Apply',
                       }),
                   },
                 ),

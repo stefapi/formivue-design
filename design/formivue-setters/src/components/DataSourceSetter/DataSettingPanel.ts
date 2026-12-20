@@ -5,14 +5,14 @@
 // FormLayout vue-ui ; ArrayItems @formivue/antd → **ArrayItems interne**
 // (statics résolues par le registre du SchemaField LOCAL — createSchemaField
 // du package). Le form vit dans un sous-composant **keyé par
-// [selectedKey, dataSource.length]** (sémantique useMemo d'ère : re-créé à
+// [selectedKey]** (sémantique useMemo d'ère : re-créé à
 // chaque changement de sélection) ; values = le nœud de l'arbre
 // (observable) → write-through dans treeDataSource.dataSource (OK du dialog
 // relit via transformDataToValue, contrat d'ère).
 // Titres de schéma : TextWidget d'ère (vnode React) → chaînes résolues via
 // GlobalRegistry (les vnodes ne survivent pas à patchSchemaCompile du fork —
 // écart de forme documenté, la locale fait foi).
-import { defineComponent, h, type PropType } from 'vue'
+import { defineComponent, h, ref, useId, type PropType } from 'vue'
 import { createForm, type Form as FormCore } from '@formivue/core'
 import { FormProvider, createSchemaField } from '@formivue/vue'
 import { observer } from '@formivue/reactive-vue'
@@ -46,7 +46,7 @@ const message = (token: string) =>
     `SettingComponents.DataSourceSetter.${token}`,
   )
 
-// corps keyé : form re-créé à chaque [selectedKey, dataSource.length]
+// The advanced form is scoped to the selected option.
 const DataSettingForm = observer(
   defineComponent({
     name: 'DDataSettingForm',
@@ -135,6 +135,7 @@ const DataSettingForm = observer(
           h(
             'div',
             {
+              'data-options-pairs': '',
               class: 'h-[300px] max-h-[300px] overflow-auto p-1',
             },
             [
@@ -182,6 +183,8 @@ export const DataSettingPanel = observer(
       allowExtendOption?: boolean
       effects?: (form: FormCore<any>) => void
     }) {
+      const advancedKey = ref('')
+      const id = useId()
       return () => {
         const { dataSource, selectedKey } = props.treeDataSource
         const values = selectedKey && findTreeNode(dataSource, selectedKey)
@@ -207,13 +210,66 @@ export const DataSettingPanel = observer(
             ),
           ]
         }
-        // form re-créé par sélection/taille (clé — sémantique useMemo d'ère)
-        return h(DataSettingForm as any, {
-          key: `${selectedKey}:${dataSource.length}`,
-          values,
-          allowExtendOption: props.allowExtendOption,
-          effects: props.effects,
-        })
+        // Keep the original key/value form for custom schemas and field effects.
+        const pairs = values.map ?? []
+        const label = pairs.find((pair) => pair.label === 'label')
+        const value = pairs.find((pair) => pair.label === 'value')
+        const custom =
+          props.effects || !props.allowExtendOption || !label || !value
+        const advanced = custom || advancedKey.value === selectedKey
+        const toggle = h(
+          Button,
+          {
+            type: 'text',
+            'data-options-mode': '',
+            onClick: () => {
+              advancedKey.value = advanced ? '' : selectedKey
+            },
+          },
+          () => message(advanced ? 'simple' : 'advanced'),
+        )
+        if (advanced)
+          return [
+            !custom && toggle,
+            h(DataSettingForm as any, {
+              key: selectedKey,
+              values,
+              allowExtendOption: props.allowExtendOption,
+              effects: props.effects,
+            }),
+          ]
+        function editor(pair: typeof label, title: string, hint: string) {
+          const fieldId = id + '-' + title
+          return h('div', { class: 'grid gap-1.5 min-w-0' }, [
+            h(
+              'label',
+              { for: fieldId, class: 'text-sm font-semibold' },
+              message(title),
+            ),
+            h(ValueInput, {
+              key: selectedKey + title,
+              id: fieldId,
+              'aria-label': message(title),
+              'aria-describedby': fieldId + '-hint',
+              value: pair.value,
+              onChange: (next: unknown) => {
+                pair.value = next
+              },
+            }),
+            h(
+              'small',
+              { id: fieldId + '-hint', class: 'text-xs text-muted-foreground' },
+              message(hint),
+            ),
+          ])
+        }
+        return [
+          h(Header, { title: message('nodeProperty'), extra: toggle }),
+          h('div', { 'data-options-fields': '', class: 'grid gap-4 p-4' }, [
+            editor(label, 'displayLabel', 'displayHint'),
+            editor(value, 'storedValue', 'storedHint'),
+          ]),
+        ]
       }
     },
   }) as any,

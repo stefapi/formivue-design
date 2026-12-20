@@ -3868,11 +3868,9 @@ test('edits nested field and component options from the translation section and 
   expect(docs.ui.nodes[0].options[0].children[0]['x-i18n']).toEqual({
     fr: { label: 'Ville' },
   })
-  const configure = designer
-    .findAll('button')
-    .find((button) => button.text() === 'Configure')
-  expect(configure).toBeTruthy()
-  await configure!.trigger('click')
+  const configure = designer.get('[data-options-trigger]')
+  expect(configure.text()).toContain('Manage options')
+  await configure.trigger('click')
   await vi.waitFor(() =>
     body.get('[role=dialog] [data-translation-matrix=options]'),
   )

@@ -4,7 +4,7 @@
 // (V1 : le drag dnd-kit disparaît, le déplacement se fait entre frères).
 // IconWidget → boutons nommés (règle 7 : a11y corrigée avant fusion).
 import { defineComponent, h, type PropType } from 'vue'
-import { clone, toArr } from '@formivue/shared'
+import { toArr } from '@formivue/shared'
 import { observer } from '@formivue/reactive-vue'
 import { IconWidget, TextWidget, usePrefix } from '@formivue-design/vue'
 import { GlobalRegistry } from '@formivue-design/core'
@@ -48,6 +48,8 @@ export const Title = observer(
     inheritAttrs: false,
     props: {
       item: { type: Object as PropType<INodeItem>, required: true },
+      first: Boolean,
+      last: Boolean,
       treeDataSource: {
         type: Object as PropType<ITreeDataSource>,
         required: true,
@@ -85,20 +87,35 @@ export const Title = observer(
         const [node] = arr.splice(index, 1)
         arr.splice(target, 0, node)
       }
+      const actionLabel = (key: string, fallback: string) => {
+        const title =
+          String(
+            GlobalRegistry.getDesignerMessage(
+              'SettingComponents.DataSourceSetter.' + key,
+            ) ?? '',
+          ) || fallback
+        return { title, 'aria-label': title, 'data-option-action': key }
+      }
       const remove = () => {
-        const newDataSource = clone(props.treeDataSource?.dataSource) as
-          INodeItem[] | undefined
-        traverseTree(newDataSource || [], (dataItem, i, data) => {
-          if (toArr(data)[i]?.key === props.item.duplicateKey)
-            toArr(data).splice(i, 1)
+        const location = locate()
+        if (!location) return
+        const { arr, index } = location
+        const [removed] = arr.splice(index, 1)
+        traverseTree([removed], (node) => {
+          if (node.key === props.treeDataSource.selectedKey)
+            props.treeDataSource.selectedKey =
+              arr[index]?.key ??
+              arr[index - 1]?.key ??
+              props.treeDataSource.dataSource[0]?.key ??
+              ''
         })
-        props.treeDataSource.dataSource = newDataSource || []
       }
       return () => {
         const selected = props.treeDataSource?.selectedKey === props.item.key
         return h(
           'div',
           {
+            'data-option-row': '',
             class: cls(
               prefix,
               'flex w-full items-center gap-1 rounded-sm px-1 py-0.5',
@@ -107,62 +124,60 @@ export const Title = observer(
           },
           [
             h('span', { class: 'mr-1 truncate text-sm' }, [renderTitle()]),
-            h('span', { class: 'ml-auto flex shrink-0 items-center gap-0.5' }, [
-              h(
-                Button,
-                {
-                  type: 'text',
-                  size: 'small',
-                  'aria-label':
-                    String(
-                      GlobalRegistry.getDesignerMessage(
-                        'SettingComponents.DataSourceSetter.moveUp',
-                      ) ?? '',
-                    ) || 'Move up',
-                  onClick: () => move(-1),
-                },
-                {
-                  default: () => [
-                    h(ArrowUp, { 'aria-hidden': 'true', class: 'size-3.5' }),
-                  ],
-                },
-              ),
-              h(
-                Button,
-                {
-                  type: 'text',
-                  size: 'small',
-                  'aria-label':
-                    String(
-                      GlobalRegistry.getDesignerMessage(
-                        'SettingComponents.DataSourceSetter.moveDown',
-                      ) ?? '',
-                    ) || 'Move down',
-                  onClick: () => move(1),
-                },
-                {
-                  default: () => [
-                    h(ArrowDown, { 'aria-hidden': 'true', class: 'size-3.5' }),
-                  ],
-                },
-              ),
-              h(
-                Button,
-                {
-                  type: 'text',
-                  size: 'small',
-                  class: cls(prefix + '-icon'),
-                  'aria-label':
-                    String(
-                      GlobalRegistry.getDesignerMessage(
-                        'SettingComponents.DataSourceSetter.remove',
-                      ) ?? '',
-                    ) || 'Remove',
-                  onClick: () => remove(),
-                },
-                { default: () => [h(IconWidget, { infer: 'Remove' })] },
-              ),
-            ]),
+            h(
+              'span',
+              {
+                onClick: (e: MouseEvent) => e.stopPropagation(),
+                class: 'ml-auto flex shrink-0 items-center gap-0.5',
+              },
+              [
+                h(
+                  Button,
+                  {
+                    type: 'text',
+                    size: 'small',
+                    ...actionLabel('moveUp', 'Move up'),
+                    disabled: props.first,
+                    onClick: () => move(-1),
+                  },
+                  {
+                    default: () => [
+                      h(ArrowUp, { 'aria-hidden': 'true', class: 'size-3.5' }),
+                    ],
+                  },
+                ),
+                h(
+                  Button,
+                  {
+                    type: 'text',
+                    size: 'small',
+                    ...actionLabel('moveDown', 'Move down'),
+                    disabled: props.last,
+                    onClick: () => move(1),
+                  },
+                  {
+                    default: () => [
+                      h(ArrowDown, {
+                        'aria-hidden': 'true',
+                        class: 'size-3.5',
+                      }),
+                    ],
+                  },
+                ),
+                h(
+                  Button,
+                  {
+                    type: 'text',
+                    size: 'small',
+                    class: cls(prefix + '-icon'),
+                    ...actionLabel('remove', 'Remove'),
+
+                    onClick: () => remove(),
+                  },
+                  { default: () => [h(IconWidget, { infer: 'Remove' })] },
+                ),
+              ],
+            ),
           ],
         )
       }
