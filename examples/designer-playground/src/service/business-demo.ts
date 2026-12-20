@@ -1,3 +1,4 @@
+import { installTravelVariants } from './travel-variants'
 import {
   financeThreshold,
   travelActions,
@@ -42,7 +43,7 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo-v6'
+export const businessProfile = 'business-demo-v7'
 
 function field(
   id: string,
@@ -73,6 +74,7 @@ export function installBusinessDemo(
   translations = false,
   actions = false,
   advancedActions = false,
+  variants = false,
 ) {
   const rail = travelOption('rail', ['Train', 'Train', 'Tren'])
   if (translations) delete rail['x-i18n'].es
@@ -746,5 +748,6 @@ export function installBusinessDemo(
     })
   }
   model.generate(engine.getCurrentTree())
+  if (variants) installTravelVariants(model)
   model.setExtensions({ rules, ruleScenarios, connectors, workflow })
 }

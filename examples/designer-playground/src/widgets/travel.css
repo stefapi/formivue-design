@@ -183,12 +183,22 @@
   }
 }
 .travel-guide summary:focus-visible,
-:is(.travel-reactions, .travel-translations, .travel-action-guide)
+:is(
+    .travel-sources,
+    .travel-reactions,
+    .travel-translations,
+    .travel-action-guide
+  )
   button:focus-visible {
   outline: 3px solid #0e9485;
   outline-offset: -3px;
 }
-:is(.travel-reactions, .travel-translations, .travel-action-guide) {
+:is(
+  .travel-sources,
+  .travel-reactions,
+  .travel-translations,
+  .travel-action-guide
+) {
   padding: 14px 12px 2px;
   & h3 {
     font-size: 15px;

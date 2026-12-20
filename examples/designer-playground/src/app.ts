@@ -423,6 +423,8 @@ export const App = defineComponent({
     const actionsDemo =
       reactionsDemo &&
       !['4', '5'].includes(url.searchParams.get('legacy') ?? '')
+    const travelVariants =
+      actionsDemo && !translations && url.searchParams.get('legacy') !== '6'
     // The former advanced mode included charts. Keep its saved projects in
     // the complete mode and isolate the new controls-only workspace.
     const profile = [
@@ -441,7 +443,9 @@ export const App = defineComponent({
                 ? url.searchParams.get('legacy') === '4'
                   ? 'business-demo-v4'
                   : actionsDemo
-                    ? businessProfile
+                    ? travelVariants
+                      ? businessProfile
+                      : 'business-demo-v6'
                     : 'business-demo-v5'
                 : 'business-demo-v3'
           : demo
@@ -467,6 +471,7 @@ export const App = defineComponent({
       applyPreview: preview.apply,
       translationReactionWrites,
       explicitPreviewOnly: true,
+      preserveVariantDataDrafts: travelVariants,
       persistence: localProjectPersistence(
         [
           'formivue-document-project',
@@ -795,6 +800,7 @@ export const App = defineComponent({
             translations,
             actionsDemo,
             hasMaterial(materials, 'ActionBar'),
+            travelVariants,
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
@@ -1366,6 +1372,7 @@ export const App = defineComponent({
                               connected: !!businessTools && !legacyBusiness,
                               reactions: reactionsDemo,
                               actions: actionsDemo,
+                              variants: travelVariants,
                               workshopHref: translations
                                 ? undefined
                                 : workshop.href,

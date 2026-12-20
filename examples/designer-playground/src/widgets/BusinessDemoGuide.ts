@@ -18,6 +18,7 @@ interface GuideProps {
   workshopHref?: string
   onReport?: (language: string, state: string, id: string) => void
   connected?: boolean
+  variants?: boolean
   actions?: boolean
   reactions?: boolean
   onNavigate?: (id: string) => void
@@ -171,6 +172,7 @@ function examples(navigate: GuideProps['onNavigate']) {
 }
 export const BusinessDemoGuide = ({
   connected,
+  variants,
   actions,
   reactions,
   onNavigate,
@@ -190,6 +192,59 @@ export const BusinessDemoGuide = ({
       ),
       h('span', message(['Test guide', 'Guide de test', 'Guía de prueba'])),
     ]),
+    variants &&
+      h('section', { class: 'travel-sources' }, [
+        h(
+          'h3',
+          message([
+            'Compare preview sources',
+            'Comparer les sources de l’aperçu',
+            'Comparar orígenes de la vista previa',
+          ]),
+        ),
+        h(
+          'p',
+          message([
+            'Use the top bar to switch trips. Choose Designer to return to Camille’s €320 trip to Lyon.',
+            'Changez de mission dans la barre du haut. Choisissez Designer pour retrouver Camille à Lyon avec un budget de 320 €.',
+            'Cambia de viaje en la barra superior. Elige Diseñador para volver al viaje de Camille a Lyon de 320 €.',
+          ]),
+        ),
+        h('ol', [
+          h('li', [
+            h('strong', 'Madrid · 720 €'),
+            message([
+              'Nora needs a local contact and finance approval.',
+              'Nora doit indiquer un contact local et obtenir le visa des finances.',
+              'Nora necesita un contacto local y la aprobación de finanzas.',
+            ]),
+          ]),
+          h('li', [
+            h('strong', 'Madrid · 1 440 €'),
+            message([
+              'Draft · Six nights put the trip €240 over budget.',
+              'Brouillon · Six nuits sur place portent le dépassement du plafond à 240 €.',
+              'Borrador · Seis noches superan el límite en 240 €.',
+            ]),
+          ]),
+          h('li', [
+            h('strong', 'Paris · 380 €'),
+            message([
+              'Hugo travels by train. Only the manager needs to approve.',
+              'Hugo prend le train. L’accord du responsable suffit.',
+              'Hugo viaja en tren. Solo necesita la aprobación de su responsable.',
+            ]),
+          ]),
+          h('li', [
+            h('strong', 'Paris · 840 €'),
+            message([
+              'Draft · A rail strike forces a flight. Check the flight justification.',
+              'Brouillon · Une grève impose un vol. Vérifiez le motif du vol.',
+              'Borrador · Una huelga obliga a volar. Comprueba el motivo del vuelo.',
+            ]),
+          ]),
+        ]),
+      ]),
     workshopHref
       ? h(
           'a',

@@ -144,9 +144,9 @@ test('links the project connector and rule from the graph and restores results w
     HTMLDialogElement.prototype.showModal = show
     HTMLDialogElement.prototype.close = close
     localStorage.removeItem(
-      'formivue-workflow-simulation:standard-business-demo-v6:' + name,
+      'formivue-workflow-simulation:standard-business-demo-v7:' + name,
     )
-    localStorage.removeItem('formivue-document-project-business-demo-v6')
-    localStorage.removeItem('formivue-vue-schema-business-demo-v6')
+    localStorage.removeItem('formivue-document-project-business-demo-v7')
+    localStorage.removeItem('formivue-vue-schema-business-demo-v7')
   }
 })
