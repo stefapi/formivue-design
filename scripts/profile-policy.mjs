@@ -3,6 +3,7 @@ export const profiles = ['light', 'standard', 'business', 'full']
 // Workspace folders double as pnpm filter names and emitted module boundaries.
 const layers = {
   standard: [
+    'action-builder',
     'shadcn-advanced-designer',
     'shadcn-advanced-runtime',
     'data-schema-advanced',

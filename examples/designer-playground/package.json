@@ -27,7 +27,9 @@
     "build:profile:full": "vite build --mode profile-full"
   },
   "dependencies": {
+    "@formivue/actions": "workspace:*",
     "@formivue-design/code-editor": "workspace:*",
+    "@formivue-design/action-builder": "workspace:*",
     "@formivue-design/connector-builder": "workspace:*",
     "@formivue-design/core": "workspace:*",
     "@formivue-design/data-model": "workspace:*",

@@ -20,6 +20,12 @@ export default defineConfig({
           ],
           alias: {
             // Manager tests consume the built packages. Designer tests use source.
+            '@formivue/actions/connectors': resolve(
+              './manager/actions/dist/connectors.mjs',
+            ),
+            '@formivue/actions/form': resolve(
+              './manager/actions/dist/form.mjs',
+            ),
             '@formivue/shared/expressions': resolve(
               './manager/shared/dist/expressions.mjs',
             ),

@@ -113,6 +113,31 @@ importers:
         specifier: ^3.5.46
         version: 3.5.46(typescript@6.0.3)
 
+  design/action-builder:
+    dependencies:
+      '@formivue-design/formivue-setters':
+        specifier: workspace:*
+        version: link:../formivue-setters
+      '@formivue-design/structure-editor':
+        specifier: workspace:*
+        version: link:../structure-editor
+      '@formivue-design/vue-settings-form':
+        specifier: workspace:*
+        version: link:../vue-settings-form
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
+      '@formivue/shared':
+        specifier: workspace:*
+        version: link:../../manager/shared
+    devDependencies:
+      '@vue/test-utils':
+        specifier: ^2.6.0
+        version: 2.6.0(@vue/compiler-dom@3.5.46)(@vue/server-renderer@3.5.46)(vue@3.5.46(typescript@6.0.3))
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
+
   design/charts-designer:
     dependencies:
       '@formivue-design/charts-runtime':
@@ -338,6 +363,9 @@ importers:
       '@formivue-design/vue-ui':
         specifier: workspace:*
         version: link:../vue-ui
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
       '@formivue/core':
         specifier: workspace:*
         version: link:../../manager/core
@@ -448,6 +476,9 @@ importers:
       '@formivue-design/shared':
         specifier: workspace:*
         version: link:../shared
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
     devDependencies:
       '@formivue/core':
         specifier: workspace:*
@@ -636,6 +667,9 @@ importers:
       '@formivue-design/vue-ui':
         specifier: workspace:*
         version: link:../vue-ui
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
       '@formivue/core':
         specifier: workspace:*
         version: link:../../manager/core
@@ -787,6 +821,9 @@ importers:
       '@formivue-design/vue-ui':
         specifier: workspace:*
         version: link:../vue-ui
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
@@ -939,6 +976,9 @@ importers:
 
   examples/designer-playground:
     dependencies:
+      '@formivue-design/action-builder':
+        specifier: workspace:*
+        version: link:../../design/action-builder
       '@formivue-design/code-editor':
         specifier: workspace:*
         version: link:../../design/code-editor
@@ -1002,6 +1042,9 @@ importers:
       '@formivue-design/workflow-builder':
         specifier: workspace:*
         version: link:../../design/workflow-builder
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../../manager/actions
       '@formivue/connectors':
         specifier: workspace:*
         version: link:../../manager/connectors
@@ -1279,6 +1322,19 @@ importers:
         specifier: ^8.3.8
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.2)(tsx@4.23.15)(yaml@2.9.1)
 
+  manager/actions:
+    dependencies:
+      '@formivue/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@formivue/connectors':
+        specifier: workspace:*
+        version: link:../connectors
+      '@formivue/core':
+        specifier: workspace:*
+        version: link:../core
+
   manager/connectors: {}
 
   manager/core:
@@ -1310,6 +1366,9 @@ importers:
 
   manager/json-schema:
     dependencies:
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../actions
       '@formivue/core':
         specifier: workspace:*
         version: link:../core
@@ -1377,6 +1436,10 @@ importers:
       decimal.js:
         specifier: ^10.6.0
         version: 10.6.0
+    devDependencies:
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../actions
 
   manager/rules-inspector:
     dependencies:
@@ -1445,6 +1508,10 @@ importers:
       '@formivue/rules':
         specifier: workspace:*
         version: link:../rules
+    devDependencies:
+      '@formivue/actions':
+        specifier: workspace:*
+        version: link:../actions
 
 packages:
 

@@ -15,6 +15,7 @@ test('profile boundaries include lazy imports and normalize pnpm paths', () => {
   })
   for (const id of [
     '/app/design/formivue-setters/dist/reaction-editor.mjs?import',
+    '/app/design/action-builder/dist/index.mjs',
     '/app/design/connector-builder/dist/index.mjs',
     '/app/node_modules/monaco-editor/esm/vs/editor/editor.api.js',
     '/app/design/shadcn-advanced-runtime/dist/media.mjs',

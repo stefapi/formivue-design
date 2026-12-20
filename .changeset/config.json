@@ -4,6 +4,7 @@
   "commit": false,
   "fixed": [
     [
+      "@formivue-design/action-builder",
       "@formivue-design/charts-designer",
       "@formivue-design/charts-runtime",
       "@formivue-design/code-editor",
@@ -33,6 +34,7 @@
       "@formivue-design/vue-settings-form",
       "@formivue-design/vue-ui",
       "@formivue-design/workflow-builder",
+      "@formivue/actions",
       "@formivue/connectors",
       "@formivue/core",
       "@formivue/flow",

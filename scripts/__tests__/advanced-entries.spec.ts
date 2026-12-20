@@ -8,6 +8,7 @@ test.each([
   'display',
   'data',
   'navigation',
+  'actions',
   'flow',
   'signature',
   'media',
