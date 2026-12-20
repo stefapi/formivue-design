@@ -33,3 +33,4 @@ type-artefacts/
 .lint-report.log
 .history
 .claude/
+/.codegraph/

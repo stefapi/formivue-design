@@ -13,6 +13,7 @@ corepack enable && pnpm install && pnpm -r build && pnpm test
 
 - [Requirements](#requirements)
 - [Repository layout](#repository-layout)
+- [Architectural exploration with CodeGraph](#architectural-exploration-with-codegraph)
 - [Installing the packages](#installing-the-packages)
 - [Build](#build)
 - [Tests](#tests)
@@ -60,6 +61,31 @@ resolves as `workspace:*` to `manager/` (no sibling checkout to clone, a
 single lockfile for the whole repo). The `pnpm check:formivue` smoke
 additionally verifies that every resolution really points inside
 `manager/` and that the `@formivue/reactive` instance is unique.
+
+## Architectural exploration with CodeGraph
+
+CodeGraph is optional. If the checkout already has a `.codegraph/` directory,
+run these commands from the repository root. Start with `codegraph status`.
+After changing branches or editing source files, refresh the local index
+with `codegraph sync`. Keep the index out of version control.
+
+For example, to follow a button activation from Vue to the headless engine,
+start with the provider and the engine factory. The MCP tool
+`codegraph_explore` accepts the same query as `codegraph explore`.
+
+```bash
+codegraph explore "FormActionProvider createActionEngine"
+codegraph callers createActionEngine
+codegraph callees createActionEngine
+codegraph impact createActionEngine
+codegraph affected manager/actions/src/engine.ts
+```
+
+Use the call paths to locate the Vue adapter and its public imports. Check
+where the host registers the handlers when the graph stops at a registry
+lookup. Review the impact list for other consumers, including the simulator.
+The affected tests are candidates. Build the changed packages and run the
+[relevant tests](#tests) to confirm the behavior.
 
 ## Installing the packages
 

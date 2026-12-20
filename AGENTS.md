@@ -5,6 +5,17 @@ tests, demos, and releases.
 [ARCHITECTURE.md](./ARCHITECTURE.md) defines package boundaries and the
 designer-to-runtime contract.
 
+## Architectural exploration
+
+When `.codegraph/` exists at the repository root, start code exploration with
+the `codegraph_explore` MCP tool or `codegraph explore "<symbols or question>"`
+before searching or reading files. Trace callers across package boundaries
+and check which tests cover the affected paths. If the index is stale, run
+`codegraph sync` and repeat the query. Verify dynamic registrations and
+missing links in the source. See the [worked example](./DEVELOPMENT.md#architectural-exploration-with-codegraph).
+
+If the index is absent, skip CodeGraph and leave initialization to the user.
+
 ## Where changes belong
 
 - `manager/` contains the headless `@formivue/*` engine and Vue bindings.
