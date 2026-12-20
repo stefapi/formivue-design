@@ -30,7 +30,18 @@ Select **Add a component** to start on an empty canvas. The studio menu contains
 
 ### From travel request to ticket
 
-Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
+Open the [business demo](http://127.0.0.1:3004/?demo=business&bundle=business) in Business or Full. Use `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` or `&legacy=1` for earlier saves.
+
+Use **Preview source** in the top bar to compare four versions without applying them. **Designer** returns to Camille’s €320 trip to Lyon.
+
+| Source           | Trip                     | What to check                         |
+| ---------------- | ------------------------ | ------------------------------------- |
+| Variant · Madrid | Nora, €720               | Local contact and €360 advance        |
+| Draft · Madrid   | Six nights, €1,440       | €240 above the policy limit           |
+| Variant · Paris  | Hugo by train, €380      | Manager approval only                 |
+| Draft · Paris    | Replacement flight, €840 | Flight justification and €420 advance |
+
+To edit a draft, select its variant in **Data model** and open `data.json`. The preview selector leaves the editing selection unchanged. The examples are created only when the workspace is first initialized.
 
 Follow the [buttons and actions guide](./actions.md) to try approval, rejection and correction.
 

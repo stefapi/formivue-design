@@ -30,7 +30,18 @@ Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le men
 
 ### De la demande de déplacement au billet
 
-Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
+Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=6`, `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
+
+Dans la barre du haut, **Source de l’aperçu** permet de comparer quatre versions de la demande sans les appliquer. **Designer** revient à la mission de Camille à Lyon (320 €).
+
+| Source             | Mission                    | À vérifier                         |
+| ------------------ | -------------------------- | ---------------------------------- |
+| Variante · Madrid  | Nora, 720 €                | Contact local et avance de 360 €   |
+| Brouillon · Madrid | Six nuits, 1 440 €         | Dépassement du plafond de 240 €    |
+| Variante · Paris   | Hugo en train, 380 €       | Validation par le responsable seul |
+| Brouillon · Paris  | Vol de remplacement, 840 € | Motif du vol et avance de 420 €    |
+
+Pour modifier un brouillon, choisissez sa variante dans **Modèle de données**, puis ouvrez `data.json`. Le sélecteur d’aperçu ne change pas la variante en cours d’édition. Les exemples sont créés uniquement au premier démarrage de cet espace.
 
 Suivez le [guide des boutons et actions](./actions.md) pour tester l’accord, le refus et le retour pour correction.
 
