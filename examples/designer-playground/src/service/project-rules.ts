@@ -98,7 +98,10 @@ function projection(source: Map<string, string>, target: Map<string, string>) {
   return (path: string) => remapRulePath(path, paths)
 }
 
-export function createProjectRules(model: DocumentProject) {
+export function createProjectRules(
+  model: DocumentProject,
+  activeUi: { readonly value?: UiDocument } = model.appliedUi,
+) {
   const canvas = shallowRef(new Map<string, string>())
   // Project storage and archives share the same extensions. Only the
   // designer knows whether these rules came from a pre-split project.
@@ -125,7 +128,7 @@ export function createProjectRules(model: DocumentProject) {
     () => rules.value && mapRulePaths(rules.value, editorPath.value),
   )
   const previewPath = computed(() => {
-    const ui = model.appliedUi.value
+    const ui = activeUi.value
     return ui
       ? projection(canvas.value, documentPaths(ui))
       : (path: string) => path

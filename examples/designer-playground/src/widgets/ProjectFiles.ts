@@ -114,7 +114,8 @@ export const ProjectFiles = defineComponent({
     model: { type: Object as PropType<DocumentProject>, required: true },
     tree: { type: Object as PropType<TreeNode>, required: true },
     options: Object as PropType<CompileFormDocumentOptions>,
-    applied: Object as PropType<FormDocuments>,
+    previewLabel: String,
+    previewFiles: Object as PropType<FormDocuments>,
     markup: String as PropType<'vue' | 'tsx'>,
     selection: { type: String as PropType<FileKey>, required: true },
     onSelect: {
@@ -189,24 +190,25 @@ export const ProjectFiles = defineComponent({
           issue = documentError(e)
         }
       }
-      let previewSource = canvas
-      if (form && props.applied) {
+      let previewSource = props.previewLabel ?? canvas
+      if (form && props.previewFiles) {
         let matches = false
         try {
           matches =
             !!files &&
             formFiles.every((part) =>
-              isEqual(JSON.parse(files[part]), props.applied?.[part]),
+              isEqual(JSON.parse(files[part]), props.previewFiles?.[part]),
             )
         } catch {
-          /* An incomplete draft cannot match the applied version. */
+          /* An incomplete draft cannot match the active preview. */
         }
-        previewSource = matches
-          ? message(['Applied JSON', 'JSON appliqué', 'JSON aplicado'])
-          : message([
-              'Other JSON version',
-              'Autre version JSON',
-              'Otra versión JSON',
+        if (!matches)
+          previewSource +=
+            ' · ' +
+            message([
+              'Files differ',
+              'Fichiers différents',
+              'Archivos diferentes',
             ])
       }
       let different = false

@@ -74,8 +74,14 @@ to `useDocumentProject`, keyed by document name. A validator must throw
 on invalid input. Use `model.setExtension(name, document)` to store a snapshot,
 `model.extensions.value?.[name]` to read it and `undefined` to remove it.
 Use `model.setExtensions(changes)` to validate and persist related entries
-in one update. The `model.appliedUi` computed ref exposes the UI currently
-applied to the preview independently of the selected draft.
+in one update. The `model.appliedUi` computed ref exposes the last applied UI
+stored in the project. A host may run a different preview. To start on the
+canvas, skip `model.restorePreview()` and set `explicitPreviewOnly: true`
+so translation edits and history navigation do not activate JSON previews.
+List `model.previewSources.value` and call the selected entry's `read()`
+inside a try/catch to resolve a base, variant, draft or applied snapshot
+without changing the editor selection. Validate the snapshot before replacing
+the current preview.
 `parseDocumentProject` accepts the same validators as its third argument.
 Documents without a registered validator remain inert JSON. Opening a
 version 1 archive without extensions clears any previously active extensions.

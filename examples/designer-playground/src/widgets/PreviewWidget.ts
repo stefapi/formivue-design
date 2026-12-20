@@ -198,8 +198,8 @@ export const PreviewWidget = observer(
       }
       const workflow = shallowRef<WorkflowDisplay>()
       const ruleError = ref('')
-      // Before a project is applied, preview the current canvas (including unsaved edits).
-      // An applied document already owns its session and takes precedence.
+      // Preview the current canvas, including unsaved edits.
+      // An explicitly selected JSON snapshot owns its own session.
       let localized: ReturnType<typeof createFormDocument> | undefined
       if (
         props.canvasOptions &&

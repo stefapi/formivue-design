@@ -9,7 +9,7 @@ import {
 } from '@formivue-design/formivue-transformer'
 import { test, expect } from 'vitest'
 
-function setup() {
+function setup(explicitPreviewOnly = false) {
   const engine = createDesigner({ rootComponentName: 'Form' })
   const { operation, history } = engine.workbench.ensureWorkspace({
     id: 'translations',
@@ -35,6 +35,7 @@ function setup() {
   operation.snapshotNow('start')
   const preview = useDocumentPreview({ locale: 'en' })
   const model = useDocumentProject({
+    explicitPreviewOnly,
     applyPreview: preview.apply,
     applyTranslationPreview: preview.applyTranslations,
     clearTranslationPreview: preview.clear,
@@ -266,4 +267,23 @@ test('exports a cleared UI annotation without reviving it in an archived variant
     ],
   ).toBeUndefined()
   preview.clear()
+})
+
+test('explicit previews stay on the canvas through translation edits and history', () => {
+  const { preview, model, history, translate, read, title, disconnect } =
+    setup(true)
+  try {
+    preview.clear()
+    translate('Town')
+    expect(preview.document.value).toBeFalsy()
+    history.undo()
+    expect(preview.document.value).toBeFalsy()
+    history.redo()
+    expect(preview.document.value).toBeFalsy()
+    model.apply(read())
+    expect(title()).toBe('Town')
+  } finally {
+    disconnect()
+    preview.clear()
+  }
 })

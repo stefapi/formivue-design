@@ -823,7 +823,7 @@
     padding-inline: 6px;
   }
 }
-@media (width < 32rem) {
+@media (width < 42rem) {
   [data-playground-pane] .dn-main-panel-header-logo > .dn-icon {
     width: 31px !important;
     overflow: hidden;
@@ -836,7 +836,7 @@
   }
   [data-playground-pane] .dn-main-panel-header {
     grid-template-columns: 32px 32px 1fr auto;
-    grid-template-areas: 'menu brand github insert' 'save save save save';
+    grid-template-areas: 'menu brand github insert' 'save save save save' 'source source source source';
   }
   .studio-github {
     grid-area: github;
@@ -856,7 +856,7 @@
     width: 49%;
   }
   [data-menu-open='true'] .dn-main-panel-header {
-    grid-template-areas: 'menu brand github insert' 'save save save save' 'modes modes modes modes' 'prefs prefs prefs prefs';
+    grid-template-areas: 'menu brand github insert' 'save save save save' 'source source source source' 'modes modes modes modes' 'prefs prefs prefs prefs';
   }
   .studio-files [role='status'] {
     position: fixed;
@@ -1420,5 +1420,93 @@
   & .vue-source-editor {
     flex: 1;
     min-height: 230px;
+  }
+}
+
+.studio-preview-source {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 9px 4px;
+    min-height: 32px;
+    border-radius: 9px;
+    border: 1px solid #d5e5e3;
+    background: #f0faf7;
+    color: #176454;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  & label::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+  &:not([data-source='canvas']) label {
+    background: #f1eeff;
+    border-color: #ddd6fe;
+    color: #4832b8;
+  }
+  & select {
+    min-width: 0;
+    max-width: clamp(7rem, 13vw, 14rem);
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    text-overflow: ellipsis;
+    padding: 4px;
+    cursor: pointer;
+  }
+  & option {
+    color: CanvasText;
+    background: Canvas;
+  }
+  & [role='alert'] {
+    position: absolute;
+    inset-block-start: 100%;
+    inset-inline-end: 0;
+    width: min(21rem, 80vw);
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    box-shadow: 0 6px 25px #20265028;
+    font-size: 13px;
+    color: #a12536;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (width < 85rem) {
+  .studio-preview-source label span {
+    display: none;
+  }
+}
+@media (42rem <= width < 60rem) {
+  .studio-preview-source [role='alert'] {
+    inset-inline: 0 auto;
+  }
+}
+@media (width < 42rem) {
+  .studio-preview-source {
+    grid-area: source;
+    & [role='alert'] {
+      position: static;
+      width: 100%;
+    }
+    & label span {
+      display: inline;
+    }
+    & select {
+      flex: 1;
+      max-width: none;
+    }
   }
 }

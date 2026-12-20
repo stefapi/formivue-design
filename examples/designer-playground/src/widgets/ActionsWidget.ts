@@ -258,6 +258,7 @@ export const ActionsWidget = observer(
             slots.trust?.(),
           ]),
           h('div', { class: 'studio-files' }, [
+            slots.previewSource?.(),
             h(
               'a',
               {

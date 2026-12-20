@@ -929,9 +929,10 @@ describe('playground formivue-vue — a11y (V8)', () => {
     await runAxe()
 
     await wrapper.get('[aria-label="Preview"]').trigger('click')
-    await delay(200)
+    const field = await vi.waitFor(() =>
+      wrapper.get('[data-studio-preview] input[aria-label="Keywords"]'),
+    )
     expect(engine.workbench.type).toBe('PREVIEW')
-    const field = wrapper.get('input[aria-label="Keywords"]')
     await field.setValue('alpha')
     await field.trigger('keydown', { key: 'Enter' })
     expect(wrapper.text()).toContain('alpha')

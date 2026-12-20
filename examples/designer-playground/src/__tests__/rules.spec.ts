@@ -285,7 +285,7 @@ test('applies the rules dialog to the standard designer preview and restores the
   }
 })
 
-test('opening a project runs its rules against the archived applied data without enabling JavaScript', async () => {
+test('opening a project defaults to the canvas and explicitly previews archived data without enabling JavaScript', async () => {
   const tree = sampleTree()
   const model = useDocumentProject({ applyPreview: vi.fn() })
   model.generate(tree)
@@ -314,7 +314,11 @@ test('opening a project runs its rules against the archived applied data without
     await app.get('[aria-label="Preview"]').trigger('click')
     const inputs = () => app.findAll<HTMLInputElement>('form input')
     await vi.waitFor(() => expect(inputs()).toHaveLength(2))
-    expect(inputs()[1].element.value).toBe('archived')
+    const source = app.get<HTMLSelectElement>('.studio-preview-source select')
+    expect(source.element.value).toBe('canvas')
+    expect(inputs()[1].element.value).not.toBe('archived')
+    await source.setValue('applied')
+    await vi.waitFor(() => expect(inputs()[1].element.value).toBe('archived'))
     expect(inputs()[1].element.readOnly).toBe(true)
     await inputs()[0].setValue('BE')
     expect(inputs()[1].element.readOnly).toBe(false)

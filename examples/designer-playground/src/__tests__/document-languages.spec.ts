@@ -197,7 +197,9 @@ test('uses the declared language order and default in a restored variant and its
   const engine = (globalThis as any).engine
   const group = () => view.get('.preview-language')
   try {
-    engine.workbench.setWorkbenchType('PREVIEW')
+    const source = view.get<HTMLSelectElement>('.studio-preview-source select')
+    expect(source.element.value).toBe('canvas')
+    await source.setValue('variant:UK')
     await vi.waitFor(() =>
       expect(
         group()

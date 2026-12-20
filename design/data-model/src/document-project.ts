@@ -105,6 +105,8 @@ export interface DocumentProjectOptions {
   extensionValidators?: ProjectExtensionValidators
   documentOptions?: CompileFormDocumentOptions
   applyPreview: (documents: FormDocuments) => readonly string[] | void
+  /** Keep canvas translation edits and history navigation from selecting a JSON preview. */
+  explicitPreviewOnly?: boolean
   applyTranslationPreview?: DocumentProjectOptions['applyPreview']
   clearTranslationPreview?: () => void
   translationReactionWrites?: (node: TreeNode) => ReadonlySet<string>
@@ -115,6 +117,7 @@ export function useDocumentProject({
   documentOptions: options = {},
   extensionValidators,
   applyPreview,
+  explicitPreviewOnly = false,
   applyTranslationPreview = applyPreview,
   clearTranslationPreview,
   translationReactionWrites,
@@ -551,8 +554,10 @@ export function useDocumentProject({
           target = forward ? step.after : step.before
         }
         if (target) {
-          if (target.applied) applyTranslationPreview(target.applied)
-          else clearTranslationPreview?.()
+          if (!explicitPreviewOnly) {
+            if (target.applied) applyTranslationPreview(target.applied)
+            else clearTranslationPreview?.()
+          }
           update({ ...state.value, ...target })
           translationRevision.value++
         }
@@ -622,10 +627,11 @@ export function useDocumentProject({
         )
           throw translationConflict()
       }
-      conflicts =
-        saved.applied && !isEqual(saved.applied, before)
-          ? applyPreview(after)
-          : applyTranslationPreview(after)
+      if (applying || !explicitPreviewOnly)
+        conflicts =
+          saved.applied && !isEqual(saved.applied, before)
+            ? applyPreview(after)
+            : applyTranslationPreview(after)
     } catch (error) {
       rollback.reverse().forEach((restore) => restore())
       throw error
@@ -902,6 +908,36 @@ export function useDocumentProject({
     translationBlocker: computed(() => translationBlocker()),
     translationRevision: computed(() => translationRevision.value),
     appliedUi: computed(() => state.value.applied?.ui),
+    // Resolve only the requested snapshot. Invalid drafts must not block other sources.
+    previewSources: computed(() => {
+      const { project, drafts, applied } = state.value
+      const sources: {
+        id: string
+        kind: 'base' | 'variant' | 'draft' | 'applied'
+        name?: string
+        read: () => FormDocuments
+      }[] = []
+      if (project) {
+        sources.push({ id: 'base', kind: 'base', read: () => project.base })
+        for (const { name } of project.variants)
+          sources.push({
+            id: 'variant:' + name,
+            kind: 'variant',
+            name,
+            read: () => activeDocuments(project, name, options),
+          })
+      }
+      for (const [name, draft] of Object.entries(drafts))
+        sources.push({
+          id: 'draft:' + name,
+          kind: 'draft',
+          name,
+          read: () => parseFormDocuments(draft.files, options),
+        })
+      if (applied)
+        sources.push({ id: 'applied', kind: 'applied', read: () => applied })
+      return sources
+    }),
     extensions: computed(() => state.value.extensions),
     setExtensions,
     setExtension(key: string, document: unknown) {

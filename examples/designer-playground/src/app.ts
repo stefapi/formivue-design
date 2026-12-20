@@ -11,6 +11,7 @@ import { ImportedActionsKey } from './widgets/PreviewWidget'
 // sans CSS.
 import './studio.css'
 import { GlobalActionsWidget } from './widgets/GlobalActionsWidget'
+import { useStudioPreview } from './widgets/PreviewSource'
 import { ProjectFiles, type FileKey } from './widgets/ProjectFiles'
 import './form-surface.css'
 import './properties.css'
@@ -152,7 +153,6 @@ import {
 } from './service'
 import {
   useDocumentProject,
-  useDocumentPreview,
   type DocumentProjectArchive,
 } from '@formivue-design/data-model'
 import {
@@ -385,8 +385,7 @@ export const App = defineComponent({
         return previewLocale.value
       },
     }
-    const preview = useDocumentPreview(documentOptions)
-    onUnmounted(preview.clear)
+    const preview = useStudioPreview(documentOptions)
     function selectLocale(locale: string) {
       previewLocale.value = locale
     }
@@ -467,8 +466,7 @@ export const App = defineComponent({
       documentOptions,
       applyPreview: preview.apply,
       translationReactionWrites,
-      applyTranslationPreview: preview.applyTranslations,
-      clearTranslationPreview: preview.clear,
+      explicitPreviewOnly: true,
       persistence: localProjectPersistence(
         [
           'formivue-document-project',
@@ -532,7 +530,7 @@ export const App = defineComponent({
             })
           : null
       })
-    const rules = createProjectRules(model)
+    const rules = createProjectRules(model, preview.ui)
     if (businessTools)
       provide(tools.ReactionRulesKey, () => rules.previewRules.value)
     if (businessTools)
@@ -567,7 +565,7 @@ export const App = defineComponent({
     const previewWorkflow = computed(() => {
       const doc = model.extensions.value?.workflow as
         WorkflowDocument | undefined
-      if (!doc || !model.appliedUi.value) return doc
+      if (!doc || !preview.ui.value) return doc
       const projectPath = <T extends { when?: WorkflowCondition }>(item: T) =>
         item.when
           ? {
@@ -729,12 +727,12 @@ export const App = defineComponent({
     })
     const openArchive = (archive: DocumentProjectArchive) => {
       importedActions.value++
-      preview.replace(archive.state.applied, () => {
-        saveCanvasSnapshot(archive.canvas, workspace.advanced, profile)
-        rules.disconnect()
-        engine.setCurrentTree(archive.canvas)
-        engine.workbench.currentWorkspace.operation.selection.clear()
-      })
+
+      saveCanvasSnapshot(archive.canvas, workspace.advanced, profile)
+      rules.disconnect()
+      engine.setCurrentTree(archive.canvas)
+      engine.workbench.currentWorkspace.operation.selection.clear()
+      preview.canvas()
       previewLocale.value = undefined
       secrets.clear()
       businessJson?.clear()
@@ -820,12 +818,12 @@ export const App = defineComponent({
       }
       try {
         model.restoreReconciliation(engine.getCurrentTree())
-        model.restorePreview()
       } catch (error) {
         restoreError.value = documentError(error)
       }
       if (business && businessTools && !legacyBusiness)
         tools.seedTravelSecrets(secrets, workflowActions.value.connectors)
+      onUnmounted(preview.connect(engine))
       onUnmounted(model.connectTranslations(engine.getCurrentTree()))
       rules.connect(engine.getCurrentTree())
       if (demo) openDataModel()
@@ -963,7 +961,8 @@ export const App = defineComponent({
                   onSelect: (key: FileKey) => {
                     selectedFile.value = key
                   },
-                  applied: preview.document.value?.exportDocuments(),
+                  previewLabel: preview.label(),
+                  previewFiles: preview.document.value?.exportDocuments(),
                   options: documentOptions,
                   markup: type === 'MARKUP' ? markupFormat.value : undefined,
                   business: !!businessTools,
@@ -1009,10 +1008,7 @@ export const App = defineComponent({
                           model.resetDraft()
                       },
                       onApply: model.apply,
-                      onCanvas: () => {
-                        model.clearPreview()
-                        preview.clear()
-                      },
+                      onCanvas: preview.canvas,
                     }),
                   legacy: () =>
                     h(SchemaEditorWidget, {
@@ -1155,6 +1151,11 @@ export const App = defineComponent({
                     chartsAvailable: props.chartsAvailable || charts,
                   },
                   {
+                    previewSource: () =>
+                      preview.picker(model, () => {
+                        activePane.value = 'workspace'
+                        engine.workbench.setWorkbenchType('PREVIEW')
+                      }),
                     trust: () =>
                       h(
                         'button',
@@ -1558,6 +1559,7 @@ export const App = defineComponent({
                                             {
                                               tree,
                                               studioPreview: true,
+                                              key: preview.revision.value,
                                               canvasOptions: previewOptions,
                                               onLocaleChange: selectLocale,
                                               trusted: trusted.value,
