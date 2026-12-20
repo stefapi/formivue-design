@@ -30,7 +30,9 @@ Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le men
 
 ### De la demande de déplacement au billet
 
-Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
+Ouvrez [la démo métier](http://127.0.0.1:3004/?demo=business&bundle=business) en Business ou Full. Les versions précédentes restent accessibles avec `&legacy=5`, `&legacy=4`, `&legacy=3`, `&legacy=2` et `&legacy=1`.
+
+Suivez le [guide des boutons et actions](./actions.md) pour tester l’accord, le refus et le retour pour correction.
 
 Dans **Prévisualisation**, utilisez **Langue du formulaire** pour passer du français à l’anglais ou à l’espagnol. Modifiez le nom du voyageur et passez à trois nuits d’hôtel. Les frais restent à 345 € lorsque vous changez de langue. Le designer et le circuit de validation conservent leur langue. [Comprendre les traductions JSON](./document-languages.md). [Atelier de traduction](./document-languages.md#atelier-de-traduction).
 
@@ -54,6 +56,10 @@ Ouvrez **Fichiers JSON du projet** dans la barre du canevas. Le sélecteur indiq
 | Métier     | Modifiez `rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` et `ruleBindings.json`.                                              |
 | Form.vue   | Modifiez les champs dans `<template>` et la mise en page dans `<script setup>`.                                                                      |
 | Vue TSX    | Modifiez le formulaire dans `Form.tsx` et appliquez les changements au canevas.                                                                      |
+
+À l’ouverture du playground et après l’import d’une archive, **Designer** exécute le canevas actuel, même si le projet contient un ancien JSON appliqué. Dans la barre du haut, **Source de l’aperçu** indique la version exécutée. Choisissez le JSON de base, une variante, un brouillon ou le dernier JSON appliqué pour tester cette version sans modifier le projet ni publier le brouillon.
+
+Après une modification des fichiers, choisissez **Actualiser cette source** pour relire la version choisie. Si un brouillon est invalide, le formulaire en cours et les valeurs saisies restent visibles. Sélectionnez **Designer** pour revenir au canevas. Une modification du canevas réactive aussi ce mode automatiquement.
 
 **Appliquer à l’aperçu** utilise les trois fichiers du formulaire ensemble. Une variante ou un brouillon peut différer du canevas. **Voir le JSON du canevas** affiche la version générée sans modifier le projet. Sur la base sans brouillon, **Actualiser depuis le canevas** lance la mise à jour et ouvre le modèle de données si des choix sont nécessaires.
 

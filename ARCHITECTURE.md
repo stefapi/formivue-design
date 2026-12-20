@@ -38,6 +38,15 @@ flowchart LR
    `design/formivue-vue` adds designer metadata, canvas interactions and
    locale adapters through public runtime exports.
 
+## Exploring package boundaries
+
+In an indexed checkout, follow the [CodeGraph walkthrough](./DEVELOPMENT.md#architectural-exploration-with-codegraph)
+to trace a feature across packages. For a setting that changes the exported
+form, explore `transformToSchema` and `createSchemaField` separately. JSON
+serialization separates the two call paths. Compare the exported schema
+with the field metadata consumed by the runtime and check which component
+the application's `Materials` registry supplies.
+
 ## Where changes belong
 
 | Concern                                                                                     | Package                                                        |
@@ -450,3 +459,180 @@ engine dependency. Static diagnostics include both branches. The trace
 follows actual reads and writes for the selected event and bounded cascades.
 The ordinary scenario runner remains responsible for complete business
 rule execution, recorded user interactions and HTTP expectations.
+
+## Declarative UI actions
+
+The [version 1 contract](manager/actions/README.md) lives in
+`@formivue/actions`. Its only workspace dependency is `@formivue/shared`
+for typed expressions. Both the transformer and the JSON schema package
+consume its public reader. Store `x-actions` in the UI node's `field`
+metadata, directly on the projected schema. Keep it out of component props,
+data schemas and submitted values.
+
+Validate the contract even for trusted UI documents. Schema compilation
+and reactive field traversal must leave these instructions inert. An action
+describes an explicit event. Reactive subscriptions remain the responsibility
+of `x-declarative-reactions`. Only an explicit dispatch on a session's
+`createActionEngine()` instance invokes the capabilities in its own registry.
+The engine checks the selected event and all nested branches before executing
+any handler, then checks each capability again before use. Keep optional business
+engines, Vue materials and transport credentials outside the contract package.
+
+The engine and action editor share `actionScopes` to validate references against
+preceding producers within one event. The engine resolves `results`, `event`
+and caught `error` locally. Keep `steps` for workflow results provided by the
+authorized host reader. Editor source metadata grants no runtime access.
+
+### Global action library
+
+The form owns one optional `ui.form["x-action-library"]` document. A button
+stores only an `action.call` step, a stable identifier and input expressions.
+The transformer checks the declarative library in both trust modes. The preview
+passes it to the action provider separately from layout attributes.
+
+The engine snapshots the library per session. It checks every branch of the
+call graph before execution, rejects cycles and bounds the expanded step count.
+Calls reuse the caller's capabilities, activation target, run ID and abort signal.
+Each invocation has private results, error scope and cleanup. Only the outcome
+crosses the call boundary. No additional event dispatch or concurrency slot is
+created. Replacing the Vue provider library disposes the previous session.
+
+### Editing and relocating action references
+
+The optional action builder shares the structure editor's strict JSON reader
+and source view. Only a validated candidate replaces the current tree. The
+designer commits one document on Apply. Monaco loads through the host's
+optional editor extension. Neither switching views nor parsing an archive
+executes a command.
+
+A detached UI fragment can be checked before its form library is known.
+A complete form compilation or canvas import also verifies local calls
+against global definitions. The designer stages action and reaction edits
+together, using the same before and after locations for both. Ambiguous
+references abort the rename. Result references bind within one event and
+page destinations bind within the closest navigation container.
+
+### Action authorization and import
+
+The document reader validates action syntax, owner location and global
+references independently of the rendering trust flag. Only the form owns
+the library. A field owns its event document. Neither document can supply
+a registry, a grant or an authorization callback.
+
+The host creates the engine or Vue provider with `restricted: true` for
+imported forms. This denies commands by default, including presets and
+global calls. A synchronous `authorize(step, target)` callback can permit
+specific commands. Its decision is combined with the registered adapter's
+own check. The engine checks all branches before the first effect and checks
+each command again before dispatch. Vue recreates the session when policy
+changes, including scoped navigation engines.
+
+The playground marks opened archives and restored projects outside the
+serialized tree. Button actions require a separate, revocable grant for that
+preview. Trusted JavaScript mode does not imply this grant. This policy
+covers action dispatch only. Other features such as automatic reactions,
+data sources and custom host code have their own execution boundaries.
+
+### Offline action simulation
+
+An optional `onTrace` observer receives immutable structural events from the
+headless engine. Each path joins step IDs with `/`, including nested calls.
+The trace omits payloads, result bodies, exception messages and field values.
+Keep identifiers free of personal information.
+
+`simulateActions` creates a disposable registry and a private copy of the
+scenario. It evaluates real control flow, expressions and global calls.
+Only simulated field updates affect subsequent reads. Validation, submission,
+remote calls, business operations and user decisions use explicit fixture
+outcomes. The simulator never receives a live registry. A replay starts over
+from the same snapshot with a fresh engine. Persisting a report as JSON drops
+the replay function and its private inputs. Scenario drafts belong to the
+open editor and are excluded from project archives.
+
+### Execution feedback
+
+The headless `registerFeedbackActions` adapter delegates decisions and messages
+to session callbacks. The Vue provider supplies a dialog queue and a bounded
+notification list. Explicit host handlers take precedence. Provider changes and
+unmount release subscriptions and abort pending work. A refusal is a business
+cancellation. Changing values while the default dialog is open invalidates the
+request. The provider renders localized error categories, never raw exceptions.
+
+### Application extensions
+
+Keep executable extensions in the host session. Pass only the projection from
+`hostActionCatalog` to the designer. Bind the callbacks with `registerHostActions`
+on the registry passed to the form provider. The JSON names an event or a
+handler and maps explicit inputs. Names are exact registry keys, including
+any dots. The engine never traverses a global object to resolve them.
+
+Notifications are one-way. Awaited calls publish declared scalar outputs
+after checking the session, input values and authorization again. Cancellation
+cannot undo an external effect already performed by the host.
+
+### Approval decisions and page navigation
+
+The workflow adapter binds one session to an authorized actor and a live workflow instance.
+Only the host reads validated values, runs automatic steps, persists transitions and
+refreshes the session. A button can identify a human step and supply a comment.
+It cannot assign a role or provide a substitute identity.
+
+The navigation adapter in `@formivue/actions` depends on a structural controller.
+Stepper and Questionnaire provide their nearest controller to nested action buttons.
+A host registration takes precedence. Navigation can validate pages and change focus.
+It cannot finish the form, submit a workflow or record a decision.
+
+### Named reactions and rule actions
+
+Register the schema and rule adapters on the active form registry. The action
+engine imports neither business runtime. Schema bindings own named entries
+and dispose them with the field. A manual call evaluates the existing compiled
+branch against current inputs and never queues a write for an absent field.
+Remote requests remain separate connector capabilities.
+
+The rule engine resolves one enabled rule for an explicit command. Dry
+evaluation plans the winning operations without running their setters.
+Application recalculates the plan and verifies the destinations before writing.
+Automatic cascades retain normal priority and stabilization checks. Rule action
+results contain counts and match status. Detailed reads stay in the local trace.
+
+### Connector actions
+
+The optional `@formivue/actions/connectors` entry consumes core and REST
+connectors as optional peers. Register an approved catalog on a per-form
+registry before creating the engine. Supply transport, secret resolution
+and published context through the host. A button can override declared
+parameters but cannot choose a URL, headers or a destination field.
+
+The engine schedules activations by target. The connector session arbitrates
+writes by destination field across manual requests and action buttons.
+A newer request cancels the previous writer. Only a current, mapped response
+can update the field and become a step result. Dispose the session when
+replacing the form or catalog.
+
+### Form and field adapters
+
+The optional `@formivue/actions/form` entry consumes the public API of
+`@formivue/core`. Register it on the session's engine registry. A form binding
+captures a specific form, so never put it in a shared registry template.
+The host owns the delivery callback and access policy. Field actions target
+concrete addresses or data paths. A field supplies focus via its injected
+actions or the host adapter. No DOM or Vue dependency is required.
+
+Submission delegates to the core submit lifecycle, which validates the current
+values before delivery. A rejected validation blocks delivery even without
+field feedback. Changes to values or the field graph while validation is
+pending invalidate the verdict. The form adapter never publishes a copy of
+submitted values or the transport response into the action report.
+
+### Visual action editing
+
+`design/vue-settings-form` owns the simple command model and the commit to the
+selected node. The optional [action builder](design/action-builder/README.md)
+uses the public `simpleActions` helpers and a `structure-editor` session.
+The host registers it under `settings.ActionBuilder` from Standard onwards.
+Light has no dependency on the advanced editor. The advanced session edits
+only the click branch, preserves other events and validates the whole
+document before emitting it. Tree IDs identify editor rows. Step IDs are
+persisted in the action document and regenerated only for newly added or
+duplicated steps.

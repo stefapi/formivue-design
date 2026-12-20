@@ -1,17 +1,19 @@
 # Profils et extensions
 
-Dans le [designer](./designer.md), `bundle` sélectionne les extensions, `mode` ouvre un espace de travail et `profile` règle la visibilité des propriétés. Essayez `?mode=advanced&bundle=standard&profile=business` pour conserver cinq familles avancées et simplifier le panneau de réglages.
+Dans le [designer](./designer.md), `bundle` sélectionne les extensions, `mode` ouvre un espace de travail et `profile` règle la visibilité des propriétés. Essayez `?mode=advanced&bundle=standard&profile=business` pour conserver six familles avancées et simplifier le panneau de réglages.
 
 | Profil   | Paramètre          | Fonctionnalités                                                                                           |
 | -------- | ------------------ | --------------------------------------------------------------------------------------------------------- |
 | Light    | `?bundle=light`    | Composants de base de Formivue                                                                            |
-| Standard | `?bundle=standard` | Light et les familles de sélection, saisie, affichage, données et navigation                              |
+| Standard | `?bundle=standard` | Light et les familles de sélection, saisie, affichage, données, navigation et actions                     |
 | Business | `?bundle=business` | Standard avec parcours, signature, médias, adresse, texte riche éditable, règles, connecteurs et workflow |
 | Full     | `?bundle=full`     | Business avec 20 graphiques et Monaco                                                                     |
 
 [Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
 
 [Réactions des composants](./reactions.md) explique comment ouvrir l’éditeur visuel dans Business et Full et exécuter les réactions du schéma exporté.
+
+Le profil Standard ajoute les groupes de boutons et l’éditeur avancé. Utilisez Business ou Full pour la [demande de déplacement avec actions](./actions.md).
 
 ## Enregistrer les composants utiles
 

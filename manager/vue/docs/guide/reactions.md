@@ -6,7 +6,7 @@ A reaction observes inputs or an event and changes a field property. In the trav
 
 Run `pnpm start:playground` at the repository root. Open the [travel request](http://127.0.0.1:3004/?demo=business&bundle=business), then **Test guide → Explore reactions**. Each button selects a field on the canvas. In its properties, open **Conditions → Visual editor**.
 
-Use the Business or Full extension bundle with the default developer settings. The `profile=business` and `profile=advanced` settings filters hide this control. Light and Standard preserve declarative reactions. Full adds Monaco for JSON editing. Add `&legacy=4` to access saves from the previous demo.
+Use the Business or Full extension bundle with the default developer settings. The `profile=business` and `profile=advanced` settings filters hide this control. Light and Standard preserve declarative reactions. Full adds Monaco for JSON editing. Add `&legacy=5` to access saves from the previous demo.
 
 ### Madrid contact
 

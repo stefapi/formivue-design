@@ -1,17 +1,19 @@
 # Profiles and extensions
 
-In the [designer](./designer.md), `bundle` selects extensions, `mode` opens a workspace and `profile` controls which properties are visible. Try `?mode=advanced&bundle=standard&profile=business` to keep five advanced families and simplify the settings panel.
+In the [designer](./designer.md), `bundle` selects extensions, `mode` opens a workspace and `profile` controls which properties are visible. Try `?mode=advanced&bundle=standard&profile=business` to keep six advanced families and simplify the settings panel.
 
 | Profile  | Query              | Available features                                                                             |
 | -------- | ------------------ | ---------------------------------------------------------------------------------------------- |
 | Light    | `?bundle=light`    | Standard Formivue controls                                                                     |
-| Standard | `?bundle=standard` | Light + selection, inputs, display, data and navigation                                        |
+| Standard | `?bundle=standard` | Light + selection, inputs, display, data, navigation and actions                               |
 | Business | `?bundle=business` | Standard + flow, signature, media, address, editable rich text, rules, connectors and workflow |
 | Full     | `?bundle=full`     | Business + 20 charts and Monaco                                                                |
 
 [Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
 
 [Component reactions](./reactions.md) explains how to open the visual editor in Business and Full and run reactions from an exported schema.
+
+Standard adds button groups and the advanced editor. Use Business or Full for the [travel request with actions](./actions.md).
 
 ## Register selected controls
 

@@ -104,6 +104,12 @@ function navigation(fr: boolean) {
           page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
           page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
           page('designer', 'Designer and templates', 'Designer et modèles'),
+          page('actions', 'Buttons and actions', 'Boutons et actions'),
+          page(
+            'action-walkthrough',
+            'Rebuild the six travel buttons',
+            'Reconstruire les six boutons de déplacement',
+          ),
           page('reactions', 'Component reactions', 'Réactions des composants'),
           page('structure-editor', 'Tree and JSON', 'Arbre et JSON'),
           page(

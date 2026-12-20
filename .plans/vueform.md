@@ -794,3 +794,54 @@ de chargement initial, de taille brute et du plus gros fichier JavaScript sont r
 | Standard |    714 975 |      932 131 |       36 |
 | Business |  1 001 951 |    1 351 139 |       70 |
 | Full     |  1 968 203 |    2 544 846 |      109 |
+
+## Actions déclaratives et boutons du formulaire
+
+**Lots 01 à 04 réalisés.** Consulter [l’audit et les décisions d’architecture](./actions.md)
+et [le contrat v1 avec un exemple complet](../manager/actions/README.md).
+Le [moteur du lot 02](./actions.md#lot-02--exécution-par-session) exécute les commandes enregistrées par l’hôte.
+Le [lot 03](./actions.md#lot-03--formulaire-et-champs) relie le moteur aux formulaires et aux champs.
+Le [lot 04](./actions.md#lot-04--boutons-de-la-palette) ajoute Button, Submit et Reset aux quatre profils.
+Le [lot 05](./actions.md#lot-05--groupes-de-commandes) ajoute ButtonGroup, DropdownButton et ActionBar à partir du profil Standard.
+Le [lot 06](./actions.md#lot-06--éditeur-simple) ajoute la rubrique Actions dans les propriétés des boutons.
+Le [lot 07](./actions.md#lot-07--éditeur-avancé) intègre les séquences et branches imbriquées avec `structure-editor`. Le [lot 08](./actions.md#lot-08--expressions-et-paramètres) permet de composer des expressions typées et de réutiliser les résultats des étapes précédentes. Le [lot 09](./actions.md#lot-09--connecteurs-et-concurrence) intègre les connecteurs, les politiques de concurrence et l’annulation des appels. Le [lot 10](./actions.md#lot-10--réactions-manuelles-et-règles-métier) ajoute les réactions nommées et sépare l’évaluation de l’application des règles. Le [lot 11](./actions.md#lot-11--circuits-de-validation-et-navigation) sépare les décisions du circuit et la navigation entre pages du formulaire. Le [lot 12](./actions.md#lot-12--événements-personnalisés-et-extensions-hôtes) permet de notifier l’application et d’attendre une fonction autorisée. Le [lot 13](./actions.md#lot-13--confirmations-notifications-erreurs-et-états) ajoute les confirmations, les notifications et le suivi de l’exécution. Le [lot 14](./actions.md#lot-14--actions-globales-et-gestionnaire-centralisé) permet de réutiliser une séquence et de retrouver ses appels directs et indirects. Le [lot 15](./actions.md#lot-15--json-synchronisé-et-renommage) synchronise l’arbre et le JSON, propose Monaco à la demande et protège les références lors des renommages et des imports. Le [lot 16](./actions.md#lot-16--simulation-et-rejeu) permet de simuler les actions hors réseau et d’inspecter les traces, les effets et les diagnostics. Le [lot 17](./actions.md#lot-17--sécurité-import-restreint-et-accessibilité) protège les actions des projets importés et vérifie l’accessibilité et les budgets des quatre profils. Le [lot 18](./actions.md#lot-18--demande-de-déplacement) clôt les 18 lots avec la demande de déplacement et les guides en français et en anglais.
+Le premier parcours métier part d’un clic sur « Soumettre ma demande ».
+Il valide les données, consulte le budget, demande confirmation, soumet le
+dossier au circuit puis informe l’application. Chaque lot conserve la lecture
+des documents sans actions et ajoute ses tests au fur et à mesure.
+
+| Lot | Périmètre                                                  | Critère de sortie                                                                                                            |
+| --- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 01  | Audit, architecture et contrat JSON `x-actions`            | Valider une définition versionnée, la projeter et la sérialiser sans déclencher d’action.                                    |
+| 02  | Moteur headless, registre extensible et contexte           | Isoler deux sessions, ordonner les étapes et signaler une capacité absente avant tout effet.                                 |
+| 03  | Formulaire et champs                                       | Valider, soumettre, réinitialiser, modifier et cibler un champ. Une erreur bloque l’envoi.                                   |
+| 04  | Button, Submit et Reset                                    | Insérer depuis la palette, régler style, icône et libellé multilingue. Assurer une seule exécution au clavier comme au clic. |
+| 05  | ButtonGroup, DropdownButton et ActionBar                   | Regrouper les commandes et conserver la cible de chaque entrée après réordonnancement.                                       |
+| 06  | Éditeur simple dans les propriétés                         | Choisir le déclencheur, une action et sa cible avec une phrase récapitulative.                                               |
+| 07  | Éditeur avancé avec `structure-editor`                     | Éditer des séquences et branches imbriquées avec identifiants stables et validation du brouillon.                            |
+| 08  | Expressions typées et paramètres dynamiques                | Sélectionner des variables, lire les résultats antérieurs et refuser les références hors portée.                             |
+| 09  | Connecteurs et concurrence                                 | Attendre, annuler ou relancer une requête. Écarter une réponse périmée après édition ou suppression de ligne.                |
+| 10  | Réactions manuelles et règles métier                       | Cibler une réaction par identifiant et distinguer l’évaluation de l’application des règles.                                  |
+| 11  | Circuits de validation et navigation                       | Soumettre et décider sur une étape autorisée. Distinguer ces décisions de la navigation du formulaire.                       |
+| 12  | Événements personnalisés et extensions hôtes               | Distinguer notification et appel attendu. Limiter les handlers aux capacités enregistrées par l’hôte.                        |
+| 13  | Confirmations, notifications, erreurs et états             | Rendre visibles l’attente, le refus, l’échec et la reprise sans double déclenchement.                                        |
+| 14  | Actions globales et gestionnaire centralisé                | Réutiliser une séquence, trouver ses usages et empêcher les cycles d’appels.                                                 |
+| 15  | JSON synchronisé, Monaco facultatif, archives et renommage | Conserver le dernier document valide, migrer les références non ambiguës et tester les allers-retours.                       |
+| 16  | Simulation, traces, diagnostics et rejeu                   | Rejouer hors réseau, inspecter les effets et masquer les données sensibles.                                                  |
+| 17  | Sécurité, import restreint, accessibilité et budgets       | Vérifier les refus par défaut, le clavier, les lecteurs d’écran et les quatre profils isolés.                                |
+| 18  | Démonstration métier et documentation FR/EN                | Publier un exemple de demande de déplacement avec succès, refus et correction, du designer à l’hôte.                         |
+
+## Unification de l’édition des actions dans les propriétés
+
+Cette suite prolonge les lots 01 à 18. Le [plan détaillé](./actions.md#édition-unifiée-dans-les-propriétés) conserve le contrat `x-actions` et les extensions facultatives.
+
+| Lot | Objectif                    | Critère de sortie                                                                                     |
+| --- | --------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 19  | Lecture commune des actions | Afficher les déclencheurs, les étapes ordonnées et les branches dans le panneau, même sans extension. |
+| 20  | Catalogue unique            | Proposer les commandes par catégorie avec recherche et motifs d’indisponibilité.                      |
+| 21  | Séquence éditable           | Ajouter, modifier, déplacer, dupliquer et supprimer des étapes dans un seul brouillon.                |
+| 22  | Paramètres contextuels      | Partager les inspecteurs, les cibles et les expressions entre panneau et éditeur visuel.              |
+| 23  | Branches et réutilisation   | Éditer les branches imbriquées et naviguer vers les actions globales.                                 |
+| 24  | Vues synchronisées          | Conserver le brouillon, l’événement et la sélection entre propriétés, arbre, JSON et simulation.      |
+| 25  | Finition ergonomique        | Vérifier clavier, lecteurs d’écran, panneau étroit, thèmes et traductions.                            |
+| 26  | Recette et publication      | Recréer les boutons métier depuis la palette, vérifier les profils, les budgets et les guides FR/EN.  |
