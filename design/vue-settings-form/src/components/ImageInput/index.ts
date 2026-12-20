@@ -101,6 +101,8 @@ export const ImageInput = defineComponent({
             },
           }),
           h(Input, {
+            'aria-label':
+              GlobalRegistry.getDesignerMessage('icons.Image') || 'Image',
             value: props.value,
             placeholder: props.placeholder,
             onChange: (value: string) => {

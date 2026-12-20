@@ -20,16 +20,13 @@ export interface IMarginStyleSetterProps {
   onChange?: (value: string) => void
 }
 
-const PositionMap = {
-  top: 1,
-  right: 2,
-  bottom: 3,
-  left: 4,
-  all: 1,
+// Expand CSS shorthand before changing a single edge or corner.
+function sides(value?: string) {
+  const [top, right = top, bottom = top, left = right] = String(value ?? '')
+    .trim()
+    .split(/\s+(?![^()]*\))/)
+  return { top, right, bottom, left }
 }
-
-const BoxRex =
-  /([\d.]+[^\d\s.+-]+)(?:\s+([\d.]+[^\d\s.+-]+)(?:\s+([\d.]+[^\d\s.+-]+)(?:\s+([\d.]+[^\d\s.+-]+))?)?)?/
 
 const defaultLabels = () => [
   h(IconWidget, { infer: 'Top', size: 16 }),
@@ -60,31 +57,22 @@ export const BoxStyleSetter = observer(
         position: Position,
         handlerProps: IMarginStyleSetterProps,
       ) => {
-        const matched = String(handlerProps.value).match(BoxRex) || []
-        const value = matched[PositionMap[position]]
-        const v1 = matched[1]
-        const v2 = matched[2]
-        const v3 = matched[3]
-        const v4 = matched[4]
-        const allEqualls = v1 === v2 && v2 === v3 && v3 === v4
+        const values = sides(handlerProps.value)
+        const uniform = Object.values(values).every((v) => v === values.top)
         return {
-          ...handlerProps,
-          value: position === 'all' ? (allEqualls ? v1 : undefined) : value,
+          value:
+            position === 'all'
+              ? uniform
+                ? values.top
+                : undefined
+              : values[position],
           onChange(value: string) {
-            if (position === 'all') {
-              handlerProps.onChange?.(
-                `${value || '0px'} ${value || '0px'} ${value || '0px'} ${
-                  value || '0px'
-                }`,
-              )
-            } else {
-              matched[PositionMap[position]] = value
-              handlerProps.onChange?.(
-                `${matched[1] || '0px'} ${matched[2] || '0px'} ${
-                  matched[3] || '0px'
-                } ${matched[4] || '0px'}`,
-              )
-            }
+            if (position !== 'all') values[position] = value
+            handlerProps.onChange?.(
+              Object.values(values)
+                .map((v) => (position === 'all' ? value : v) || '0px')
+                .join(' '),
+            )
           },
         }
       }

@@ -9,6 +9,7 @@ import {
   defineComponent,
   h,
   isVNode,
+  inject,
   type Component,
   type PropType,
   type VNode,
@@ -19,6 +20,7 @@ import { useField } from '@formivue/vue'
 import { usePrefix, IconWidget } from '@formivue-design/vue'
 import { uid } from '@formivue-design/shared'
 import { FormItemBase } from '@formivue-design/vue-ui'
+import { appearanceKey, appearanceText } from '../appearance'
 import cls from 'classnames'
 
 const ExpandedMap = new Map<string, boolean>()
@@ -47,6 +49,7 @@ const FoldItemInternal = observer(
     },
     setup(props, { attrs, slots }) {
       const prefix = usePrefix('fold-item')
+      const appearance = inject(appearanceKey, null)
       const field = useField<any>()
       // observable.ref d'ère : l'état expand est un observable formivue —
       // suivi par l'observer, persisté par adresse de champ.
@@ -66,6 +69,10 @@ const FoldItemInternal = observer(
       // Base — id injecté sur le premier vnode (port du fix 6.4/FormItem),
       // l'éditeur polymorphe le forwarde à son input interne.
       const baseId = `${field.value?.address?.toString() ?? 'fold'}-${uid()}`
+      const toggle = () => {
+        expand.value = !expand.value
+        ExpandedMap.set(field.value?.address?.toString(), expand.value)
+      }
       return () => {
         const base = take('FoldItem.Base')
         const extra = take('FoldItem.Extra')
@@ -73,15 +80,44 @@ const FoldItemInternal = observer(
           base && base.length === 1 && isVNode(base[0])
             ? base.map((child) => cloneVNode(child, { id: baseId }, true))
             : base
+        if (appearance && extra) {
+          return h(
+            'div',
+            {
+              class: cls(
+                prefix,
+                'grid grid-cols-2 items-center',
+                attrs.class as string,
+              ),
+              'data-style-detail': field.value?.address?.segments.slice(-1)[0],
+            },
+            [
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: prefix + '-title',
+                  'aria-expanded': !!expand.value,
+                  onClick: toggle,
+                },
+                [
+                  h(IconWidget, { infer: 'Expand', size: 10 }),
+                  h('span', { 'data-style-label': '' }, props.label),
+                  !base && h('small', appearanceText('details')),
+                ],
+              ),
+              base && h('div', { class: prefix + '-base' }, patchedBase),
+              expand.value &&
+                h('div', { class: [prefix + '-extra', 'col-span-2'] }, extra),
+            ],
+          )
+        }
         return h('div', { class: cls(prefix, attrs.class as string) }, [
           h(
             'div',
             {
               class: cls(prefix + '-base', 'cursor-pointer'),
-              onClick: () => {
-                expand.value = !expand.value
-                ExpandedMap.set(field.value?.address?.toString(), expand.value)
-              },
+              onClick: toggle,
             },
             [
               h(

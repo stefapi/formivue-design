@@ -11,6 +11,8 @@ import {
   type VNode,
 } from 'vue'
 import { usePrefix, IconWidget } from '@formivue-design/vue'
+import { GlobalRegistry } from '@formivue-design/core'
+import { appearanceKey, styleCaptionKey } from '../appearance'
 import cls from 'classnames'
 
 export interface IInputItemsContext {
@@ -67,6 +69,15 @@ const Item = defineComponent({
   },
   setup(props, { slots }) {
     const prefix = usePrefix('input-items-item')
+    const appearance = inject(appearanceKey, null)
+    const caption = () => {
+      const icon =
+        typeof props.icon === 'string' ? props.icon : props.icon?.props?.infer
+      return (
+        appearance && icon && GlobalRegistry.getDesignerMessage('icons.' + icon)
+      )
+    }
+    if (appearance) provide(styleCaptionKey, caption)
     const ctx = inject(InputItemsContext, {} as IInputItemsContext)
     return () =>
       h(
@@ -82,18 +93,20 @@ const Item = defineComponent({
           style: { width: props.width || ctx.width } as any,
         },
         [
-          props.icon
-            ? h(
-                'div',
-                {
-                  class: cls(
-                    prefix + '-icon',
-                    'mx-2 inline-flex shrink-0 grow-0 items-center justify-center text-foreground/80',
-                  ),
-                },
-                [h(IconWidget, { infer: props.icon as any, size: 16 })],
-              )
-            : null,
+          caption()
+            ? h('span', { 'data-style-caption': '' }, caption())
+            : props.icon
+              ? h(
+                  'div',
+                  {
+                    class: cls(
+                      prefix + '-icon',
+                      'mx-2 inline-flex shrink-0 grow-0 items-center justify-center text-foreground/80',
+                    ),
+                  },
+                  [h(IconWidget, { infer: props.icon as any, size: 16 })],
+                )
+              : null,
           props.title
             ? h(
                 'div',

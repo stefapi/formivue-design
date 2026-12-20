@@ -6,6 +6,7 @@ import {
   defineComponent,
   h,
   ref,
+  inject,
   watch,
   type Component,
   type PropType,
@@ -14,6 +15,8 @@ import { observer } from '@formivue/reactive-vue'
 import { usePrefix, IconWidget } from '@formivue-design/vue'
 import { GlobalRegistry } from '@formivue-design/core'
 import { Button } from '@formivue-design/vue-ui'
+import { useField } from '@formivue/vue'
+import { appearanceKey, appearanceText, styleCaptionKey } from '../appearance'
 import cls from 'classnames'
 
 export interface IInput {
@@ -64,7 +67,10 @@ const createTypes = (
   })
 }
 
-export function createPolyInput(polyTypes: PolyTypes = []): Component {
+export function createPolyInput(
+  polyTypes: PolyTypes = [],
+  size = false,
+): Component {
   return observer(
     defineComponent({
       name: 'DPolyInput',
@@ -85,6 +91,9 @@ export function createPolyInput(polyTypes: PolyTypes = []): Component {
         },
       },
       setup(props, { attrs }) {
+        const menu = size && inject(appearanceKey, null)
+        const caption = inject(styleCaptionKey, null)
+        const field = menu ? useField() : null
         const prefix = usePrefix('poly-input')
         const types = createTypes(polyTypes, props.exclude, props.include)
         const current = ref(types[0]?.type)
@@ -120,6 +129,12 @@ export function createPolyInput(polyTypes: PolyTypes = []): Component {
 
         return () => {
           const currentType = type()
+          const label = [
+            attrs['aria-label'] || field?.value?.title,
+            caption?.(),
+          ]
+            .filter(Boolean)
+            .join(' · ')
           const component = currentType?.component
           return h(
             'div',
@@ -144,6 +159,7 @@ export function createPolyInput(polyTypes: PolyTypes = []): Component {
                   [
                     h(component as any, {
                       ...attrs,
+                      ...(menu && label ? { 'aria-label': label } : {}),
                       value: currentType?.toInputValue
                         ? currentType?.toInputValue(props.value)
                         : props.value,
@@ -157,43 +173,76 @@ export function createPolyInput(polyTypes: PolyTypes = []): Component {
                     }),
                   ],
                 ),
-              h(
-                Button,
-                {
-                  class: cls(
-                    prefix + '-controller',
-                    'h-7 shrink-0 grow-0 px-2 font-normal',
-                  ),
-                  // a11y (V8, règle 7) : le switcher de type peut ne rendre
-                  // qu'une icône (ValueInput) — nom accessible par le type
-                  'aria-label': `${
-                    GlobalRegistry.getDesignerMessage(
-                      'SettingComponents.PolyInput.changeValueType',
-                    ) || 'Change value type'
-                  } (${currentType?.title || currentType?.type})`,
-                  style: {
-                    width: !component ? '100%' : 'auto',
-                  },
-                  block: true,
-                  onClick: () => {
-                    const nextType = getNextType()
-                    if (nextType === currentType) return
-                    current.value = nextType?.type
-                    props.onChange?.(
-                      transformOnChangeValue(
-                        typesValue[nextType?.type],
-                        nextType,
+              menu
+                ? h(
+                    'select',
+                    {
+                      'data-style-unit': '',
+                      'aria-label': [label, appearanceText('unit')]
+                        .filter(Boolean)
+                        .join(' · '),
+                      id: component ? undefined : (attrs.id as string),
+                      value: current.value,
+                      onChange: (event: Event) => {
+                        const next = (event.target as HTMLSelectElement).value
+                        const previous = currentType?.toInputValue?.(
+                          props.value,
+                        )
+                        current.value = next
+                        const option = type()
+                        if (!option) return
+                        const amount = previous ?? typesValue[next]
+                        if (option.component && amount === undefined) return
+                        props.onChange?.(transformOnChangeValue(amount, option))
+                      },
+                    },
+                    types.map(({ type }) =>
+                      h(
+                        'option',
+                        { value: type },
+                        type === 'inherit' || type === 'auto'
+                          ? appearanceText(type)
+                          : type,
                       ),
-                    )
-                  },
-                },
-                {
-                  default: () =>
-                    currentType?.icon
-                      ? h(IconWidget, { infer: currentType.icon })
-                      : currentType?.title || currentType?.type,
-                },
-              ),
+                    ),
+                  )
+                : h(
+                    Button,
+                    {
+                      class: cls(
+                        prefix + '-controller',
+                        'h-7 shrink-0 grow-0 px-2 font-normal',
+                      ),
+                      // a11y (V8, règle 7) : le switcher de type peut ne rendre
+                      // qu'une icône (ValueInput) — nom accessible par le type
+                      'aria-label': `${
+                        GlobalRegistry.getDesignerMessage(
+                          'SettingComponents.PolyInput.changeValueType',
+                        ) || 'Change value type'
+                      } (${currentType?.title || currentType?.type})`,
+                      style: {
+                        width: !component ? '100%' : 'auto',
+                      },
+                      block: true,
+                      onClick: () => {
+                        const nextType = getNextType()
+                        if (nextType === currentType) return
+                        current.value = nextType?.type
+                        props.onChange?.(
+                          transformOnChangeValue(
+                            typesValue[nextType?.type],
+                            nextType,
+                          ),
+                        )
+                      },
+                    },
+                    {
+                      default: () =>
+                        currentType?.icon
+                          ? h(IconWidget, { infer: currentType.icon })
+                          : currentType?.title || currentType?.type,
+                    },
+                  ),
             ],
           )
         }

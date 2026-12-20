@@ -174,9 +174,14 @@ export const BorderStyleSetter = observer(
                               'div',
                               {
                                 key,
-                                // positions masquées (display hidden) : vides
-                                class:
-                                  'flex h-[110px] flex-col justify-between empty:hidden',
+                                // Hidden fields may still render a wrapper.
+                                style: {
+                                  display:
+                                    currentPosition.value === position
+                                      ? 'flex'
+                                      : 'none',
+                                },
+                                class: 'h-[110px] flex-col justify-between',
                               } as any,
                               [
                                 h(Field as any, {

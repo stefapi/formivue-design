@@ -377,6 +377,20 @@ describe('vue-settings-form — éditeurs', () => {
     expect(onChange).toHaveBeenCalledWith('3px 2px 2px 2px')
   })
 
+  test('BoxStyleSetter preserves opposite sides when editing CSS shorthand', async () => {
+    const onChange = vi.fn()
+    const wrapper = editor(
+      BoxStyleSetter as any,
+      { value: '-2px 6px', onChange },
+      `box-${fieldSeed++}`,
+    )
+    await wrapper.get('.dn-fold-item-title').trigger('click')
+    const top = wrapper.findAll('input')[1]
+    await top.trigger('focus')
+    await top.trigger('keydown', { key: 'ArrowUp' })
+    expect(onChange).toHaveBeenCalledWith('-1px 6px -2px 6px')
+  })
+
   test('DrawerSetter : trigger + tiroir téléporté dans le wrapper, fermeture', async () => {
     const wrapper = mountInLayout(
       () =>

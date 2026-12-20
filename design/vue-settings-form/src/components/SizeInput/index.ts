@@ -6,8 +6,8 @@ import { createPolyInput } from '../PolyInput'
 const takeNumber = (value: any) => {
   const num = String(value)
     .trim()
-    .replace(/[^\d.]+/, '')
-  if (num === '') return
+    .match(/^-?(?:\d+\.?\d*|\.\d+)/)?.[0]
+  if (!num) return
   return Number(num)
 }
 
@@ -47,13 +47,16 @@ const NormalSizeOptions = [
   createUnitType('em'),
 ]
 
-export const SizeInput = createPolyInput(NormalSizeOptions)
+export const SizeInput = createPolyInput(NormalSizeOptions, true)
 
-export const BackgroundSizeInput = createPolyInput([
-  createSpecialSizeOption('cover'),
-  createSpecialSizeOption('contain'),
-  createUnitType('px'),
-  createUnitType('%'),
-  createUnitType('vh'),
-  createUnitType('em'),
-])
+export const BackgroundSizeInput = createPolyInput(
+  [
+    createSpecialSizeOption('cover'),
+    createSpecialSizeOption('contain'),
+    createUnitType('px'),
+    createUnitType('%'),
+    createUnitType('vh'),
+    createUnitType('em'),
+  ],
+  true,
+)

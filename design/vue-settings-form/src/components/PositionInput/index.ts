@@ -10,6 +10,8 @@ import {
   type PropType,
 } from 'vue'
 import { usePrefix } from '@formivue-design/vue'
+import { GlobalRegistry } from '@formivue-design/core'
+import { appearanceText } from '../appearance'
 import cls from 'classnames'
 
 export interface IPositionInputProps {
@@ -56,6 +58,12 @@ export const PositionInput = defineComponent({
           ),
           'aria-pressed': current.value === type ? 'true' : 'false',
           'aria-label': type,
+          title:
+            type === 'center'
+              ? appearanceText('all')
+              : GlobalRegistry.getDesignerMessage(
+                  'icons.' + type[0].toUpperCase() + type.slice(1),
+                ),
           onClick: () => {
             current.value = type
             props.onChange?.(type)
