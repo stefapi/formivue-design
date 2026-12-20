@@ -4,11 +4,13 @@ Dans la demande de déplacement, **Vérifier la demande** valide le brouillon et
 
 [Reconstruire les six boutons de déplacement depuis la palette](./action-walkthrough.md)
 
+Pour les essais ci-dessous, choisissez **Designer** dans [le sélecteur d’aperçu](./preview.md). Les versions de Madrid et Paris ont des valeurs initiales différentes qui peuvent déclencher des contrôles supplémentaires.
+
 ## Essayer trois parcours
 
 Lancez `pnpm start:playground` à la racine du dépôt. Ouvrez la [démo Business](http://127.0.0.1:3004/?demo=business&bundle=business) ou [Full avec Monaco](http://127.0.0.1:3004/?demo=business&bundle=full). Dans **Aperçu**, gardez Lyon, le train et 320 €. Descendez jusqu’aux groupes **Voyageur** et **Responsable**. Le playground simule les deux rôles. Les boutons deviennent disponibles au fil du circuit.
 
-Si vous avez restauré un projet, examinez les boutons avant de choisir **Autoriser les actions**. La nouvelle démo dispose de son propre espace. Ajoutez `&legacy=5` à l’adresse pour retrouver la version précédente.
+Si vous avez restauré un projet, examinez les boutons avant de choisir **Autoriser les actions**. Utilisez `&legacy=5` pour l’[exercice sans boutons](./action-walkthrough.md).
 
 | Parcours   | Manipulation                                                                                                                                                                       | Résultat attendu                                                                               |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -16,7 +18,7 @@ Si vous avez restauré un projet, examinez les boutons avant de choisir **Autori
 | Refus      | **Soumettre au responsable → Refuser la demande**. Annulez puis recommencez et confirmez.                                                                                          | L’annulation laisse la demande en attente. La confirmation enregistre le refus.                |
 | Correction | **Soumettre au responsable → Demander une correction**. Saisissez « Réunion annuelle client » dans **Justification**, puis **Renvoyer la correction → Valider comme responsable**. | L’historique conserve le retour et les valeurs soumises contiennent la nouvelle justification. |
 
-Cliquez sur **Recommencer** dans le panneau du circuit entre les essais. Passez ensuite à 500 €. Saisissez une justification d’au moins cinq caractères. **Vérifier la demande** annonce le contrôle supplémentaire. L’accord du responsable transmet la demande à la finance. Poursuivez dans le panneau du circuit pour tester les [connecteurs de réservation et de billetterie](./designer.md#de-la-demande-de-déplacement-au-billet).
+Cliquez sur **Recommencer** dans le panneau du circuit entre les essais. Passez ensuite à 500 €. Saisissez une justification d’au moins cinq caractères. **Vérifier la demande** annonce le contrôle supplémentaire. L’accord du responsable transmet la demande à la finance. Poursuivez dans le panneau du circuit pour tester les [connecteurs de réservation et de billetterie](./designer.md#de-la-demande-de-deplacement-au-billet).
 
 La langue du formulaire change les libellés des boutons. Les commandes du circuit, la confirmation et les notifications utilisent la langue du playground choisie à la création de l’exemple.
 

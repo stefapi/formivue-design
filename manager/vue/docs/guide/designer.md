@@ -16,7 +16,13 @@ Run `pnpm start:playground` and open the template gallery. To open a sample dire
 
 ## Edit the canvas
 
-Open `?mode=advanced&bundle=standard`. Search the palette by name or synonym. Preview a control and double-click to insert it. Favorites and recent items help you reuse controls. Select a node to see its settings grouped by category.
+Open [Advanced with Standard extensions](http://127.0.0.1:3004/?mode=advanced&bundle=standard). Press Ctrl+K (⌘K on macOS) outside a text field to search by name or synonym. Use the arrow keys and Enter for quick insertion. Star a component to keep it in Favorites.
+
+Use the eye icon on a palette tile to try the component in isolation. Leave **Include sample data** unchecked for the original template. Check it to insert the localized catalog example. Values you type during the trial stay in the sample. Double-clicking a tile skips this dialog.
+
+Select the inserted field and search its settings. On a TreeSelect, edit nested options under **Data** and enable multiple selection to reveal the selection limit. Keep option values stable when [translating labels](./document-languages.md).
+
+Under **Appearance**, use component styles for the control itself and decorator styles for the surrounding field. Decorator properties govern presentation such as the required mark. Add the actual rule under [Validation](./validation.md). Check the result in [Preview](./preview.md).
 
 Use `?demo=business` to try rules, connectors and workflow simulation with the Business or Full [profile](./extensions.md). Explore variants with `?demo=variants` and live documents with `?mode=live-documents`.
 
@@ -27,6 +33,8 @@ Use `?demo=business` to try rules, connectors and workflow simulation with the B
 In Business and Full, the **Business** section of the left sidebar groups rules, the simulator, connectors and workflow. On mobile, open **Components** to reveal the sidebar. Badges count configured rules, connectors and workflow steps.
 
 Select **Add a component** to start on an empty canvas. The studio menu contains language, extension profile and trusted JavaScript settings.
+
+See [Connectors and approvals](./business.md) to choose between a reaction, a rule, a click and a workflow step.
 
 ### From travel request to ticket
 

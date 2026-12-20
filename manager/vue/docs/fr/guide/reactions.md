@@ -6,7 +6,7 @@ Une réaction observe des données ou un événement et modifie une propriété 
 
 Lancez `pnpm start:playground` à la racine du dépôt. Ouvrez [la demande de déplacement](http://127.0.0.1:3004/?demo=business&bundle=business), puis **Guide de test → Explorer les réactions**. Les boutons sélectionnent les champs dans le canevas. Dans les propriétés, ouvrez **Conditions → Éditeur visuel**.
 
-Utilisez le profil d’extensions Business ou Full avec les propriétés développeur par défaut. Les paramètres `profile=business` et `profile=advanced` masquent ce réglage. Light et Standard conservent les réactions déclaratives. Full ajoute Monaco pour le JSON. Les sauvegardes de la démo précédente restent accessibles avec `&legacy=5`.
+Utilisez le profil d’extensions Business ou Full avec les propriétés développeur par défaut. Les paramètres `profile=business` et `profile=advanced` masquent ce réglage. Light et Standard conservent les réactions déclaratives. Full ajoute Monaco pour le JSON. Choisissez [Designer](./preview.md) pour partir de la demande à 320 € pour Lyon.
 
 ### Contact à Madrid
 
@@ -103,3 +103,9 @@ setReactionContext(form, {
 Remplacez la projection à chaque décision. Une référence `steps` lit ici `review.status`. À la fermeture, appelez `session.dispose()` et `setReactionContext(form)`. Gardez les secrets hors du schéma et vérifiez les droits côté serveur.
 
 L’[import restreint](./json-schema.md#import-documents) valide `x-declarative-reactions` avec `version: 1` et `entries`. Les scripts `x-reactions` restent séparés et nécessitent une source de confiance. Il n’y a pas de conversion automatique. Une archive de projet conserve également les connecteurs et les variantes. Un renommage ambigu est refusé avec `ambiguous_reaction_path`.
+
+## Déclencher une réaction nommée par un bouton
+
+Donnez un identifiant stable à la réaction. Appelez `registerReactionActions(registry, form, allow)` de `@formivue/json-schema` sur le formulaire utilisé par le [fournisseur d’actions](./actions.md). La fonction facultative `allow` peut limiter le champ, l’identifiant de réaction et la cible. Une étape `reaction.run` désigne le champ source et la réaction par son identifiant. Si le champ n’est plus monté ou si l’identifiant est introuvable, vérifiez la cible avant de réessayer.
+
+Pour exploiter les [résultats du circuit](./business.md), actualisez le contexte autorisé après chaque décision. Excluez les secrets de session des données de rejeu.

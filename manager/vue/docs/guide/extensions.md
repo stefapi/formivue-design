@@ -15,6 +15,8 @@ In the [designer](./designer.md), `bundle` selects extensions, `mode` opens a wo
 
 Standard adds button groups and the advanced editor. Use Business or Full for the [travel request with actions](./actions.md).
 
+Light supports Button, Submit and Reset with basic settings. Standard adds ButtonGroup, DropdownButton and ActionBar. The [business tools](./business.md) require Business or Full. When diagnosing a missing control, check both `bundle` and the settings filter. Use `profile=developer` for the visual reaction editor. A visible command still requires a runtime handler.
+
 ## Register selected controls
 
 Use matching families from `@formivue-design/shadcn-advanced-designer` and `@formivue-design/shadcn-advanced-runtime`. For a questionnaire containing an autocomplete field, register the step and the input with the standard renderer.

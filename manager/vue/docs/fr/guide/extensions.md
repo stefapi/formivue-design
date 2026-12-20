@@ -15,6 +15,8 @@ Dans le [designer](./designer.md), `bundle` sélectionne les extensions, `mode` 
 
 Le profil Standard ajoute les groupes de boutons et l’éditeur avancé. Utilisez Business ou Full pour la [demande de déplacement avec actions](./actions.md).
 
+Light fournit Button, Submit et Reset avec les réglages de base. Standard ajoute ButtonGroup, DropdownButton et ActionBar. Les [outils métier](./business.md) nécessitent Business ou Full. Si une commande manque, contrôlez à la fois `bundle` et le filtre des propriétés. Utilisez `profile=developer` pour l’éditeur visuel de réactions. Une commande visible nécessite toujours un gestionnaire à l’exécution.
+
 ## Enregistrer les composants utiles
 
 Choisissez les mêmes familles dans `@formivue-design/shadcn-advanced-designer` et `@formivue-design/shadcn-advanced-runtime`. Pour un questionnaire avec autocomplétion, enregistrez les étapes et la saisie avec le registre standard.

@@ -16,7 +16,13 @@ Lancez `pnpm start:playground` puis ouvrez la galerie de modèles. Pour ouvrir d
 
 ## Modifier le canevas
 
-Ouvrez `?mode=advanced&bundle=standard`. Recherchez un composant par nom ou synonyme. Consultez son aperçu et double-cliquez pour l’insérer. Les favoris et l’historique facilitent sa réutilisation. Sélectionnez un nœud pour voir ses réglages par catégorie.
+Ouvrez [le mode avancé avec les extensions Standard](http://127.0.0.1:3004/?mode=advanced&bundle=standard). Hors d’un champ de saisie, appuyez sur Ctrl+K (⌘K sur macOS) pour chercher par nom ou synonyme. Utilisez les flèches et Entrée pour insérer rapidement un composant. L’étoile l’ajoute aux favoris.
+
+Cliquez sur l’œil d’une vignette pour tester le composant isolément. Laissez **Inclure les données d’exemple** décoché pour insérer le modèle initial. Cochez cette option pour reprendre l’exemple traduit du catalogue. Les valeurs saisies pendant l’essai restent dans l’aperçu. Le double-clic sur la vignette insère directement le composant.
+
+Sélectionnez le champ et recherchez ses réglages. Pour un TreeSelect, modifiez les options imbriquées dans **Données** et activez la sélection multiple pour faire apparaître la limite de sélection. Conservez les valeurs des options lorsque vous [traduisez les libellés](./document-languages.md).
+
+Dans **Apparence**, le style du composant cible le contrôle et celui du décorateur cible son enveloppe. Les propriétés du décorateur règlent notamment l’affichage de la marque obligatoire. Définissez la règle elle-même dans [Validation](./validation.md), puis vérifiez le résultat dans [l’aperçu](./preview.md).
 
 Utilisez `?demo=business` pour tester les règles, les connecteurs et la simulation de workflow avec le [profil](./extensions.md) Business ou Full. Explorez les variantes avec `?demo=variants` et les documents dynamiques avec `?mode=live-documents`.
 
@@ -27,6 +33,8 @@ Utilisez `?demo=business` pour tester les règles, les connecteurs et la simulat
 Dans les profils Business et Full, la section **Métier** de la barre de gauche regroupe les règles, le simulateur, les connecteurs et le circuit de validation. Sur mobile, ouvrez **Composants** pour afficher cette barre. Les pastilles indiquent le nombre de règles, de connecteurs ou d’étapes configurés.
 
 Pour démarrer sur un canevas vide, cliquez sur **Ajouter un composant**. Le menu du studio regroupe la langue, le profil des extensions et l’activation du JavaScript de confiance.
+
+Consultez [Connecteurs et circuits](./business.md) pour choisir entre une réaction, une règle, un clic et une étape du circuit.
 
 ### De la demande de déplacement au billet
 

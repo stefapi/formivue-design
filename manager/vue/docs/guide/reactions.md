@@ -6,7 +6,7 @@ A reaction observes inputs or an event and changes a field property. In the trav
 
 Run `pnpm start:playground` at the repository root. Open the [travel request](http://127.0.0.1:3004/?demo=business&bundle=business), then **Test guide → Explore reactions**. Each button selects a field on the canvas. In its properties, open **Conditions → Visual editor**.
 
-Use the Business or Full extension bundle with the default developer settings. The `profile=business` and `profile=advanced` settings filters hide this control. Light and Standard preserve declarative reactions. Full adds Monaco for JSON editing. Add `&legacy=5` to access saves from the previous demo.
+Use the Business or Full extension bundle with the default developer settings. The `profile=business` and `profile=advanced` settings filters hide this control. Light and Standard preserve declarative reactions. Full adds Monaco for JSON editing. Choose [Designer](./preview.md) to start with the €320 Lyon request.
 
 ### Madrid contact
 
@@ -103,3 +103,9 @@ setReactionContext(form, {
 Replace the projection after each decision. A `steps` reference can read `review.status` here. Call `session.dispose()` and `setReactionContext(form)` on teardown. Keep secrets outside the schema and enforce permissions on the server.
 
 [Restricted import](./json-schema.md#import-documents) validates `x-declarative-reactions` with `version: 1` and `entries`. Executable `x-reactions` remain separate and require trusted input. There is no automatic conversion. A project archive also preserves connectors and variants. Ambiguous renames fail with `ambiguous_reaction_path`.
+
+## Run a named reaction from a button
+
+Give the reaction a stable ID. Register `registerReactionActions(registry, form, allow)` from `@formivue/json-schema` on the same form as the [button provider](./actions.md). The optional `allow` callback can limit the field, reaction ID and target. A `reaction.run` step identifies the source field and the reaction ID. If the field is no longer mounted or the ID cannot be resolved, check the target before retrying.
+
+For [approval results](./business.md), update the authorized context after each decision. Keep session secrets out of the replay data.

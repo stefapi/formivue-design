@@ -65,3 +65,5 @@ Pour tester le contrôle manuel, lancez une simulation du circuit avec `{"accoun
 Dans **Modèle de données** → **Projet et variantes**, cliquez sur **Exporter le projet**. Importez `formivue.project.json` dans un espace distinct et vérifiez la confirmation avant de remplacer son canevas et ses brouillons. L’archive v1 conserve les variantes, les documents en cours d’édition et les définitions de connecteurs enregistrées. Un ancien POST à paramètres garde son encodage tant que vous ne choisissez pas un corps personnalisé. Light et Standard conservent les définitions de connecteurs sans afficher leur éditeur.
 
 Un brouillon de document incomplet peut se rouvrir en texte. Les modifications temporaires des connecteurs, les fichiers locaux, les valeurs des secrets de session et la sélection dans l’arbre restent hors de l’archive. Ressaisissez les secrets et sélectionnez à nouveau les fichiers pour les tests. Pour un projet externe, suivez la [procédure d’import restreint](./json-schema.md#import-documents).
+
+Poursuivez avec les [en-têtes, les correspondances de réponse et les circuits de validation](./business.md).

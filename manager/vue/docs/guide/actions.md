@@ -4,11 +4,13 @@ In the travel request, **Check request** validates a draft and tells the travell
 
 [Rebuild the six travel buttons from the palette](./action-walkthrough.md)
 
+For the steps below, choose **Designer** in [the preview selector](./preview.md). The Madrid and Paris snapshots start with different values and can trigger additional checks.
+
 ## Try three outcomes
 
 Run `pnpm start:playground` at the repository root. Open the [Business demo](http://127.0.0.1:3004/?demo=business&bundle=business) or [Full with Monaco](http://127.0.0.1:3004/?demo=business&bundle=full). Select **Preview**, keep Lyon, train and €320, then scroll to **Traveller** and **Manager**. The playground simulates both roles. Buttons become available as the workflow progresses.
 
-If you restored a saved project, inspect its actions before choosing **Enable actions**. The new demo uses a separate workspace. Append `&legacy=5` to reopen the previous version.
+If you restored a saved project, inspect its actions before choosing **Enable actions**. Use `&legacy=5` for the [exercise without buttons](./action-walkthrough.md).
 
 | Outcome    | Steps                                                                                                                                                | What to check                                                                          |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |

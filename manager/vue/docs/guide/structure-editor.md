@@ -65,3 +65,5 @@ To try manual review, run the workflow simulator with `{"account":"ACME-01","amo
 In **Data model** → **Project and variants**, choose **Export project**. Import `formivue.project.json` in a separate workspace and review the confirmation before replacing its canvas and drafts. The v1 archive preserves variants, document drafts and stored connector definitions. A legacy POST with parameters keeps its original encoding until you select a custom body. Light and Standard preserve connector definitions without offering their editor.
 
 An incomplete document draft can reopen as text. Temporary connector edits, local files, secret values and tree selection stay outside the archive. Re-enter secrets and reselect files for testing. For third-party projects, follow the [restricted import procedure](./json-schema.md#import-documents).
+
+Next, [configure headers, test response mappings and route an approval](./business.md).
