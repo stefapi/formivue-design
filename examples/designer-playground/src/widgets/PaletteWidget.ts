@@ -20,7 +20,8 @@ import { createForm } from '@formivue/core'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { observer } from '@formivue/reactive-vue'
 import { transformToSchema } from '@formivue-design/formivue-transformer'
-import { message } from '../../../shared/language'
+import { paletteSample } from './palette-sample'
+import { exampleLanguage, message } from '../../../shared/language'
 import { matchesResource, resourceKey, resourceLabel } from './palette-search'
 
 export interface PaletteGroup {
@@ -37,100 +38,13 @@ const Sample = defineComponent({
     materials: { type: Object as PropType<Registry>, required: true },
   },
   setup(props) {
-    const form = createForm()
-    const { SchemaField } = createSchemaField({ components: props.materials })
-    // Use a detached template so samples never register fields on the canvas.
-    const children = props.resource.node.children.map((child) =>
-      child.serialize(),
+    const { children, initialValues } = paletteSample(
+      resourceKey(props.resource),
+      props.resource.node.children.map((child) => child.serialize()),
+      exampleLanguage.value,
     )
-    const field = children[0]
-    const example = message(['Example', 'Exemple', 'Ejemplo'])
-    const input = (index = 1) => ({
-      children: [],
-      componentName: 'Field',
-      props: {
-        name: 'example' + index,
-        title: example + ' ' + index,
-        type: 'string',
-        'x-component': 'Input',
-        'x-decorator': 'FormItem',
-      },
-    })
-    const key = resourceKey(props.resource)
-    if (key === 'Text') field.props['x-component-props'] = { content: example }
-    const options = [1, 2].map((value) => ({
-      value,
-      label: example + ' ' + value,
-    }))
-    if (['Transfer', 'Select'].includes(key)) field.props.enum = options
-    if (['TreeSelect', 'Cascader'].includes(key))
-      field.props.enum = [{ value: 'group', label: example, children: options }]
-    if (
-      [
-        'FormGrid',
-        'Carousel',
-        'Resizable',
-        'Stepper',
-        'Questionnaire',
-      ].includes(key)
-    ) {
-      field.children?.forEach((section, index) => {
-        if (!section.children?.length) section.children = [input(index + 1)]
-      })
-    }
-    if (!field.children?.length) {
-      if (
-        [
-          'object',
-          'Card',
-          'Space',
-          'FormLayout',
-          'Drawer',
-          'Sheet',
-          'ScrollArea',
-        ].includes(key)
-      )
-        field.children = [input()]
-      const section =
-        key === 'FormTab'
-          ? 'FormTab.TabPane'
-          : key === 'FormCollapse'
-            ? 'FormCollapse.CollapsePanel'
-            : undefined
-      if (section)
-        field.children = [
-          {
-            componentName: 'Field',
-            props: {
-              name: 'sample',
-              type: 'void',
-              'x-component': section,
-              'x-component-props': { title: example },
-            },
-            children: [input()],
-          },
-        ]
-      if (['ArrayCards', 'ArrayTable'].includes(key)) {
-        field.props.default = [{}]
-        const column = {
-          componentName: 'Field',
-          props: {
-            name: 'column',
-            type: 'void',
-            'x-component': 'ArrayTable.Column',
-            'x-component-props': { title: example },
-          },
-          children: [input()],
-        }
-        field.children = [
-          {
-            componentName: 'Field',
-            props: { type: 'object' },
-            children: key === 'ArrayCards' ? [input()] : [column],
-          },
-        ]
-      }
-    }
+    const form = createForm({ initialValues })
+    const { SchemaField } = createSchemaField({ components: props.materials })
     const { schema } = transformToSchema({ componentName: 'Form', children })
     return () => h(FormProvider, { form }, () => h(SchemaField, { schema }))
   },
@@ -686,6 +600,7 @@ export const PaletteWidget = observer(
                         },
                         [
                           h(Sample, {
+                            key: exampleLanguage.value,
                             resource: sample,
                             materials: props.materials,
                           }),
