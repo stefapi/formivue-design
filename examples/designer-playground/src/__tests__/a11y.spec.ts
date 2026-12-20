@@ -260,7 +260,9 @@ describe('playground formivue-vue — a11y (V8)', () => {
     await palette.get('[aria-label^="Preview"]').trigger('click')
     await vi.waitFor(() =>
       expect(
-        document.querySelector('[data-slot=palette-preview] input'),
+        document.querySelector(
+          '[data-palette-dialog] [data-slot=palette-preview][data-studio-preview] input',
+        ),
       ).toBeTruthy(),
     )
     expect(tree.children).toHaveLength(before)
@@ -317,7 +319,9 @@ describe('playground formivue-vue — a11y (V8)', () => {
     await palette.get('[aria-label^=Preview]').trigger('click')
     await vi.waitFor(() =>
       expect(
-        document.querySelectorAll('[data-slot=palette-preview] input'),
+        document.querySelectorAll(
+          '[data-palette-dialog] [data-slot=palette-preview][data-studio-preview] input',
+        ),
       ).toHaveLength(3),
     )
     const dialog = new DOMWrapper(document.querySelector('[role=dialog]'))
