@@ -14,7 +14,11 @@ import {
   parseFormDocuments,
   type FormDocumentJson,
 } from '@formivue-design/formivue-transformer'
-import { exampleLocale, LanguagePicker } from '../../../shared/language'
+import {
+  exampleLocale,
+  LanguagePicker,
+  message,
+} from '../../../shared/language'
 import {
   createExampleSchemaScope,
   translateExampleSchema,
@@ -54,6 +58,15 @@ const sections = computed(() => {
   }
 })
 
+const fileDescriptions = {
+  ui: ['Layout and bindings', 'Présentation et liaisons', 'Diseño y enlaces'],
+  dataSchema: [
+    'Types and validation',
+    'Types et validation',
+    'Tipos y validación',
+  ],
+  data: ['Sales values', 'Valeurs des ventes', 'Datos de ventas'],
+} as const
 const selected = ref<keyof FormDocumentJson>('data')
 const drafts = ref<Partial<FormDocumentJson>>({})
 const files = shallowRef(demo.value.files())
@@ -176,7 +189,13 @@ const currentText = computed(
   () => drafts.value[selected.value] ?? files.value[selected.value],
 )
 
+const fileError = shallowRef<() => string>()
+function discardDraft() {
+  delete drafts.value[selected.value]
+  fileError.value = undefined
+}
 function edit(event: Event) {
+  fileError.value = undefined
   drafts.value[selected.value] = (event.target as HTMLTextAreaElement).value
 }
 
@@ -192,17 +211,14 @@ function applyDocuments() {
       watchForm(next)
     }
     drafts.value = {}
+    fileError.value = undefined
     refresh()
     record('applied', () => t('verified'))
   } catch (error) {
-    record('filesRejected', () => documentError(error), 'error')
+    fileError.value = () => documentError(error)
+    record('filesRejected', fileError.value, 'error')
   }
 }
-
-const fileError = computed(() => {
-  const latest = activity.value[0]
-  return latest.label === 'filesRejected' ? latest.detail() : ''
-})
 
 async function importFile(event: Event) {
   const input = event.target as HTMLInputElement
@@ -211,8 +227,10 @@ async function importFile(event: Event) {
   if (!file) return
   try {
     drafts.value[part] = await file.text()
+    fileError.value = undefined
   } catch (error) {
-    record('filesRejected', () => documentError(error), 'error')
+    fileError.value = () => documentError(error)
+    record('filesRejected', fileError.value, 'error')
   } finally {
     input.value = ''
   }
@@ -426,7 +444,7 @@ onUnmounted(() => {
               :aria-pressed="selected === key"
               @click="selected = key"
             >
-              {{ name }}
+              {{ name }}{{ drafts[key] !== undefined ? ' •' : '' }}
             </button>
           </div>
           <div class="file-actions">
@@ -450,13 +468,43 @@ onUnmounted(() => {
             </button>
           </div>
         </div>
+        <div class="document-source">
+          <p role="status">
+            <strong>{{ message(fileDescriptions[selected]) }}</strong>
+            {{
+              drafts[selected] === undefined
+                ? message(['Live version', 'Version active', 'Versión activa'])
+                : message([
+                    'Draft · download uses the live version',
+                    'Brouillon · le téléchargement utilise la version active',
+                    'Borrador · se descarga la versión activa',
+                  ])
+            }}
+          </p>
+          <button
+            v-if="drafts[selected] !== undefined"
+            type="button"
+            class="demo-button"
+            @click="discardDraft"
+          >
+            {{
+              message([
+                'Discard this draft',
+                'Abandonner ce brouillon',
+                'Descartar este borrador',
+              ])
+            }}
+          </button>
+        </div>
         <textarea
           :aria-label="fileNames[selected]"
           :value="currentText"
           spellcheck="false"
           @input="edit"
         ></textarea>
-        <p v-if="fileError" class="validation" role="alert">{{ fileError }}</p>
+        <p v-if="fileError" class="validation" role="alert">
+          {{ fileError() }}
+        </p>
       </section>
     </main>
   </div>

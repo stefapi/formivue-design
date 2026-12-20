@@ -498,3 +498,16 @@
     padding: 0.9rem;
   }
 }
+
+.document-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  padding: 10px 0;
+}
+.document-source strong {
+  margin-right: 10px;
+}
