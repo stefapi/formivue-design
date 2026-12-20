@@ -112,6 +112,7 @@ test('blocks a conflicting commit and history navigation without overwriting inv
   expect(field().props['x-i18n'].en.field.title).toBe('Town')
   expect(title()).toBe('Town')
   model.resetDraft()
+  expect(model.translationBlocker.value).toBeUndefined()
   history.undo()
   expect(title()).toBe('City')
   preview.clear()
@@ -170,6 +171,10 @@ test('keeps variant schema translations local and blocks conflicts in another va
   const unfinished = { ...model.files.value, dataSchema: '{' }
   model.edit(unfinished)
   model.choose('')
+  expect(model.translationBlocker.value).toEqual({
+    kind: 'drafts',
+    drafts: ['local'],
+  })
   expect(() => translate('Town')).toThrow()
   expect(read().ui.nodes[0]['x-i18n']).toBeUndefined()
   model.choose('local')

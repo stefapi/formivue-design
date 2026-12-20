@@ -188,6 +188,7 @@ export const SettingsForm = observer(
       translationFocus: Object as PropType<
         ISettingFormProps['translationFocus']
       >,
+      languageEditing: Object as PropType<ISettingFormProps['languageEditing']>,
       commitTranslation: Function as PropType<
         ISettingFormProps['commitTranslation']
       >,

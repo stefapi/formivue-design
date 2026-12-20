@@ -517,15 +517,17 @@ export function useDocumentProject({
   })
   const steps = new WeakMap<object, { before: Version; after: Version }>()
   let canvas: TreeNode
-  function checkDrafts(applying = false) {
+  function translationBlocker(applying = false) {
     const saved = state.value
-    if (
-      saved.pendingReconciliation ||
-      Object.keys(saved.drafts).some(
-        (key) => !applying || key !== saved.selected,
-      )
+    if (saved.pendingReconciliation) return { kind: 'reconciliation' as const }
+    const drafts = Object.keys(saved.drafts).filter(
+      (key) => !applying || key !== saved.selected,
     )
-      throw translationConflict()
+    if (drafts.length) return { kind: 'drafts' as const, drafts }
+  }
+
+  function checkDrafts(applying = false) {
+    if (translationBlocker(applying)) throw translationConflict()
   }
 
   function connectTranslations(tree: TreeNode) {
@@ -897,6 +899,7 @@ export function useDocumentProject({
     beginTranslationBatch,
     connectTranslations,
     translationError,
+    translationBlocker: computed(() => translationBlocker()),
     translationRevision: computed(() => translationRevision.value),
     appliedUi: computed(() => state.value.applied?.ui),
     extensions: computed(() => state.value.extensions),

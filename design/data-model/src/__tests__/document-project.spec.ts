@@ -325,6 +325,7 @@ test('reopens unconfirmed reconciliation choices from a project archive', () => 
     const archive = target.readArchive(source)
     const tree = new TreeNode(archive.canvas)
     target.importArchive(archive, tree)
+    expect(target.translationBlocker.value).toEqual({ kind: 'reconciliation' })
     expect(target.selected.value).toBe('Adopt')
     expect(target.files.value).toEqual(draft)
     expect(target.project.value).toEqual(model.project.value)
@@ -367,6 +368,10 @@ test('reopens unconfirmed reconciliation choices from a project archive', () => 
     expect(stale.check(stale.choices).confirm()).toBe(false)
     expect(target.files.value).toEqual(draft)
     target.cancelReconciliation()
+    expect(target.translationBlocker.value).toEqual({
+      kind: 'drafts',
+      drafts: ['Adopt'],
+    })
     expect(
       target.readArchive(target.exportArchive(staleArchive.canvas)).state
         .pendingReconciliation,

@@ -15,6 +15,10 @@ export interface ISettingFormProps {
     itemPath?: string
     takeFocus: () => string | undefined
   }
+  languageEditing?: {
+    blocker?: { message: string; resolve: () => void }
+    formatError?: (error: unknown) => string
+  }
   commitTranslation?: (
     node: import('@formivue-design/core').TreeNode,
     patch: Record<string, unknown>,

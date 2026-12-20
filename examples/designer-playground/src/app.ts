@@ -642,6 +642,48 @@ export const App = defineComponent({
       activePane.value = 'workspace'
       engine.workbench.setWorkbenchType('DATAMODEL')
     }
+    const languageBlocker = computed(() => {
+      const blocker = model.translationBlocker.value
+      if (!blocker) return
+      if (blocker.kind === 'reconciliation')
+        return {
+          message: message([
+            'The canvas and data model are being compared. Review the changes and apply or cancel reconciliation before editing languages.',
+            'La comparaison du canevas et du modèle de données est en cours. Examinez les changements, puis appliquez ou annulez la réconciliation avant de modifier les langues.',
+            'Se está comparando el lienzo con el modelo de datos. Revise los cambios y aplique o cancele la reconciliación antes de editar los idiomas.',
+          ]),
+          resolve: openDataModel,
+        }
+      const names = blocker.drafts
+        .map(
+          (name) =>
+            name || message(['Base model', 'Modèle de base', 'Modelo base']),
+        )
+        .join(', ')
+      return {
+        message: message([
+          'Pending data model edits in « ' +
+            names +
+            ' ». Review each draft and select “Apply to preview” before editing languages. Your edits are preserved.',
+          'Des modifications du modèle de données sont en attente dans « ' +
+            names +
+            ' ». Vérifiez chaque brouillon puis cliquez sur « Appliquer à l’aperçu » avant de modifier les langues. Vos saisies sont conservées.',
+          'Hay cambios pendientes en el modelo de datos de « ' +
+            names +
+            ' ». Revise cada borrador y pulse « Aplicar a la vista previa » antes de editar los idiomas. Se conservan los cambios.',
+        ]),
+        resolve: () => {
+          const target = blocker.drafts[0]
+          if (
+            target !== model.selected.value &&
+            (!target ||
+              model.project.value?.variants.some((v) => v.name === target))
+          )
+            model.choose(target)
+          openDataModel()
+        },
+      }
+    })
     const openArchive = (archive: DocumentProjectArchive) => {
       preview.replace(archive.state.applied, () => {
         saveCanvasSnapshot(archive.canvas, workspace.advanced, profile)
@@ -1316,11 +1358,12 @@ export const App = defineComponent({
                                 role: 'alert',
                                 class: 'p-2 text-sm text-destructive',
                               },
-                              message([
-                                'Translation conflict. Apply or discard pending drafts and check the canvas.',
-                                'Conflit de traduction. Appliquez ou abandonnez les brouillons en attente et vérifiez le canevas.',
-                                'Conflicto de traducción. Aplique o descarte los borradores pendientes y revise el lienzo.',
-                              ]),
+                              languageBlocker.value?.message ??
+                                message([
+                                  'Translation not applied. Check the selected variant and its link to the canvas.',
+                                  'Traduction non appliquée. Vérifiez la variante sélectionnée et sa liaison avec le canevas.',
+                                  'Traducción no aplicada. Revise la variante seleccionada y su vínculo con el lienzo.',
+                                ]),
                             ),
                           restoreError.value &&
                             h(
@@ -1459,6 +1502,10 @@ export const App = defineComponent({
                         sections: props.advanced?.sections,
                         scope: settingsScope,
                         contracts: documentOptions.contracts,
+                        languageEditing: {
+                          blocker: languageBlocker.value,
+                          formatError: documentError,
+                        },
                         commitTranslation: model.commitTranslation,
                         translationModel: (id: string) => {
                           const bound = model.translationModel(
