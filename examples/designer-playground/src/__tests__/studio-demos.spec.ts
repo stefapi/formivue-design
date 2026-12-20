@@ -2,7 +2,7 @@ import { mount } from '@vue/test-utils'
 import { expect, test } from 'vitest'
 import { createDesigner } from '@formivue-design/core'
 import { Button } from '@formivue-design/vue-ui'
-import { createStudioActions } from '../../../shared/studio'
+import { createStudioActions, StudioPreview } from '../../../shared/studio'
 
 function studio(name: string) {
   const engine = createDesigner()
@@ -43,5 +43,31 @@ test('an unreadable save is reported and left intact', () => {
   } finally {
     app.unmount()
     localStorage.removeItem(key)
+  }
+})
+
+test('preview values follow field IDs and stay separate from the canvas and adjacent previews', async () => {
+  const field = (id: string) => ({
+    id,
+    componentName: 'Field',
+    props: { title: id, default: id },
+  })
+  const nodes = [field('city'), field('email')]
+  const first = mount(StudioPreview, { props: { nodes } })
+  const second = mount(StudioPreview, { props: { nodes } })
+  try {
+    await first.get('input').setValue('Madrid')
+    await first.setProps({ nodes: [nodes[1], nodes[0]] })
+    expect(JSON.parse(first.get('pre').text())).toEqual({
+      city: 'Madrid',
+      email: 'email',
+    })
+    expect(nodes[0].props.default).toBe('city')
+    expect(second.get('pre').text()).not.toContain('Madrid')
+    await first.get('button').trigger('click')
+    expect(first.get('pre').text()).not.toContain('Madrid')
+  } finally {
+    first.unmount()
+    second.unmount()
   }
 })

@@ -17,7 +17,10 @@ Open [the demo](http://127.0.0.1:3002/).
 
 1. Select the sample field. Change its title or default value. Clear the
    default to see the placeholder. Drag a Card onto the canvas and add a field.
-2. Open **Preview** to try the form. Preview inputs are temporary.
+2. Open **Preview** and edit a field. Its ID and trial value appear in the
+   JSON below. **Reset values** restores the canvas defaults. **Download
+   values** saves `preview-values.json` for this preview only. Trial inputs
+   are temporary and stay out of the saved canvas.
 3. Switch to **JSON tree view** to inspect the active canvas in the bundled Monaco editor.
    The JSON view is read-only.
 4. Choose **Save** to store the current workspace in this browser.

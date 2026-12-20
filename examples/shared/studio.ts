@@ -5,6 +5,7 @@ import {
   ref,
   type Component,
   type VNodeChild,
+  type PropType,
 } from 'vue'
 import { LanguagePicker, message, type Message } from './language'
 import { downloadJson } from './download'
@@ -155,6 +156,142 @@ export function createStudioActions(
   })
 }
 
+// Keep trial input local to this mounted preview, including in two-workspace demos.
+export const StudioPreview = defineComponent({
+  props: { nodes: { type: Array as PropType<CanvasNode[]>, required: true } },
+  setup(props) {
+    const edits = ref(new Map<string, string>())
+    return () => {
+      const values: Record<string, string> = Object.create(null)
+      let position = 0
+      function render(node: CanvasNode): VNodeChild {
+        if (node.hidden || node.props?.hidden) return null
+        const title = String(node.props?.title ?? '')
+        if (node.componentName === 'Field') {
+          const key = node.id || 'field-' + ++position
+          const value =
+            edits.value.get(key) ?? String(node.props?.default ?? '')
+          values[key] = value
+          return h(
+            'label',
+            {
+              key: node.id,
+              style: node.props?.style,
+              class: 'grid gap-1 text-sm font-medium',
+            },
+            [
+              title === 'Input'
+                ? message(['Input', 'Champ de saisie', 'Campo de entrada'])
+                : title,
+              h('input', {
+                class: 'rounded-md border bg-background px-3 py-2',
+                value,
+                onInput: (event: Event) =>
+                  edits.value.set(
+                    key,
+                    (event.target as HTMLInputElement).value,
+                  ),
+                placeholder: String(node.props?.placeholder ?? ''),
+              }),
+            ],
+          )
+        }
+        return h(
+          'fieldset',
+          {
+            key: node.id,
+            style: node.props?.style,
+            class: 'grid gap-4 rounded-lg border p-4',
+          },
+          [
+            h('legend', { class: 'px-1 font-semibold' }, title),
+            node.children?.map(render),
+          ],
+        )
+      }
+
+      const items = props.nodes.map(render)
+      return h('div', { class: 'mx-auto grid max-w-xl gap-4 p-6' }, [
+        h(
+          'strong',
+          { class: 'text-sm' },
+          message([
+            'Designer preview',
+            'Aperçu du designer',
+            'Vista previa del diseñador',
+          ]),
+        ),
+        ...(items.length
+          ? items
+          : [
+              message([
+                'Add a field on the canvas.',
+                'Ajoutez un champ au canevas.',
+                'Añade un campo al lienzo.',
+              ]),
+            ]),
+        Object.keys(values).length > 0 &&
+          h(
+            'section',
+            { class: 'grid gap-3 rounded-lg border bg-muted p-4 text-sm' },
+            [
+              h(
+                'strong',
+                message([
+                  'Test values by field ID',
+                  'Valeurs de test par identifiant de champ',
+                  'Valores de prueba por ID de campo',
+                ]),
+              ),
+              h(
+                'p',
+                message([
+                  'Try editing a field above. Saving the canvas keeps its original defaults.',
+                  'Modifiez un champ ci-dessus. La sauvegarde du canevas conserve les valeurs par défaut.',
+                  'Edita un campo. Al guardar el lienzo se conservan los valores iniciales.',
+                ]),
+              ),
+              h(
+                'pre',
+                { class: 'overflow-auto rounded-md bg-background p-3 text-xs' },
+                JSON.stringify(values, null, 2),
+              ),
+              h('div', { class: 'flex flex-wrap gap-2' }, [
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class: 'rounded-md border bg-background px-3 py-2',
+                    onClick: () => edits.value.clear(),
+                  },
+                  message([
+                    'Reset values',
+                    'Réinitialiser les valeurs',
+                    'Restablecer valores',
+                  ]),
+                ),
+                h(
+                  'button',
+                  {
+                    type: 'button',
+                    class:
+                      'rounded-md bg-primary px-3 py-2 text-primary-foreground',
+                    onClick: () => downloadJson('preview-values.json', values),
+                  },
+                  message([
+                    'Download values',
+                    'Télécharger les valeurs',
+                    'Descargar valores',
+                  ]),
+                ),
+              ]),
+            ],
+          ),
+      ])
+    }
+  },
+})
+
 export function studioViews(ViewPanel: Component, MonacoInput: Component) {
   return [
     h(
@@ -174,53 +311,8 @@ export function studioViews(ViewPanel: Component, MonacoInput: Component) {
       { type: 'PREVIEW' },
       {
         default: ({ tree }: { tree: CanvasTree }) => {
-          function render(node: CanvasNode): VNodeChild {
-            if (node.hidden || node.props?.hidden) return null
-            const title = String(node.props?.title ?? '')
-            if (node.componentName === 'Field')
-              return h(
-                'label',
-                {
-                  key: node.id,
-                  style: node.props?.style,
-                  class: 'grid gap-1 text-sm font-medium',
-                },
-                [
-                  title === 'Input'
-                    ? message(['Input', 'Champ de saisie', 'Campo de entrada'])
-                    : title,
-                  h('input', {
-                    class: 'rounded-md border bg-background px-3 py-2',
-                    defaultValue: String(node.props?.default ?? ''),
-                    placeholder: String(node.props?.placeholder ?? ''),
-                  }),
-                ],
-              )
-            return h(
-              'fieldset',
-              {
-                key: node.id,
-                style: node.props?.style,
-                class: 'grid gap-4 rounded-lg border p-4',
-              },
-              [
-                h('legend', { class: 'px-1 font-semibold' }, title),
-                node.children?.map(render),
-              ],
-            )
-          }
-          const items = tree.serialize().children ?? []
-          return h(
-            'div',
-            { class: 'mx-auto grid max-w-xl gap-4 p-6' },
-            items.length
-              ? items.map(render)
-              : message([
-                  'Add a field on the canvas.',
-                  'Ajoutez un champ au canevas.',
-                  'Añade un campo al lienzo.',
-                ]),
-          )
+          const root = tree.serialize()
+          return h(StudioPreview, { key: root.id, nodes: root.children ?? [] })
         },
       },
     ),
