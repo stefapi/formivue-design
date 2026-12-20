@@ -1,3 +1,4 @@
+import { ImportedActionsKey } from './widgets/PreviewWidget'
 // Phase 7 (7.1/7.3) — playground Vue du designer (critère M1, scénario 0.5) :
 // port de formivue/antd/playground/main.tsx sur la pile Vue 3.5 headless (V1).
 // `ReactDOM.render` → `createApp(...).mount()` ; les matériaux sont ceux de
@@ -9,6 +10,7 @@
 // styles : entrée Tailwind fournie par main.ts (V6) — l'app elle-même est testable
 // sans CSS.
 import './studio.css'
+import { GlobalActionsWidget } from './widgets/GlobalActionsWidget'
 import { ProjectFiles, type FileKey } from './widgets/ProjectFiles'
 import './form-surface.css'
 import './properties.css'
@@ -76,7 +78,7 @@ import tools from './business-tools'
 import type { Form as PreviewForm } from '@formivue/core'
 import type { FooterDefinition, RuleDocument } from '@formivue/rules'
 import { SuggestionSourcesKey, sourcesFor } from './service/suggestions'
-import { PreviewToolsKey } from './service/preview-tools'
+import { PreviewToolsKey, PreviewConnectorsKey } from './service/preview-tools'
 import { validateRuleDocument } from '@formivue/rules'
 import { useObserver } from '@formivue/reactive-vue'
 
@@ -121,6 +123,9 @@ import {
   Transfer,
   Upload,
   Text,
+  Button,
+  Submit,
+  Reset,
   Card,
   ArrayCards,
   ObjectContainer,
@@ -157,6 +162,7 @@ import {
 } from '@formivue-design/data-model/ui'
 import { WorkspaceActions } from './widgets/WorkspaceActions'
 import { CanvasWelcome, EmptyPreview } from './widgets/CanvasWelcome'
+import { previewHostCatalog } from './service/host-actions'
 import { exampleLocale, message } from '../../shared/language'
 import { documentError } from './document-messages'
 import {
@@ -202,9 +208,11 @@ GlobalRegistry.registerDesignerLocales({
       Inputs: 'Inputs',
       Layouts: 'Layouts',
       Arrays: 'Arrays',
+      Actions: 'Actions',
       Displays: 'Displays',
       AdvancedInputs: 'Advanced inputs',
       AdvancedLayouts: 'Advanced layouts',
+      AdvancedActions: 'Action groups',
       AdvancedSelection: 'Selection',
       AdvancedDisplays: 'Data',
       AdvancedIndicators: 'Indicators',
@@ -227,9 +235,11 @@ GlobalRegistry.registerDesignerLocales({
       Inputs: 'Entrées',
       Layouts: 'Disposition',
       Arrays: 'Listes',
+      Actions: 'Actions',
       Displays: 'Affichage',
       AdvancedInputs: 'Saisie',
       AdvancedLayouts: 'Mise en page',
+      AdvancedActions: 'Groupes d’actions',
       AdvancedSelection: 'Sélection',
       AdvancedDisplays: 'Données',
       AdvancedIndicators: 'Indicateurs',
@@ -252,9 +262,11 @@ GlobalRegistry.registerDesignerLocales({
       Inputs: 'Entradas',
       Layouts: 'Disposición',
       Arrays: 'Listas',
+      Actions: 'Acciones',
       Displays: 'Presentación',
       AdvancedInputs: 'Campos avanzados',
       AdvancedLayouts: 'Contenedores avanzados',
+      AdvancedActions: 'Grupos de acciones',
       AdvancedSelection: 'Selección',
       AdvancedDisplays: 'Datos',
       AdvancedIndicators: 'Indicadores',
@@ -288,6 +300,9 @@ const components = {
   Transfer,
   Upload,
   Text,
+  Button,
+  Submit,
+  Reset,
   Card,
   ArrayCards,
   ArrayTable,
@@ -348,6 +363,8 @@ export const App = defineComponent({
       document.removeEventListener('keydown', dismissMenu, true)
     })
     const trusted = ref(false)
+    const importedActions = ref(0)
+    provide(ImportedActionsKey, importedActions)
     const rulesSession = ref(0)
     const restoreError = ref('')
     const canvasLoadFailed = ref(false)
@@ -404,6 +421,9 @@ export const App = defineComponent({
       !!businessTools &&
       !legacyBusiness &&
       url.searchParams.get('legacy') !== '3'
+    const actionsDemo =
+      reactionsDemo &&
+      !['4', '5'].includes(url.searchParams.get('legacy') ?? '')
     // The former advanced mode included charts. Keep its saved projects in
     // the complete mode and isolate the new controls-only workspace.
     const profile = [
@@ -421,7 +441,9 @@ export const App = defineComponent({
               : reactionsDemo
                 ? url.searchParams.get('legacy') === '4'
                   ? 'business-demo-v4'
-                  : businessProfile
+                  : actionsDemo
+                    ? businessProfile
+                    : 'business-demo-v5'
                 : 'business-demo-v3'
           : demo
             ? structures
@@ -488,10 +510,22 @@ export const App = defineComponent({
         })),
     }
     if (businessTools)
-      provide(PreviewToolsKey, (form, http) => {
+      provide(PreviewConnectorsKey, (form, document, http, readVariable) => {
+        const registry = tools.createActionRegistry()
+        const session = tools.createConnectorActions(form, {
+          transport: http?.fetch ?? tools.playgroundTransport,
+          resolve: secrets.resolve,
+          readVariable,
+        })
+        session.register(registry, document)
+        return { registry, session }
+      })
+    if (businessTools)
+      provide(PreviewToolsKey, (form, http, shared) => {
         const document = projectConnectors()
         return document?.connectors.length
           ? h(tools.ConnectorActions, {
+              shared,
               form,
               document,
               transport: http?.fetch,
@@ -556,6 +590,7 @@ export const App = defineComponent({
         ConnectorDocument | undefined,
     }))
     const workflowFooter = ({
+      onActions,
       onSnapshot,
       publish,
       form,
@@ -565,6 +600,9 @@ export const App = defineComponent({
       restoreValues,
     }: {
       key: string
+      onActions: (
+        bind?: import('@formivue/workflow').WorkflowActionBinding,
+      ) => void
       onSnapshot: (snapshot: WorkflowDisplay) => void
       publish: (values: ReturnType<typeof tools.projectPublication>) => void
       form: PreviewForm
@@ -575,6 +613,7 @@ export const App = defineComponent({
       previewWorkflow.value &&
       h('div', { class: 'fv-workflow', key }, [
         h(tools.WorkflowSimulation, {
+          onActions,
           onSnapshot,
           onPublication: (
             data?: import('@formivue/workflow').WorkflowPublication,
@@ -689,6 +728,7 @@ export const App = defineComponent({
       }
     })
     const openArchive = (archive: DocumentProjectArchive) => {
+      importedActions.value++
       preview.replace(archive.state.applied, () => {
         saveCanvasSnapshot(archive.canvas, workspace.advanced, profile)
         rules.disconnect()
@@ -727,6 +767,8 @@ export const App = defineComponent({
           restoreError.value = documentError(error)
         },
       )
+      if (restored || model.project.value || model.files.value)
+        importedActions.value++
       if (business && restored) restoreDemoDestinations(engine)
       if (
         (business || template) &&
@@ -753,6 +795,8 @@ export const App = defineComponent({
             businessTools && !legacyBusiness ? tools.travelConnectors() : [],
             reactionsDemo,
             translations,
+            actionsDemo,
+            hasMaterial(materials, 'ActionBar'),
           )
         saveSchema(engine, workspace.advanced, profile)
       } else if (demo && restored === false) {
@@ -859,10 +903,44 @@ export const App = defineComponent({
           Space,
         ],
       },
+      { title: 'sources.Actions', sources: [Button, Submit, Reset] },
       { title: 'sources.Arrays', sources: [ArrayCards, ArrayTable] },
       { title: 'sources.Displays', sources: [Text] },
       ...(props.advanced?.palette ?? []),
     ]
+    const actionSettings = () => ({
+      actionHost: previewHostCatalog(),
+      actionWorkflow:
+        businessTools && previewWorkflow.value
+          ? previewWorkflow.value.steps
+              .filter((step) => !step.kind)
+              .map(({ id, name, role }) => ({
+                id,
+                name,
+                role,
+              }))
+          : businessTools
+            ? null
+            : undefined,
+      actionRules: businessTools
+        ? (rules.previewRules.value?.rules ?? [])
+            .filter((rule) => rule.enabled !== false)
+            .map(({ id, name }) => ({ id, name }))
+        : undefined,
+      actionSources: businessTools
+        ? tools.publishedSources(previewWorkflow.value, projectConnectors())
+        : undefined,
+      actionConnectors: businessTools
+        ? (projectConnectors()?.connectors ?? []).map((item) => ({
+            id: item.id,
+            name: item.name,
+            method: item.method,
+            field: item.output.field,
+            kind: item.output.kind,
+            parameters: tools.connectorParameters(item),
+          }))
+        : undefined,
+    })
     const filePanels = () =>
       (['JSONTREE', 'MARKUP'] as const).map((type) =>
         h(
@@ -1286,6 +1364,7 @@ export const App = defineComponent({
                             h(BusinessDemoGuide, {
                               connected: !!businessTools && !legacyBusiness,
                               reactions: reactionsDemo,
+                              actions: actionsDemo,
                               workshopHref: translations
                                 ? undefined
                                 : workshop.href,
@@ -1313,6 +1392,14 @@ export const App = defineComponent({
                           h(ToolbarPanel, null, {
                             default: () => [
                               h(DesignerToolsWidget),
+                              props.advanced?.settings?.GlobalActionManager &&
+                                h(GlobalActionsWidget, {
+                                  manager:
+                                    props.advanced.settings.GlobalActionManager,
+                                  tree: engine.getCurrentTree(),
+                                  settings: actionSettings,
+                                  onNavigate: navigateToCanvas,
+                                }),
                               h(TranslationManager, {
                                 ref: translationManager,
                                 tree: engine.getCurrentTree(),
@@ -1505,6 +1592,7 @@ export const App = defineComponent({
                       h(SettingsTools),
                       h(SettingsForm, {
                         key: settingsRevision.value,
+                        ...actionSettings(),
                         translationFocus: focusSetting.value,
                         profile: props.profile,
                         sections: props.advanced?.sections,

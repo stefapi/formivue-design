@@ -22,19 +22,21 @@ import {
 import { advancedFamily as inputs } from '@formivue-design/shadcn-advanced-designer/inputs'
 import { advancedFamily as display } from '@formivue-design/shadcn-advanced-designer/display'
 import { advancedFamily as data } from '@formivue-design/shadcn-advanced-designer/data'
+import { advancedFamily as actions } from '@formivue-design/shadcn-advanced-designer/actions'
 import { advancedFamily as navigation } from '@formivue-design/shadcn-advanced-designer/navigation'
 import { advancedFamily as flow } from '@formivue-design/shadcn-advanced-designer/flow'
 import { advancedFamily as signature } from '@formivue-design/shadcn-advanced-designer/signature'
 import { advancedFamily as media } from '@formivue-design/shadcn-advanced-designer/media'
 import { advancedFamily as location } from '@formivue-design/shadcn-advanced-designer/location'
 
-test('the nine families compose the existing base registry and preserve palette order', () => {
+test('the ten families compose the existing base registry and preserve palette order', () => {
   const all = createAdvancedExtension(
     selection,
     inputs,
     display,
     data,
     navigation,
+    actions,
     flow,
     signature,
     media,

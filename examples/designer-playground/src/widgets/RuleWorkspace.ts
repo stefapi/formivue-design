@@ -55,7 +55,9 @@ export const RuleWorkspace = defineComponent({
         const status = message(
           rule.enabled === false
             ? ['Disabled', 'Désactivée', 'Desactivada']
-            : ['Enabled', 'Activée', 'Activa'],
+            : rule.mode === 'manual'
+              ? ['Action only', 'Par action uniquement', 'Solo por acción']
+              : ['Enabled', 'Activée', 'Activa'],
         )
         return [{ rule, index, title, caption, status }]
       })

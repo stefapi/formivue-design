@@ -1,3 +1,8 @@
+import {
+  ActionBuilder,
+  GlobalActionManager,
+} from '@formivue-design/action-builder'
+import '@formivue-design/action-builder/styles.css'
 import { richTextRuntime } from '@formivue-design/rich-text-runtime'
 import {
   richTextDesigner,
@@ -41,6 +46,7 @@ export function createAdvancedPlayground(
     { ...richTextDesigner, palette: [] },
     {
       id: 'advanced',
+      settings: { ActionBuilder, GlobalActionManager },
       components: AdvancedBaseDesignerComponents,
       materials: localizedMaterials(AdvancedBaseMaterials),
       documentContracts: [advancedDocumentContracts],

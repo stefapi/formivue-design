@@ -1,4 +1,9 @@
 import {
+  financeThreshold,
+  travelActions,
+  travelLibrary,
+} from './travel-actions'
+import {
   clearOffice,
   madridContact,
   officeOptions,
@@ -37,7 +42,7 @@ export function restoreDemoDestinations(engine: Engine) {
   }
 }
 
-export const businessProfile = 'business-demo-v5'
+export const businessProfile = 'business-demo-v6'
 
 function field(
   id: string,
@@ -66,6 +71,8 @@ export function installBusinessDemo(
   posts: ConnectorDocument['connectors'] = [],
   reactions = false,
   translations = false,
+  actions = false,
+  advancedActions = false,
 ) {
   const rail = travelOption('rail', ['Train', 'Train', 'Tren'])
   if (translations) delete rail['x-i18n'].es
@@ -159,7 +166,10 @@ export function installBusinessDemo(
   })
   engine.setCurrentTree(
     transformToTreeNode({
-      form: { i18n: travelLanguageSettings() },
+      form: {
+        i18n: travelLanguageSettings(),
+        ...(actions && { 'x-action-library': travelLibrary() }),
+      },
       schema: {
         type: 'object',
         properties: {
@@ -426,11 +436,16 @@ export function installBusinessDemo(
                 ),
               }
             : {}),
+          ...(actions && travelActions(advancedActions)),
         },
       },
     }),
   )
-  const threshold = { field: 'amount', operator: 'gte', value: 500 } as const
+  const threshold = {
+    field: 'amount',
+    operator: 'gte',
+    value: financeThreshold,
+  } as const
   const flight = {
     all: [
       { field: 'transport', operator: 'eq', value: 'air' },

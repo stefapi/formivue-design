@@ -183,11 +183,12 @@
   }
 }
 .travel-guide summary:focus-visible,
-:is(.travel-reactions, .travel-translations) button:focus-visible {
+:is(.travel-reactions, .travel-translations, .travel-action-guide)
+  button:focus-visible {
   outline: 3px solid #0e9485;
   outline-offset: -3px;
 }
-:is(.travel-reactions, .travel-translations) {
+:is(.travel-reactions, .travel-translations, .travel-action-guide) {
   padding: 14px 12px 2px;
   & h3 {
     font-size: 15px;
@@ -256,4 +257,38 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 600;
+}
+.travel-action-guide li {
+  background: linear-gradient(125deg, #fff, #f0efff);
+  border-color: #d9d5fa;
+  & button {
+    background: #eeebff;
+    border-color: #d7d2f7;
+    color: #4935ba;
+  }
+  & button:hover {
+    background: #4935ba;
+    color: white;
+  }
+}
+:is(.dn-designable-form, [data-studio-preview]) .travel-actions {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: linear-gradient(120deg, #f6f5ff, #fff);
+  border: 1px solid #dcd8fa;
+  border-radius: 1rem;
+  color: #342679;
+  &.travel-managerActions {
+    background: linear-gradient(120deg, #edf9f7, #fff);
+    border-color: #c5e1df;
+    color: #115949;
+  }
+  & > strong {
+    min-width: 8rem;
+  }
+  & [data-action-button] {
+    white-space: normal;
+    height: auto;
+    min-height: 2.5rem;
+  }
 }

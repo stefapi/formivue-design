@@ -27,6 +27,7 @@ export const ConnectorActions = defineComponent({
   props: {
     form: { type: Object as PropType<Form>, required: true },
     document: { type: Object as PropType<ConnectorDocument>, required: true },
+    shared: Object as PropType<ReturnType<typeof formConnectors>>,
     transport: Function as PropType<ConnectorTransport>,
   },
   setup(props) {
@@ -35,7 +36,8 @@ export const ConnectorActions = defineComponent({
     let session: ReturnType<typeof formConnectors>
     let remote: ReturnType<typeof createReactionSources>
     const states = ref(new Map<string, ReactionSourceState>())
-    type Status = 'loading' | 'done' | 'failed' | 'stale'
+    const pending = new Map<string, AbortController>()
+    type Status = 'cancelled' | 'loading' | 'done' | 'failed' | 'stale'
     const statuses = ref(new Map<string, Status>())
     watch(
       [
@@ -43,13 +45,17 @@ export const ConnectorActions = defineComponent({
         () => props.document,
         () => JSON.stringify(props.document),
         () => props.transport,
+        () => props.shared,
       ],
       (_, __, cleanup) => {
-        session = formConnectors(
-          props.form,
-          props.transport ?? playgroundTransport,
-          secrets.resolve,
-        )
+        const shared = props.shared
+        session =
+          shared ??
+          formConnectors(
+            props.form,
+            props.transport ?? playgroundTransport,
+            secrets.resolve,
+          )
         statuses.value.clear()
         states.value.clear()
         const sources = props.document.connectors.map((item) =>
@@ -64,21 +70,34 @@ export const ConnectorActions = defineComponent({
           else states.value.delete(id)
         })
         cleanup(() => {
+          for (const controller of pending.values()) controller.abort()
+          pending.clear()
           remote.dispose()
-          session.dispose()
+          if (!shared) session.dispose()
         })
       },
       { immediate: true },
     )
     async function run(item: RestConnector) {
-      const current = session
+      const controller = new AbortController()
+      pending.set(item.id, controller)
       statuses.value.set(item.id, 'loading')
       try {
-        const applied = await current.run(item)
-        if (current === session)
-          statuses.value.set(item.id, applied ? 'done' : 'stale')
+        const applied = await session.run(item, controller.signal)
+        if (pending.get(item.id) === controller)
+          statuses.value.set(
+            item.id,
+            controller.signal.aborted
+              ? 'cancelled'
+              : applied
+                ? 'done'
+                : 'stale',
+          )
       } catch {
-        if (current === session) statuses.value.set(item.id, 'failed')
+        if (pending.get(item.id) === controller)
+          statuses.value.set(item.id, 'failed')
+      } finally {
+        if (pending.get(item.id) === controller) pending.delete(item.id)
       }
     }
     return () => {
@@ -114,9 +133,9 @@ export const ConnectorActions = defineComponent({
           const state = states.value.get(item.id)
           const status = state?.status ?? statuses.value.get(item.id)
           const auto = state?.mode === 'auto'
-          const cancel =
-            state &&
-            (state.enabled || status === 'loading' || status === 'waiting')
+          const cancel = state
+            ? state.enabled || status === 'loading' || status === 'waiting'
+            : status === 'loading'
           const sources = connectorInputPaths(item)
           if (!state && sources.some((key) => key.startsWith('$'))) return null
           return h(
@@ -129,15 +148,15 @@ export const ConnectorActions = defineComponent({
                   type: 'button',
                   class: 'rounded border border-input px-2 py-1',
                   disabled:
-                    status === 'unavailable' ||
-                    (!auto && status === 'blocked') ||
-                    (!state && status === 'loading'),
+                    status === 'unavailable' || (!auto && status === 'blocked'),
                   onClick: () =>
                     state
                       ? cancel
                         ? remote.cancel(item.id)
                         : remote.run(item.id)
-                      : run(item),
+                      : cancel
+                        ? pending.get(item.id)?.abort()
+                        : run(item),
                 },
                 (cancel
                   ? message(['Cancel', 'Annuler', 'Cancelar'])

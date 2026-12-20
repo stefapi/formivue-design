@@ -7,7 +7,11 @@
 // ici simplement hérité du montage réel de l'App).
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
-import { DOMWrapper, mount } from '@vue/test-utils'
+import {
+  ActionBuilder,
+  GlobalActionManager,
+} from '@formivue-design/action-builder'
+import { DOMWrapper, mount, flushPromises } from '@vue/test-utils'
 import { h, nextTick } from 'vue'
 import { createForm } from '@formivue/core'
 import { createSchemaField, FormProvider } from '@formivue/vue'
@@ -757,7 +761,7 @@ describe('playground formivue-vue — a11y (V8)', () => {
     await delay(150)
     expect(
       wrapper.findAll('.dn-advanced-resource [data-designer-source-id]'),
-    ).toHaveLength(36)
+    ).toHaveLength(39)
     expect(wrapper.find('.dn-chart-resource').exists()).toBe(false)
     expect(wrapper.find('a[href*="mode=charts"]').exists()).toBe(false)
     expect(wrapper.find('a[href*="mode=live-documents"]').exists()).toBe(false)
@@ -783,6 +787,9 @@ describe('playground formivue-vue — a11y (V8)', () => {
     expect(resources.map(resourceKey)).toEqual(
       expect.arrayContaining([
         'Input',
+        'Button',
+        'Submit',
+        'Reset',
         'ArrayTable',
         'Descriptions',
         'RichText',
@@ -849,7 +856,7 @@ describe('playground formivue-vue — a11y (V8)', () => {
     const advancedTiles = wrapper.findAll(
       '.dn-advanced-resource [data-designer-source-id]',
     )
-    expect(advancedTiles).toHaveLength(36)
+    expect(advancedTiles).toHaveLength(39)
     const chartTiles = wrapper.findAll(
       '.dn-chart-resource [data-designer-source-id]',
     )
@@ -990,4 +997,77 @@ test('announces translation steps and returns focus after cancelling a batch', a
   await vi.waitFor(() =>
     expect(document.activeElement === trigger.element).toBe(true),
   )
+}, 20000)
+
+test('action editor, simulation diagnostics, JSON and global library expose accessible controls', async () => {
+  const root = document.createElement('main')
+  document.body.appendChild(root)
+  const steps = [{ id: 'review', type: 'form.validate' as const }]
+  const view = mount(ActionBuilder, {
+    attachTo: root,
+    props: {
+      document: { version: 1, events: { click: steps } },
+      fields: [],
+      locale: 'fr',
+    },
+  })
+  mounted.push({ wrapper: view })
+  await runAxe()
+  const json = view.get<HTMLButtonElement>('[data-actions-json]')
+  json.element.focus()
+  await json.trigger('click')
+  expect(document.activeElement === json.element).toBe(true)
+  await runAxe()
+  await view.get('[data-actions-simulation]').trigger('click')
+  await view.get('[data-action-scenario]').setValue('{')
+  await view.get('[data-action-run]').trigger('click')
+  const error = view.get('[role=alert]')
+  expect(
+    view.get('textarea').attributes('aria-describedby').split(' '),
+  ).toContain(error.attributes('id'))
+  await runAxe()
+  await view.get('textarea').setValue('{}')
+  await view.get('[data-action-run]').trigger('click')
+  await flushPromises()
+  expect(view.get('[role=status]').text()).toContain('Échec')
+  expect(view.get('ol').attributes('tabindex')).toBe('0')
+  await runAxe()
+  view.unmount()
+  mounted.pop()
+  const inline = mount(ActionBuilder, {
+    attachTo: root,
+    props: {
+      inline: true,
+      document: {
+        version: 1,
+        events: { click: [...steps, { id: 'send', type: 'form.submit' }] },
+      },
+      fields: [],
+      locale: 'es',
+    },
+  })
+  mounted.push({ wrapper: inline })
+  await inline.get('[data-step-operation=edit]').trigger('click')
+  await inline.get('[data-step-operation=down]').trigger('click')
+  await flushPromises()
+  expect(inline.get('.fv-actions-announcement').text()).toContain('Paso movido')
+  await runAxe()
+  inline.unmount()
+  mounted.pop()
+  const manager = mount(GlobalActionManager, {
+    attachTo: root,
+    props: {
+      library: {
+        version: 1,
+        actions: [{ id: 'review', name: 'Review', steps }],
+      },
+      context: { fields: [], locale: 'en' },
+      usages: [],
+    },
+  })
+  mounted.push({ wrapper: manager })
+  await runAxe()
+  await manager.get('[data-global=edit]').trigger('click')
+  await manager.get('[data-global=parameter]').trigger('click')
+  await runAxe()
 }, 20000)

@@ -71,6 +71,7 @@ test.each(bundles)(
       chartProfile: 'all',
     })
     const { advanced, editor } = await loadProfile(profile)
+    expect(!!advanced?.settings.ActionBuilder).toBe(bundle !== 'light')
     expect(!!editor).toBe(bundle === 'full')
     expect(hasBusinessTools(bundle)).toBe(['business', 'full'].includes(bundle))
     const materials = { ...Materials, ...advanced?.materials }

@@ -60,6 +60,46 @@ export function layoutSample(
   ]
   const children: ITreeNode[] = []
   switch (key) {
+    case 'ButtonGroup':
+    case 'DropdownButton':
+    case 'ActionBar':
+      settings.label =
+        key === 'DropdownButton'
+          ? t('More actions', 'Autres actions', 'Más acciones')
+          : t('Travel request', 'Demande de déplacement', 'Solicitud de viaje')
+      for (const child of field.children ?? []) {
+        const copy = {
+          ...child,
+          props: {
+            ...child.props,
+            'x-component-props': { ...child.props['x-component-props'] },
+          },
+        }
+        layoutSample(child.props['x-component'], copy, t, locale)
+        children.push(copy)
+      }
+      break
+    case 'Button':
+      settings.label = t(
+        'Check my details',
+        'Vérifier mes informations',
+        'Comprobar mis datos',
+      )
+      break
+    case 'Submit':
+      settings.label = t(
+        'Submit request',
+        'Envoyer la demande',
+        'Enviar solicitud',
+      )
+      break
+    case 'Reset':
+      settings.label = t(
+        'Restore initial values',
+        'Rétablir les valeurs initiales',
+        'Restaurar valores iniciales',
+      )
+      break
     case 'Text':
       settings.content = t(
         'Keep your receipts and submit your expenses within 30 days of your return.',

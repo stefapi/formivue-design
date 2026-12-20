@@ -50,6 +50,11 @@ const synonyms: Record<string, string> = {
   ArrayTable:
     'tableau lignes liste repetable saisie grille sous totaux rows editable grid tabla',
   ArrayCards: 'cartes liste repetable lignes repeating list tarjetas',
+  Button:
+    'bouton action cliquer vérifier valider validate check botón comprobar',
+  Submit: 'bouton soumettre envoi envoyer enregistrer save send enviar guardar',
+  Reset:
+    'bouton réinitialiser effacer annuler restaurer clear undo borrar restablecer',
   Text: 'texte paragraphe titre label paragraph titulo',
   Combobox: 'choix liste deroulante recherche dropdown select buscar',
   AutoComplete:
@@ -87,6 +92,9 @@ const synonyms: Record<string, string> = {
   Tour: 'visite guidee aide tutoriel guide tutorial ayuda',
   Carousel: 'carrousel diaporama slides galerie carrusel',
   Resizable: 'redimensionnable panneaux split panel',
+  ButtonGroup: 'groupe boutons group buttons grupo botones',
+  DropdownButton: 'menu deroulant dropdown desplegable actions',
+  ActionBar: 'barre actions toolbar comandos barra',
   ScrollArea: 'defilement zone desplazamiento',
   Sheet: 'panneau lateral volet sidebar',
   Drawer: 'tiroir panneau glissant cajon',

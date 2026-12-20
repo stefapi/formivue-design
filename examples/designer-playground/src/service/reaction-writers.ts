@@ -20,7 +20,7 @@ export function ruleWriters(doc?: RuleDocument): ReactionWriter[] {
   ])
   return (
     doc?.rules.flatMap((rule) => {
-      if (rule.enabled === false) return []
+      if (rule.enabled === false || rule.mode === 'manual') return []
       const condition = reads(rule.when)
       return [...rule.then, ...(rule.else ?? [])].flatMap((action) => {
         const property = properties.get(action.action)

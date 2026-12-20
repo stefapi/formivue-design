@@ -6,7 +6,7 @@ import {
   transformToSchema,
   transformToTreeNode,
 } from '@formivue-design/formivue-transformer'
-import { Materials } from '@formivue-design/formivue-vue'
+import { Materials, AllSchemas } from '@formivue-design/formivue-vue'
 import {
   AdvancedBaseDesignerComponents,
   createAdvancedSources,
@@ -50,7 +50,7 @@ const suggestions =
 const schemaProperties = {
   Avatar: 'src alt fallback size',
   Badge: 'text variant',
-  Descriptions: 'title fields columns bordered emptyText',
+  Descriptions: 'title fields staticItems columns bordered emptyText',
   Timeline: 'title workflow reverse events emptyText',
   Statistic:
     'title sourcePath emptyText amount format currency locale precision useGrouping prefix suffix',
@@ -75,6 +75,9 @@ const schemaProperties = {
   QuestionnaireStep: step,
   Resizable: 'direction height handleLabel',
   ResizablePanel: 'title defaultSize minSize maxSize',
+  ButtonGroup: 'label align direction compact',
+  DropdownButton: 'label align disabled',
+  ActionBar: 'label align compact sticky',
   ScrollArea: 'height label',
   Sheet: panel + ' side',
   Stepper: flow + ' vertical showProgress',
@@ -185,7 +188,7 @@ describe('advanced schema contract', () => {
 
   test('all palette resources retain their keys through JSON export and import', () => {
     const sources = Object.values(AdvancedSources).flat()
-    expect(sources).toHaveLength(36)
+    expect(sources).toHaveLength(39)
     const root = new TreeNode({
       id: 'advanced-form',
       componentName: 'Form',
@@ -195,12 +198,12 @@ describe('advanced schema contract', () => {
     })
     const visit = (node: TreeNode) => {
       const name = node.props['x-component'] as ComponentName
-      expect(AdvancedMaterials[name], name).toBeTruthy()
+      const standard = ['Button', 'Submit', 'Reset'].includes(name)
+      const bindings = standard ? Materials : AdvancedMaterials
+      const schemas = standard ? AllSchemas : AdvancedSchemas
+      expect(bindings[name], name).toBeTruthy()
       for (const key of Object.keys(node.props['x-component-props'] ?? {})) {
-        expect(
-          AdvancedSchemas[name].properties,
-          `${name}.${key}`,
-        ).toHaveProperty(key)
+        expect(schemas[name].properties, `${name}.${key}`).toHaveProperty(key)
       }
       node.children.forEach(visit)
     }
@@ -469,4 +472,49 @@ describe('chart schema contract', () => {
       examples: [{ row: 2, column: 'country', value: 'ZZ', reason: 'country' }],
     })
   })
+})
+
+test('x-actions survives the canvas and JSON round trip without entering DOM or form data', async () => {
+  const actions = {
+    version: 1,
+    events: {
+      change: [{ id: 'notify', type: 'host.emit', event: 'travel.changed' }],
+    },
+  }
+  const root = new TreeNode({
+    id: 'root',
+    componentName: 'Form',
+    children: [
+      {
+        id: 'destination',
+        componentName: 'Field',
+        props: {
+          name: 'destination',
+          type: 'string',
+          'x-component': 'Input',
+          'x-actions': actions,
+        },
+      },
+    ],
+  })
+  const exported = JSON.parse(JSON.stringify(transformToSchema(root)))
+  const tree = transformToTreeNode(exported)
+  expect(tree.children[0].props['x-actions']).toEqual(actions)
+  const { schema } = transformToSchema(tree)
+  const { SchemaField } = createSchemaField({ components: Materials })
+  const form = createForm({ values: { destination: 'Paris' } })
+  const view = mount(
+    defineComponent({
+      setup: () => () =>
+        h(FormProvider, { form }, () => h(SchemaField, { schema })),
+    }),
+  )
+  try {
+    await flushPromises()
+    expect(view.get('input').element.value).toBe('Paris')
+    expect(view.html()).not.toContain('x-actions')
+    expect(form.values).toEqual({ destination: 'Paris' })
+  } finally {
+    view.unmount()
+  }
 })

@@ -410,3 +410,96 @@
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+
+.dn-settings-panel [data-settings-section='actions'] {
+  --badge: #e2f5ff;
+  --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23036b9c' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M13 2 4 14h7l-1 8 10-13h-8z'/%3E%3C/svg%3E");
+}
+.dn-settings-panel [data-action-editor] {
+  & label {
+    color: #43536e;
+    font-weight: 600;
+  }
+  & select,
+  & input {
+    min-width: 0;
+    border-color: #d7dfed;
+    font-size: 13px;
+  }
+  & [role='status'] {
+    overflow-wrap: anywhere;
+    border-inline-start: 3px solid currentColor;
+  }
+}
+
+.dn-settings-panel [data-action-overview] {
+  overflow-wrap: anywhere;
+  & [data-action-event] {
+    border-color: #dce5f1;
+    background: linear-gradient(160deg, #f3f7ff, #fff 6rem);
+    color: #233750;
+    line-height: 1.5;
+  }
+  & [data-action-event] > div:first-child {
+    border-bottom: 1px solid #e1e9f4;
+    padding-bottom: 6px;
+    color: #354c78;
+  }
+  & ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & [data-action-step] > span:first-child {
+    background: #e7effe;
+    color: #284c99;
+    font-variant-numeric: tabular-nums;
+  }
+  & summary {
+    border-radius: 4px;
+    &:hover,
+    &:focus-visible {
+      color: #264fa6;
+      background: #eaf1ff;
+    }
+  }
+  & details > div {
+    border-color: #cddbf1;
+  }
+  & .text-muted-foreground {
+    color: #536687;
+  }
+}
+
+.dn-settings-panel [data-action-picker] {
+  border-color: #cbd9f4;
+  background: #f5f8ff;
+  & summary {
+    color: #304fa7;
+    padding: 3px;
+  }
+  & [data-action-catalog] {
+    padding-top: 10px;
+  }
+  & label {
+    display: grid;
+    gap: 4px;
+  }
+  & [data-action-add] {
+    background: white;
+    color: #243858;
+    border-color: #dae3f3;
+    &:enabled:hover {
+      color: #234aaa;
+      border-color: #8ca9e8;
+    }
+    &:disabled {
+      background: #f7f9fc;
+      color: #526179;
+    }
+  }
+  & small {
+    font-size: 11px;
+    color: #526179;
+  }
+}

@@ -1,6 +1,7 @@
+import type { WorkflowDocument } from '@formivue/workflow'
 import { h } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { TreeNode } from '@formivue-design/core'
 import {
   AdvancedMaterials,
@@ -137,6 +138,98 @@ test('restricted preview updates a reaction from published decisions and clears 
     expect(value()).toBe('manager')
     await click('Restart')
     expect(value()).toBe('waiting')
+  } finally {
+    view.unmount()
+  }
+})
+
+test('button actions share the live approval instance and published timeline with the simulator', async () => {
+  const doc: WorkflowDocument = {
+    version: '2.0' as const,
+    name: 'Review',
+    steps: [
+      { id: 'check', name: 'Check', kind: 'rule' as const, ref: 'budget' },
+      { id: '01 – contrôle', name: 'Finance', role: 'manager' },
+    ],
+    transitions: [
+      { from: null, on: 'submit' as const, to: 'check' },
+      { from: 'check', on: 'success' as const, to: '01 – contrôle' },
+    ],
+  }
+  const execute = vi.fn(
+    async (_step: unknown, values: Record<string, unknown>) => ({
+      ...values,
+      checked: true,
+    }),
+  )
+  const tree = new TreeNode({
+    componentName: 'Form',
+    children: [
+      {
+        componentName: 'Field',
+        props: {
+          name: 'reason',
+          type: 'string',
+          'x-component': 'Input',
+          required: true,
+        },
+      },
+      ...[
+        { id: 'start', type: 'workflow.submit' },
+        {
+          id: 'approve',
+          type: 'workflow.approve',
+          step: '01 – contrôle',
+          comment: { kind: 'ref', scope: 'field', path: 'reason' },
+        },
+        { id: 'sendAgain', type: 'workflow.resubmit' },
+      ].map((step) => ({
+        componentName: 'Field',
+        props: {
+          name: step.id,
+          type: 'void',
+          'x-component': 'Button',
+          'x-actions': { version: 1, events: { click: [step] } },
+        },
+      })),
+    ],
+  })
+  const view = mount(PreviewWidget, {
+    props: { tree },
+    slots: {
+      footer: ({ onSnapshot, readValues, onActions }) =>
+        h(WorkflowSimulation, {
+          document: doc,
+          execute,
+          onActions,
+          onSnapshot,
+          readValues,
+        }),
+    },
+  })
+  const buttons = () => view.findAll('[data-action-button]')
+  const click = async (i: number) => {
+    await buttons()[i].trigger('click')
+    await flushPromises()
+  }
+  try {
+    await flushPromises()
+    expect(buttons()[1].attributes('disabled')).toBeDefined()
+    await click(0)
+    expect(view.find('[data-status=pending]').exists()).toBe(false)
+    await view.get('input').setValue('Approved amount')
+    await click(0)
+    expect(view.get('[data-status=pending]').text()).toContain('Finance')
+    await view.get('[data-decision=return]').trigger('click')
+    await flushPromises()
+    expect(buttons()[0].attributes('disabled')).toBeDefined()
+    await click(2)
+    expect(execute).toHaveBeenCalledTimes(2)
+    expect(buttons()[1].attributes('disabled')).toBeUndefined()
+    await click(1)
+    expect(view.find('[data-status=approved]').exists()).toBe(true)
+    expect(view.get('[data-event=approve]').text()).toContain('Approved amount')
+    expect(buttons()[1].attributes('disabled')).toBeDefined()
   } finally {
     view.unmount()
   }

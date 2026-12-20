@@ -13,6 +13,7 @@ export const standardFamilies = [
   'display',
   'data',
   'navigation',
+  'actions',
 ] as const
 
 export interface ProfileWorkspace {

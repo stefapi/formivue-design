@@ -13,7 +13,7 @@ export const travelLanguageSettings = () => ({
 
 export function travelText(
   title: Message,
-  kind: 'model' | 'component' | 'option' | 'aria-label' = 'model',
+  kind: 'model' | 'component' | 'label' | 'option' | 'aria-label' = 'model',
   placeholder?: Message,
 ) {
   function entry(text: string, index: number) {

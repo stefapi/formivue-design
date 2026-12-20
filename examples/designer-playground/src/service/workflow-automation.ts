@@ -106,7 +106,7 @@ export function workflowExecutor(resources: Resources): WorkflowExecutor {
           form: target,
           rules: { version: '1.0', rules: [rule] },
           footers,
-        }).evaluate()
+        }).applyRule(rule.id)
         return JSON.parse(JSON.stringify(target.values))
       }
       const connector = catalog.connector.find((item) => item.id === step.ref)

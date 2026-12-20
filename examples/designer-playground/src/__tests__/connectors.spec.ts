@@ -735,3 +735,117 @@ test('scoped POST waits for host publication and cancels when it is cleared', as
     view.unmount()
   }
 })
+
+test('preview waits for a button click, cancels and retries a serialized connector action', async () => {
+  const { createActionRegistry } = await import('@formivue/actions')
+  const { PreviewConnectorsKey } = await import('../service/preview-tools')
+  const { SuggestionSourcesKey } = await import('../service/suggestions')
+  const engine = createDesigner({ rootComponentName: 'Form' })
+  const { tree } = engine.workbench.ensureWorkspace({ id: 'form' }).operation
+  const schema = {
+    type: 'object',
+    properties: {
+      city: { type: 'string', 'x-component': 'Input' },
+      load: {
+        type: 'void',
+        'x-component': 'Button',
+        'x-actions': {
+          version: 1 as const,
+          events: {
+            click: [
+              {
+                type: 'connector.run' as const,
+                id: 'load',
+                connector: 'cities',
+              },
+            ],
+          },
+        },
+      },
+    },
+  }
+  tree.from(transformToTreeNode({ schema }))
+  const serialized = JSON.parse(JSON.stringify(transformToSchema(tree)))
+  tree.from(transformToTreeNode(serialized))
+  const document: ConnectorDocument = {
+    version: '1.0',
+    connectors: [
+      {
+        ...connector,
+        parameters: [],
+        output: { kind: 'value', field: 'city', path: 'city' },
+      },
+    ],
+  }
+  const calls: { signal: AbortSignal; finish: (value: Response) => void }[] = []
+  const view = mount(PreviewWidget, {
+    props: { tree },
+    global: {
+      provide: {
+        [SuggestionSourcesKey as symbol]: () => document,
+        [PreviewConnectorsKey as symbol]: (form, doc) => {
+          const registry = createActionRegistry()
+          const session = formConnectors(
+            form,
+            (_, init) =>
+              new Promise((resolve) =>
+                calls.push({ signal: init.signal, finish: resolve }),
+              ),
+          )
+          session.register(registry, doc)
+          return { session, registry }
+        },
+      },
+    },
+  })
+  try {
+    await flushPromises()
+    expect(calls).toHaveLength(0)
+    await view.get('[data-action-button]').trigger('click')
+    await flushPromises()
+    expect(calls).toHaveLength(1)
+    await view.get('[data-action-cancel-request]').trigger('click')
+    await flushPromises()
+    expect(calls[0].signal.aborted).toBe(true)
+    await view.get('[data-action-button]').trigger('click')
+    await flushPromises()
+    calls[1].finish(Response.json({ city: 'Lyon' }))
+    calls[0].finish(Response.json({ city: 'Paris' }))
+    await flushPromises()
+    expect(view.get('input').element.value).toBe('Lyon')
+    expect(view.find('[data-action-cancel-request]').exists()).toBe(false)
+  } finally {
+    view.unmount()
+    engine.unmount()
+  }
+})
+
+test('a pending manual request can be cancelled even if the transport never settles', async () => {
+  const form = createForm()
+  form.createField({ name: 'country', value: 'FR' })
+  form.createField({ name: 'city' })
+  let signal: AbortSignal
+  const view = mount(ConnectorActions, {
+    props: {
+      form,
+      document: { version: '1.0', connectors: [connector] },
+      transport: (_, init) => {
+        signal = init.signal
+        return new Promise(() => {})
+      },
+    },
+  })
+  try {
+    const button = () =>
+      view.findAll('button').find((b) => b.text().includes('Cities'))
+    await button().trigger('click')
+    expect(signal.aborted).toBe(false)
+    await button().trigger('click')
+    await flushPromises()
+    expect(signal.aborted).toBe(true)
+    expect(view.text()).toContain('Cancelled')
+  } finally {
+    view.unmount()
+    form.onUnmount()
+  }
+})

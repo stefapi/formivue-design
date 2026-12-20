@@ -151,6 +151,7 @@ const defaults: Record<string, Record<string, Message>> = {
       'Redimensionar paneles',
     ],
   },
+  DropdownButton: { label: ['Actions', 'Actions', 'Acciones'] },
   ScrollArea: {
     label: ['Scrollable content', 'Contenu défilant', 'Contenido desplazable'],
   },

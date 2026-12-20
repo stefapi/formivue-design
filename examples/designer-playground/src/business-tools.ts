@@ -1,3 +1,8 @@
+import { createActionRegistry } from '@formivue/actions'
+import {
+  connectorParameters,
+  createConnectorActions,
+} from '@formivue/actions/connectors'
 import { ReactionRulesKey, ruleWriters } from './service/reaction-writers'
 import {
   ReactionWorkflowKey,
@@ -9,7 +14,11 @@ import {
   travelConnectors,
   seedTravelSecrets,
 } from './service/travel-connectors'
-import { approvalDemo, orderConnectors } from './service/structure-demo'
+import {
+  approvalDemo,
+  orderConnectors,
+  playgroundTransport,
+} from './service/structure-demo'
 import './business-tools.css'
 import {
   defineAsyncComponent,
@@ -83,6 +92,11 @@ const DesignerReactionEditor = defineAsyncComponent(async () => {
 
 import { createBusinessJson } from './widgets/BusinessJson'
 export default {
+  publishedSources,
+  createActionRegistry,
+  connectorParameters,
+  createConnectorActions,
+  playgroundTransport,
   createBusinessJson,
   ReactionRulesKey,
   ReactionWorkflowKey,

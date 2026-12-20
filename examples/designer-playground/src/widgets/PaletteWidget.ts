@@ -1,3 +1,4 @@
+import { FormActionProvider } from '@formivue-design/formivue-vue'
 import {
   defineComponent,
   h,
@@ -69,7 +70,11 @@ const Sample = defineComponent({
     const form = createForm()
     const { SchemaField } = createSchemaField({ components: props.materials })
     const { schema } = transformToSchema({ componentName: 'Form', children })
-    return () => h(FormProvider, { form }, () => h(SchemaField, { schema }))
+    const options = { onSubmit: () => {} }
+    return () =>
+      h(FormProvider, { form }, () =>
+        h(FormActionProvider, { options }, () => h(SchemaField, { schema })),
+      )
   },
 })
 

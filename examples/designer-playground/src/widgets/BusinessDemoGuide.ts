@@ -18,8 +18,74 @@ interface GuideProps {
   workshopHref?: string
   onReport?: (language: string, state: string, id: string) => void
   connected?: boolean
+  actions?: boolean
   reactions?: boolean
   onNavigate?: (id: string) => void
+}
+function actionGuide(navigate: GuideProps['onNavigate']) {
+  function path(id: string, title: Message, body: Message, link: Message) {
+    return h('li', [
+      h('strong', message(title)),
+      message(body),
+      h('div', [
+        h(
+          'button',
+          { type: 'button', onClick: () => navigate?.('travel-' + id) },
+          message(link),
+        ),
+      ]),
+    ])
+  }
+  return h('section', { class: 'travel-action-guide' }, [
+    h(
+      'h3',
+      message([
+        'Explore button actions',
+        'Explorer les actions des boutons',
+        'Explorar las acciones de los botones',
+      ]),
+    ),
+    h(
+      'p',
+      message([
+        'In Preview, keep Lyon and €320. Use the buttons below the form. Reset the workflow between runs. Select a shortcut here to inspect a button in Properties.',
+        'Dans l’aperçu, gardez Lyon et 320 €. Utilisez les boutons en bas du formulaire. Réinitialisez le circuit entre les essais. Ces raccourcis ouvrent les propriétés des boutons.',
+        'En la vista previa, conserva Lyon y 320 €. Usa los botones al pie del formulario. Reinicia el circuito entre pruebas. Estos accesos abren las propiedades de los botones.',
+      ]),
+    ),
+    h('ul', [
+      path(
+        'checkTrip',
+        ['Approval', 'Accord', 'Aprobación'],
+        [
+          'Check the request, send it and approve as manager.',
+          'Vérifiez la demande, soumettez-la puis validez comme responsable.',
+          'Verifica la solicitud, envíala y aprueba como responsable.',
+        ],
+        ['Inspect check', 'Voir la vérification', 'Ver verificación'],
+      ),
+      path(
+        'rejectTrip',
+        ['Rejection', 'Refus', 'Rechazo'],
+        [
+          'Send the request. Cancel the rejection first, then confirm it.',
+          'Soumettez la demande. Annulez d’abord le refus, puis confirmez-le.',
+          'Envía la solicitud. Cancela el rechazo y luego confírmalo.',
+        ],
+        ['Inspect confirmation', 'Voir la confirmation', 'Ver confirmación'],
+      ),
+      path(
+        'reviseTrip',
+        ['Correction', 'Correction', 'Corrección'],
+        [
+          'Send, request a correction, explain the trip in Justification, then resubmit.',
+          'Soumettez, demandez une correction, complétez la justification puis renvoyez la demande.',
+          'Envía, pide una corrección, completa la justificación y vuelve a enviar.',
+        ],
+        ['Inspect resubmission', 'Voir le renvoi', 'Ver reenvío'],
+      ),
+    ]),
+  ])
 }
 function examples(navigate: GuideProps['onNavigate']) {
   const choice = (id: string, label: Message) =>
@@ -105,6 +171,7 @@ function examples(navigate: GuideProps['onNavigate']) {
 }
 export const BusinessDemoGuide = ({
   connected,
+  actions,
   reactions,
   onNavigate,
   workshopHref,
@@ -134,6 +201,7 @@ export const BusinessDemoGuide = ({
           ]),
         )
       : onReport && workshop(onReport),
+    actions && actionGuide(onNavigate),
     reactions && examples(onNavigate),
     h('ol', [
       hint(
