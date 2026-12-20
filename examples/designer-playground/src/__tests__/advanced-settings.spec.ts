@@ -4030,3 +4030,51 @@ test('protects the column matrix when an extension reserves the whole collection
     false,
   )
 })
+
+test('applies validator rules in settings and validates the serialized schema at runtime', async () => {
+  const { createForm } = await import('@formivue/core')
+  const { createSchemaField } = await import('@formivue/vue')
+  const { Materials } = await import('@formivue-design/formivue-vue')
+  const { node, root, operation, designer } = designerFor(
+    'Combobox',
+    (node) => {
+      node.props.name = 'email'
+      node.props['x-component'] = 'Input'
+      node.props['x-validator'] = 'email'
+    },
+  )
+  operation.selection.select(node.id)
+  const selector = '[data-validator-trigger]'
+  await vi.waitFor(() => expect(designer.find(selector).exists()).toBe(true))
+  await designer.get(selector).trigger('click')
+  const body = new DOMWrapper(document.body)
+  await vi.waitFor(() =>
+    expect(body.find('[data-validator-editor]').exists()).toBe(true),
+  )
+  const dialog = body.get('[data-validator-dialog]')
+  await dialog.get('textarea').setValue('Use a valid email address')
+  expect(node.props['x-validator']).toBe('email')
+  await dialog.get('footer button:last-child').trigger('click')
+  await vi.waitFor(() =>
+    expect(node.props['x-validator']).toEqual({
+      format: 'email',
+      message: 'Use a valid email address',
+    }),
+  )
+  const { schema } = JSON.parse(JSON.stringify(transformToSchema(root)))
+  expect(schema.properties.email['x-validator']).toEqual(
+    node.props['x-validator'],
+  )
+  const form = createForm()
+  const { SchemaField } = createSchemaField({ components: Materials })
+  const runtime = mount({
+    render: () => h(FormProvider, { form }, () => h(SchemaField, { schema })),
+  })
+  cleanups.push(() => runtime.unmount())
+  await runtime.get('input').setValue('invalid')
+  await expect(form.validate()).rejects.toBeTruthy()
+  expect(form.errors[0].messages).toContain('Use a valid email address')
+  await runtime.get('input').setValue('a@example.org')
+  await form.validate()
+  expect(form.errors).toHaveLength(0)
+})
