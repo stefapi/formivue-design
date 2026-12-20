@@ -3,7 +3,8 @@
   + :is(
     [data-translation-dialog],
     [data-options-dialog],
-    [data-validator-dialog]
+    [data-validator-dialog],
+    [data-palette-dialog]
   )
 ) {
   background: #12183370;
@@ -12,7 +13,8 @@
 :is(
   [data-translation-dialog],
   [data-options-dialog],
-  [data-validator-dialog]
+  [data-validator-dialog],
+  [data-palette-dialog]
 )[role='dialog'] {
   --primary: #5742cd;
   --primary-foreground: white;
@@ -100,6 +102,14 @@
       border-radius: 9px;
     }
   }
+}
+
+/* Editor controls have their own density. Palette samples use form-surface.css. */
+:is(
+  [data-translation-dialog],
+  [data-options-dialog],
+  [data-validator-dialog]
+)[role='dialog'] {
   & * {
     scrollbar-color: #bbc4dc transparent;
     scrollbar-width: thin;

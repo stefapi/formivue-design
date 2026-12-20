@@ -383,3 +383,43 @@
     }
   }
 }
+
+/* The eye opens a portal outside the studio. Keep the sample on the same
+   surface as the full preview, with scrolling confined to the dialog body. */
+[data-palette-dialog][role='dialog'] {
+  &:is(
+    [data-palette-dialog*='Transfer'],
+    [data-palette-dialog*='Table'],
+    [data-palette-dialog='FormGrid'],
+    [data-palette-dialog='Matrix'],
+    [data-palette-dialog='Calendar'],
+    [data-palette-dialog='RichText']
+  ) {
+    min-width: min(940px, calc(100vw - 24px));
+  }
+  & > h2::before {
+    background: #6853df
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M2 12Q12 -4 22 12Q12 28 2 12Z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")
+      center/21px no-repeat;
+  }
+  & [data-slot='palette-preview'] {
+    background: white;
+    padding: var(--pad);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 3px 8px #32356708;
+    & > div > [data-slot='form-item']:last-child {
+      margin-bottom: 0;
+    }
+  }
+  & > footer button {
+    background: var(--primary);
+    color: white;
+    padding: 9px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    &:hover {
+      background: #4332ac;
+    }
+  }
+}

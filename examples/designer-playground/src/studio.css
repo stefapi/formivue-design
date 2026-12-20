@@ -80,6 +80,7 @@
 
 /* Studio chrome. Keep runtime and embedded document themes independent. */
 [data-playground-pane],
+[data-slot='palette-preview'],
 [data-reaction-dialog],
 .quick-dialog,
 .studio-templates {
