@@ -10,16 +10,28 @@ hero:
     - theme: alt
       text: Essayer les démos
       link: /fr/guide/demos
+    - theme: alt
+      text: Comparer les aperçus
+      link: /fr/guide/preview
 features:
   - title: Moteur de formulaires
     details: Gérez les valeurs, la validation et le cycle de vie des champs avec ou sans Vue.
     link: /fr/guide/core
   - title: Designer visuel
-    details: Partez d’un modèle, testez ses règles et exportez un schéma.
+    details: Modifiez le canevas, le JSON ou le code Vue. Comparez les versions et les brouillons.
     link: /fr/guide/designer
   - title: Extensions facultatives
     details: Choisissez un profil ou ajoutez des champs, des graphiques et des outils de workflow.
     link: /fr/guide/extensions
+  - title: Formulaires multilingues
+    details: Traduisez les champs, les options et les colonnes. Vérifiez un import CSV et changez de langue dans l’aperçu.
+    link: /fr/guide/document-languages
+  - title: Boutons et réactions
+    details: Réagissez aux clics, calculez des valeurs et rejouez des séquences conditionnelles.
+    link: /fr/guide/actions
+  - title: Connecteurs et circuits
+    details: Testez une requête et réutilisez son résultat après l’accord du responsable.
+    link: /fr/guide/business
 ---
 
 ## Installation

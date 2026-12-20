@@ -1,5 +1,14 @@
 # Formivue 3.1
 
+## Recent designer changes
+
+- **Preview follows the canvas.** Test unsaved changes immediately. The [source selector](./preview.md) also opens saved versions and unpublished JSON drafts. Madrid and Paris have distinct layouts in the travel example.
+- **Edit a form in several views.** Preview localized samples before insertion. Configure options, validation and styles in the panel. Edit [Form.vue, TSX and project JSON](./designer.md#understand-project-files) alongside the graphical editors.
+- **Review translations.** Configure languages, inspect inherited labels, translate nested options and column groups, then [review CSV changes](./document-languages.md) before applying them.
+- **Automate field updates.** Use [declarative reactions](./reactions.md) for nested conditions, totals, dependent lists and workflow results. Inspect changes and replay a simulation offline.
+- **Build click sequences.** Combine validation, branching and shared actions. Move between the panel, tree and JSON in the [six-button exercise](./action-walkthrough.md).
+- **Test integrations.** Assemble a [POST body](./structure-editor.md), inspect the resolved request and map a response. Reuse earlier results in [approval workflows](./business.md).
+
 ## Platform and packaging
 
 - Vue bindings target Vue 3.5. The engine also supports headless use.

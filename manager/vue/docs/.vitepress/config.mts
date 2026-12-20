@@ -93,6 +93,7 @@ function navigation(fr: boolean) {
     }),
     nav: [
       page('', 'Guide', 'Guide'),
+      page('whats-new', 'What’s new', 'Nouveautés'),
       page('demos', 'Demos', 'Démos'),
       { text: 'GitHub', link: 'https://github.com/stefapi/formivue-design' },
     ],
@@ -104,13 +105,7 @@ function navigation(fr: boolean) {
           page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
           page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
           page('designer', 'Designer and templates', 'Designer et modèles'),
-          page('actions', 'Buttons and actions', 'Boutons et actions'),
-          page(
-            'action-walkthrough',
-            'Rebuild the six travel buttons',
-            'Reconstruire les six boutons de déplacement',
-          ),
-          page('reactions', 'Component reactions', 'Réactions des composants'),
+          page('preview', 'Preview sources', 'Sources de l’aperçu'),
           page('structure-editor', 'Tree and JSON', 'Arbre et JSON'),
           page(
             'document-languages',
@@ -122,6 +117,23 @@ function navigation(fr: boolean) {
             'Profiles and extensions',
             'Profils et extensions',
           ),
+        ],
+      },
+      {
+        text: fr ? 'Automatiser un formulaire' : 'Form automation',
+        items: [
+          page(
+            'business',
+            'Connectors and approvals',
+            'Connecteurs et circuits',
+          ),
+          page('actions', 'Buttons and actions', 'Boutons et actions'),
+          page(
+            'action-walkthrough',
+            'Rebuild the six travel buttons',
+            'Reconstruire les six boutons de déplacement',
+          ),
+          page('reactions', 'Component reactions', 'Réactions des composants'),
         ],
       },
       {

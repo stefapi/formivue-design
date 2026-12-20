@@ -13,10 +13,20 @@ order: 0
 
 Dans les deux cas, `FormProvider` fournit le contexte. Pour un schéma, enregistrez vos composants ou utilisez [le registre standard](./json-schema.md#render-a-designer-export).
 
+## Démarrer avec le designer visuel
+
+Depuis une [copie locale du dépôt](./demos.md), lancez `pnpm start:playground`. Ouvrez la [demande de déplacement](http://127.0.0.1:3004/?demo=business&bundle=business) pour suivre un formulaire de la conception à l’approbation.
+
+1. [Modifiez un champ](./designer.md) et [comparez le canevas à un brouillon JSON](./preview.md).
+2. [Traduisez une option](./document-languages.md) et [calculez un total](./reactions.md).
+3. [Construisez une séquence d’actions](./actions.md), puis [testez le connecteur et le circuit](./business.md).
+
+Les paquets ci-dessous servent à intégrer un formulaire dans votre application Vue.
+
 ## Installation
 
 ```bash
-npm install @formivue/core @formivue/vue vue
+npm install @formivue/core @formivue/vue vue@^3.5.0
 ```
 
 ## Guides

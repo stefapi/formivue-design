@@ -18,10 +18,20 @@ Both use `FormProvider` to distribute the form context. Schema-driven apps
 can register their own components or use
 [`@formivue-design/formivue-runtime`](./json-schema.md#render-a-designer-export).
 
+## Start in the visual designer
+
+From a [local checkout](./demos.md), run `pnpm start:playground`. Open the [travel request](http://127.0.0.1:3004/?demo=business&bundle=business) to follow one form from design to approval.
+
+1. [Edit a field](./designer.md) and [compare the canvas with a JSON draft](./preview.md).
+2. [Translate a choice](./document-languages.md) and [calculate a total](./reactions.md).
+3. [Build a button sequence](./actions.md), then [test its connector and approval route](./business.md).
+
+The packages below are for embedding a form in your Vue application.
+
 ## Installation
 
 ```bash
-npm install @formivue/core @formivue/vue vue
+npm install @formivue/core @formivue/vue vue@^3.5.0
 ```
 
 ## Guides
@@ -37,7 +47,7 @@ npm install @formivue/core @formivue/vue vue
 - [Validation](./validation.md) — rules, formats, locales, `zodValidator`
 - [Reactivity](./reactive.md) — `@formivue/reactive` + the `reactive-vue` bridge
 - [Utilities](./utilities.md) — `@formivue/shared`, `@formivue/path`, `@formivue/grid`
-- [What's new in v3](./whats-new.md) — breaking changes, ecosystem additions
+- [What's new in 3.1](./whats-new.md) — designer, actions and integrations
 - [reactive vs Vue](./reactive-vs-vue.md) — which reactivity system when
 - [Ecosystem bridges (zod, vee-validate, i18n)](./ecosystem-bridges.md)
 

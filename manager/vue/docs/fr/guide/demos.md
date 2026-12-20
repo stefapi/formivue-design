@@ -20,6 +20,19 @@ Ouvrez l’adresse locale indiquée par la commande, par exemple `http://127.0.0
 
 [Modifiez une commande dans l’arbre et en JSON](./structure-editor.md) avec `?demo=structures`. Comparez les formats POST en local avec Business ou Full.
 
+## Choisir un exercice dans le designer
+
+Après `pnpm start:playground`, ouvrez un des espaces locaux suivants.
+
+| Exercice                                                                                     | Première vérification                                                                                 |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [Demande de déplacement](http://127.0.0.1:3004/?demo=business&bundle=business)               | [Comparez Madrid et Paris](./preview.md), puis revenez au designer.                                   |
+| [Atelier de traduction](http://127.0.0.1:3004/?demo=business&bundle=business&translations=1) | [Identifiez les libellés hérités et contrôlez un CSV](./document-languages.md#atelier-de-traduction). |
+| [Déplacement sans boutons](http://127.0.0.1:3004/?demo=business&bundle=business&legacy=5)    | [Reconstruisez les deux barres d’actions](./action-walkthrough.md).                                   |
+| [Validation de commande](http://127.0.0.1:3004/?demo=approval&bundle=business)               | [Reprenez une validation et inspectez le second POST](./business.md).                                 |
+
+Si vous avez déjà enregistré des modifications, utilisez un profil de navigateur vierge pour retrouver les exemples initiaux. Exportez votre projet avant de le remplacer.
+
 ## Quelles données sont conservées ?
 
 Dans les quatre petits designers, modifiez le titre d’un champ, enregistrez puis rechargez dans le même navigateur à la même adresse. L’export JSON contient les arbres des espaces de travail. Utilisez le designer principal pour exporter un document `{ form, schema }` prêt au rendu.

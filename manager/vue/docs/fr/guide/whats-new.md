@@ -1,5 +1,14 @@
 # Formivue 3.1
 
+## Nouveautés du designer
+
+- **L’aperçu suit le canevas.** Testez immédiatement les changements non enregistrés. Le [sélecteur de source](./preview.md) ouvre aussi les versions enregistrées et les brouillons JSON. Madrid et Paris ont des mises en page distinctes dans l’exemple métier.
+- **Plusieurs vues pour un formulaire.** Essayez les exemples traduits avant insertion. Réglez les options, la validation et les styles dans le panneau. Modifiez [Form.vue, TSX et les JSON du projet](./designer.md#comprendre-les-fichiers-du-projet) en lien avec les éditeurs graphiques.
+- **Révision des traductions.** Configurez les langues, identifiez les libellés hérités, traduisez les options imbriquées et les groupes de colonnes, puis [vérifiez les modifications CSV](./document-languages.md) avant application.
+- **Mise à jour des champs.** Les [réactions déclaratives](./reactions.md) gèrent conditions imbriquées, totaux, listes dépendantes et résultats du circuit. Comparez les valeurs et rejouez une simulation hors réseau.
+- **Séquences au clic.** Combinez validation, branches et actions partagées. Passez du panneau à l’arbre et au JSON dans l’[exercice des six boutons](./action-walkthrough.md).
+- **Test des intégrations.** Composez un [corps POST](./structure-editor.md), inspectez la requête résolue et extrayez les données de la réponse. Réutilisez les résultats dans les [circuits de validation](./business.md).
+
 ## Plateforme et distribution
 
 Les composants ciblent Vue 3.5. Le moteur fonctionne aussi seul. Les paquets partagent une version et publient des modules ESM avec leurs déclarations TypeScript. Le dépôt utilise Node 24, pnpm 10.15.1 et TypeScript 6.

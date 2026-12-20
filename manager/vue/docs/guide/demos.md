@@ -20,6 +20,19 @@ Open the local URL printed by the command, for example `http://127.0.0.1:3004/`.
 
 [Edit an order in the tree and in JSON](./structure-editor.md) with `?demo=structures`. Compare local POST formats in Business or Full.
 
+## Choose a designer exercise
+
+After `pnpm start:playground`, open one of these local workspaces.
+
+| Exercise                                                                                        | First check                                                                                |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Travel request](http://127.0.0.1:3004/?demo=business&bundle=business)                          | [Compare Madrid and Paris](./preview.md), then return to Designer.                         |
+| [Translation workshop](http://127.0.0.1:3004/?demo=business&bundle=business&translations=1)     | [Inspect inherited labels and review a CSV](./document-languages.md#translation-workshop). |
+| [Travel request without buttons](http://127.0.0.1:3004/?demo=business&bundle=business&legacy=5) | [Rebuild the two action bars](./action-walkthrough.md).                                    |
+| [Order approval](http://127.0.0.1:3004/?demo=approval&bundle=business)                          | [Resume an approval and inspect the second POST](./business.md).                           |
+
+Use a fresh browser profile for the initial examples if you have saved changes. Export your project before replacing it.
+
 ## What gets saved?
 
 In the four small studios, change a field title, save and reload in the same browser and origin. JSON export downloads the workspace trees. Use the main designer to export a renderable `{ form, schema }`.
