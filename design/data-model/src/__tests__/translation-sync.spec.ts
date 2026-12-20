@@ -9,7 +9,7 @@ import {
 } from '@formivue-design/formivue-transformer'
 import { test, expect } from 'vitest'
 
-function setup(explicitPreviewOnly = false) {
+function setup(explicitPreviewOnly = false, preserveVariantDataDrafts = false) {
   const engine = createDesigner({ rootComponentName: 'Form' })
   const { operation, history } = engine.workbench.ensureWorkspace({
     id: 'translations',
@@ -36,6 +36,7 @@ function setup(explicitPreviewOnly = false) {
   const preview = useDocumentPreview({ locale: 'en' })
   const model = useDocumentProject({
     explicitPreviewOnly,
+    preserveVariantDataDrafts,
     applyPreview: preview.apply,
     applyTranslationPreview: preview.applyTranslations,
     clearTranslationPreview: preview.clear,
@@ -282,6 +283,37 @@ test('explicit previews stay on the canvas through translation edits and history
     expect(preview.document.value).toBeFalsy()
     model.apply(read())
     expect(title()).toBe('Town')
+  } finally {
+    disconnect()
+    preview.clear()
+  }
+})
+
+test('keeps variant data text through translations and history but protects definition edits', () => {
+  const { model, history, translate, preview, disconnect } = setup(true, true)
+  try {
+    model.addVariant('Paris', false)
+    const data = '{ "city" : "Paris" }'
+    model.edit({ ...model.files.value, data })
+    model.choose('')
+    const draft = () =>
+      model.previewSources.value
+        .find((source) => source.id === 'draft:Paris')!
+        .read()
+    expect(model.translationBlocker.value).toBeUndefined()
+    translate('Town')
+    expect(draft().ui.nodes[0]['x-i18n'].en.field.title).toBe('Town')
+    history.undo()
+    expect(draft().ui.nodes[0]['x-i18n']).toBeUndefined()
+    history.redo()
+    expect(draft().ui.nodes[0]['x-i18n'].en.field.title).toBe('Town')
+    model.choose('Paris')
+    expect(model.files.value.data).toBe(data)
+    model.edit({ ...model.files.value, ui: '{' })
+    model.choose('')
+    expect(() => translate('Place')).toThrow()
+    model.choose('Paris')
+    expect(model.files.value.ui).toBe('{')
   } finally {
     disconnect()
     preview.clear()

@@ -82,6 +82,10 @@ List `model.previewSources.value` and call the selected entry's `read()`
 inside a try/catch to resolve a base, variant, draft or applied snapshot
 without changing the editor selection. Validate the snapshot before replacing
 the current preview.
+
+Enable `preserveVariantDataDrafts` to carry inactive variants’ data text
+through translation edits, undo and redo. Only drafts with unchanged generated
+UI, schema and bindings qualify. Other drafts still block translation edits.
 `parseDocumentProject` accepts the same validators as its third argument.
 Documents without a registered validator remain inert JSON. Opening a
 version 1 archive without extensions clears any previously active extensions.

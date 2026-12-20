@@ -107,6 +107,8 @@ export interface DocumentProjectOptions {
   applyPreview: (documents: FormDocuments) => readonly string[] | void
   /** Keep canvas translation edits and history navigation from selecting a JSON preview. */
   explicitPreviewOnly?: boolean
+  /** Carry inactive variant data drafts across translation-only changes. */
+  preserveVariantDataDrafts?: boolean
   applyTranslationPreview?: DocumentProjectOptions['applyPreview']
   clearTranslationPreview?: () => void
   translationReactionWrites?: (node: TreeNode) => ReadonlySet<string>
@@ -118,6 +120,7 @@ export function useDocumentProject({
   extensionValidators,
   applyPreview,
   explicitPreviewOnly = false,
+  preserveVariantDataDrafts = false,
   applyTranslationPreview = applyPreview,
   clearTranslationPreview,
   translationReactionWrites,
@@ -520,11 +523,54 @@ export function useDocumentProject({
   })
   const steps = new WeakMap<object, { before: Version; after: Version }>()
   let canvas: TreeNode
+  // Only rebase untouched generated definitions. Never rewrite a user's
+  // schema, UI, binding changes or data text (even its formatting).
+  const dataOnlyVariants = computed(() => {
+    const saved = state.value
+    const safe = new Set<string>()
+    if (!preserveVariantDataDrafts || !saved.project) return safe
+    for (const [name, draft] of Object.entries(saved.drafts)) {
+      if (!name || name === saved.selected) continue
+      try {
+        const variant = saved.project.variants.find((v) => v.name === name)
+        if (
+          !variant ||
+          !isEqual(variant.renames, draft.renames) ||
+          !isEqual(variant.uiOverrides, draft.uiOverrides)
+        )
+          continue
+        const original = stringifyFormDocuments(
+          activeDocuments(saved.project, name, options),
+        )
+        if (
+          draft.files.ui === original.ui &&
+          draft.files.dataSchema === original.dataSchema
+        )
+          safe.add(name)
+      } catch {
+        // Unresolvable variants still block translation.
+      }
+    }
+    return safe
+  })
+  function translatedDrafts(project: FormDocumentProject) {
+    return Object.fromEntries(
+      [...dataOnlyVariants.value].map((name) => {
+        const draft = state.value.drafts[name]
+        const files = stringifyFormDocuments(
+          activeDocuments(project, name, options),
+        )
+        return [name, { ...draft, files: { ...files, data: draft.files.data } }]
+      }),
+    )
+  }
   function translationBlocker(applying = false) {
     const saved = state.value
     if (saved.pendingReconciliation) return { kind: 'reconciliation' as const }
     const drafts = Object.keys(saved.drafts).filter(
-      (key) => !applying || key !== saved.selected,
+      (key) =>
+        (!applying || key !== saved.selected) &&
+        !dataOnlyVariants.value.has(key),
     )
     if (drafts.length) return { kind: 'drafts' as const, drafts }
   }
@@ -554,11 +600,12 @@ export function useDocumentProject({
           target = forward ? step.after : step.before
         }
         if (target) {
+          const drafts = translatedDrafts(target.project)
           if (!explicitPreviewOnly) {
             if (target.applied) applyTranslationPreview(target.applied)
             else clearTranslationPreview?.()
           }
-          update({ ...state.value, ...target })
+          update({ ...state.value, ...target, drafts })
           translationRevision.value++
         }
         return true
@@ -598,6 +645,7 @@ export function useDocumentProject({
       after,
       options,
     )
+    const drafts = translatedDrafts(next)
     const operation = canvas.operation
     const history = operation?.workspace.history
     const checkpoint = history?.list()[history.current]?.data.operation.tree
@@ -638,7 +686,7 @@ export function useDocumentProject({
     } finally {
       if (history) history.locking = false
     }
-    const updated = { ...saved, project: next, applied: after, drafts: {} }
+    const updated = { ...saved, project: next, applied: after, drafts }
     update(updated)
     if (history) {
       operation.snapshotNow('update:translations')
