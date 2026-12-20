@@ -12,6 +12,9 @@ import { h, nextTick } from 'vue'
 import { createForm } from '@formivue/core'
 import { createSchemaField, FormProvider } from '@formivue/vue'
 import { TreeNode } from '@formivue-design/core'
+import { paletteSample } from '../widgets/palette-sample'
+import { resourceKey } from '../widgets/palette-search'
+import { PaletteWidget } from '../widgets/PaletteWidget'
 import { App } from '../app'
 import { createAdvancedPlayground } from '../extensions'
 import { transformToMarkupSchemaCode } from '../widgets/MarkupSchemaWidget'
@@ -265,6 +268,13 @@ describe('playground formivue-vue — a11y (V8)', () => {
         ),
       ).toBeTruthy(),
     )
+    const password = new DOMWrapper(
+      document.querySelector(
+        '[data-slot=palette-preview] input',
+      ) as HTMLInputElement,
+    )
+    expect(password.element.value).not.toBe('')
+    await password.setValue('preview-only')
     expect(tree.children).toHaveLength(before)
     const insert = [
       ...document.querySelectorAll<HTMLButtonElement>('[role=dialog] button'),
@@ -272,6 +282,8 @@ describe('playground formivue-vue — a11y (V8)', () => {
     insert.click()
     await delay()
     expect(tree.children).toHaveLength(before + 1)
+    expect(tree.children.at(-1).props.default).toBeUndefined()
+    expect(tree.children.at(-1).props.title).not.toBe('Travel account password')
     expect(wrapper.find('.canvas-welcome').exists()).toBe(false)
     await tab('All')
     const source = palette.get(
@@ -693,6 +705,57 @@ describe('playground formivue-vue — a11y (V8)', () => {
         .get('nav[aria-label="Designer mode"] [aria-current="page"]')
         .text(),
     ).toBe('Advanced')
+  })
+
+  test('each palette sample has its own data and survives schema export in all three languages', async () => {
+    const wrapper = mount(App, {
+      attachTo: document.body,
+      props: { advanced: createAdvancedPlayground([chartExtension]) },
+    })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay(150)
+    const groups = wrapper.getComponent(PaletteWidget).props('groups')
+    const resources = groups.flatMap((group) =>
+      group.sources.flatMap((source) => source.Resource ?? []),
+    )
+    expect(resources.map(resourceKey)).toEqual(
+      expect.arrayContaining([
+        'Input',
+        'ArrayTable',
+        'Descriptions',
+        'RichText',
+        'BarChart',
+        'FlowMap',
+      ]),
+    )
+    for (const resource of resources) {
+      const key = resourceKey(resource)
+      const nodes = resource.node.children.map((child) => child.serialize())
+      const original = JSON.stringify(nodes)
+      for (const lang of ['en', 'fr', 'es'] as const) {
+        const { children, initialValues } = paletteSample(key, nodes, lang)
+        expect(JSON.stringify(children), key).not.toBe(original)
+        const { schema } = transformToSchema({
+          componentName: 'Form',
+          children,
+        })
+        const [field] = Object.values(schema.properties)
+        expect(field, key).toBeDefined()
+        if (key === 'Input')
+          expect(field.title).toBe(
+            { en: 'Full name', fr: 'Nom complet', es: 'Nombre completo' }[lang],
+          )
+        if (key === 'Descriptions')
+          expect(Object.values(initialValues)).toContain('Camille Martin')
+        if (key === 'ArrayTable') expect(field.default).toHaveLength(4)
+        if (key === 'BarChart')
+          expect(field['x-component-props'].series[0].title).toBe(
+            { en: 'Rail', fr: 'Train', es: 'Tren' }[lang],
+          )
+        expect(JSON.stringify(nodes), key).toBe(original)
+      }
+    }
   })
 
   test('advanced palette, editable steps and preview share the same materials', async () => {
