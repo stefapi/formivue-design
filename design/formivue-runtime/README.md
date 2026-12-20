@@ -8,10 +8,21 @@ Spanish labels.
 ## Installation
 
 ```sh
-npm install @formivue-design/formivue-runtime vue@^3.5.0 @formivue/core @formivue/vue
+npm install @formivue-design/formivue-runtime vue@^3.5.0
 ```
 
-For strict Vue declaration checks, the optional compiler peer is `@babel/types@^7.29.0`.
+The example imports `@formivue/core` and `@formivue/vue` directly. To run it, declare these packages in your application as well.
+
+```sh
+npm install @formivue/core @formivue/vue
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Optional peer** — `@babel/types@^7.29.0` for strict Vue declaration checks.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/vue-ui`, `@formivue/actions`, `@formivue/core`, `@formivue/grid`, `@formivue/json-schema`, `@formivue/reactive`, `@formivue/reactive-vue`, `@formivue/shared`, `@formivue/vue`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`, `classnames`, `dompurify`.
 
 ## Usage
 
@@ -583,9 +594,6 @@ the base registry to replace the corresponding default.
 
 - `@formivue-design/formivue-runtime/bindings` — Use the field adapters without importing the full material registry.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Restricting button actions
 
@@ -596,3 +604,7 @@ presets. An unavailable button exposes its reason via `aria-describedby`.
 Changing the authorization props disposes the previous engine and cancels
 pending actions. Keep permissions in the host, separate from form metadata
 and the rendering trust setting.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/formivue-runtime) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

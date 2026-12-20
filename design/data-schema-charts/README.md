@@ -7,10 +7,22 @@ declared in each row schema and updates mappings when paths change.
 ## Installation
 
 ```sh
-npm install @formivue-design/data-schema-charts @formivue-design/formivue-transformer
+npm install @formivue-design/data-schema-charts
 ```
 
+The example imports `@formivue-design/formivue-transformer` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/formivue-transformer
+```
+
+## Dependencies
+
+- **Installed by npm** — `@formivue-design/charts-runtime`, `@formivue-design/formivue-transformer`, `@formivue/json-schema`.
+
 ## Usage
+
+Pass your UI and data schema to `compile` to validate chart bindings without mounting a chart.
 
 ```ts
 import { chartDocumentContracts } from '@formivue-design/data-schema-charts'
@@ -36,4 +48,4 @@ workflow.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-charts) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/data-schema-charts) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-charts) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

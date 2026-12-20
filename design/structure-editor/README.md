@@ -5,6 +5,27 @@ actions. The default entry uses `jsonc-parser` for JSON token checks and works
 without Vue. The optional Vue components use Vue 3.5 or later within Vue 3. Domain adapters live in
 `@formivue-design/data-schema-editor` and `@formivue-design/connector-builder`.
 
+## Installation
+
+```sh
+npm install @formivue-design/structure-editor
+```
+
+The schema and connector examples use adapters from separate packages. Install only the adapters you use. The headless API accepts your own adapter without Vue.
+
+```sh
+npm install @formivue-design/data-schema-editor @formivue-design/connector-builder vue@^3.5.0
+```
+
+## Dependencies
+
+- **Optional peer** — `vue@^3.5.0` for the `/vue` and `/variables` components.
+- **Installed by npm** — `jsonc-parser`.
+
+## Usage
+
+The following example uses the JSON Schema adapter. A linked field cannot be renamed through this projection.
+
 ```ts
 import {
   projectStructure,
@@ -344,3 +365,7 @@ It returns `undefined` for missing or ambiguous references and `unknown` for
 available sources without a scalar type. Convert domain-specific paths such as
 `.price` or `rows.*.price` to expression references in the host adapter.
 Keep authorization checks in the runtime as well.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/structure-editor) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/structure-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

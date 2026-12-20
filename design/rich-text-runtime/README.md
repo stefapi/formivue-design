@@ -6,10 +6,23 @@ package is required. Add the editable binding after the static material.
 ## Installation
 
 ```sh
-npm install @formivue-design/rich-text-runtime vue@^3.5.0 @formivue-design/shadcn-advanced-runtime @formivue/vue
+npm install @formivue-design/rich-text-runtime vue@^3.5.0
 ```
 
+The example imports `@formivue-design/shadcn-advanced-runtime` and `@formivue/vue` directly. To run it, declare these packages in your application as well.
+
+```sh
+npm install @formivue-design/shadcn-advanced-runtime @formivue/vue
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/shadcn-advanced-runtime`, `@lucide/vue`, `@tiptap/core`, `@tiptap/pm`, `@tiptap/starter-kit`.
+
 ## Usage
+
+Merge the editable material last so a `RichText` field uses the Tiptap editor.
 
 ```ts
 import { createSchemaField } from '@formivue/vue'
@@ -49,4 +62,4 @@ Omit `toolbarItems` to show all 14 buttons. An empty list hides the toolbar. Sup
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/rich-text-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/rich-text-runtime) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/rich-text-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

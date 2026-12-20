@@ -5,8 +5,19 @@ Render Unovis charts in Vue or in a Formivue schema. Choose a chart family to co
 ## Installation
 
 ```sh
-npm install @formivue-design/charts-runtime vue@^3.5.0 @formivue/vue
+npm install @formivue-design/charts-runtime vue@^3.5.0
 ```
+
+The example imports `@formivue/vue` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/vue
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/vue-ui`, `@unovis/ts`, `@unovis/vue`.
 
 ## Quick start
 
@@ -163,4 +174,4 @@ using only advanced controls can omit both chart packages and Unovis.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/charts-runtime) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

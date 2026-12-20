@@ -5,10 +5,14 @@ Render the property editors for the selected designer node. The panel reads its 
 ## Installation
 
 ```sh
-npm install @formivue-design/vue-settings-form vue@^3.5.0
+npm install @formivue-design/vue-settings-form vue@^3.5.0 @formivue/core @formivue/reactive @formivue/reactive-vue @formivue/shared @formivue/vue
 ```
 
-Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+## Dependencies
+
+- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/formivue-transformer`, `@formivue-design/formivue-vue`, `@formivue-design/i18n-editor`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-ui`, `@formivue/actions`.
+- **Third-party dependencies** (installed by npm) — `classnames`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -47,7 +51,7 @@ keeps its `x-i18n` translations. **Cancel** discards the entire draft.
 
 With at least two active form languages, select a field and use the translation
 icon beside a text setting or expand **Translations**. Both open the same
-[lazy editor](../i18n-editor/README.md). The summary counts non-empty local
+[lazy editor](https://github.com/stefapi/formivue-design/blob/main/design/i18n-editor/README.md). The summary counts non-empty local
 translations in active languages. Disabled entries explain what controls
 the text, such as a binding or a declarative reaction.
 
@@ -161,4 +165,4 @@ the host and on the server.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-settings-form) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/vue-settings-form) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-settings-form) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

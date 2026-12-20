@@ -5,8 +5,20 @@ Add chart resources, canvas previews, data mappings and property editors to a Vu
 ## Installation
 
 ```sh
-npm install @formivue-design/charts-designer vue@^3.5.0 @formivue-design/formivue-transformer
+npm install @formivue-design/charts-designer vue@^3.5.0
 ```
+
+The example imports `@formivue-design/formivue-transformer` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/formivue-transformer
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/charts-runtime`, `@formivue-design/core`, `@formivue-design/data-schema-charts`, `@formivue-design/formivue-transformer`, `@formivue-design/formivue-vue`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`, `@formivue/json-schema`, `@formivue/reactive-vue`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -15,6 +27,8 @@ In your Tailwind CSS 4 entry, register the package sources and the [shared UI th
 ```
 
 ## Quick start
+
+Register the chart extension once and use its resources in the palette. The matching runtime family must be available when rendering exported forms.
 
 ```ts
 import { createExtensionRegistry } from '@formivue-design/formivue-transformer'
@@ -111,4 +125,4 @@ See the [runtime loading rules](https://github.com/stefapi/formivue-design/blob/
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/charts-designer) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/charts-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

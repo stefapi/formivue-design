@@ -6,10 +6,23 @@ The host owns storage, preview and execution. No designer context is required.
 ## Installation
 
 ```sh
-npm install @formivue-design/rule-builder vue@^3.5.0 @formivue/rules
+npm install @formivue-design/rule-builder vue@^3.5.0
 ```
 
+The example imports `@formivue/rules` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/rules
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/structure-editor`, `@formivue/rules`.
+
 ## Usage
+
+Keep the draft in the parent component. Supply field metadata so the editor can offer operators appropriate to each field.
 
 ```vue
 <script setup lang="ts">
@@ -147,8 +160,9 @@ The **Sum of rounded subtotals** indicator identifies totals that add the
 rounded group values. For these totals **Raw value** reads their sum
 before the final rounding step.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 Select **Action only** to store `mode: 'manual'` and keep an enabled rule out of automatic evaluation. Buttons can still evaluate or apply it explicitly. Clearing **Enabled** also blocks explicit execution.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/rule-builder) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

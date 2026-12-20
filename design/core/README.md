@@ -5,10 +5,13 @@ Build a visual editor around an observable tree. The engine tracks workspaces, s
 ## Installation
 
 ```sh
-npm install @formivue-design/core
+npm install @formivue-design/core @formivue/json-schema @formivue/path @formivue/reactive
 ```
 
-Formivue peer dependencies are `@formivue/json-schema@^3.1.0`, `@formivue/path@^3.1.0`, `@formivue/reactive@^3.1.0`.
+## Dependencies
+
+- **Required peers** — `@formivue/json-schema@^3.1.0`, `@formivue/path@^3.1.0`, `@formivue/reactive@^3.1.0`.
+- **Installed by npm** — `@formivue-design/shared`.
 
 ## Usage
 
@@ -26,6 +29,8 @@ Formivue peer dependencies are `@formivue/json-schema@^3.1.0`, `@formivue/path@^
 
 ## Example
 
+Create a workspace and get its root node. Use that workspace for selection and history operations on this form.
+
 ```ts
 import { createDesigner } from '@formivue-design/core'
 
@@ -40,4 +45,4 @@ materials in [`@formivue-design/formivue-vue`](https://github.com/stefapi/formiv
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/core) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/core) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -8,10 +8,22 @@ row keys and updates binding references when paths change.
 ## Installation
 
 ```sh
-npm install @formivue-design/data-schema-advanced @formivue-design/formivue-transformer
+npm install @formivue-design/data-schema-advanced
 ```
 
+The example imports `@formivue-design/formivue-transformer` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/formivue-transformer
+```
+
+## Dependencies
+
+- **Installed by npm** — `@formivue-design/formivue-transformer`, `@formivue/core`, `@formivue/json-schema`.
+
 ## Usage
+
+Use the contract registry to check bindings against a data schema before mounting advanced controls.
 
 ```ts
 import { advancedDocumentContracts } from '@formivue-design/data-schema-advanced'
@@ -40,4 +52,4 @@ group titles and translations.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-advanced) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/data-schema-advanced) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-advanced) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

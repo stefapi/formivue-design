@@ -10,6 +10,11 @@ draft API lets custom panels use the same validation and commit rules.
 npm install @formivue-design/i18n-editor vue@^3.5.0
 ```
 
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/formivue-transformer`, `@formivue-design/vue-ui`.
+
 Include the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme)
 and register the package in your Tailwind CSS 4 entry. Adjust the path to
 the location of your stylesheet.
@@ -114,3 +119,7 @@ Use `kind="columns"` to translate the `title` of each column and group under
 `options.model.rows` from `compiled.rowBindings.get(componentId)` to preview
 model translations, including column aliases. Groups never read row data.
 An explicit UI title stands alone when no local annotation remains.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/i18n-editor) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/i18n-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -8,6 +8,10 @@ Use these utilities for designer events, geometry, scrolling and IDs. They have 
 npm install @formivue-design/shared
 ```
 
+## Dependencies
+
+- **Installed by npm** — `requestidlecallback`.
+
 ## Usage
 
 - **`Subscribable`** — event bus (`subscribe`/`dispatch`) on which the
@@ -18,6 +22,8 @@ npm install @formivue-design/shared
 - `LRUMap`, `uid`, `clone` and `requestIdle` support caching, IDs, cloning and deferred work.
 
 ## Example
+
+Subscribe to a selection event, dispatch a generated ID and release the subscription.
 
 ```ts
 import { uid, Subscribable } from '@formivue-design/shared'
@@ -33,4 +39,4 @@ Consumed by [`@formivue-design/core`](https://github.com/stefapi/formivue-design
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/shared) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/shared) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/shared) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

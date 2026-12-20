@@ -6,10 +6,23 @@ catalog and emits a fresh document for each edit. Network tests are opt-in.
 ## Installation
 
 ```sh
-npm install @formivue-design/connector-builder vue@^3.5.0 @formivue/connectors
+npm install @formivue-design/connector-builder vue@^3.5.0
 ```
 
+The example imports `@formivue/connectors` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue/connectors
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/structure-editor`, `@formivue/connectors`.
+
 ## Usage
+
+Bind the editor to a Vue ref. The catalog describes which form values can supply request parameters and receive results.
 
 ```vue
 <script setup lang="ts">
@@ -210,8 +223,9 @@ Supply `onMap(output)` to edit the mapping. Tests send actual requests,
 including POST bodies, without writing the response into the form. Review
 destinations before testing imported projects.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/connector-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 When the host supplies a simulated transport, pass `isSimulated(connector)` to `ConnectorBuilder` or `simulated` to `ConnectorTest` to identify a local test. These flags only affect the notice. The host must provide the transport that handles the request locally.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/connector-builder) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/connector-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

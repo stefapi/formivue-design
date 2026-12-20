@@ -5,8 +5,20 @@ Render advanced Vue controls directly or register them for Formivue schemas. Imp
 ## Installation
 
 ```sh
-npm install @formivue-design/shadcn-advanced-runtime vue@^3.5.0 @formivue-design/formivue-runtime @formivue/vue
+npm install @formivue-design/shadcn-advanced-runtime vue@^3.5.0
 ```
+
+The example imports `@formivue-design/formivue-runtime` and `@formivue/vue` directly. To run it, declare these packages in your application as well.
+
+```sh
+npm install @formivue-design/formivue-runtime @formivue/vue
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/vue-ui`, `@formivue/actions`, `@formivue/core`, `@formivue/flow`, `@formivue/json-schema`, `@formivue/reactive-vue`, `@formivue/vue`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`, `dompurify`, `reka-ui`, `uqr`.
 
 ## Usage
 
@@ -692,12 +704,13 @@ the user can request device coordinates explicitly. This does not perform
 reverse geocoding or send the position to the suggestions provider. Denying
 access leaves manual entry available.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Action groups
 
 Merge `AdvancedMaterials` from `@formivue-design/shadcn-advanced-runtime/actions` with the standard `Materials`. Mount `FormActionProvider` inside `FormProvider` around the schema and provide `options.onSubmit` to enable Submit.
 
 Use a `void` schema with Button, Submit or Reset children in `properties`. Each child owns its click sequence in `x-actions`. ButtonGroup supports `direction` and `compact` spacing. ActionBar also accepts groups and dropdowns, with an optional heading in `label` and a `sticky` bottom position. DropdownButton supports a translated `label`, `start` or `end` alignment and keyboard navigation. Closing it leaves pending actions mounted.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/shadcn-advanced-runtime) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-runtime) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

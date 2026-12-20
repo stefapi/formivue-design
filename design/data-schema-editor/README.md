@@ -8,19 +8,16 @@ where each schema is used, including through local anchors and references.
 The `navigate` event returns a stable component ID. The `inspector` slot is
 available for application actions such as variant renaming.
 
-Pass `:i18n="ui.i18n"` to enable title and description translations for
-forms with two or more locales. In builder mode, open **Translations** on the
-selected node or use **Translate** in **General**. Applying a draft emits
-`update:modelValue` with the updated schema. The tree counts locales where
-all existing texts are explicitly translated or hidden. Filter missing
-translations across all languages or for one locale. The `locale` prop
-controls the editor interface independently.
-
 ## Installation
 
 ```sh
 npm install @formivue-design/data-schema-editor vue@^3.5.0
 ```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/formivue-transformer`, `@formivue-design/i18n-editor`, `@formivue-design/structure-editor`, `@formivue-design/vue-ui`, `@formivue/json-schema`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -46,6 +43,14 @@ const draft = ref<
   <DataSchemaEditor v-model="draft" builder searchable />
 </template>
 ```
+
+Pass `:i18n="ui.i18n"` to enable title and description translations for
+forms with two or more locales. In builder mode, open **Translations** on the
+selected node or use **Translate** in **General**. Applying a draft emits
+`update:modelValue` with the updated schema. The tree counts locales where
+all existing texts are explicitly translated or hidden. Filter missing
+translations across all languages or for one locale. The `locale` prop
+controls the editor interface independently.
 
 ## Integration
 
@@ -136,4 +141,4 @@ pnpm --filter @formivue/json-schema test:2020 /path/to/JSON-Schema-Test-Suite
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/data-schema-editor) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/data-schema-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

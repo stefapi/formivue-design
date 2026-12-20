@@ -7,10 +7,20 @@ settings panels.
 ## Installation
 
 ```sh
-npm install @formivue-design/vue vue@^3.5.0 @formivue-design/core
+npm install @formivue-design/vue vue@^3.5.0 @formivue/reactive @formivue/reactive-vue @formivue/vue
 ```
 
-Formivue peer dependencies are `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/vue@^3.1.0`.
+The example imports `@formivue-design/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/core
+```
+
+## Dependencies
+
+- **Required peers** — `vue@^3.5.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/shared`, `@formivue-design/vue-ui`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`, `classnames`, `dateformat`.
 
 ## Usage
 
@@ -58,4 +68,4 @@ original tile in the returned tree so the drag driver can identify the source.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/vue) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

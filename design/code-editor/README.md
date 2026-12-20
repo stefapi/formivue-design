@@ -7,12 +7,24 @@ the plain textarea can omit this package and its build step entirely.
 ## Installation
 
 ```sh
-npm install @formivue-design/code-editor @formivue-design/vue-settings-form vue@^3.5.0
+npm install @formivue-design/code-editor vue@^3.5.0 @formivue/reactive-vue
 ```
 
-The editor requires `@formivue/reactive-vue@^3.1.0` as a peer.
+For the designer settings panel, install the host package as well.
+
+```sh
+npm install @formivue-design/vue-settings-form
+```
+
+## Dependencies
+
+- **Required peers** — `vue@^3.5.0`, `@formivue/reactive-vue@^3.1.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`.
+- **Third-party dependencies** (installed by npm) — `@babel/parser`, `@monaco-editor/loader`, `classnames`, `monaco-editor`, `prettier`.
 
 ## Usage
+
+Serve the [editor assets](#build-assets) first. Call `installEditor(app)` before mounting the Vue application.
 
 ```ts
 import { codeEditor, setNpmCDNRegistry } from '@formivue-design/code-editor'
@@ -62,4 +74,4 @@ Monaco's prebuilt editor. Rebuild and refresh deployed assets after updates.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/code-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/code-editor) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/code-editor) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

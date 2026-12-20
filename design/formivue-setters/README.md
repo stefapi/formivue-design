@@ -5,10 +5,20 @@ Add editors for reactions, data sources and validation to the designer’s prope
 ## Installation
 
 ```sh
-npm install @formivue-design/formivue-setters vue@^3.5.0 @formivue-design/vue-settings-form
+npm install @formivue-design/formivue-setters vue@^3.5.0 @formivue/core @formivue/json-schema @formivue/reactive @formivue/reactive-vue @formivue/shared @formivue/vue
 ```
 
-Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+The example imports `@formivue-design/vue-settings-form` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/vue-settings-form
+```
+
+## Dependencies
+
+- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/formivue-vue`, `@formivue-design/i18n-editor`, `@formivue-design/structure-editor`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`, `classnames`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -136,7 +146,7 @@ a `context` and an optional `initial: ReactionEntry[]`. Supply readable
 variables in `context.sources` and writable fields in `context.targets`.
 The `confirm` event returns the whole ordered list. Store it as
 `{ version: 1, entries }` on the field. See the
-[trigger contract](docs/reactions.md#visual-reaction-sequences).
+[trigger contract](https://github.com/stefapi/formivue-design/blob/main/design/formivue-setters/docs/reactions.md#visual-reaction-sequences).
 
 To edit one reaction body, mount `ReactionEditor` with a
 `context` and an optional `initial` reaction document. Handle `confirm`
@@ -309,9 +319,6 @@ The material schemas
 ([`@formivue-design/formivue-vue`](https://github.com/stefapi/formivue-design/tree/main/design/formivue-vue)) reference these setters
 **by name**; the `SettingsForm` resolves them via its `components` prop.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-setters) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Multilingual options
 
@@ -322,3 +329,7 @@ publish the updated tree. Canceling the options dialog discards all edits.
 The custom key editor reserves `x-i18n` for option translations.
 
 In the visual reaction editor, choose **Action only** or **Automatic and by action** to expose a local reaction to buttons. Each named entry has a field-local ID. Reordering preserves it and duplication creates a new ID. Update any referring buttons when renaming an entry.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/formivue-setters) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-setters) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

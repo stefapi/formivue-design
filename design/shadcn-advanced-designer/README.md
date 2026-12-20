@@ -5,8 +5,20 @@ Extend the Vue designer with advanced input, display, navigation and layout mate
 ## Installation
 
 ```sh
-npm install @formivue-design/shadcn-advanced-designer vue@^3.5.0 @formivue-design/formivue-transformer
+npm install @formivue-design/shadcn-advanced-designer vue@^3.5.0
 ```
+
+The example imports `@formivue-design/formivue-transformer` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/formivue-transformer
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/data-schema-advanced`, `@formivue-design/formivue-vue`, `@formivue-design/shadcn-advanced-runtime`, `@formivue-design/vue`, `@formivue/json-schema`, `@formivue/reactive-vue`.
+- **Third-party dependencies** (installed by npm) — `@lucide/vue`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -189,9 +201,6 @@ second line, region and coordinates can be hidden. The location button
 is optional and disabled by default. The canvas makes no requests.
 See [provider registration](https://github.com/stefapi/formivue-design/blob/main/design/shadcn-advanced-runtime/README.md#address-and-location).
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Multilingual table headers
 
@@ -203,3 +212,7 @@ preserved. The matrix applies all changed titles in one operation.
 ## Action groups
 
 Register `advancedExtension` from `@formivue-design/shadcn-advanced-designer/actions` alongside the standard designer materials. Drag Button, Submit or Reset into ButtonGroup or DropdownButton. The canvas keeps the dropdown expanded so each command remains selectable. ActionBar accepts individual buttons and both group types. Set the label and alignment on the container, then edit each button independently. Moving a button preserves its own `x-actions` and translations.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/shadcn-advanced-designer) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/shadcn-advanced-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

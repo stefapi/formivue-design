@@ -9,36 +9,27 @@ and report conflicts. Reordering JSON object keys also reuses the session
 and preserves local input. Call `preview.clear()` when closing the preview
 or unmounting its owner.
 
-### Host language
-
-Pass a locale string or a Vue ref to select a language for the preview.
-The ref is watched in the calling Vue scope. Bind the current document's
-`schema` to the renderer so new fields also use the selected language.
-
-```ts
-import { ref } from 'vue'
-import { useDocumentPreview } from '@formivue-design/data-model'
-
-const locale = ref<string | undefined>('fr')
-const preview = useDocumentPreview({ locale })
-preview.apply(documents)
-locale.value = 'en-GB'
-```
-
-For imperative control, call `preview.setLocale('en-GB')`. Calling
-`preview.setLocale()` restores the document default. Language changes keep
-the current form and unsaved data. The host choice persists across document
-replacements and stays independent of the designer language.
-
 ## Installation
 
 ```sh
-npm install @formivue-design/data-model vue@^3.5.0 @formivue-design/core
+npm install @formivue-design/data-model vue@^3.5.0
 ```
 
-For strict Vue declaration checks, the optional compiler peer is `@babel/types@^7.29.11`.
+The example imports `@formivue-design/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/core
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Optional peer** — `@babel/types@^7.29.11` for strict Vue declaration checks.
+- **Installed by npm** — `@formivue-design/core`, `@formivue-design/data-schema-editor`, `@formivue-design/formivue-transformer`, `@formivue-design/structure-editor`, `@formivue-design/vue-ui`, `@formivue/core`, `@formivue/json-schema`, `@formivue/shared`.
 
 ## Usage
+
+Create a workspace, generate the project documents and serialize an archive. This example uses browser storage and keeps the preview session separate from the saved files.
 
 ```ts
 import {
@@ -115,6 +106,37 @@ The package declares `vue` as a peer and `@babel/types` as an optional peer
 for type checking. Vue 3.5's compiler declarations reference Babel types.
 When checking dependency declarations with an isolated `node_modules`
 layout, add `@babel/types` to the consuming project alongside `vue`.
+
+## Host language
+
+Pass a locale string or a Vue ref to select a language for the preview.
+The ref is watched in the calling Vue scope. Bind the current document's
+`schema` to the renderer so new fields also use the selected language.
+
+```ts
+import { ref } from 'vue'
+import { useDocumentPreview } from '@formivue-design/data-model'
+
+const documents = {
+  ui: {
+    version: 1 as const,
+    i18n: { locales: ['fr', 'en'], defaultLocale: 'fr' },
+    nodes: [],
+  },
+  dataSchema: { type: 'object' as const },
+  data: {},
+}
+
+const locale = ref<string | undefined>('fr')
+const preview = useDocumentPreview({ locale })
+preview.apply(documents)
+locale.value = 'en-GB'
+```
+
+For imperative control, call `preview.setLocale('en-GB')`. Calling
+`preview.setLocale()` restores the document default. Language changes keep
+the current form and unsaved data. The host choice persists across document
+replacements and stays independent of the designer language.
 
 ## Model panel
 
@@ -224,4 +246,4 @@ settings controlled by canvas reactions.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/data-model) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/data-model) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/data-model) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

@@ -8,7 +8,14 @@ Edit and simulate sequential circuits and JSON workflow graphs in Vue 3.
 npm install @formivue-design/workflow-builder vue@^3.5.0
 ```
 
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue/workflow`.
+
 ## Usage
+
+Bind the workflow to a Vue ref and provide a numeric field for branching on the expense amount.
 
 ```vue
 <script setup lang="ts">
@@ -168,9 +175,6 @@ to reactions and enforce authorization in the application.
 
 The optional `initialValues` object on `WorkflowBuilder` and `WorkflowSimulation` seeds the editable simulator input. A resumed instance uses its saved input. Form preview still reads the submitted form.
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/workflow-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ## Preview buttons
 
@@ -180,3 +184,7 @@ simulator emits undefined on unmount. Supply `readValues` for validated form
 values and `execute` for automatic steps. The simulator plays each role locally
 and refreshes its current instance. Production hosts supply authenticated actors
 and persistence through `registerWorkflowActions` from `@formivue/workflow`.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/workflow-builder) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/workflow-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

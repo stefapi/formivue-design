@@ -9,12 +9,23 @@ previews.
 ## Installation
 
 ```sh
-npm install @formivue-design/rich-text-designer vue@^3.5.0 @formivue-design/formivue-transformer
+npm install @formivue-design/rich-text-designer vue@^3.5.0
 ```
 
-For the editable preview below, also install `@formivue-design/rich-text-runtime`, `@formivue-design/vue` and `@formivue-design/vue-settings-form`.
+The example also registers an editable preview. Omit `@formivue-design/rich-text-runtime` when you only need the canvas.
+
+```sh
+npm install @formivue-design/formivue-transformer @formivue-design/rich-text-runtime @formivue-design/vue @formivue-design/vue-settings-form
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/shadcn-advanced-designer`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`.
 
 ## Usage
+
+Register both extensions when your application offers a design canvas and an editable form preview.
 
 ```ts
 import { createExtensionRegistry } from '@formivue-design/formivue-transformer'
@@ -59,4 +70,4 @@ Omit `toolbarItems` to show all 14 buttons. An empty list hides the toolbar. Sup
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/rich-text-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/rich-text-designer) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/rich-text-designer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

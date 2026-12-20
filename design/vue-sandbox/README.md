@@ -12,6 +12,11 @@ validated, serializable messages.
 npm install @formivue-design/vue-sandbox vue@^3.5.0
 ```
 
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/shared`, `@formivue-design/vue`.
+
 ## Usage
 
 - `Sandbox` renders a full-size iframe. Pass asset URLs through
@@ -24,6 +29,8 @@ npm install @formivue-design/vue-sandbox vue@^3.5.0
   examples share the host's designer and reactive instances.
 
 ## Example
+
+Serve both assets from the host application. The JavaScript bundle is the frame entry point and must mount the preview.
 
 ```vue
 <script setup>
@@ -43,4 +50,4 @@ See the complete examples in [`examples/sandbox`](https://github.com/stefapi/for
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-sandbox) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/vue-sandbox) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-sandbox) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

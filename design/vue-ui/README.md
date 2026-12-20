@@ -8,6 +8,11 @@ Use Vue 3 controls, dialogs, tables and form layout primitives with Reka UI and 
 npm install @formivue-design/vue-ui vue@^3.5.0
 ```
 
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@internationalized/date`, `@lucide/vue`, `class-variance-authority`, `clsx`, `reka-ui`, `tailwind-merge`.
+
 ## Quick start
 
 Use the stylesheet and theme tokens in [Consumer theme](#consumer-theme) to style the controls.
@@ -125,4 +130,4 @@ const request = transport?.fetch ?? window.fetch.bind(window)
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-ui) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/vue-ui) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/vue-ui) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

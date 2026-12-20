@@ -8,6 +8,10 @@ Start a form with a leave request, expense report or quality audit. Each project
 npm install @formivue-design/templates
 ```
 
+## Dependencies
+
+- **Installed by npm** — `@formivue/rules`, `@formivue/rules-inspector`.
+
 ## Quick start
 
 The factory returns JSON-serializable objects. Select a locale when you create the project.
@@ -33,4 +37,4 @@ The host owns storage and must decide when to create or reopen a project.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/templates) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/templates) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/templates) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

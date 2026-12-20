@@ -5,8 +5,19 @@ Edit click actions on Formivue buttons with a searchable tree, a contextual insp
 ## Installation
 
 ```sh
-npm install @formivue-design/action-builder @formivue-design/vue-settings-form vue@^3.5.0
+npm install @formivue-design/action-builder vue@^3.5.0
 ```
+
+The example imports `@formivue-design/vue-settings-form` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/vue-settings-form
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/formivue-setters`, `@formivue-design/structure-editor`, `@formivue-design/vue-settings-form`, `@formivue/actions`, `@formivue/shared`.
 
 ## Settings panel
 
@@ -127,3 +138,7 @@ numeric and boolean changes is intended for synthetic values only.
 Use **Replay offline** to start again from the same snapshot. Editing the
 scenario clears the previous result. Each event keeps a separate scenario
 draft until you close the action editor.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/action-builder) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/action-builder) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

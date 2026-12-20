@@ -5,10 +5,13 @@ Add standard form controls, layouts and repeatable lists to a Vue designer. Each
 ## Installation
 
 ```sh
-npm install @formivue-design/formivue-vue vue@^3.5.0 @formivue/vue
+npm install @formivue-design/formivue-vue vue@^3.5.0 @formivue/core @formivue/json-schema @formivue/reactive @formivue/reactive-vue @formivue/shared @formivue/vue
 ```
 
-Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+## Dependencies
+
+- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Installed by npm** — `@formivue-design/core`, `@formivue-design/formivue-runtime`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-ui`.
 
 ## Quick start
 
@@ -273,4 +276,4 @@ tags. Removing a parent tag clears its enabled descendants.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/formivue-vue) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-vue) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

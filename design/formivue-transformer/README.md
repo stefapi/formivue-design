@@ -5,10 +5,19 @@ Convert a designer tree to a Formivue schema and back, or manage UI, data schema
 ## Installation
 
 ```sh
-npm install @formivue-design/formivue-transformer @formivue-design/core
+npm install @formivue-design/formivue-transformer @formivue/core @formivue/json-schema
 ```
 
-Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`.
+The example imports `@formivue-design/core` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/core
+```
+
+## Dependencies
+
+- **Required peers** — `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`.
+- **Installed by npm** — `@formivue-design/core`, `@formivue-design/shared`, `@formivue/actions`.
 
 ## Usage
 
@@ -21,6 +30,8 @@ Formivue peer dependencies are `@formivue/core@^3.1.0`, `@formivue/json-schema@^
   names. Their defaults are `Field` and `Form`.
 
 ## Example
+
+Export a workspace as a schema and convert it back to a tree for the designer.
 
 ```ts
 import {
@@ -506,9 +517,6 @@ settings in the schema. The Vue Field canvas shows an unresolved component
 by name and preserves the node for a later session. Document validation
 still reports unknown components. See the [playground integration](https://github.com/stefapi/formivue-design/blob/main/examples/designer-playground/src/extensions.ts).
 
-## Package links
-
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
 
 ### Inspecting translation provenance
 
@@ -559,3 +567,7 @@ separate counts for `explicit`, `hidden`, `inherited`, `fallback` and `missing`.
 Use `covered / total` when `total` is positive. Only local translations and
 explicit hides count as covered. Pass the same component contracts and
 schema resources used to compile the form.
+
+## Package links
+
+[npm](https://www.npmjs.com/package/@formivue-design/formivue-transformer) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/formivue-transformer) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

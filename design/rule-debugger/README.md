@@ -12,7 +12,58 @@ engine on unmount. Use a fresh copy of the input data for each mount.
 npm install @formivue-design/rule-debugger vue@^3.5.0
 ```
 
+The example creates a form and a rule engine in the host application.
+
+```sh
+npm install @formivue/core @formivue/rules
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue/rules-inspector`.
+
 ## Usage
+
+Create `TestForm.vue` alongside the component that renders the debugger. Changing the number of days updates the substitute requirement and produces a trace.
+
+```vue
+<script setup lang="ts">
+import { onUnmounted, ref, watch } from 'vue'
+import { createForm } from '@formivue/core'
+import { createRuleEngine, type RuleTrace } from '@formivue/rules'
+
+const props = defineProps<{ trace: (pass: RuleTrace) => void }>()
+const days = ref(3)
+const form = createForm()
+form.createField({ name: 'days', value: days.value })
+form.createField({ name: 'substitute' })
+const engine = createRuleEngine({
+  form,
+  onTrace: props.trace,
+  rules: {
+    version: '1.0',
+    rules: [{
+      id: 'cover',
+      name: 'Arrange cover',
+      when: { field: 'days', operator: 'gte', value: 5 },
+      then: [{ action: 'setRequired', target: 'substitute', value: true }],
+      else: [{ action: 'setRequired', target: 'substitute', value: false }],
+    }],
+  },
+})
+
+engine.start()
+watch(days, (value) => form.setValuesIn('days', value))
+onUnmounted(() => engine.stop())
+</script>
+
+<template>
+  <label>Days away <input v-model.number="days" type="number" min="1" /></label>
+</template>
+```
+
+In the parent component, connect the debugger slot to the form.
 
 ```vue
 <script setup lang="ts">
@@ -459,4 +510,4 @@ Explicit keys on expected rows take precedence.
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-debugger) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/rule-debugger) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/rule-debugger) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)

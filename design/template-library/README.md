@@ -5,8 +5,19 @@ Let users browse sample projects and open a project in a new tab. Your applicati
 ## Installation
 
 ```sh
-npm install @formivue-design/template-library vue@^3.5.0 @formivue-design/templates
+npm install @formivue-design/template-library vue@^3.5.0
 ```
+
+The example imports `@formivue-design/templates` directly. To run it, declare this package in your application as well.
+
+```sh
+npm install @formivue-design/templates
+```
+
+## Dependencies
+
+- **Required peer** — `vue@^3.5.0`.
+- **Installed by npm** — `@formivue-design/templates`, `@formivue-design/vue-ui`.
 
 In your Tailwind CSS 4 entry, register the package sources and the [shared UI theme](https://github.com/stefapi/formivue-design/blob/main/design/vue-ui/README.md#consumer-theme). Adjust the path relative to your stylesheet.
 
@@ -43,4 +54,4 @@ See the
 
 ## Package links
 
-[Source](https://github.com/stefapi/formivue-design/tree/main/design/template-library) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+[npm](https://www.npmjs.com/package/@formivue-design/template-library) · [Source](https://github.com/stefapi/formivue-design/tree/main/design/template-library) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
