@@ -368,3 +368,15 @@ h3 {
     font-size: 0.75rem;
   }
 }
+
+.table-heading {
+  flex-wrap: wrap;
+}
+.table-heading h3 {
+  margin-right: auto;
+}
+.sales-help {
+  margin: 0 0 12px;
+  color: #526179;
+  font-size: 0.875rem;
+}

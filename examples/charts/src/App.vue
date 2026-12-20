@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { downloadJson } from '../../shared/download'
 import { createForm } from '@formivue/core'
 import { ChartMaterials } from '@formivue-design/charts-runtime'
 import { chartTitles } from '@formivue-design/charts-runtime/shared'
@@ -195,11 +196,33 @@ const visibleCharts = computed(() =>
               <button
                 type="button"
                 class="quiet-button"
+                @click="downloadJson('sales.json', form.values)"
+              >
+                {{
+                  message([
+                    'Download rows and filters',
+                    'Télécharger lignes et filtres',
+                    'Descargar filas y filtros',
+                  ])
+                }}
+              </button>
+              <button
+                type="button"
+                class="quiet-button"
                 @click="form.setValuesIn('sales', sampleSales())"
               >
                 {{ t('reset') }}
               </button>
             </div>
+            <p class="sales-help">
+              {{
+                message([
+                  'Totals by channel include all rows. Filters apply to the charts only.',
+                  'Les totaux par canal incluent toutes les lignes. Les filtres s’appliquent aux graphiques uniquement.',
+                  'Los totales por canal incluyen todas las filas. Los filtros solo se aplican a los gráficos.',
+                ])
+              }}
+            </p>
             <SchemaField :schema="translatedTable" :scope="languageScope" />
           </div>
         </div>

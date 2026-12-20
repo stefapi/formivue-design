@@ -34,6 +34,7 @@ export const tableSchema: ISchema = {
     sales: {
       type: 'array',
       'x-component': 'ArrayTable',
+      'x-component-props': { footerGroupBy: 'Canal' },
       items: {
         type: 'object',
         properties: {
@@ -58,7 +59,14 @@ export const tableSchema: ISchema = {
             Montant: {
               type: 'number',
               'x-component': 'NumberPicker',
-              'x-component-props': { 'aria-label': 'Montant' },
+              'x-component-props': {
+                'aria-label': 'Montant',
+                format: 'currency',
+                currency: 'EUR',
+                precision: 2,
+                footerAggregate: 'sum',
+                footerLabel: 'Montant',
+              },
             },
           }),
           Statut: column('Statut', {
