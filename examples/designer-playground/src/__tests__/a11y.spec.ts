@@ -350,6 +350,67 @@ describe('playground formivue-vue — a11y (V8)', () => {
     ).toBe(true)
   })
 
+  test('inserts a fresh localized example only on request, preserving nested defaults and recent items', async () => {
+    const wrapper = mount(App, { attachTo: document.body })
+    const engine = (globalThis as any).engine
+    mounted.push({ wrapper, engine })
+    await delay()
+    const tree: TreeNode = engine.workbench.currentWorkspace.operation.tree
+    const open = async (key: string) => {
+      await wrapper
+        .get(`[data-palette-key="${key}"] [aria-label^=Preview]`)
+        .trigger('click')
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-palette-dialog]')).toBeTruthy(),
+      )
+      const dialog = new DOMWrapper(
+        document.querySelector('[data-palette-dialog]'),
+      )
+      const choice = dialog.get<HTMLInputElement>('[data-include-sample] input')
+      expect(choice.element.checked).toBe(false)
+      await choice.setValue(true)
+      return dialog
+    }
+    const add = async (key: string) => {
+      const dialog = await open(key)
+      if (key === 'FormGrid')
+        await dialog
+          .get('[data-slot=palette-preview] input')
+          .setValue('private trial')
+      await dialog.get('footer button').trigger('click')
+      await delay()
+      return tree.lastChild!
+    }
+    const grid = await add('FormGrid')
+    const second = await add('FormGrid')
+    expect(grid.id).not.toBe(second.id)
+    expect(grid.children[0].children[0].id).not.toBe(
+      second.children[0].children[0].id,
+    )
+    expect(grid.children.map((col) => col.children[0].props.default)).toEqual([
+      'Paris',
+      'Lyon',
+      'TGV 6611',
+    ])
+    expect(JSON.stringify(tree.serialize())).not.toContain('private trial')
+    const table = await add('ArrayTable')
+    const exported = JSON.parse(JSON.stringify(transformToSchema(tree)))
+    const schema = exported.schema.properties[table.id]
+    expect(schema.default).toHaveLength(4)
+    expect(schema.items.properties.cost.properties.amount['x-component']).toBe(
+      'NumberPicker',
+    )
+    expect(
+      JSON.parse(localStorage.getItem('formivue-palette-recent')).slice(0, 2),
+    ).toEqual(['ArrayTable', 'FormGrid'])
+    const dialog = await open('ArrayTable')
+    await dialog.get('[data-include-sample] input').setValue(false)
+    await dialog.get('footer button').trigger('click')
+    await delay()
+    expect(tree.lastChild.props.default).toBeUndefined()
+    expect(tree.lastChild.children).toHaveLength(0)
+  })
+
   test('the sidebar opens the data model in place of the component palette', async () => {
     const wrapper = mount(App, { attachTo: document.body })
     mounted.push({ wrapper, engine: (globalThis as any).engine })
@@ -734,7 +795,7 @@ describe('playground formivue-vue — a11y (V8)', () => {
       const nodes = resource.node.children.map((child) => child.serialize())
       const original = JSON.stringify(nodes)
       for (const lang of ['en', 'fr', 'es'] as const) {
-        const { children, initialValues } = paletteSample(key, nodes, lang)
+        const children = paletteSample(key, nodes, lang)
         expect(JSON.stringify(children), key).not.toBe(original)
         const { schema } = transformToSchema({
           componentName: 'Form',
@@ -747,7 +808,9 @@ describe('playground formivue-vue — a11y (V8)', () => {
             { en: 'Full name', fr: 'Nom complet', es: 'Nombre completo' }[lang],
           )
         if (key === 'Descriptions')
-          expect(Object.values(initialValues)).toContain('Camille Martin')
+          expect(field['x-component-props'].staticItems[0].value).toBe(
+            'Camille Martin',
+          )
         if (key === 'ArrayTable') expect(field.default).toHaveLength(4)
         if (key === 'BarChart')
           expect(field['x-component-props'].series[0].title).toBe(
