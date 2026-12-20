@@ -49,26 +49,31 @@ the application's `Materials` registry supplies.
 
 ## Where changes belong
 
-| Concern                                                                                     | Package                                                        |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Observable state, field paths, validation utilities                                         | `manager/reactive`, `path`, `shared`, `validator`              |
-| Form and field state, effects, validation lifecycle, array mutation                         | `manager/core`                                                 |
-| JSON Schema and `x-reactions` interpretation                                                | `manager/json-schema`                                          |
-| Vue lifecycle and field/component adapters                                                  | `manager/reactive-vue`, `manager/vue`                          |
-| Responsive grid geometry                                                                    | `manager/grid`                                                 |
-| Authoring tree, workspaces, history, selection, designer drivers                            | `design/core`, with DOM and event utilities in `design/shared` |
-| Canvas, panels, drag targets, designer context and simulators                               | `design/vue`                                                   |
-| Reusable controls, layout primitives and accessibility                                      | `design/vue-ui`                                                |
-| Canvas materials, `Behavior` and `Resource` metadata, settings schemas                      | `design/formivue-vue`                                          |
-| Standard Vue schema bindings and runtime `Materials`                                        | `design/formivue-runtime`                                      |
-| Property panel and specialized editors such as data sources and reactions                   | `design/vue-settings-form`, `design/formivue-setters`          |
-| Import and export of UI, data schema and data documents                                     | `design/formivue-transformer`                                  |
-| Designer data model projects, drafts, reconciliation, preview sessions and document editors | `design/data-model`                                            |
-| Structure sessions, JSON token checks, optional Vue tree and source editor                  | `design/structure-editor`                                      |
-| Visual JSON Schema and test data controls                                                   | `design/data-schema-editor`                                    |
-| Quick translation dialog and local drafts for model and UI properties                       | `design/i18n-editor`                                           |
-| Document contracts for advanced controls and charts                                         | `design/data-schema-advanced`, `design/data-schema-charts`     |
-| Same-origin preview iframe for trusted content                                              | `design/vue-sandbox`                                           |
+| Concern                                                                                     | Package                                                                                   |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Observable state, field paths, validation utilities                                         | `manager/reactive`, `path`, `shared`, `validator`                                         |
+| Form and field state, effects, validation lifecycle, array mutation                         | `manager/core`                                                                            |
+| JSON Schema and `x-reactions` interpretation                                                | `manager/json-schema`                                                                     |
+| Vue lifecycle and field/component adapters                                                  | `manager/reactive-vue`, `manager/vue`                                                     |
+| Responsive grid geometry                                                                    | `manager/grid`                                                                            |
+| Authoring tree, workspaces, history, selection, designer drivers                            | `design/core`, with DOM and event utilities in `design/shared`                            |
+| Canvas, panels, drag targets, designer context and simulators                               | `design/vue`                                                                              |
+| Reusable controls, layout primitives and accessibility                                      | `design/vue-ui`                                                                           |
+| Canvas materials, `Behavior` and `Resource` metadata, settings schemas                      | `design/formivue-vue`                                                                     |
+| Standard Vue schema bindings and runtime `Materials`                                        | `design/formivue-runtime`                                                                 |
+| Property panel and specialized editors such as data sources and reactions                   | `design/vue-settings-form`, `design/formivue-setters`                                     |
+| Import and export of UI, data schema and data documents                                     | `design/formivue-transformer`                                                             |
+| Designer data model projects, drafts, reconciliation, preview sessions and document editors | `design/data-model`                                                                       |
+| Structure sessions, JSON token checks, optional Vue tree and source editor                  | `design/structure-editor`                                                                 |
+| Visual JSON Schema and test data controls                                                   | `design/data-schema-editor`                                                               |
+| Quick translation dialog and local drafts for model and UI properties                       | `design/i18n-editor`                                                                      |
+| Document contracts for advanced controls and charts                                         | `design/data-schema-advanced`, `design/data-schema-charts`                                |
+| Declarative action engine, registry, adapters and offline simulation                        | `manager/actions`                                                                         |
+| Property commands, shared action inspector, tree and JSON editing                           | `design/vue-settings-form`, `design/action-builder`                                       |
+| Business rules, traces and simulation                                                       | `manager/rules`, `manager/rules-inspector`, `design/rule-builder`, `design/rule-debugger` |
+| Request resolution and connector editing                                                    | `manager/connectors`, `design/connector-builder`                                          |
+| Approval execution and graph editing                                                        | `manager/workflow`, `design/workflow-builder`                                             |
+| Same-origin preview iframe for trusted content                                              | `design/vue-sandbox`                                                                      |
 
 ## Advanced components
 
@@ -172,6 +177,56 @@ and draft migration are separate from the panel and project persistence.
 Its `ui` entry provides the model panel and the three-document JSON editor.
 The playground supplies local storage, language, canvas navigation, the
 preview renderer and the editor for the combined Formivue JSON format.
+
+### Canvas, project files and preview
+
+The playground coordinates three independent choices. The designer owns the
+editable tree. The data model panel selects a document to edit. The preview
+selects what to run. Selecting a project file does not replace the tree.
+
+| Source                      | How it reaches the renderer                        | Lifetime                                                |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------------- |
+| Designer                    | Transform the active tree, including unsaved edits | Default on startup and after a canvas change            |
+| Base, variant or JSON draft | Read the selected documents and compile a snapshot | Until a source change, canvas change or reload          |
+| Applied JSON                | Apply validated documents to the preview session   | The project can retain applied documents across reloads |
+
+The [playground host](./examples/designer-playground/src/app.ts) sets
+`explicitPreviewOnly` and skips automatic restoration of the applied preview.
+[`useStudioPreview`](./examples/designer-playground/src/widgets/PreviewSource.ts)
+reads a `previewSources` entry on demand. It calls `preview.replace` before
+changing the source label. A failed read or compilation leaves the previous
+form active. Choosing a snapshot does not commit the draft. Reloading that
+source reads it again. A change to the serialized tree clears the snapshot
+and returns control to the designer.
+
+### Editing generated code and business documents
+
+The playground regenerates `Form.vue` and `Form.tsx` from the canvas. Applying
+a draft parses supported static field tags and layout settings and updates
+the tree. The two drafts track their own starting revision. A stale or invalid
+draft stays available for correction. The importer does not execute user code.
+
+Business tools share applied project extensions with the JSON editor.
+`rules.json`, `connectors.json`, `workflow.json`, `ruleScenarios.json` and
+`ruleBindings.json` are validated before commit. Bindings map stable field IDs
+to paths. A binding edit resolves the target and updates affected rule
+references together. Project archives carry committed extensions and model
+drafts. Unapplied business JSON and generated code drafts stay in memory.
+
+### Form language and translation ownership
+
+The UI document owns the ordered locales, default and optional fallback in
+`ui.i18n`. The combined canvas format stores these settings in `form.i18n`.
+The transformer splits `x-i18n` annotations between schema metadata and UI
+overrides. Keep the multilingual source documents when saving a project.
+The compiled schema represents one resolved language.
+
+The [translation editor](./design/i18n-editor/README.md) manages local drafts.
+The project coordinates bulk edits, CSV review and history across both
+documents. Inheriting removes an override. Hiding stores an explicit empty
+label. The preview exposes a language picker for two or more configured
+locales. Changing the form locale updates mounted fields while preserving
+form values and the host interface language.
 
 ## Verification
 
@@ -417,7 +472,18 @@ Production applications own the instance IDs and trusted storage.
 JSON definitions, prepares requests and maps responses. It has no workspace
 or framework dependencies. A caller supplies the value reader and transport.
 [design/connector-builder](./design/connector-builder/README.md) edits the
-document from a field catalog. It has no access to a form or network.
+document from a field catalog. The host can supply test values, a session
+secret resolver and a transport for explicit HTTP tests. Offline request
+inspection resolves inputs without dispatching a request. Test responses
+can guide field mapping. Diagnostic masking reduces exposure of credentials
+but cannot sanitize arbitrary server data.
+
+The visual POST editor adapts the shared structure session to nested JSON,
+list transformations and conditional properties. Text, XML, URL-encoded and
+multipart bodies use the same runtime input scopes. The host supplies
+`$context` and published `$steps` results. A missing scoped value cannot
+fall back to a form field. File parts still read local form paths. Keep
+credentials and file handles out of serialized definitions.
 
 The designer playground registers the optional `extensions.connectors`
 validator, provides a preview tool and connects the active form through
@@ -630,6 +696,10 @@ submitted values or the transport response into the action report.
 `design/vue-settings-form` owns the simple command model and the commit to the
 selected node. The optional [action builder](design/action-builder/README.md)
 uses the public `simpleActions` helpers and a `structure-editor` session.
+The property panel and advanced view share the action catalog and contextual
+inspectors. Both can edit ordered steps, conditional branches and global
+action references. The catalog explains unavailable commands. Runtime
+authorization remains the host’s responsibility.
 The host registers it under `settings.ActionBuilder` from Standard onwards.
 Light has no dependency on the advanced editor. The advanced session edits
 only the click branch, preserves other events and validates the whole
