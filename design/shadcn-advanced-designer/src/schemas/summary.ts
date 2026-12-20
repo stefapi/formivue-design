@@ -14,6 +14,11 @@ const fields: ISchema = {
 export const Descriptions = componentSchema({
   title: editor('Input'),
   fields,
+  staticItems: jsonArray({
+    type: 'object',
+    required: ['label', 'value'],
+    properties: { label: { type: 'string' }, value: { type: 'string' } },
+  }),
   columns: editor('NumberPicker', { min: 1, max: 4, precision: 0 }),
   bordered: editor('Switch'),
   emptyText: editor('Input'),

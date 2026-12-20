@@ -82,6 +82,7 @@ export const Descriptions = observer(
     name: 'Descriptions',
     props: {
       title: String,
+      staticItems: Array as PropType<{ label: string; value: string }[]>,
       fields: { type: Array as PropType<Path[]>, default: () => [] },
       columns: { type: Number, default: 2 },
       bordered: Boolean,
@@ -89,49 +90,57 @@ export const Descriptions = observer(
     },
     setup(props) {
       const form = useForm()
-      return () => {
-        const rows = (Array.isArray(props.fields) ? props.fields : []).flatMap(
-          (path) => {
-            if (!path || (typeof path !== 'string' && !Array.isArray(path)))
-              return []
-            const field = form.value?.query(path).take()
-            if (
-              field &&
-              (!field.visible ||
-                field.hidden ||
-                ['Password', 'InputOTP'].includes(
-                  field.componentType as string,
-                ))
-            )
-              return []
-            const name = Array.isArray(path) ? path.join('.') : path
-            const title = typeof field?.title === 'string' ? field.title : name
-            const options =
-              field && 'dataSource' in field ? field.dataSource : undefined
-            const text = format(form.value?.getValuesIn(path), options ?? [])
-            return [
+      const renderRows = () => {
+        const row = (title: string, text: string, key: string) =>
+          h(
+            'div',
+            {
+              key,
+              class: ['min-w-0 p-3', props.bordered && 'rounded-md border'],
+            },
+            [
               h(
-                'div',
-                {
-                  key: name,
-                  class: ['min-w-0 p-3', props.bordered && 'rounded-md border'],
-                },
-                [
-                  h(
-                    'dt',
-                    { class: 'text-xs font-medium text-muted-foreground' },
-                    title,
-                  ),
-                  h(
-                    'dd',
-                    { class: 'mt-1 whitespace-pre-wrap' },
-                    text || props.emptyText,
-                  ),
-                ],
+                'dt',
+                { class: 'text-xs font-medium text-muted-foreground' },
+                title,
               ),
-            ]
-          },
-        )
+              h(
+                'dd',
+                { class: 'mt-1 whitespace-pre-wrap' },
+                text || props.emptyText,
+              ),
+            ],
+          )
+        const paths = Array.isArray(props.fields) ? props.fields : []
+        // Never fill in missing or hidden fields with unrelated static values.
+        if (!paths.length && Array.isArray(props.staticItems)) {
+          return props.staticItems.flatMap((item, index) =>
+            typeof item?.label === 'string' && typeof item.value === 'string'
+              ? [row(item.label, item.value, String(index))]
+              : [],
+          )
+        }
+        return paths.flatMap((path) => {
+          if (!path || (typeof path !== 'string' && !Array.isArray(path)))
+            return []
+          const field = form.value?.query(path).take()
+          if (
+            field &&
+            (!field.visible ||
+              field.hidden ||
+              ['Password', 'InputOTP'].includes(field.componentType as string))
+          )
+            return []
+          const name = Array.isArray(path) ? path.join('.') : path
+          const title = typeof field?.title === 'string' ? field.title : name
+          const options =
+            field && 'dataSource' in field ? field.dataSource : undefined
+          const text = format(form.value?.getValuesIn(path), options ?? [])
+          return [row(title, text, name)]
+        })
+      }
+      return () => {
+        const rows = renderRows()
         const columns = Math.max(1, Math.min(4, Math.floor(props.columns || 1)))
         return h('section', { class: card }, [
           heading(props.title),

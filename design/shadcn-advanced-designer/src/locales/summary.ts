@@ -9,6 +9,11 @@ export const Descriptions = materialLocales(
   ['Summary', 'Récapitulatif', 'Resumen'],
   {
     title,
+    staticItems: [
+      'Values when no fields are selected (JSON)',
+      'Valeurs sans champ sélectionné (JSON)',
+      'Valores sin campos seleccionados (JSON)',
+    ],
     fields: ['Fields to display', 'Champs à afficher', 'Campos a mostrar'],
     columns: ['Columns', 'Colonnes', 'Columnas'],
     bordered: ['Item borders', 'Bordures des champs', 'Bordes de campos'],

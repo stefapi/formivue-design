@@ -446,6 +446,30 @@ test('TableTransfer keeps page selections, filters columns and respects read-onl
   }
 })
 
+test('Descriptions static items survive export and yield to bound fields', async () => {
+  const staticItems = [{ label: 'Destination', value: 'Lyon' }]
+  const { view } = renderExport([
+    field('Input', 'city', {
+      props: { type: 'string', title: 'City', default: 'Nice' },
+    }),
+    field('Descriptions', 'sample', {
+      props: { 'x-component-props': { staticItems } },
+    }),
+    field('Descriptions', 'bound', {
+      props: { 'x-component-props': { staticItems, fields: ['city'] } },
+    }),
+  ])
+  try {
+    await flushPromises()
+    expect(view.findAll('dl').map((list) => list.text())).toEqual([
+      'DestinationLyon',
+      'CityNice',
+    ])
+  } finally {
+    view.unmount()
+  }
+})
+
 test('Descriptions follows edits, nested option labels and hidden fields through JSON', async () => {
   const { form, view } = renderExport(
     [
