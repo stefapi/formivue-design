@@ -1,7 +1,11 @@
+import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
 const resolve = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
+// Projects in the same Vitest group must share the worker limit.
+const maxWorkers = Math.min(4, availableParallelism())
 
 export default defineConfig({
   test: {
@@ -9,6 +13,7 @@ export default defineConfig({
       {
         test: {
           name: 'workspaces',
+          maxWorkers,
           environment: 'jsdom',
           globals: true,
           setupFiles: ['./scripts/test-setup.ts'],
@@ -57,7 +62,11 @@ export default defineConfig({
           },
         },
       },
-      './examples/vite-usage/vitest.config.ts',
+      {
+        extends: './examples/vite-usage/vitest.config.ts',
+        root: resolve('./examples/vite-usage'),
+        test: { name: 'vite-usage', maxWorkers },
+      },
     ],
   },
 })
