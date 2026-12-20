@@ -412,7 +412,39 @@
       margin-bottom: 0;
     }
   }
+  & > footer {
+    align-items: center;
+    justify-content: space-between;
+  }
+  & [data-include-sample] {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px;
+    border-radius: 9px;
+    color: #495372;
+    font-weight: 550;
+    cursor: pointer;
+    &:hover,
+    &:has(:checked) {
+      background: #efedff;
+      color: #4832b8;
+    }
+    & input {
+      height: 17px;
+      width: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    & input:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+  }
   & > footer button {
+    @media (width < 440px) {
+      width: 100%;
+    }
     background: var(--primary);
     color: white;
     padding: 9px 20px;

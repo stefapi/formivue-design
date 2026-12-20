@@ -13,6 +13,7 @@ import {
   type IResource,
   type IResourceHost,
   type TreeNode,
+  type ITreeNode,
 } from '@formivue-design/core'
 import { ResourceWidget, IconWidget, useDesigner } from '@formivue-design/vue'
 import { Dialog } from '@formivue-design/vue-ui'
@@ -32,18 +33,40 @@ export interface PaletteGroup {
 }
 
 type Registry = Record<string, Component>
+function sampleTemplate(resource: IResource) {
+  return paletteSample(
+    resourceKey(resource),
+    resource.node.children.map((child) => child.serialize()),
+    exampleLanguage.value,
+  )
+}
+
+// Never reuse a palette node ID on the canvas. Fields inside void layouts
+// share the form's data scope, so their demo names must also be unique.
+// Array item keys, in contrast, must match the supplied records.
+function insertionTemplate(resource: IResource) {
+  function fresh(node: ITreeNode, scoped = false): ITreeNode {
+    const { componentName, props, children } = node
+    const nested = scoped || props.type === 'array' || props.type === 'object'
+    const copy = { ...props }
+    if (!scoped && props.type !== 'void') delete copy.name
+    return {
+      componentName,
+      props: copy,
+      children: children?.map((child) => fresh(child, nested)),
+    }
+  }
+  return sampleTemplate(resource).map((node) => fresh(node))
+}
+
 const Sample = defineComponent({
   props: {
     resource: { type: Object as PropType<IResource>, required: true },
     materials: { type: Object as PropType<Registry>, required: true },
   },
   setup(props) {
-    const { children, initialValues } = paletteSample(
-      resourceKey(props.resource),
-      props.resource.node.children.map((child) => child.serialize()),
-      exampleLanguage.value,
-    )
-    const form = createForm({ initialValues })
+    const children = sampleTemplate(props.resource)
+    const form = createForm()
     const { SchemaField } = createSchemaField({ components: props.materials })
     const { schema } = transformToSchema({ componentName: 'Form', children })
     return () => h(FormProvider, { form }, () => h(SchemaField, { schema }))
@@ -106,7 +129,9 @@ export const PaletteWidget = observer(
       groups: { type: Array as PropType<PaletteGroup[]>, required: true },
       materials: { type: Object as PropType<Registry>, required: true },
       onInsert: {
-        type: Function as PropType<(resource: IResource) => void>,
+        type: Function as PropType<
+          (resource: IResource, template?: ITreeNode[]) => boolean
+        >,
         required: true,
       },
     },
@@ -209,6 +234,12 @@ export const PaletteWidget = observer(
       }
       const tab = ref<'all' | 'favorites' | 'recent'>('all')
       const preview = shallowRef<IResource>()
+      const includeSample = ref(false)
+      function remember(key: string) {
+        recent.update(
+          [key, ...recent.ids.value.filter((id) => id !== key)].slice(0, 8),
+        )
+      }
       let opener: HTMLElement
       const groups = props.groups.map((group) => ({
         ...group,
@@ -240,12 +271,7 @@ export const PaletteWidget = observer(
               // Mutation events precede the operation. Ignore rejected drops and moves.
               nextTick(() => {
                 if (added[index]?.parent?.children.includes(added[index]))
-                  recent.update(
-                    [key, ...recent.ids.value.filter((id) => id !== key)].slice(
-                      0,
-                      8,
-                    ),
-                  )
+                  remember(key)
               })
             })
           },
@@ -253,6 +279,7 @@ export const PaletteWidget = observer(
       )
       function close() {
         preview.value = undefined
+        includeSample.value = false
         nextTick(() => opener?.focus())
       }
       function tile(resource: IResource, node: VNode) {
@@ -577,9 +604,9 @@ export const PaletteWidget = observer(
                     open: true,
                     title: resourceLabel(sample),
                     description: message([
-                      'Preview only. Changes here are discarded.',
-                      'Aperçu uniquement. Les modifications ici ne sont pas conservées.',
-                      'Vista previa. Los cambios no se guardan.',
+                      'Try the component here. Your edits will not be inserted.',
+                      'Essayez le composant ici. Vos modifications ne seront pas insérées.',
+                      'Prueba el componente aquí. Tus cambios no se insertarán.',
                     ]),
                     'data-palette-dialog': resourceKey(sample),
                     width: 620,
@@ -606,20 +633,44 @@ export const PaletteWidget = observer(
                           }),
                         ],
                       ),
-                    footer: () =>
+                    footer: () => [
+                      h('label', { 'data-include-sample': '' }, [
+                        h('input', {
+                          type: 'checkbox',
+                          checked: includeSample.value,
+                          onChange: (event: Event) => {
+                            includeSample.value = (
+                              event.target as HTMLInputElement
+                            ).checked
+                          },
+                        }),
+                        message([
+                          'Include sample data',
+                          'Inclure les données d’exemple',
+                          'Incluir datos de ejemplo',
+                        ]),
+                      ]),
                       h(
                         'button',
                         {
                           type: 'button',
-                          class:
-                            'rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground',
                           onClick: () => {
-                            props.onInsert(sample)
+                            // Rebuild from the catalogue, never from the user's trial values.
+                            if (includeSample.value) {
+                              if (
+                                props.onInsert(
+                                  sample,
+                                  insertionTemplate(sample),
+                                )
+                              )
+                                remember(resourceKey(sample))
+                            } else props.onInsert(sample)
                             close()
                           },
                         },
                         message(['Insert', 'Insérer', 'Insertar']),
                       ),
+                    ],
                   },
                 )
               : null,

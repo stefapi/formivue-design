@@ -22,7 +22,6 @@ export function paletteSample(
   const settings = { ...props['x-component-props'] }
   props['x-component-props'] = settings
   const field = { ...original, props }
-  const initialValues: Props = {}
   const configure = (options: Props) => Object.assign(settings, options)
   const show = (title: string, value?: unknown, options?: Props) => {
     props.title = title
@@ -482,13 +481,16 @@ export function paletteSample(
       )
       break
     case 'Descriptions':
-      Object.assign(initialValues, {
-        [traveller]: team[0],
-        [destination]: 'Lyon',
-        [transport]: rail,
-        [amount]: money(487.5),
+      configure({
+        title: travel,
+        fields: [],
+        staticItems: [
+          { label: traveller, value: team[0] },
+          { label: destination, value: 'Lyon' },
+          { label: transport, value: rail },
+          { label: amount, value: money(487.5) },
+        ],
       })
-      configure({ title: travel, fields: Object.keys(initialValues) })
       break
     case 'DataTable':
       configure({
@@ -667,5 +669,5 @@ export function paletteSample(
       if (!layoutSample(key, field, t, locale))
         configure(chartSample(key, t, locale))
   }
-  return { children: [field, ...rest], initialValues }
+  return [field, ...rest]
 }

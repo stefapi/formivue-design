@@ -92,7 +92,7 @@ import {
   Shortcut,
   KeyCode,
   type IResource,
-  type TreeNode,
+  TreeNode,
   type ITreeNode,
 } from '@formivue-design/core'
 import {
@@ -966,12 +966,15 @@ export const App = defineComponent({
           },
         ),
       )
-    const addSource = ({ node }: IResource) => {
+    const addSource = ({ node }: IResource, template?: ITreeNode[]) => {
       const workspace = engine.workbench.currentWorkspace
-      if (!workspace || !node) return
+      if (!workspace || !node) return false
       const { tree, selection } = workspace.operation
-      const [added] = tree.append(...node.children)
-      if (!added) return
+      const nodes = template
+        ? template.map((item) => TreeNode.create(item))
+        : node.children
+      const [added] = tree.append(...nodes)
+      if (!added) return false
       if (engine.workbench.type !== 'FORMIVUEDESIGN')
         engine.workbench.setWorkbenchType('FORMIVUEDESIGN')
       selection.select(added.id)
@@ -982,6 +985,7 @@ export const App = defineComponent({
           .findElementById(added.id)
           ?.scrollIntoView?.({ block: 'nearest' }),
       )
+      return true
     }
     // hook de debug d'ère (exemples) — inspection du moteur depuis la console
     ;(window as any).engine = engine
