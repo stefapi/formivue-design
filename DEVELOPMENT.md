@@ -6,7 +6,7 @@ build, tests, demos, version bumping, publishing.
 The one-liner:
 
 ```bash
-corepack enable && pnpm install && pnpm -r build && pnpm test
+corepack enable && pnpm install --frozen-lockfile && pnpm harness
 ```
 
 ## Table of contents
@@ -16,6 +16,7 @@ corepack enable && pnpm install && pnpm -r build && pnpm test
 - [Architectural exploration with CodeGraph](#architectural-exploration-with-codegraph)
 - [Installing the packages](#installing-the-packages)
 - [Build](#build)
+- [Playground checks](#playground-checks)
 - [Tests](#tests)
 - [Quality: lint, format, typecheck](#quality-lint-format-typecheck)
 - [Demos & playgrounds](#demos--playgrounds)
@@ -23,6 +24,7 @@ corepack enable && pnpm install && pnpm -r build && pnpm test
 - [Publishing](#publishing)
 - [Project harness and continuous integration](#project-harness-and-continuous-integration)
 - [Pre-pull-request checklist](#pre-pull-request-checklist)
+- [Size budgets](#size-budgets)
 
 ## Requirements
 
@@ -198,6 +200,63 @@ archive to move the canvas and the editable project together. See the
 [playground guide](./examples/designer-playground/README.md) for the import
 policy and demo URLs.
 
+## Playground checks
+
+Run `pnpm start:playground` from the root. Open the
+[Business travel example](http://127.0.0.1:3004/?demo=business&bundle=business)
+for rules, connectors and approvals. Use
+[Full](http://127.0.0.1:3004/?demo=business&bundle=full) to check Monaco and
+charts. Use a fresh browser profile for the seeded values if you already have
+a saved project. The example uses local fixtures and simulated POST routes.
+Changing a URL can send a real request.
+
+### Preview and source changes
+
+1. Open **Preview**. Check **Now previewing** shows **Designer** and the
+   traveller is Camille Martin. Exit, change a field title without saving and
+   reopen the preview. The new title should appear immediately.
+2. In a fresh example, use **Version to preview** to open **Variant · Madrid**.
+   The mission budget shows €720. Switch to **Draft · Madrid** and check
+   €1,440. **Variant · Paris** starts with the site audit and shows €380.
+   Compare the [expected values](./README.md#try-the-travel-request).
+3. Reload the page with a draft selected. The toolbar should return to
+   **Designer** and the draft should still be available. Check the same
+   return to **Designer** after changing the canvas with a snapshot selected.
+4. In a disposable project, introduce a syntax error in a JSON draft and
+   try to preview it. Check the error is visible and the last working form
+   remains available. Correct the draft before applying it.
+
+### Editors and execution
+
+- **Palette and properties.** Open a sample with the eye icon. Compare
+  insertion with and without sample data. Check option labels, validators
+  and styles in both the canvas and the runtime.
+- **Vue and JSON.** Edit a static field title in **Form.vue**, apply it and
+  check the canvas and **Vue TSX**. Keep the field key when moving it. Leave
+  a TSX edit pending, change the canvas and check the conflict before applying.
+  In **Project JSON files → Business**, apply a rule change and check its
+  visual editor. Repeat in reverse. Save and apply a simulator scenario
+  before checking `ruleScenarios.json`.
+- **Languages.** Edit a value in Preview and switch the form language.
+  Check the value survives. In the [translation workshop](http://127.0.0.1:3004/?demo=business&bundle=business&translations=1),
+  inspect an inherited title, translate an option and preview a CSV import.
+  Check the stored option value is unchanged after applying and undoing.
+- **Actions and approvals.** Follow the [six-button exercise](./manager/vue/docs/guide/action-walkthrough.md).
+  Compare the property panel, action tree and JSON after editing a branch.
+  Inspect the simulation trace, then run the [travel scenario](./examples/designer-playground/README.md#travel-request-example)
+  with the supplied local endpoints to check the actual request mappings.
+  Reopen a project archive to verify the applied definitions.
+
+After building the affected packages, run these focused suites from the root.
+
+```bash
+pnpm test examples/designer-playground/src/__tests__/{preview-source,business-demo,action-acceptance,translation-manager,travel-actions}.spec.ts
+pnpm test examples/designer-playground/src/__tests__/{markup,document-languages,advanced-settings}.spec.ts
+```
+
+For changes to optional imports or editor loading, also run the
+[profile builds and size checks](#size-budgets).
+
 ## Tests
 
 **Vitest** tests (root config [`vitest.config.mts`](./vitest.config.mts),
@@ -269,7 +328,8 @@ tree, canvas, properties panel, JSON export):
 
 The start commands build the selected demo’s dependencies. The four small
 studios save workspace trees locally and download them as JSON. The designer
-playground exports a combined form schema. Its **Templates** menu offers the
+playground exports a combined schema, separate documents, Vue source and a
+project archive. Its **Templates** menu offers the
 same three projects as **Designer form** in the engine demo.
 
 Use `?mode=advanced` for advanced controls, `?mode=charts` to include charts,
