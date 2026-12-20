@@ -1,0 +1,63 @@
+{
+  "name": "@formivue/actions",
+  "description": "Headless execution and validation of versioned x-actions documents for forms",
+  "version": "3.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stefapi/formivue-design.git",
+    "directory": "manager/actions"
+  },
+  "bugs": {
+    "url": "https://github.com/stefapi/formivue-design/issues"
+  },
+  "homepage": "https://github.com/stefapi/formivue-design#readme",
+  "author": "Stefapi",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./form": {
+      "types": "./dist/form.d.mts",
+      "import": "./dist/form.mjs"
+    },
+    "./package.json": "./package.json",
+    "./connectors": {
+      "types": "./dist/connectors.d.mts",
+      "import": "./dist/connectors.mjs"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown --config-loader tsx"
+  },
+  "dependencies": {
+    "@formivue/shared": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@formivue/core": "workspace:*",
+    "@formivue/connectors": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@formivue/core": {
+      "optional": true
+    },
+    "@formivue/connectors": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@formivue/core": "workspace:*",
+    "@formivue/connectors": "workspace:*"
+  }
+}

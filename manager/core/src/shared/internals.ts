@@ -733,6 +733,7 @@ export const batchSubmit = async <T>(
     return toJS(target.value)
   }
   target.setSubmitting(true)
+  let validationFailure: { error: unknown } | undefined
   try {
     notify(
       target,
@@ -745,7 +746,8 @@ export const batchSubmit = async <T>(
       LifeCycleTypes.ON_FORM_SUBMIT_VALIDATE_SUCCESS,
       LifeCycleTypes.ON_FIELD_SUBMIT_VALIDATE_SUCCESS,
     )
-  } catch {
+  } catch (error) {
+    validationFailure = { error }
     notify(
       target,
       LifeCycleTypes.ON_FORM_SUBMIT_VALIDATE_FAILED,
@@ -759,6 +761,7 @@ export const batchSubmit = async <T>(
   )
   let results: any
   try {
+    if (validationFailure) throw validationFailure.error
     if (target.invalid) {
       throw target.errors
     }
@@ -906,7 +909,7 @@ export const resetSelf = batch.bound(
     target.inputValue = typedDefaultValue
     target.inputValues = []
     target.caches = {}
-    if (!isUndef(target.value)) {
+    if (!options?.preserveValues && !isUndef(target.value)) {
       if (options?.forceClear) {
         target.value = typedDefaultValue
       } else {

@@ -312,3 +312,7 @@ Create a new adapter and session after editing a definition.
 ## Package links
 
 [Source](https://github.com/stefapi/formivue-design/tree/main/manager/connectors) · [Issues](https://github.com/stefapi/formivue-design/issues) · [MIT license](https://github.com/stefapi/formivue-design/blob/main/LICENSE)
+
+## Action parameters
+
+The optional sixth argument to `executeConnector` supplies scalar overrides by declared parameter name for GET and flat POST requests. Unspecified parameters retain their configured values. For a custom body, the field reader supplies substitutions. The optional `@formivue/actions/connectors` adapter handles both modes, propagates cancellation and guards field writes.

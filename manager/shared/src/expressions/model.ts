@@ -25,6 +25,9 @@ export const scopes = [
   'dependency',
   'context',
   'steps',
+  'results',
+  'event',
+  'error',
 ] as const
 export interface Reference {
   readonly kind: 'ref'

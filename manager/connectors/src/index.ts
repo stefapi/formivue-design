@@ -221,10 +221,17 @@ function buildRequest(
   connector: ConnectorRequest,
   read: (field: string) => unknown,
   resolve?: ResolveHeader,
+  parameters?: Readonly<Record<string, ConnectorScalar>>,
 ) {
   const params: Record<string, ConnectorScalar> = Object.create(null)
   for (const parameter of connector.parameters) {
-    const value = 'field' in parameter ? read(parameter.field) : parameter.value
+    const value =
+      parameters &&
+      Object.prototype.hasOwnProperty.call(parameters, parameter.name)
+        ? parameters[parameter.name]
+        : 'field' in parameter
+          ? read(parameter.field)
+          : parameter.value
     check(scalar(value), 'Invalid parameter: ' + parameter.name)
     params[parameter.name] = value
   }
@@ -464,12 +471,13 @@ export async function executeConnector(
   transport: ConnectorTransport,
   signal?: AbortSignal,
   resolve?: ResolveHeader,
+  parameters?: Readonly<Record<string, ConnectorScalar>>,
 ): Promise<ConnectorResult> {
   validateConnector(connector)
   signal?.throwIfAborted()
   const output = { ...connector.output }
   const { data } = await send(
-    buildRequest(connector, read, resolve),
+    buildRequest(connector, read, resolve, parameters),
     transport,
     signal,
   )

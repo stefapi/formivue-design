@@ -1722,3 +1722,13 @@ test('form query undefined query should not throw error', () => {
   expect(() => form.query('*').take()).not.toThrowError()
   expect(Object.keys(form.fields)).toEqual([])
 })
+
+test('a rejected validation blocks submission even without field feedback', async () => {
+  const form = attach(createForm())
+  const failure = new Error('validation unavailable')
+  vi.spyOn(form, 'validate').mockRejectedValueOnce(failure)
+  const submit = vi.fn()
+  await expect(form.submit(submit)).rejects.toBe(failure)
+  expect(submit).not.toHaveBeenCalled()
+  expect(form.submitting).toBe(false)
+})

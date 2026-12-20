@@ -377,6 +377,8 @@ export interface IVoidFieldProps<
 }
 
 export interface IFieldResetOptions {
+  /** Reset interaction state after the document has already restored its values. */
+  preserveValues?: boolean
   forceClear?: boolean
   validate?: boolean
 }
