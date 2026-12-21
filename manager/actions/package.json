@@ -1,7 +1,7 @@
 {
   "name": "@formivue/actions",
   "description": "Headless execution and validation of versioned x-actions documents for forms",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stefapi/formivue-design.git",

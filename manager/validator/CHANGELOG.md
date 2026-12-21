@@ -1,5 +1,23 @@
 # Changelog
 
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [661a78f]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+  - @formivue/shared@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

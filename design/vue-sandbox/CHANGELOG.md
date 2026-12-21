@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies [f2ec13a]
+- Updated dependencies [661a78f]
+- Updated dependencies [f2ec13a]
+- Updated dependencies [3aba898]
+  - @formivue-design/vue@3.2.0
+  - @formivue-design/shared@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

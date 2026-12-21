@@ -1,7 +1,7 @@
 {
   "name": "@formivue-design/rich-text-runtime",
   "description": "Optional Tiptap editor for Formivue rich text fields",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stefapi/formivue-design.git",

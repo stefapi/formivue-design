@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.2.0
+
+### Minor Changes
+
+- 37112fd: Expose classic, network and maps entry points for selective registration and loading. Add the optional ELK layout to NetworkGraph.
+
+### Patch Changes
+
+- Updated dependencies [1324c01]
+- Updated dependencies [1324c01]
+- Updated dependencies [2a83adc]
+- Updated dependencies [661a78f]
+- Updated dependencies [d5d047b]
+- Updated dependencies [2a83adc]
+- Updated dependencies [1324c01]
+- Updated dependencies [cac8e52]
+- Updated dependencies [925f3b8]
+- Updated dependencies [d5d047b]
+  - @formivue-design/vue-ui@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

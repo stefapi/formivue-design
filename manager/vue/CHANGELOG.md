@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.2.0
+
+### Patch Changes
+
+- 925f3b8: Add optional evaluation traces, a bounded headless history and a Vue debugger for isolated rule simulations. Inspect conditions, input values, priorities and action effects per row.
+
+  Prevent pending Vue updates from restoring default values for a deleted row.
+
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [661a78f]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [3aba898]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+  - @formivue/shared@3.2.0
+  - @formivue/core@3.2.0
+  - @formivue/json-schema@3.2.0
+  - @formivue/reactive@3.2.0
+  - @formivue/reactive-vue@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

@@ -1,0 +1,45 @@
+# @formivue-design/templates
+
+## 3.2.0
+
+### Patch Changes
+
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [661a78f]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [925f3b8]
+- Updated dependencies [2a83adc]
+- Updated dependencies [ee99759]
+  - @formivue/rules@3.2.0
+  - @formivue/rules-inspector@3.2.0

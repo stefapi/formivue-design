@@ -1,7 +1,7 @@
 {
   "name": "@formivue/connectors",
   "description": "Declarative REST connectors for Formivue fields",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stefapi/formivue-design.git",

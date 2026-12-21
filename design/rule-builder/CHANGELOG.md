@@ -1,0 +1,75 @@
+# @formivue-design/rule-builder
+
+## 3.2.0
+
+### Minor Changes
+
+- 2a83adc: Filter repeated rows for footer calculations using all or any conditions. Apply the same selection to displayed totals, grouped subtotals and rule references.
+- 661a78f: Add a versioned, typed x-actions reader and preserve validated action metadata in UI documents and schemas without executing it.
+
+  Add an opt-in headless action engine with per-session capabilities, typed execution contexts, concurrency policies and cancellation.
+
+  Expose optional form and field handlers at `@formivue/actions/form`. Prevent form and field submission callbacks from running when validation rejects without leaving field feedback.
+
+  Add localized Button, Submit and Reset materials, an opt-in Vue action provider and document reset to the latest loaded revision.
+
+  Add the optional `/actions` designer and runtime family with ButtonGroup, DropdownButton and ActionBar. Each child button keeps its own action bindings when reordered.
+
+  Add a localized Actions section for single button commands, typed field values and validation on blur. Preserve complex sequences and protect drafts against conflicting changes.
+
+  Add the optional `@formivue-design/action-builder` package for nested click sequences, typed field comparisons, parallel steps and error handling. Register it in Standard, Business and Full.
+
+  Support typed expressions, dynamic command inputs and scoped references to earlier action results, event data and caught errors in the action engine and advanced editor.
+
+  Add the optional connector adapter and editor catalog, scoped request cancellation, repeated-click controls and stale response protection for connector actions.
+
+  Support named manual and mixed reactions, explicit rule evaluation without writes and targeted rule application from button actions.
+
+  Connect button actions to authorized workflow transitions and validated navigation within Stepper and Questionnaire.
+
+  Add named application notifications and awaited calls with a serializable designer catalog, typed inputs, explicit result projection and per-session authorization.
+
+  Add action confirmations, typed notifications, localized runtime feedback, button execution states and editable message previews.
+
+  Add form-scoped reusable sequences, typed action calls, transitive capability checks and a global action manager with usage navigation and cycle prevention.
+  Synchronize action trees and JSON with optional Monaco, validate archived calls and update field, page and result references on rename.
+  Add structural execution traces and an offline action simulator with isolated fixtures, masked field effects, diagnostics and in-memory replay.
+  Enforce host authorization for restricted button sessions, validate action metadata locations and nested legacy references, and improve keyboard navigation and status announcements.
+
+- 2a83adc: Use configured totals and grouped subtotals as numeric sources in rule conditions, actions and formulas. Support current-row groups and explicit group keys.
+- 2a83adc: Choose raw or rounded values for totals and raw, rounded or adjusted values for subtotals in conditions, formulas and actions. Read the signed rounding adjustment directly with `footerValue: "adjustment"` on a subtotal. Rounded subtotal references now read the value before distribution. For legacy standalone rules, use `upgradeLegacySubtotalValues` to preserve the displayed subtotal. The designer upgrades saved projects automatically.
+- 2a83adc: Choose between aggregating rows and summing rounded subtotals for grouped lists. Override the list default for individual calculations and use the same totals in business rules.
+- 2a83adc: Configure separate filters for each numeric field's total and grouped subtotals. Existing calculations inherit the list filter. Rule references follow the same selection as the displayed footer.
+- 2a83adc: Add ordered, independently filtered totals and subtotals on the same numeric field. Select calculations by stable ID in conditions, actions and formulas.
+- 2a83adc: Add a headless engine for declarative business rules and a standalone Vue editor with nested conditions, priorities and custom actions.
+
+  Support validated project extension documents and apply archived rules in the standard designer preview.
+
+  Track rule paths across field renames, moves and data model variants.
+
+  Support row-scoped rules in repeatable fields. Preserve field identities and layout aliases after inserts, moves and removals.
+
+  Support row aggregates in conditions and actions, including per-parent totals and duplicate detection.
+
+  Add arithmetic formulas to rule actions and comparisons, with nested calculations, numeric aggregates and row-scoped field references.
+
+  Support optional decimal places and rounding modes on formulas and numeric aggregates, including nested and row-scoped calculations.
+
+### Patch Changes
+
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [661a78f]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [3aba898]
+- Updated dependencies [925f3b8]
+- Updated dependencies [2a83adc]
+- Updated dependencies [ee99759]
+  - @formivue/rules@3.2.0
+  - @formivue-design/structure-editor@3.2.0

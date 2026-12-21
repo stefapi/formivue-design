@@ -1,6 +1,6 @@
 {
   "name": "@formivue-design/data-schema-charts",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Chart contracts for Formivue data documents",
   "type": "module",
   "main": "./dist/index.mjs",

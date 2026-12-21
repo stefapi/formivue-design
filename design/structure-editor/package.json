@@ -1,6 +1,6 @@
 {
   "name": "@formivue-design/structure-editor",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Structured document editing sessions and an accessible Vue tree for Formivue",
   "type": "module",
   "main": "./dist/index.mjs",

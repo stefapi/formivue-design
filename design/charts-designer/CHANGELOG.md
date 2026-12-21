@@ -1,5 +1,57 @@
 # Changelog
 
+## 3.2.0
+
+### Minor Changes
+
+- 37112fd: Expose classic, network and maps entry points for selective registration and loading. Add the optional ELK layout to NetworkGraph.
+- f2ec13a: Group material settings by purpose and let installed modules add localized sections. Register ChartSettingsSections to group chart axes and series. The new sections preserve the original property paths in exported forms.
+- 37112fd: Expose chartExtension for optional registration of chart materials, palette groups, property editors and document contracts. The playground can now run advanced controls without Unovis.
+
+### Patch Changes
+
+- Updated dependencies [1324c01]
+- Updated dependencies [1324c01]
+- Updated dependencies [1324c01]
+- Updated dependencies [1324c01]
+- Updated dependencies [2a83adc]
+- Updated dependencies [f2ec13a]
+- Updated dependencies [37112fd]
+- Updated dependencies [2a83adc]
+- Updated dependencies [f2ec13a]
+- Updated dependencies [661a78f]
+- Updated dependencies [2a83adc]
+- Updated dependencies [d5d047b]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [2a83adc]
+- Updated dependencies [1324c01]
+- Updated dependencies [2a83adc]
+- Updated dependencies [1324c01]
+- Updated dependencies [1324c01]
+- Updated dependencies [2a83adc]
+- Updated dependencies [cac8e52]
+- Updated dependencies [7458ebe]
+- Updated dependencies [f2ec13a]
+- Updated dependencies [3aba898]
+- Updated dependencies [f2ec13a]
+- Updated dependencies [2a83adc]
+- Updated dependencies [925f3b8]
+- Updated dependencies [155fc73]
+- Updated dependencies [d5d047b]
+- Updated dependencies [2a83adc]
+  - @formivue-design/vue-settings-form@3.2.0
+  - @formivue-design/vue-ui@3.2.0
+  - @formivue-design/formivue-transformer@3.2.0
+  - @formivue-design/formivue-vue@3.2.0
+  - @formivue-design/vue@3.2.0
+  - @formivue-design/charts-runtime@3.2.0
+  - @formivue-design/core@3.2.0
+  - @formivue/json-schema@3.2.0
+  - @formivue-design/data-schema-charts@3.2.0
+  - @formivue/reactive-vue@3.2.0
+
 ## 3.1.1
 
 ### Patch Changes

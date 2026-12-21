@@ -1,6 +1,6 @@
 {
   "$comment": "Source of shared metadata for the root package and all workspaces in manager/, design/, and examples/. After changing the version here, run pnpm meta:sync to update the package manifests. pnpm meta:check verifies them as part of pnpm lint.",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/stefapi/formivue-design.git"

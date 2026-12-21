@@ -1,6 +1,6 @@
 {
   "name": "@formivue-design/templates",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Serializable Formivue project templates with sample data, rules and scenarios",
   "type": "module",
   "main": "./dist/index.mjs",

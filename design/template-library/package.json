@@ -1,6 +1,6 @@
 {
   "name": "@formivue-design/template-library",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "description": "Vue project template gallery for Formivue",
   "type": "module",
   "main": "./dist/index.mjs",
