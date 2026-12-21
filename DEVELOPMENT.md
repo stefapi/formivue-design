@@ -548,8 +548,7 @@ The shared editor adds one bundled dependency, `jsonc-parser`, to all four
 profiles. Its token checks prevent duplicate properties and lossy numbers
 from reaching the tree. Profile checks require the shared editor and parser,
 exclude the connector builder in Light and Standard and allow Monaco only in
-Full. The [lot 06.10 measurements](.plans/structure-editor.md#lot-0610) record
-the reference changes and results for clean installs.
+Full.
 
 - `external` counts distinct installed package names reachable through
   `dependencies` per workspace, excluding Formivue and type declarations.
