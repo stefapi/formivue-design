@@ -16,7 +16,7 @@ npm install @formivue-design/vue-settings-form
 
 ## Dependencies
 
-- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.2.0`, `@formivue/json-schema@^3.2.0`, `@formivue/reactive@^3.2.0`, `@formivue/reactive-vue@^3.2.0`, `@formivue/shared@^3.2.0`, `@formivue/vue@^3.2.0`.
 - **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/formivue-vue`, `@formivue-design/i18n-editor`, `@formivue-design/structure-editor`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`.
 - **Third-party dependencies** (installed by npm) — `@lucide/vue`, `classnames`.
 

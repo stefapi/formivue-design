@@ -6,6 +6,8 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-21
+
 ### Added
 
 #### Form engine and controls
@@ -55,6 +57,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Security
 
+- Ship the optional code editor with locally built Monaco assets and bundled declarations. Consumers no longer install Monaco’s pinned DOMPurify dependency.
 - Keep connector credentials in the host session and mask secret headers in request diagnostics. Preview requests without dispatching them. ([`b8d451c`](https://github.com/stefapi/formivue-design/commit/b8d451c9bcecb8539f2807a04d23f935e326c0ec))
 - Validate declarative actions and reactions during import. Reject ambiguous reference rewrites. Restricted action execution requires explicit host authorization independently of JavaScript trust. ([`d55ebd4`](https://github.com/stefapi/formivue-design/commit/d55ebd44b63f48efcf089a6bc059d7a90fffb091), [`4089fac`](https://github.com/stefapi/formivue-design/commit/4089fac3af96d427cc6635c8276692416120bf9d), [`b99f37e`](https://github.com/stefapi/formivue-design/commit/b99f37ee6c242327fd3f8c859d2cd64b032341ad))
 - Run a dependency audit in CI alongside isolated profile checks. ([`30134f6`](https://github.com/stefapi/formivue-design/commit/30134f6e35e58f3ea840436e04c3706344968bcf))
@@ -98,6 +101,7 @@ This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Visual Vue designer with a component palette, settings panel, undo and redo, and JSON Schema import and export.
 - Standard form materials, advanced controls and layouts, chart materials, and playgrounds for the designer and form engine.
 
-[Unreleased]: https://github.com/stefapi/formivue-design/compare/18a74c35863c8d81a5658101656b8912ea7bab3d...main
+[Unreleased]: https://github.com/stefapi/formivue-design/compare/@formivue/core@3.2.0...main
+[3.2.0]: https://github.com/stefapi/formivue-design/compare/18a74c35863c8d81a5658101656b8912ea7bab3d...@formivue/core@3.2.0
 [3.1.0]: https://github.com/stefapi/formivue-design/compare/8ae97b832cf24cbf950917c87fbcfca6fc900050...18a74c35863c8d81a5658101656b8912ea7bab3d
 [3.0.3]: https://github.com/stefapi/formivue-design/commit/8ae97b832cf24cbf950917c87fbcfca6fc900050

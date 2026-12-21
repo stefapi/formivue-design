@@ -18,7 +18,7 @@ npm install @formivue-design/vue-settings-form
 
 ## Dependencies
 
-- **Required peers** — `vue@^3.5.0`, `@formivue/reactive-vue@^3.1.0`.
+- **Required peers** — `vue@^3.5.0`, `@formivue/reactive-vue@^3.2.0`.
 - **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`.
 - **Third-party dependencies** (installed by npm) — `@babel/parser`, `@monaco-editor/loader`, `classnames`, `prettier`.
 

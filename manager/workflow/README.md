@@ -12,7 +12,7 @@ npm install @formivue/workflow
 
 ## Dependencies
 
-- **Optional peer** — `@formivue/actions@3.1.0` for registering form actions.
+- **Optional peer** — `@formivue/actions@3.2.0` for registering form actions.
 - **Installed by npm** — `@formivue/rules`.
 
 ## Usage

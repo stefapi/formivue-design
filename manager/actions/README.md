@@ -13,8 +13,8 @@ npm install @formivue/actions
 
 ## Dependencies
 
-- **Optional peer** — `@formivue/core@3.1.0` for the `/form` adapter.
-- **Optional peer** — `@formivue/connectors@3.1.0` for the `/connectors` adapter.
+- **Optional peer** — `@formivue/core@3.2.0` for the `/form` adapter.
+- **Optional peer** — `@formivue/connectors@3.2.0` for the `/connectors` adapter.
 - **Installed by npm** — `@formivue/shared`.
 
 ## Usage

@@ -16,7 +16,7 @@ npm install @formivue/core
 
 ## Dependencies
 
-- **Optional peer** — `@formivue/actions@3.1.0` for registering form actions.
+- **Optional peer** — `@formivue/actions@3.2.0` for registering form actions.
 - **Installed by npm** — `@formivue/core`, `@formivue/reactive`, `@formivue/shared`, `decimal.js`.
 
 ## Usage

@@ -10,7 +10,7 @@ npm install @formivue-design/formivue-vue vue@^3.5.0 @formivue/core @formivue/js
 
 ## Dependencies
 
-- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.1.0`, `@formivue/json-schema@^3.1.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/shared@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Required peers** — `vue@^3.5.0`, `@formivue/core@^3.2.0`, `@formivue/json-schema@^3.2.0`, `@formivue/reactive@^3.2.0`, `@formivue/reactive-vue@^3.2.0`, `@formivue/shared@^3.2.0`, `@formivue/vue@^3.2.0`.
 - **Installed by npm** — `@formivue-design/core`, `@formivue-design/formivue-runtime`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-ui`.
 
 ## Quick start

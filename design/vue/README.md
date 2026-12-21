@@ -18,7 +18,7 @@ npm install @formivue-design/core
 
 ## Dependencies
 
-- **Required peers** — `vue@^3.5.0`, `@formivue/reactive@^3.1.0`, `@formivue/reactive-vue@^3.1.0`, `@formivue/vue@^3.1.0`.
+- **Required peers** — `vue@^3.5.0`, `@formivue/reactive@^3.2.0`, `@formivue/reactive-vue@^3.2.0`, `@formivue/vue@^3.2.0`.
 - **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/shared`, `@formivue-design/vue-ui`.
 - **Third-party dependencies** (installed by npm) — `@lucide/vue`, `classnames`, `dateformat`.
 

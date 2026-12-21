@@ -10,7 +10,7 @@ npm install @formivue-design/core @formivue/json-schema @formivue/path @formivue
 
 ## Dependencies
 
-- **Required peers** — `@formivue/json-schema@^3.1.0`, `@formivue/path@^3.1.0`, `@formivue/reactive@^3.1.0`.
+- **Required peers** — `@formivue/json-schema@^3.2.0`, `@formivue/path@^3.2.0`, `@formivue/reactive@^3.2.0`.
 - **Installed by npm** — `@formivue-design/shared`.
 
 ## Usage
