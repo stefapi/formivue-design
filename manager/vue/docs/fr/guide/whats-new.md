@@ -1,4 +1,8 @@
-# Formivue 3.1
+# Formivue 3.2
+
+La version **3.2.0** du 21 décembre 2026 concerne les 45 bibliothèques. Le moteur expose les événements de prise et de perte de focus des champs. Les [validateurs](./validation.md) acceptent les schémas synchrones avec `safeParse`, dont Zod Mini.
+
+Dans une liste de dépenses, vous pouvez filtrer les lignes à totaliser, calculer un sous-total par catégorie et répartir les écarts d’arrondi. Le [débogueur de règles](./api/rule-debugger.md) permet de rejouer les réponses HTTP et de comparer les résultats par clé de ligne.
 
 ## Nouveautés du designer
 
@@ -23,6 +27,6 @@ Un projet peut associer `ui.json`, `data.schema.json` et `data.json` avec des va
 
 `FormPath` parcourt les propriétés propres. `compileDataValidator` et `createDataDocument` prennent en charge le brouillon 2020-12 de JSON Schema, JSON Patch et les révisions. L’[adaptateur Zod](./validation.md) accepte aussi Zod Mini.
 
-## Découvrir Formivue 3.1
+## Découvrir Formivue 3.2
 
 [Lancez les sept démos](./demos.md), [testez un modèle de projet](./designer.md) ou [choisissez un profil](./extensions.md).

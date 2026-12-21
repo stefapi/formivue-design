@@ -40,4 +40,4 @@ features:
 npm install @formivue/core @formivue/vue vue@^3.5.0
 ```
 
-[Afficher un export du designer](/fr/guide/json-schema#render-a-designer-export) · [Composants Vue](/fr/guide/vue-components) · [Formivue 3.1](/fr/guide/whats-new)
+[Afficher un export du designer](/fr/guide/json-schema#render-a-designer-export) · [Composants Vue](/fr/guide/vue-components) · [Formivue 3.2](/fr/guide/whats-new)

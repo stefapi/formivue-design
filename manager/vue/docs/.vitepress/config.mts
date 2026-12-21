@@ -117,7 +117,7 @@ function navigation(fr: boolean) {
           page('', 'Introduction', 'Introduction'),
           page('packages', 'Package guide', 'Bibliothèques'),
           page('documents', 'JSON files and fields', 'Fichiers JSON et champs'),
-          page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
+          page('whats-new', 'Formivue 3.2', 'Formivue 3.2'),
           page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
           page('designer', 'Designer and templates', 'Designer et modèles'),
           page('preview', 'Preview sources', 'Sources de l’aperçu'),

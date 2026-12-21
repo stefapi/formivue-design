@@ -49,7 +49,7 @@ npm install @formivue/core @formivue/vue vue@^3.5.0
 - [Validation](./validation.md) — rules, formats, locales, `zodValidator`
 - [Reactivity](./reactive.md) — `@formivue/reactive` + the `reactive-vue` bridge
 - [Utilities](./utilities.md) — `@formivue/shared`, `@formivue/path`, `@formivue/grid`
-- [What's new in 3.1](./whats-new.md) — designer, actions and integrations
+- [What's new in 3.2](./whats-new.md) — designer, actions and integrations
 - [reactive vs Vue](./reactive-vs-vue.md) — which reactivity system when
 - [Ecosystem bridges (zod, vee-validate, i18n)](./ecosystem-bridges.md)
 
@@ -59,6 +59,6 @@ Run `pnpm demo:playground` from the repository root. The Vite playground
 includes markup fields, validation bridges and a **Designer form** rendered
 with the standard runtime registry.
 
-## Explore Formivue 3.1
+## Explore Formivue 3.2
 
 [Run the seven demos](./demos.md), [test a project template](./designer.md) or [choose a profile](./extensions.md).

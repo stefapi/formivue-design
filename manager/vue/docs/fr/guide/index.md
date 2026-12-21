@@ -47,6 +47,6 @@ npm install @formivue/core @formivue/vue vue@^3.5.0
 
 Lancez `pnpm demo:playground` à la racine du dépôt. Dans la rubrique des formulaires du designer, choisissez un modèle et modifiez une valeur pour observer ses règles.
 
-## Découvrir Formivue 3.1
+## Découvrir Formivue 3.2
 
 [Lancez les sept démos](./demos.md), [testez un modèle de projet](./designer.md) ou [choisissez un profil](./extensions.md).

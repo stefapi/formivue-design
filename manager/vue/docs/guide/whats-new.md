@@ -1,4 +1,8 @@
-# Formivue 3.1
+# Formivue 3.2
+
+Version **3.2.0**, released on December 21, 2026, covers all 45 packages. The form engine exposes field focus and blur events. [Validators](./validation.md) accept synchronous schemas with `safeParse`, including Zod Mini.
+
+In an expense list, you can filter rows for totals, calculate subtotals by category and distribute rounding differences. The [rule debugger](./api/rule-debugger.md) lets you replay HTTP responses and compare results by row key.
 
 ## Recent designer changes
 
@@ -39,6 +43,6 @@ for declarative bindings and trusted JavaScript.
   See [validation](./validation.md) and
   [ecosystem bridges](./ecosystem-bridges.md).
 
-## Explore Formivue 3.1
+## Explore Formivue 3.2
 
 [Run the seven demos](./demos.md), [test a project template](./designer.md) or [choose a profile](./extensions.md).
