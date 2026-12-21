@@ -73,23 +73,28 @@ Special forms:
 
 ## Custom lifecycles
 
+Register hooks during the synchronous execution of `effects`. Start remote work from the registered callback. After an `await`, a hook no longer has the registration context.
+
 ```ts
-import { createEffectHook, createEffectContext } from '@formivue/core'
+import { createForm, createEffectHook } from '@formivue/core'
 
-export const onFormSave = createEffectHook('onFormSave')
-export const SaveContext = createEffectContext<SavePayload>()
-
-// in effects:
-onFormSave(async (form) => {
-  /* ... */
+const onSaved = createEffectHook(
+  'order.saved',
+  (id: string) => (listener: (id: string) => void) => listener(id),
+)
+const order = createForm({
+  effects() {
+    onSaved((id) => console.log(id))
+  },
 })
-
-// anywhere: form.notify('onFormSave', payload)
+order.notify('order.saved', 'ORD-42')
 ```
 
-`LifeCycleTypes` enumerates every built-in event type
-(`ON_FORM_SUBMIT_FAILED`, `ON_FIELD_INPUT_VALUE_CHANGE`, …) if you need to
-`form.notify()` raw types.
+The first callback receives the payload sent through `notify`. It returns a function that receives the arguments supplied to `onSaved` at registration. Here the listener prints `ORD-42`. Use a domain-specific event name to keep this event distinct from the built-in `LifeCycleTypes` notifications.
+
+### Avoid duplicate subscriptions
+
+`form.addEffects('customer', register)` keeps the first group registered for that identifier. When the customer changes, call `form.removeEffects('customer')` before attaching new callbacks. For raw event logging, keep the number returned by `form.subscribe` and pass it to `form.unsubscribe`. [Full lifecycle example](./api/core.md).
 
 ## Choose between an effect, a reaction and an action
 

@@ -151,7 +151,18 @@ and rebuild changed packages before refreshing the reference. To add a package,
 link it from both `manager/vue/docs/{guide,fr/guide}/packages.md` tables and add
 `manager/vue/docs/.vitepress/api/examples/<slug>.ts`. Its first two comment
 lines introduce the example in English and French. The rest is the displayed
-TypeScript snippet. Check the snippets with
+TypeScript snippet. For a second scenario use the same format in `usage/<slug>.ts`
+beside `examples/`. Write both `reference/en/<slug>.md` and
+`reference/fr/<slug>.md` in the same API directory. Use level-two headings
+for practical scenarios. Mention public symbols in backticks so their API
+entries can link back to the relevant section. The API generator associates calls with declarations and
+links short test excerpts to their source when the guide has no matching call.
+It documents instance methods even for classes obtained only through a factory.
+Each public method needs a description and a call example in both languages.
+In `methods.mjs`, use the exact receiver and method shown in the reference.
+The first entry supplies example arguments without parentheses, followed by
+English and French explanations. A matching guide or test call takes priority.
+Standalone type aliases and interfaces are excluded. Check the snippets with
 `pnpm exec tsc -p manager/vue/docs/.vitepress/api` and restart the docs server
 after changing the declarations or examples.
 

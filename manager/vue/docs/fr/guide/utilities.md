@@ -1,75 +1,42 @@
 # Utilitaires, chemins et grilles
 
-## `@formivue/shared`
-
-`@formivue/shared` rassemble les fonctions communes du moteur et réexporte les chemins de `@formivue/path`.
-
-- **Tableaux** — `toArr`, `each`, `map`, `reduce`, `every`, `some`, `find`,
-  `findIndex`, `includes`, `move`.
-- **Casse** — `lowerCase`, `upperCase`, `camelCase`, `pascalCase`,
-  `paramCase`.
-- **Tests de type** — `isArr`, `isFn`, `isStr`, `isBool`, `isNum`, `isObj`,
-  `isPlainObj`, `isMap`, `isSet`, `isWeakMap`, `isWeakSet`,
-  `isNumberLike`, `isRegExp`, `isHTMLElement`, `getType`.
-- **Copie, comparaison et valeurs vides** — `clone`, `shallowClone`, `isEqual`,
-  `isUndef`, `isValid`, `isEmpty`, `stringLength`.
-- **Fusion et valeurs par défaut** — `merge` (deepmerge), `lazyMerge`, `defaults`.
-- **Divers** — `deprecate(fn, message)`, `uid(len?)`,
-  `globalThisPolyfill`, `instOf`, `Subscribable`,
-  `applyMiddleware`/`IMiddleware`.
-
-## `@formivue/path` — `FormPath`
-
-`query`, `setValuesIn` et les effets utilisent la même syntaxe de chemins et de motifs.
-
-Les accesseurs suivent uniquement les propriétés propres, y compris pour les chemins déstructurés. Ils ignorent les chemins contenant `__proto__`, `prototype` ou `constructor`.
+## Préparer une modification sans toucher aux réponses
 
 ```ts
-import { FormPath } from '@formivue/shared' // réexporté par le moteur et Vue
+import { clone, FormPath, move } from '@formivue/shared'
 
-FormPath.parse('users.*.email') // joker
-FormPath.match('*(users)') // groupe d’alias pour field.address et field.path
-FormPath.getIn(values, 'users.0.name')
-FormPath.setIn(values, 'users.0.name', 'Jane')
-FormPath.existIn(values, 'users.0.name')
-FormPath.ensureIn(values, 'users.0.status', 'active')
-FormPath.deleteIn(values, 'users.0.status')
+const values = { users: [{ name: 'Lou' }, { name: 'Sam' }] }
+const draft = clone(values)
+move(draft.users, 1, 0)
+FormPath.setIn(draft, 'users.0.name', 'Samira')
+console.log(FormPath.getIn(draft, 'users.0.name')) // Samira
+console.log(values.users[0].name) // Lou
 ```
 
-Instance: `concat`, `slice`, `push`, `pop`, `splice`, `parent`, `includes`,
-`match`, `matchAliasGroup`, `forEach/map/reduce`, `getIn/setIn/deleteIn`,
-`ensureIn`, `existIn`. Properties: `entire`, `segments`,
-`isMatchPattern`, `isWildMatchPattern`, `isRegExp`,
-`haveRelativePattern`, `haveExcludePattern`, `matchScore`.
+`clone` copie aussi les objets imbriqués. Une copie avec `{ ...values }` partagerait le tableau et le changement de nom serait visible dans les réponses originales. [`move`](./api/shared.md) modifie le tableau reçu et le renvoie. Les indices commencent à zéro. Pour un tableau déjà lié à des champs, utilisez [`ArrayField.move`](./api/core.md) pour déplacer aussi les champs.
 
-## `@formivue/grid`
+`FormPath` est le nom sous lequel `shared` réexporte [`Path`](./api/path.md). Utilisez un chemin précis pour écrire une valeur. Dans `form.query('users.*.name')`, le joker sélectionne les champs de toutes les lignes. Les accesseurs suivent les propriétés propres et ignorent les chemins contenant `__proto__`, `prototype` ou `constructor`.
 
-`FormGrid` utilise la largeur du conteneur pour recalculer la propriété CSS `grid-template-columns`.
+## Mesurer une grille dans Vue
+
+Appelez `useColumns` pendant `setup` avec la référence du conteneur. La grille mesure sa largeur au montage. Quand un panneau latéral s’ouvre, la largeur disponible peut changer même si la fenêtre conserve sa taille.
 
 ```ts
+import { onMounted, onUnmounted, type Ref } from 'vue'
 import { Grid } from '@formivue/grid'
-
-const grid = new Grid({
-  maxColumns: [3, 5, 6], // par seuil
-  minColumns: 2,
-  maxWidth: 300,
-  minWidth: 100,
-  columnGap: 8,
-  rowGap: 4,
-  colWrap: true,
-  breakpoints: [720, 1280, 1920], // valeurs par défaut
-  strictAutoFit: false,
-  shouldVisible(node, grid) {
-    return true
-  },
-  onDigest(grid) {
-    /* layout re-computed */
-  },
-  onInitialized(grid) {},
-})
-
-const dispose = grid.connect(containerElement) // ResizeObserver natif
-const columns = grid.templateColumns
+export function useColumns(container: Ref<HTMLElement | null>) {
+  const grid = new Grid<HTMLElement>({
+    minWidth: 200,
+    columnGap: 12,
+    onDigest: (g) => console.log(g.width),
+  })
+  let disconnect: (() => void) | undefined
+  onMounted(() => {
+    if (container.value) disconnect = grid.connect(container.value)
+  })
+  onUnmounted(() => disconnect?.())
+  return grid
+}
 ```
 
-Chaque `GridNode` expose `index`, `visible`, `column`, `row`, `span`, `originSpan` et `element`. `Grid.id(options)` sérialise les options.
+Dans `onDigest`, lisez `g.templateColumns` pour alimenter la propriété CSS `grid-template-columns`. Si la largeur vaut zéro, la chaîne est vide. Vérifiez que le conteneur est visible. Le démontage appelle la fonction renvoyée par [`Grid.connect`](./api/grid.md) pour arrêter l’observation.

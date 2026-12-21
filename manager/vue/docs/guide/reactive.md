@@ -4,42 +4,40 @@
 built on `@formivue/reactive`, a framework-agnostic reactivity system —
 which is why core runs headless, in Node, workers or any renderer.
 
+## Track a derived value
+
 ```ts
-import {
-  observable, batch, action, untracked,
-  autorun, reaction, observe, define, model,
-} from '@formivue/reactive'
+import { observable, autorun, reaction, batch } from '@formivue/reactive'
 
-const state = observable({ count: 0 })
+const line = observable({ price: 10, quantity: 2 })
+const stopDisplay = autorun(() => console.log(line.price * line.quantity))
+const stopHistory = reaction(
+  () => line.price * line.quantity,
+  (total, previous) => console.log({ previous, total }),
+)
 
-// annotations
-observable.box(value) / observable.ref(value)
-observable.deep(target)   / observable.shallow(target)
-observable.computed(() => ...)
-
-autorun(() => console.log(state.count))   // collects dependencies, re-runs on change
-reaction(() => state.count, (v, old) => {}) // run-on-change
-batch(() => { state.count = 1; state.count = 2 })  // ONE notification — synchronous
-observe(target, (operation) => {})
-define(target, { count: observable.deep })   // typed annotations
-model(target)                                 // deep observable + observable.model
-untracked(() => ...)                          // no dependency collection
-action(fn) / action.bound                     // boundary variants: batch.bound, batch.scope
+batch(() => {
+  line.price = 12
+  line.quantity = 3
+})
+stopDisplay()
+stopHistory()
 ```
 
-Externals: `isObservable`, `isAnnotation`, `isSupportObservable`,
-`markRaw`, `markObservable`, `raw`, `toJS`, `contains`, `hasCollected`.
-A `Tracker` class gives manual dependency tracking (`track()`/`dispose()`).
+`autorun` reads price and quantity on installation, so it displays 20. The batch then produces 36 in a single update. `reaction` establishes a baseline on its first pass and sends `{ previous: 20, total: 36 }` on the second. If changes cancel out and preserve the total, the reaction skips that equal result.
 
-Read the full rationale (why two reactivity systems and how **not** to mix
-them) in the [reactive vs Vue guide](./reactive-vs-vue.md).
+To receive the mutations themselves, call `observe` on the object. Put diagnostic reads inside `untracked` to exclude them from dependency tracking. Group synchronous writes in `batch` after receiving remote data. [Compare subscriptions](./api/reactive.md) and [choose between Vue and Formivue](./reactive-vs-vue.md).
 
 ## Connecting Vue with `@formivue/reactive-vue`
 
 Two exports: `observer(component)` and `useObserver(options?)`.
 
 ```ts
+import { defineComponent, h } from 'vue'
+import { createForm } from '@formivue/core'
 import { observer } from '@formivue/reactive-vue'
+
+const form = createForm({ initialValues: { city: 'Paris' } })
 
 // wraps a component's setup/render: reads of formivue models
 // inside render collect @formivue/reactive deps and re-run the render on change

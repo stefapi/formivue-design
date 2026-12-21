@@ -15,9 +15,8 @@ $ npm install --save @formivue/core @formivue/vue
 
 ```vue
 <script setup>
-import { FormProvider } from '@formivue/vue'
-import { createForm } from '@formivue/core'
-const form = createRawForm() // or createForm, see below
+import { createForm, FormProvider, FormConsumer } from '@formivue/vue'
+const form = createForm({ initialValues: { city: 'Lyon' } })
 </script>
 <template>
   <FormProvider :form="form">
@@ -28,9 +27,9 @@ const form = createRawForm() // or createForm, see below
 
 :::
 
-> `@formivue/vue` re-exports `createForm` as **`createRawForm`**, with the form
-> instance `markRaw`-ed for Vue so it is never made deeply reactive. Prefer it
-> in components.
+The public `createForm` factory from `@formivue/vue` applies `markRaw`. Create the instance in `setup` so later renders keep the same fields. In a child, `useForm()` returns a ref whose `.value` is the model. The `FormConsumer` slot already receives the unwrapped model.
+
+When a temporary screen shares a form with another step, decide who owns its lifetime. By default, the provider unmounts the model when leaving the screen. With `retain`, the host must arrange final cleanup. See [Vue context and adapters](./api/vue.md).
 
 ## Field components
 

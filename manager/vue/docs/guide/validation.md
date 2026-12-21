@@ -16,6 +16,19 @@ A custom validator may return `null` (no error), a `string` (message), a
 `boolean` (`false` = default message), or a structured
 `IValidateResult` (`{ type: 'error' | 'warning' | 'success', message }`).
 
+## Interpret the result
+
+```ts
+import { validate } from '@formivue/validator'
+
+const result = await validate('', [{ required: true }, { min: 2 }], {
+  validateFirst: true,
+})
+console.log(result.error?.length) // 1
+```
+
+Rules are awaited in order. With `validateFirst`, the first message stops processing, including a warning. Put blocking checks before warnings when this option is enabled. A rule failure appears in `result.error`. At form level, `form.validate()` rejects the promise when fields are invalid. See [the validator contract](./api/validator.md).
+
 ## Test a validator in the designer
 
 Select a field, open **Validation** and edit its rules. For a required text field, add a minimum length and try an empty value, a short string and a valid one in [Preview](./preview.md). Check the saved rule in `x-validator` after applying. An asterisk is a visual setting. Verify the actual error and submission behavior.
@@ -71,7 +84,7 @@ registerValidateRules({
     return value > 0 ? null : ((rule as any).message ?? 'Must be positive')
   },
 })
-registerValidateFormats({ siret: /^[0-9]{9}$/ })
+registerValidateFormats({ internalCode: /^[0-9]{9}$/ })
 ```
 
 `validate(value, validator, options)` is the raw entry point (returns

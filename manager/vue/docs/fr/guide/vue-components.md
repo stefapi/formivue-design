@@ -14,9 +14,8 @@ $ npm install --save @formivue/core @formivue/vue
 
 ```vue
 <script setup>
-import { FormProvider } from '@formivue/vue'
-import { createForm } from '@formivue/core'
-const form = createRawForm() // ou createForm
+import { createForm, FormProvider, FormConsumer } from '@formivue/vue'
+const form = createForm({ initialValues: { city: 'Lyon' } })
 </script>
 <template>
   <FormProvider :form="form">
@@ -27,7 +26,9 @@ const form = createRawForm() // ou createForm
 
 :::
 
-`createRawForm` applique `markRaw` à l’instance pour que Vue conserve la référence du moteur.
+La fabrique publique `createForm` de `@formivue/vue` applique `markRaw`. Créez l’instance dans `setup` pour que les rendus suivants retrouvent les mêmes champs. Dans un enfant, `useForm()` renvoie une référence dont `.value` est le modèle. Le slot de `FormConsumer` reçoit déjà le modèle déballé.
+
+Quand un écran temporaire partage un formulaire avec une autre étape, décidez qui gère sa durée de vie. Par défaut, le fournisseur appelle le démontage du modèle en quittant l’écran. Avec `retain`, l’hôte doit organiser la libération finale. Voir [le contexte et les adaptateurs Vue](./api/vue.md).
 
 ## Composants de champ
 

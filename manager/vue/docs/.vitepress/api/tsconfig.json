@@ -17,5 +17,5 @@
       "@formivue-design/*": ["../../../../../design/*/dist/index.d.mts"]
     }
   },
-  "include": ["examples/*.ts"]
+  "include": ["examples/*.ts", "usage/*.ts"]
 }

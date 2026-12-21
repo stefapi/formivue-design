@@ -159,17 +159,28 @@ const schema = {
 
 :::
 
-## API de la classe `Schema`
+## Modifier et sauvegarder un schéma
 
-Méthodes statiques — `Schema.getOrderProperties`, `Schema.compile`,
-`Schema.shallowCompile`, `Schema.isSchemaInstance`, `Schema.registerCompiler`,
-`Schema.registerPatches`, `Schema.registerVoidComponents`,
-`Schema.registerTypeDefaultComponents`, `Schema.registerPolyfills`,
-`Schema.enablePolyfills`, `Schema.silent`.
+La clé passée à `addProperty` devient le nom du champ. La méthode renvoie le nœud enfant. Gardez la racine pour sauvegarder le formulaire entier.
 
-Instance: `addProperty` / `removeProperty` / `setProperties`,
-`addPatternProperty` / `removePatternProperty` / `setPatternProperties`,
-`setAdditionalProperties`, `setItems` / `setAdditionalItems`,
-`findDefinitions(ref)`, `mapProperties`, `mapPatternProperties`,
-`reduceProperties`, `reducePatternProperties`, `compile(scope?)`,
-`fromJSON`, `toJSON`, **`toFieldProps()`** convertit le nœud en propriétés de champ pour `@formivue/core`.
+```ts
+import { Schema } from '@formivue/json-schema'
+
+const address = new Schema({ type: 'object' })
+const city = address.addProperty('city', {
+  type: 'string',
+  title: 'Destination',
+  'x-component': 'Input',
+})
+console.log(city.name) // city
+console.log(address.mapProperties((field, key) => [key, field.title]))
+// [['city', 'Destination']]
+const saved = JSON.stringify(address.toJSON())
+address.removeProperty('city')
+const restored = new Schema(JSON.parse(saved))
+console.log(restored.properties?.city.title) // Destination
+```
+
+`mapProperties` parcourt un niveau et transmet le nœud, la clé et l’indice au rappel. Pour afficher les champs d’une adresse imbriquée, appelez la méthode sur le nœud de cette adresse. `removeProperty` modifie le parent et renvoie le nœud retiré. Ici, la chaîne enregistrée avant la suppression conserve la ville.
+
+`toJSON()` décrit la structure. Enregistrez les réponses séparément avec les valeurs du formulaire. Au chargement, fournissez à `createSchemaField` un registre contenant `Input`. Le JSON conserve le nom du composant, son implémentation reste dans l’application. Pour synchroniser des réponses entre plusieurs éditeurs, consultez la [gestion des documents et des conflits](./api/json-schema.md).

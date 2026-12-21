@@ -188,18 +188,28 @@ const schema = {
 
 :::
 
-## `Schema` class API
+## Edit and save a schema
 
-Static: `Schema.getOrderProperties`, `Schema.compile`,
-`Schema.shallowCompile`, `Schema.isSchemaInstance`, `Schema.registerCompiler`,
-`Schema.registerPatches`, `Schema.registerVoidComponents`,
-`Schema.registerTypeDefaultComponents`, `Schema.registerPolyfills`,
-`Schema.enablePolyfills`, `Schema.silent`.
+The key passed to `addProperty` becomes the field name. The method returns the child node. Keep the root to save the complete form.
 
-Instance: `addProperty` / `removeProperty` / `setProperties`,
-`addPatternProperty` / `removePatternProperty` / `setPatternProperties`,
-`setAdditionalProperties`, `setItems` / `setAdditionalItems`,
-`findDefinitions(ref)`, `mapProperties`, `mapPatternProperties`,
-`reduceProperties`, `reducePatternProperties`, `compile(scope?)`,
-`fromJSON`, `toJSON`, **`toFieldProps()`** (the bridge turning a schema node
-into `@formivue/core` field props).
+```ts
+import { Schema } from '@formivue/json-schema'
+
+const address = new Schema({ type: 'object' })
+const city = address.addProperty('city', {
+  type: 'string',
+  title: 'Destination',
+  'x-component': 'Input',
+})
+console.log(city.name) // city
+console.log(address.mapProperties((field, key) => [key, field.title]))
+// [['city', 'Destination']]
+const saved = JSON.stringify(address.toJSON())
+address.removeProperty('city')
+const restored = new Schema(JSON.parse(saved))
+console.log(restored.properties?.city.title) // Destination
+```
+
+`mapProperties` visits one level and passes the node, key and index to the callback. To list fields inside a nested address, call it on the address node. `removeProperty` changes the parent and returns the removed node. The string saved before removal still contains the city.
+
+`toJSON()` describes the structure. Save answers separately using the form values. When loading, supply a registry containing `Input` to `createSchemaField`. JSON stores the component name while the application supplies its implementation. To synchronize answers across editors, see [documents and conflicts](./api/json-schema.md).

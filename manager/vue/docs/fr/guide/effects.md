@@ -65,21 +65,28 @@ createForm({
 
 ## Événements personnalisés
 
+Enregistrez les hooks pendant l’exécution synchrone de `effects`. Pour un chargement distant, déclenchez le travail asynchrone depuis le rappel enregistré. Un hook créé après un `await` ne dispose plus du contexte d’enregistrement.
+
 ```ts
-import { createEffectHook, createEffectContext } from '@formivue/core'
+import { createForm, createEffectHook } from '@formivue/core'
 
-export const onFormSave = createEffectHook('onFormSave')
-export const SaveContext = createEffectContext<SavePayload>()
-
-// dans les effets
-onFormSave(async (form) => {
-  /* ... */
+const onSaved = createEffectHook(
+  'order.saved',
+  (id: string) => (listener: (id: string) => void) => listener(id),
+)
+const order = createForm({
+  effects() {
+    onSaved((id) => console.log(id))
+  },
 })
-
-// ailleurs, appeler form.notify('onFormSave', payload)
+order.notify('order.saved', 'ORD-42')
 ```
 
-`LifeCycleTypes` répertorie les événements intégrés comme `ON_FORM_SUBMIT_FAILED` et `ON_FIELD_INPUT_VALUE_CHANGE`.
+Le premier rappel reçoit la charge utile envoyée par `notify`. Il renvoie une fonction qui reçoit les arguments passés à `onSaved` lors de l’enregistrement. Ici, le gestionnaire affiche `ORD-42`. Gardez un nom d’événement propre à votre domaine afin de ne pas confondre cet événement avec les notifications intégrées de `LifeCycleTypes`.
+
+### Éviter les abonnements en double
+
+`form.addEffects('customer', register)` conserve le premier groupe enregistré pour cet identifiant. Quand le client change, appelez `form.removeEffects('customer')` avant de rattacher les nouveaux rappels. Pour un journal brut, gardez le nombre renvoyé par `form.subscribe` et transmettez-le à `form.unsubscribe`. [Exemple de cycle complet](./api/core.md).
 
 ## Choisir entre effet, réaction et action
 

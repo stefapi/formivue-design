@@ -12,6 +12,19 @@ field.setValidator([
 
 Une fonction peut renvoyer `null` en cas de succès, une chaîne pour un message, `false` pour le message par défaut ou un objet `IValidateResult`.
 
+## Interpréter le résultat
+
+```ts
+import { validate } from '@formivue/validator'
+
+const result = await validate('', [{ required: true }, { min: 2 }], {
+  validateFirst: true,
+})
+console.log(result.error?.length) // 1
+```
+
+Les règles sont attendues dans l’ordre. Le premier message arrête la boucle avec `validateFirst`, y compris un avertissement. Placez les contrôles bloquants avant les avertissements lorsque cette option est active. Une erreur de règle apparaît dans `result.error`. En revanche, `form.validate()` rejette la promesse si les champs sont invalides. Voir [le contrat du validateur](./api/validator.md).
+
 ## Tester un validateur dans le designer
 
 Sélectionnez un champ, ouvrez **Validation** et modifiez ses règles. Pour un texte obligatoire, ajoutez une longueur minimale et essayez une valeur vide, une chaîne trop courte puis une saisie valide dans [l’aperçu](./preview.md). Après application, retrouvez la règle dans `x-validator`. L’astérisque relève de la présentation. Vérifiez le message d’erreur et le comportement à la soumission.
@@ -67,7 +80,7 @@ registerValidateRules({
       : ((rule as any).message ?? 'La valeur doit être positive')
   },
 })
-registerValidateFormats({ siret: /^[0-9]{9}$/ })
+registerValidateFormats({ internalCode: /^[0-9]{9}$/ })
 ```
 
 `validate(value, validator, options)` renvoie `{ error, success, warning }`. Les fonctions `parseValidator*` analysent les règles.
