@@ -26,6 +26,11 @@ const config: KnipConfig = {
       ignoreDependencies: ['@monaco-editor/loader'],
     },
     'manager/vue': {
+      // VitePress discovers route loaders and the API generator reads snippets from disk.
+      entry: [
+        'docs/{guide,fr/guide}/api/*.paths.js',
+        'docs/.vitepress/api/{examples,usage}/*.ts',
+      ],
       // tsdown resolves this package when bundling Vue's type declarations.
       ignoreDependencies: ['@vue/runtime-core'],
     },
