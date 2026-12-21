@@ -13,7 +13,7 @@ const schema = {
       title: 'Email',
       required: true,
       'x-decorator': 'FormItem',
-      'x-component': 'FInput',
+      'x-component': 'Input',
       'x-component-props': { type: 'email' },
     },
   },

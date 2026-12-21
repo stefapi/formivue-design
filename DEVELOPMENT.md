@@ -145,6 +145,16 @@ pnpm --filter @formivue-design/designer-playground-example build  # included in 
 pnpm --filter @formivue/vue build:docs                        # vitepress site (static dist)
 ```
 
+The VitePress package reference uses the public entry points from each
+`package.json` and the built TypeScript declarations. Run `pnpm build` first
+and rebuild changed packages before refreshing the reference. To add a package,
+link it from both `manager/vue/docs/{guide,fr/guide}/packages.md` tables and add
+`manager/vue/docs/.vitepress/api/examples/<slug>.ts`. Its first two comment
+lines introduce the example in English and French. The rest is the displayed
+TypeScript snippet. Check the snippets with
+`pnpm exec tsc -p manager/vue/docs/.vitepress/api` and restart the docs server
+after changing the declarations or examples.
+
 The `examples/` apps consume the packages' **`dist/`** (including Tailwind
 `@source`). Both `pnpm start:playground` and `pnpm start:charts` rebuild their
 direct and transitive workspace dependencies before starting Vite. If you edit

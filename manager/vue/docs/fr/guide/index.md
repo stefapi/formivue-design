@@ -4,6 +4,8 @@ order: 0
 
 # Introduction
 
+[Choisir les bibliothèques](./packages.md) · [Fichiers JSON et champs](./documents.md)
+
 `@formivue/core` gère les valeurs, la validation et le cycle de vie des champs. `@formivue/vue` relie cet état aux composants Vue.
 
 ## Choisir une approche

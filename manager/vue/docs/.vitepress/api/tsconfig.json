@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "paths": {
+      "@formivue-design/shadcn-advanced-runtime/*": [
+        "../../../../../design/shadcn-advanced-runtime/dist/*.d.mts"
+      ],
+      "@formivue-design/shadcn-advanced-designer/*": [
+        "../../../../../design/shadcn-advanced-designer/dist/*.d.mts"
+      ],
+      "@formivue/*": ["../../../../*/dist/index.d.mts"],
+      "@formivue-design/*": ["../../../../../design/*/dist/index.d.mts"]
+    }
+  },
+  "include": ["examples/*.ts"]
+}

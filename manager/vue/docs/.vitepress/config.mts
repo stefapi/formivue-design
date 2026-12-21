@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import { packageCatalog } from './api/catalog.mjs'
 import { defineConfig } from 'vitepress'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -81,6 +82,18 @@ function navigation(fr: boolean) {
     text: fr ? french : english,
     link: home + 'guide/' + slug,
   })
+  const catalog = Array.from(packageCatalog(fr))
+  const apiGroup = (scope: string) => ({
+    text: 'API ' + scope,
+    collapsed: true,
+    items: catalog
+      .filter(([name]) => name.startsWith(scope + '/'))
+      .map(([name, { slug }]) => ({
+        text: name.split('/')[1],
+        link: home + 'guide/api/' + slug,
+      }))
+      .sort((a, b) => a.text.localeCompare(b.text)),
+  })
   return {
     ...(fr && {
       docFooter: { prev: 'Page précédente', next: 'Page suivante' },
@@ -102,6 +115,8 @@ function navigation(fr: boolean) {
         text: fr ? 'Prise en main' : 'Getting started',
         items: [
           page('', 'Introduction', 'Introduction'),
+          page('packages', 'Package guide', 'Bibliothèques'),
+          page('documents', 'JSON files and fields', 'Fichiers JSON et champs'),
           page('whats-new', 'Formivue 3.1', 'Formivue 3.1'),
           page('demos', 'Demos and playgrounds', 'Démos et playgrounds'),
           page('designer', 'Designer and templates', 'Designer et modèles'),
@@ -158,6 +173,8 @@ function navigation(fr: boolean) {
           page('ecosystem-bridges', 'Ecosystem integrations', 'Intégrations'),
         ],
       },
+      apiGroup('@formivue'),
+      apiGroup('@formivue-design'),
     ],
   }
 }

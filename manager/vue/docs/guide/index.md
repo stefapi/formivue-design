@@ -4,6 +4,8 @@ order: 0
 
 # Introduction
 
+[Choose packages](./packages.md) · [JSON files and fields](./documents.md)
+
 `@formivue/core` manages form values, validation and field lifecycle.
 `@formivue/vue` binds that state to Vue components.
 
