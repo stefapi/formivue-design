@@ -504,8 +504,20 @@ const MonacoInputInternal = observer(
   }) as any,
 )
 
+// The upstream loader declarations import Monaco via a private subpath.
+// Expose its API using the same bundled Monaco types as onMount.
+interface MonacoLoader {
+  init(): Promise<Monaco> & { cancel(): void }
+  config(options: {
+    paths?: { vs?: string }
+    'vs/nls'?: { availableLanguages?: object }
+    monaco?: Monaco
+  }): void
+  __getMonacoInstance(): Monaco | null
+}
+
 export const MonacoInput = MonacoInputInternal as typeof MonacoInputInternal & {
-  loader: typeof loader
+  loader: MonacoLoader
 }
 
 MonacoInput.loader = loader

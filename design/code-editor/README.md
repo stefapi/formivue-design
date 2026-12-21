@@ -20,7 +20,9 @@ npm install @formivue-design/vue-settings-form
 
 - **Required peers** — `vue@^3.5.0`, `@formivue/reactive-vue@^3.1.0`.
 - **Formivue dependencies** (installed by npm) — `@formivue-design/core`, `@formivue-design/shared`, `@formivue-design/vue`, `@formivue-design/vue-settings-form`, `@formivue-design/vue-ui`.
-- **Third-party dependencies** (installed by npm) — `@babel/parser`, `@monaco-editor/loader`, `classnames`, `monaco-editor`, `prettier`.
+- **Third-party dependencies** (installed by npm) — `@babel/parser`, `@monaco-editor/loader`, `classnames`, `prettier`.
+
+The package includes the Monaco editor assets and TypeScript declarations. You do not need to install `monaco-editor` separately.
 
 ## Usage
 

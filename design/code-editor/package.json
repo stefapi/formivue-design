@@ -22,7 +22,8 @@
     "dompurify": "^3.5.1",
     "@formivue/reactive-vue": "workspace:*",
     "@vue/test-utils": "^2.6.0",
-    "vue": "^3.5.46"
+    "vue": "^3.5.46",
+    "monaco-editor": "^0.57.0"
   },
   "peerDependencies": {
     "@formivue/reactive-vue": "^3.1.0",
@@ -37,7 +38,6 @@
     "@formivue-design/vue-ui": "workspace:*",
     "@monaco-editor/loader": "^1.7.0",
     "classnames": "^2.5.1",
-    "monaco-editor": "^0.57.0",
     "prettier": "^3.10.1"
   },
   "publishConfig": {

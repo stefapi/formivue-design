@@ -60,5 +60,8 @@
   },
   "homepage": "https://github.com/stefapi/formivue-design#readme",
   "author": "Stefapi",
-  "license": "MIT"
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
 }
