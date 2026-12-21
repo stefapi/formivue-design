@@ -250,7 +250,7 @@ Changing a URL can send a real request.
 After building the affected packages, run these focused suites from the root.
 
 ```bash
-pnpm test examples/designer-playground/src/__tests__/{preview-source,business-demo,action-acceptance,translation-manager,travel-actions}.spec.ts
+pnpm test examples/designer-playground/src/__tests__/{preview-source,business-*,action-acceptance,translation-manager,travel-actions}.spec.ts
 pnpm test examples/designer-playground/src/__tests__/{markup,document-languages,advanced-settings}.spec.ts
 ```
 
