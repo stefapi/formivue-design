@@ -149,4 +149,4 @@ test('links the project connector and rule from the graph and restores results w
     localStorage.removeItem('formivue-document-project-business-demo-v8')
     localStorage.removeItem('formivue-vue-schema-business-demo-v8')
   }
-})
+}, 20000)

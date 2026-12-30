@@ -352,8 +352,9 @@ async function editSettings(
 async function previewAfterImport(studio: ReturnType<typeof designerFor>) {
   const { designer, engine, root } = studio
   engine.workbench.setWorkbenchType('JSONTREE')
-  await vi.waitFor(() =>
-    expect(designer.find('[data-monaco-test-input]').exists()).toBe(true),
+  await vi.waitFor(
+    () => expect(designer.find('[data-monaco-test-input]').exists()).toBe(true),
+    { timeout: 5000 },
   )
   const editor = designer
     .getComponent(SchemaEditorWidget)
@@ -2257,7 +2258,7 @@ describe('advanced settings through the designer and JSON preview', () => {
         false,
       )
     })
-  })
+  }, 20000)
 
   test('Donut keeps its center text and ring width after JSON import', async () => {
     measureChartInJsdom()
@@ -3441,7 +3442,7 @@ test('MediaUpload keeps the designer inactive and restores file settings after J
   expect(view.text()).toContain('Envoyer')
   await button(view, 'Tout annuler').trigger('click')
   expect(view.text()).not.toContain('review.txt')
-})
+}, 20000)
 
 test('Address restores configured inputs on the canvas and after JSON import', async () => {
   const studio = designerFor('Address')

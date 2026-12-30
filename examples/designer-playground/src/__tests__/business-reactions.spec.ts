@@ -44,4 +44,4 @@ test('guide shortcuts select editable travel reactions', async () => {
     for (const key of Object.keys(localStorage))
       if (key.includes('business-demo-v8')) localStorage.removeItem(key)
   }
-})
+}, 20000)

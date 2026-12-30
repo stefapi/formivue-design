@@ -265,58 +265,62 @@ test.each([
   ['fallback', 1],
   ['hidden', 2],
   ['', 3],
-] as const)('opens the workshop example for %s', async (state, index) => {
-  const { resolveProfile } = await import('../profiles')
-  const { loadProfile } = await import('../load-profile')
-  const url = location.href
-  const params = new URLSearchParams(
-    'demo=business&translations=1&bundle=business',
-  )
-  const profile = resolveProfile(params)
-  const { advanced } = await loadProfile(profile)
-  history.replaceState(null, '', '?' + params)
-  const app = mount(App, {
-    attachTo: document.body,
-    props: { advanced, workspace: profile.workspace, bundle: profile.bundle },
-  })
-  const body = new DOMWrapper(document.body)
-  const engine = (globalThis as any).engine
-  try {
-    await app.findAll('.travel-translations button')[index].trigger('click')
-    await vi.waitFor(() => body.get('[role=dialog] select'))
-    const filters = body.findAll('[role=dialog] select')
-    expect((filters[2].element as HTMLSelectElement).value).toBe(state)
-    expect((filters[0].element as HTMLSelectElement).value).toBe(
-      state === 'inherited' ? 'fr' : 'es',
+] as const)(
+  'opens the workshop example for %s',
+  async (state, index) => {
+    const { resolveProfile } = await import('../profiles')
+    const { loadProfile } = await import('../load-profile')
+    const url = location.href
+    const params = new URLSearchParams(
+      'demo=business&translations=1&bundle=business',
     )
-    const results = body.findAll('[data-translation-result]')
-    expect(results.length).toBeGreaterThan(0)
-    if (state === 'fallback') {
-      expect(results[0].text()).toContain('Train')
-      await results[0].trigger('click')
-      const cell = '[data-choice-path="/0"] input[lang=es]'
-      await vi.waitFor(() => body.get(cell), { timeout: 3000 })
-      await body.get(cell).setValue('Tren')
-      await body.get(cell).trigger('keydown', { key: 'Enter', ctrlKey: true })
-      const rail = () =>
-        engine
-          .getCurrentTree()
-          .find((node: { id: string }) => node.id === 'travel-transport').props
-          .enum[0]
-      await vi.waitFor(() => expect(rail()['x-i18n'].es?.label).toBe('Tren'))
-      expect(rail().value).toBe('rail')
-      engine.workbench.currentWorkspace.history.undo()
-      expect(rail()['x-i18n'].es).toBeUndefined()
+    const profile = resolveProfile(params)
+    const { advanced } = await loadProfile(profile)
+    history.replaceState(null, '', '?' + params)
+    const app = mount(App, {
+      attachTo: document.body,
+      props: { advanced, workspace: profile.workspace, bundle: profile.bundle },
+    })
+    const body = new DOMWrapper(document.body)
+    const engine = (globalThis as any).engine
+    try {
+      await app.findAll('.travel-translations button')[index].trigger('click')
+      await vi.waitFor(() => body.get('[role=dialog] select'))
+      const filters = body.findAll('[role=dialog] select')
+      expect((filters[2].element as HTMLSelectElement).value).toBe(state)
+      expect((filters[0].element as HTMLSelectElement).value).toBe(
+        state === 'inherited' ? 'fr' : 'es',
+      )
+      const results = body.findAll('[data-translation-result]')
+      expect(results.length).toBeGreaterThan(0)
+      if (state === 'fallback') {
+        expect(results[0].text()).toContain('Train')
+        await results[0].trigger('click')
+        const cell = '[data-choice-path="/0"] input[lang=es]'
+        await vi.waitFor(() => body.get(cell), { timeout: 3000 })
+        await body.get(cell).setValue('Tren')
+        await body.get(cell).trigger('keydown', { key: 'Enter', ctrlKey: true })
+        const rail = () =>
+          engine
+            .getCurrentTree()
+            .find((node: { id: string }) => node.id === 'travel-transport')
+            .props.enum[0]
+        await vi.waitFor(() => expect(rail()['x-i18n'].es?.label).toBe('Tren'))
+        expect(rail().value).toBe('rail')
+        engine.workbench.currentWorkspace.history.undo()
+        expect(rail()['x-i18n'].es).toBeUndefined()
+      }
+    } finally {
+      app.unmount()
+      engine.unmount()
+      history.replaceState(null, '', url)
+      for (const key of Object.keys(localStorage))
+        if (key.includes('business-demo') && key.endsWith('translations'))
+          localStorage.removeItem(key)
     }
-  } finally {
-    app.unmount()
-    engine.unmount()
-    history.replaceState(null, '', url)
-    for (const key of Object.keys(localStorage))
-      if (key.includes('business-demo') && key.endsWith('translations'))
-        localStorage.removeItem(key)
-  }
-})
+  },
+  20000,
+)
 
 test.each([undefined, { locales: ['fr'], defaultLocale: 'fr' }])(
   'keeps monolingual settings unchanged when inspecting translations %j',

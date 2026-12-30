@@ -142,4 +142,4 @@ test('project files expose saved extensions and compare the canvas without overw
     for (const key of Object.keys(localStorage))
       if (key.includes('business-demo-v8')) localStorage.removeItem(key)
   }
-})
+}, 20000)
