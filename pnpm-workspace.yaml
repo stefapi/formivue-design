@@ -16,6 +16,6 @@ overrides:
   'vitepress>vite': '6.4.6'
   'cross-spawn@7': '7.1.2'
   'make-dir>semver': '5.7.3'
-  'js-beautify>glob': '14.0.9'
-  'minimatch@10 || 11': '11.0.18'
+  'js-beautify>glob': '15.0.14'
+  'minimatch@10 || 11': '11.0.25'
   'monaco-editor>dompurify': '3.5.1'
