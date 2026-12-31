@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@formivue-design/data-model | Formivue</title>
+    <meta name="description" content="Build Vue forms with Formivue and the visual designer">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/formivue-design/assets/style.BCpxEaR9.css" as="style">
+    <link rel="preload stylesheet" href="/formivue-design/vp-icons.css" as="style">
+    
+    <script type="module" src="/formivue-design/assets/app.BAp8qf2J.js"></script>
+    <link rel="preload" href="/formivue-design/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/theme.BrWGElBo.js">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/framework.Bkl9zdtf.js">
+    <link rel="modulepreload" href="/formivue-design/assets/guide_api_data-model.md._iYE7uG7.lean.js">
+    <link rel="icon" type="image/svg+xml" href="/formivue-design/formivue-mark.svg">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-5689066b><!--[--><!--]--><!--[--><span tabindex="-1" data-v-cf6d69a4></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-cf6d69a4>Skip to content</a><!--]--><!----><header class="VPNav" data-v-5689066b data-v-be6eaf59><div class="VPNavBar" data-v-be6eaf59 data-v-a2d06e36><div class="wrapper" data-v-a2d06e36><div class="container" data-v-a2d06e36><div class="title" data-v-a2d06e36><div class="VPNavBarTitle has-sidebar" data-v-a2d06e36 data-v-c6fc3367><a class="title" href="/formivue-design/" data-v-c6fc3367><!--[--><!--]--><!--[--><img class="VPImage logo" src="/formivue-design/formivue-mark.svg" alt data-v-ef721954><!--]--><span data-v-c6fc3367>Formivue</span><!--[--><!--]--></a></div></div><div class="content" data-v-a2d06e36><div class="content-body" data-v-a2d06e36><!--[--><!--]--><div class="VPNavBarSearch search" data-v-a2d06e36><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Search"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Search</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-a2d06e36 data-v-f0546af4><span id="main-nav-aria-label" class="visually-hidden" data-v-f0546af4> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Guide</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/whats-new.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>What’s new</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/demos.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Demos</span><!--]--></a><!--]--><!--[--><a class="VPLink link vp-external-link-icon VPNavBarMenuLink" href="https://github.com/stefapi/formivue-design" target="_blank" rel="noreferrer" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>GitHub</span><!--]--></a><!--]--><!--]--></nav><div class="VPFlyout VPNavBarTranslations translations" data-v-a2d06e36 data-v-7fb56198 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language" data-v-1d2b415e><span class="text" data-v-1d2b415e><span class="vpi-languages option-icon" data-v-1d2b415e></span><!----><span class="vpi-chevron-down text-icon" data-v-1d2b415e></span></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="items" data-v-7fb56198><p class="title" data-v-7fb56198>English</p><!--[--><div class="VPMenuLink" data-v-7fb56198 data-v-a678eb35><a class="VPLink link" href="/formivue-design/fr/guide/api/data-model.html" data-v-a678eb35><!--[--><span data-v-a678eb35>Français</span><!--]--></a></div><!--]--></div><!--]--><!--]--></div></div></div><div class="VPNavBarAppearance appearance" data-v-a2d06e36 data-v-f68f061b><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-f68f061b data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div><!----><div class="VPFlyout VPNavBarExtra extra" data-v-a2d06e36 data-v-0aee1db4 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-1d2b415e><span class="vpi-more-horizontal icon" data-v-1d2b415e></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="group translations" data-v-0aee1db4><p class="trans-title" data-v-0aee1db4>English</p><!--[--><div class="VPMenuLink" data-v-0aee1db4 data-v-a678eb35><a class="VPLink link" href="/formivue-design/fr/guide/api/data-model.html" data-v-a678eb35><!--[--><span data-v-a678eb35>Français</span><!--]--></a></div><!--]--></div><div class="group" data-v-0aee1db4><div class="item appearance" data-v-0aee1db4><p class="label" data-v-0aee1db4>Appearance</p><div class="appearance-action" data-v-0aee1db4><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-0aee1db4 data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div></div></div><!----><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-a2d06e36 data-v-9b1af946><span class="container" data-v-9b1af946><span class="top" data-v-9b1af946></span><span class="middle" data-v-9b1af946></span><span class="bottom" data-v-9b1af946></span></span></button></div></div></div></div><div class="divider" data-v-a2d06e36><div class="divider-line" data-v-a2d06e36></div></div></div><!----></header><div class="VPLocalNav has-sidebar empty" data-v-5689066b data-v-902dae56><div class="container" data-v-902dae56><button class="menu" aria-expanded="false" aria-controls="VPSidebarNav" data-v-902dae56><span class="vpi-align-left menu-icon" data-v-902dae56></span><span class="menu-text" data-v-902dae56>Menu</span></button><div class="VPLocalNavOutlineDropdown" style="--vp-vh:0px;" data-v-902dae56 data-v-899a1e22><button data-v-899a1e22>Return to top</button><!----></div></div></div><aside class="VPSidebar" data-v-5689066b data-v-9ce9403d><div class="curtain" data-v-9ce9403d></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-9ce9403d><span class="visually-hidden" id="sidebar-aria-label" data-v-9ce9403d> Sidebar Navigation </span><!--[--><!--]--><!--[--><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Getting started</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Introduction</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/packages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Package guide</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/documents.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>JSON files and fields</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/whats-new.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formivue 3.2</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/demos.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Demos and playgrounds</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Designer and templates</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/preview.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Preview sources</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Tree and JSON</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/document-languages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Multilingual forms</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/extensions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Profiles and extensions</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Form automation</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/business.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Connectors and approvals</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Buttons and actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/action-walkthrough.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Rebuild the six travel buttons</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Component reactions</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Reference</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Core engine</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/effects.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Effects and lifecycle</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/vue-components.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Vue components and hooks</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>JSON Schema</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/validation.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Validation</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Reactivity</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/utilities.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Utilities</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactive-vs-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formivue and Vue reactivity</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/ecosystem-bridges.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Ecosystem integrations</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/connectors.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connectors</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/flow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>flow</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/grid.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>grid</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>json-schema</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/path.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>path</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/reactive-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rules.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rules-inspector.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules-inspector</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/validator.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>validator</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/workflow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed has-active" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue-design</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/action-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>action-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/charts-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/charts-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/code-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>code-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/connector-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connector-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-model.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-model</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-advanced.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-advanced</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-charts.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-charts</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-setters.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-setters</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-transformer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-transformer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/i18n-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>i18n-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rich-text-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rich-text-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rule-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rule-debugger.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-debugger</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shadcn-advanced-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shadcn-advanced-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>structure-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/template-library.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>template-library</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/templates.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>templates</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-sandbox.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-sandbox</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-settings-form.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-settings-form</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-ui.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-ui</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/workflow-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow-builder</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><!--]--><!--[--><!--]--></nav></aside><div class="VPContent has-sidebar" id="VPContent" data-v-5689066b data-v-d3a16250><div class="VPDoc has-sidebar has-aside" data-v-d3a16250 data-v-46da6928><!--[--><!--]--><div class="container" data-v-46da6928><div class="aside" data-v-46da6928><div class="aside-curtain" data-v-46da6928></div><div class="aside-container" data-v-46da6928><div class="aside-content" data-v-46da6928><div class="VPDocAside" data-v-46da6928 data-v-30319954><!--[--><!--]--><!--[--><!--]--><nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline" data-v-30319954 data-v-ebda9744><div class="content" data-v-ebda9744><div class="outline-marker" data-v-ebda9744></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading" data-v-ebda9744>On this page</div><ul class="VPDocOutlineItem root" data-v-ebda9744 data-v-3e4be328><!--[--><!--]--></ul></div></nav><!--[--><!--]--><div class="spacer" data-v-30319954></div><!--[--><!--]--><!----><!--[--><!--]--><!--[--><!--]--></div></div></div></div><div class="content" data-v-46da6928><div class="content-container" data-v-46da6928><!--[--><!--]--><main class="main" data-v-46da6928><div style="position:relative;" class="vp-doc _formivue-design_guide_api_data-model" data-v-46da6928><div><h1 id="formivue-design-data-model" tabindex="-1">@formivue-design/data-model <a class="header-anchor" href="#formivue-design-data-model" aria-label="Permalink to &quot;@formivue-design/data-model&quot;">​</a></h1><p>Manage variants with <code>useDocumentProject</code> and save the project with <code>stringifyDocumentProject</code>.</p><h2 id="usage-1" tabindex="-1">Draft, preview and archive <a class="header-anchor" href="#usage-1" aria-label="Permalink to &quot;Draft, preview and archive {#usage-1}&quot;">​</a></h2><p><code>useDocumentProject</code> distinguishes the selected model, editable text and applied documents. <code>useDocumentProject.choose</code> changes selection. <code>useDocumentProject.edit</code> preserves modified text even during incomplete JSON input. Apply the draft to make the new definition usable or restore it with <code>useDocumentProject.resetDraft</code>.</p><p><code>useDocumentPreview.apply</code> compares the active definition with the incoming documents. When only data changes, the current session receives <code>replaceData</code> and can report conflicts. If the definition changes, preview builds another session. Avoid retaining the old form indefinitely in an adjacent panel.</p><p><code>useDocumentPreview.applyTranslations</code> reuses data exported from the current session while applying translations. If an edit is still invalid, fix it before replacing the preview. <code>useDocumentPreview.clear</code> releases the active session when the panel closes.</p><h2 id="usage-2" tabindex="-1">Resume a project <a class="header-anchor" href="#usage-2" aria-label="Permalink to &quot;Resume a project {#usage-2}&quot;">​</a></h2><p><code>stringifyDocumentProject</code> takes the canvas and editing state. Use <code>parseDocumentProject</code> to check format and version before replacing an open project. Supply validators for business extensions in the project. For a data entry screen, ship the exported variant without transporting drafts.</p><h2 id="integration-example" tabindex="-1">Integration example <a class="header-anchor" href="#integration-example" aria-label="Permalink to &quot;Integration example&quot;">​</a></h2><p>Reopen a saved archive and extract the canvas export. Keep the original state when saving the complete project. <code>parseDocumentProject</code> expects archive text and returns a validated archive. <code>stringifyDocumentProject</code> takes the canvas and editing state as separate arguments.</p><div class="language-ts vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">ts</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  parseDocumentProject,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  stringifyDocumentProject,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">} </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue-design/data-model&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { transformToSchema } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue-design/formivue-transformer&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">export</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> reopen</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;">json</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">:</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">  const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">canvas</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">state</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> parseDocumentProject</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(json)</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">  return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    preview: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">transformToSchema</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(canvas),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    project: </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">stringifyDocumentProject</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(canvas, state),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  }</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span></code></pre></div><p><a href="./formivue-transformer.html"><code>@formivue-design/formivue-transformer</code></a> · <a href="./../packages.html">All packages</a></p><p>Expand a function or method to see its parameters and return value. <code>?</code> marks an optional argument. Examples assume initialized objects. For methods returned by a factory or composable, the receiver stands for its result. Variables such as node, container and controller refer to an existing model, DOM element and AbortController.</p><h2 id="formivue-design-data-model-1" tabindex="-1"><code>@formivue-design/data-model</code> <a class="header-anchor" href="#formivue-design-data-model-1" aria-label="Permalink to &quot;`@formivue-design/data-model`&quot;">​</a></h2><details class="api-symbol"><summary><code>formDocumentFileNames</code> · Export</summary><pre><code>formDocumentFileNames: {
+  readonly ui: &quot;ui.json&quot;;
+  readonly dataSchema: &quot;data.schema.json&quot;;
+  readonly data: &quot;data.json&quot;;
+}</code></pre></details><details class="api-symbol"><summary><code>hasSameFormDocumentDefinition</code> · Function</summary><pre><code>hasSameFormDocumentDefinition(previous, next)
+
+Parameters
+  previous: FormDocuments
+  next: FormDocuments
+
+Returns
+boolean</code></pre></details><details class="api-symbol"><summary><code>parseDocumentProject</code> · Function</summary><p><a href="#usage-2">Resume a project</a></p><pre><code>parseDocumentProject(source, options?, validators?)
+
+Parameters
+  source: string
+  options?: CompileFormDocumentOptions
+  validators?: ProjectExtensionValidators
+
+Returns
+DocumentProjectArchive</code></pre><strong>Example call</strong><pre><code>const { canvas, state } = parseDocumentProject(json)</code></pre></details><details class="api-symbol"><summary><code>parseTranslationCsv</code> · Function</summary><p>Accept comma and semicolon exports, preserving newlines inside quoted cells.</p><pre><code>parseTranslationCsv(input)
+
+Parameters
+  input: string
+
+Returns
+TranslationRow[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/translation-batch.spec.ts#L93">Test excerpt</a></strong><pre><code>parseTranslationCsv(csv)</code></pre></details><details class="api-symbol"><summary><code>stringifyDocumentProject</code> · Function</summary><p><a href="#usage-2">Resume a project</a></p><pre><code>stringifyDocumentProject(canvas, state)
+
+Parameters
+  canvas: ITreeNode
+  state: SavedDocumentProject
+
+Returns
+string</code></pre><strong>Example call</strong><pre><code>stringifyDocumentProject(canvas, state)</code></pre></details><details class="api-symbol"><summary><code>stringifyTranslationCsv</code> · Function</summary><pre><code>stringifyTranslationCsv(rows)
+
+Parameters
+  rows: readonly TranslationRow[]
+
+Returns
+string</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/translation-batch.spec.ts#L90">Test excerpt</a></strong><pre><code>const csv = stringifyTranslationCsv(data)</code></pre></details><details class="api-symbol"><summary><code>translationRows</code> · Function</summary><pre><code>translationRows(records, variant?)
+
+Parameters
+  records: readonly TranslationRecord[]
+  variant?: string
+
+Returns
+TranslationRow[]</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview</code> · Function</summary><pre><code>useDocumentPreview(options?)
+
+Parameters
+  options?: Omit&lt;CompileFormDocumentOptions, &#39;locale&#39;&gt; &amp; {
+  locale?: string | Readonly&lt;Ref&lt;string | undefined&gt;&gt;;
+}
+
+Returns
+{
+  applyTranslations: (documents: FormDocuments) =&gt; void;
+  document: ShallowRef&lt;{
+    form: import(&quot;@formivue/core&quot;).Form&lt;{
+      [x: string]: any;
+    }&gt;;
+    scope: {
+      $document: {
+        read(pointer: string, base?: string[], columns?: Record&lt;string, string[]&gt;): import(&quot;@formivue/json-schema&quot;).JsonValue;
+      };
+    };
+    readonly revision: number;
+    readonly conflicts: string[];
+    readonly issues: import(&quot;@formivue/json-schema&quot;).DocumentIssue[];
+    exportData(): import(&quot;@formivue/json-schema&quot;).JsonObject;
+    validateDraft: () =&gt; import(&quot;@formivue/json-schema&quot;).JsonObject;
+    replaceData: (data: unknown, nextRevision?: number) =&gt; {
+      revision: number;
+      conflicts: string[];
+    };
+    applyPatch(update: {
+      baseRevision: number;
+      revision: number;
+      operations: readonly import(&quot;@formivue/json-schema&quot;).JsonPatchOperation[];
+    }): {
+      revision: number;
+      conflicts: string[];
+    };
+    resolveConflicts(keepDraft: boolean): void;
+    dispose(): void;
+  } &amp; {
+    availableLocales: readonly string[];
+    locale: string;
+    formProps: import(&quot;@formivue/json-schema&quot;).JsonObject;
+    schema: {
+      type: &quot;object&quot;;
+      properties: Record&lt;string, import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;&gt;;
+      version?: string | (string &amp; {});
+      name?: import(&quot;@formivue/json-schema&quot;).SchemaKey | (string &amp; {});
+      title?: any;
+      description?: any;
+      default?: any;
+      readOnly?: boolean | (string &amp; {});
+      writeOnly?: boolean | (string &amp; {});
+      enum?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+      const?: any;
+      multipleOf?: number | (string &amp; {});
+      maximum?: number | (string &amp; {});
+      exclusiveMaximum?: number | (string &amp; {});
+      minimum?: number | (string &amp; {});
+      exclusiveMinimum?: number | (string &amp; {});
+      maxLength?: number | (string &amp; {});
+      minLength?: number | (string &amp; {});
+      pattern?: string | RegExp | (string &amp; {});
+      maxItems?: number | (string &amp; {});
+      minItems?: number | (string &amp; {});
+      uniqueItems?: boolean | (string &amp; {});
+      maxProperties?: number | (string &amp; {});
+      minProperties?: number | (string &amp; {});
+      required?: string | boolean | string[] | (string &amp; {});
+      format?: string | (string &amp; {});
+      $ref?: string | (string &amp; {});
+      $namespace?: string | (string &amp; {});
+      definitions?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+      items?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+      additionalItems?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      patternProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+      additionalProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      &quot;x-value&quot;?: any;
+      &quot;x-index&quot;?: number | (string &amp; {});
+      &quot;x-pattern&quot;?: any;
+      &quot;x-display&quot;?: any;
+      &quot;x-validator&quot;?: any;
+      &quot;x-decorator&quot;?: any;
+      &quot;x-decorator-props&quot;?: any;
+      &quot;x-component&quot;?: any;
+      &quot;x-component-props&quot;?: any;
+      &quot;x-actions&quot;?: (string &amp; {}) | ActionDocument;
+      &quot;x-declarative-reactions&quot;?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+      &quot;x-reactions&quot;?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+      &quot;x-content&quot;?: any;
+      &quot;x-data&quot;?: any;
+      &quot;x-visible&quot;?: boolean | (string &amp; {});
+      &quot;x-hidden&quot;?: boolean | (string &amp; {});
+      &quot;x-disabled&quot;?: boolean | (string &amp; {});
+      &quot;x-editable&quot;?: boolean | (string &amp; {});
+      &quot;x-read-only&quot;?: boolean | (string &amp; {});
+      &quot;x-read-pretty&quot;?: boolean | (string &amp; {});
+      &quot;x-compile-omitted&quot;?: string[] | (string &amp; {});
+    };
+    diagnostics: import(&quot;@formivue/json-schema&quot;).DocumentIssue[];
+    setLocale(locale?: string): void;
+    exportDocuments(): FormDocuments;
+  }, {
+    form: import(&quot;@formivue/core&quot;).Form&lt;{
+      [x: string]: any;
+    }&gt;;
+    scope: {
+      $document: {
+        read(pointer: string, base?: string[], columns?: Record&lt;string, string[]&gt;): import(&quot;@formivue/json-schema&quot;).JsonValue;
+      };
+    };
+    readonly revision: number;
+    readonly conflicts: string[];
+    readonly issues: import(&quot;@formivue/json-schema&quot;).DocumentIssue[];
+    exportData(): import(&quot;@formivue/json-schema&quot;).JsonObject;
+    validateDraft: () =&gt; import(&quot;@formivue/json-schema&quot;).JsonObject;
+    replaceData: (data: unknown, nextRevision?: number) =&gt; {
+      revision: number;
+      conflicts: string[];
+    };
+    applyPatch(update: {
+      baseRevision: number;
+      revision: number;
+      operations: readonly import(&quot;@formivue/json-schema&quot;).JsonPatchOperation[];
+    }): {
+      revision: number;
+      conflicts: string[];
+    };
+    resolveConflicts(keepDraft: boolean): void;
+    dispose(): void;
+  } &amp; {
+    availableLocales: readonly string[];
+    locale: string;
+    formProps: import(&quot;@formivue/json-schema&quot;).JsonObject;
+    schema: {
+      type: &quot;object&quot;;
+      properties: Record&lt;string, import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;&gt;;
+      version?: string | (string &amp; {});
+      name?: import(&quot;@formivue/json-schema&quot;).SchemaKey | (string &amp; {});
+      title?: any;
+      description?: any;
+      default?: any;
+      readOnly?: boolean | (string &amp; {});
+      writeOnly?: boolean | (string &amp; {});
+      enum?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+      const?: any;
+      multipleOf?: number | (string &amp; {});
+      maximum?: number | (string &amp; {});
+      exclusiveMaximum?: number | (string &amp; {});
+      minimum?: number | (string &amp; {});
+      exclusiveMinimum?: number | (string &amp; {});
+      maxLength?: number | (string &amp; {});
+      minLength?: number | (string &amp; {});
+      pattern?: string | RegExp | (string &amp; {});
+      maxItems?: number | (string &amp; {});
+      minItems?: number | (string &amp; {});
+      uniqueItems?: boolean | (string &amp; {});
+      maxProperties?: number | (string &amp; {});
+      minProperties?: number | (string &amp; {});
+      required?: string | boolean | string[] | (string &amp; {});
+      format?: string | (string &amp; {});
+      $ref?: string | (string &amp; {});
+      $namespace?: string | (string &amp; {});
+      definitions?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+      items?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+      additionalItems?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      patternProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+      additionalProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt;any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      &quot;x-value&quot;?: any;
+      &quot;x-index&quot;?: number | (string &amp; {});
+      &quot;x-pattern&quot;?: any;
+      &quot;x-display&quot;?: any;
+      &quot;x-validator&quot;?: any;
+      &quot;x-decorator&quot;?: any;
+      &quot;x-decorator-props&quot;?: any;
+      &quot;x-component&quot;?: any;
+      &quot;x-component-props&quot;?: any;
+      &quot;x-actions&quot;?: (string &amp; {}) | ActionDocument;
+      &quot;x-declarative-reactions&quot;?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+      &quot;x-reactions&quot;?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+      &quot;x-content&quot;?: any;
+      &quot;x-data&quot;?: any;
+      &quot;x-visible&quot;?: boolean | (string &amp; {});
+      &quot;x-hidden&quot;?: boolean | (string &amp; {});
+      &quot;x-disabled&quot;?: boolean | (string &amp; {});
+      &quot;x-editable&quot;?: boolean | (string &amp; {});
+      &quot;x-read-only&quot;?: boolean | (string &amp; {});
+      &quot;x-read-pretty&quot;?: boolean | (string &amp; {});
+      &quot;x-compile-omitted&quot;?: string[] | (string &amp; {});
+    };
+    diagnostics: import(&quot;@formivue/json-schema&quot;).DocumentIssue[];
+    setLocale(locale?: string): void;
+    exportDocuments(): FormDocuments;
+  }&gt;;
+  setLocale: (next?: string) =&gt; void;
+  apply: (documents: FormDocuments) =&gt; string[];
+  replace: (documents?: FormDocuments, beforeReplace?: () =&gt; void) =&gt; void;
+  clear: () =&gt; void;
+}</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-preview.spec.ts#L57">Test excerpt</a></strong><pre><code>const preview = useDocumentPreview()</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview.applyTranslations</code> · Method</summary><p>Refresh translated labels in the preview without rebuilding the entire editing session.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentPreview.applyTranslations(documents)
+
+Parameters
+  documents: FormDocuments
+
+Returns
+void</code></pre><strong>Example call</strong><pre><code>useDocumentPreview.applyTranslations(translatedDocuments)</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview.setLocale</code> · Method</summary><p>Choose the preview language before checking localized field labels.</p><pre><code>useDocumentPreview.setLocale(next?)
+
+Parameters
+  next?: string
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-preview.spec.ts#L168">Test excerpt</a></strong><pre><code>preview.setLocale(&#39;en&#39;)</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview.apply</code> · Method</summary><p>Apply the current documents to the preview and inspect the resulting session.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentPreview.apply(documents)
+
+Parameters
+  documents: FormDocuments
+
+Returns
+string[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-preview.spec.ts#L60">Test excerpt</a></strong><pre><code>preview.apply(original)</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview.replace</code> · Method</summary><p>Install a new preview session. Use the callback to preserve pending edits before replacement.</p><pre><code>useDocumentPreview.replace(documents?, beforeReplace?)
+
+Parameters
+  documents?: FormDocuments
+  beforeReplace?: () =&gt; void
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-preview.spec.ts#L164">Test excerpt</a></strong><pre><code>preview.replace(source)</code></pre></details><details class="api-symbol"><summary><code>useDocumentPreview.clear</code> · Method</summary><p>Release the active preview session when closing the panel.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentPreview.clear()
+
+Parameters
+  None
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-preview.spec.ts#L77">Test excerpt</a></strong><pre><code>preview.clear()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject</code> · Function</summary><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentProject({ documentOptions: options, extensionValidators, applyPreview, explicitPreviewOnly, preserveVariantDataDrafts, applyTranslationPreview, clearTranslationPreview, translationReactionWrites, persistence })
+
+Parameters
+  { documentOptions: options, extensionValidators, applyPreview, explicitPreviewOnly, preserveVariantDataDrafts, applyTranslationPreview, clearTranslationPreview, translationReactionWrites, persistence }: DocumentProjectOptions
+
+Returns
+{
+  project: ComputedRef&lt;FormDocumentProject&gt;;
+  selected: ComputedRef&lt;string&gt;;
+  files: ComputedRef&lt;FormDocumentJson&gt;;
+  reconciliation: ShallowRef&lt;Reconciliation, Reconciliation&gt;;
+  cancelReconciliation: () =&gt; void;
+  storageError: ShallowRef&lt;boolean, boolean&gt;;
+  translationReport(tree: TreeNode): {
+    coverage: {
+      hidden: number;
+      explicit: number;
+      inherited: number;
+      fallback: number;
+      missing: number;
+      locale: string;
+      total: number;
+      covered: number;
+    }[];
+    records: import(&quot;@formivue-design/formivue-transformer&quot;).TranslationRecord[];
+  };
+  translationModel: (componentId: string, tree?: TreeNode) =&gt; {
+    root: any;
+    binding: any;
+    rows: any;
+    resources: Readonly&lt;Record&lt;string, import(&quot;@formivue/json-schema&quot;).JsonDataSchema&gt;&gt;;
+  };
+  commitTranslation: (node: TreeNode, patch: TranslationPatch) =&gt; void;
+  beginTranslationBatch: () =&gt; {
+    review(rows: readonly TranslationRow[]): {
+      issues: TranslationBatchIssue[];
+      changes: TranslationChange[];
+      count: number;
+      apply(): void | readonly string[];
+    };
+  };
+  connectTranslations: (tree: TreeNode) =&gt; () =&gt; void;
+  translationError: ShallowRef&lt;boolean, boolean&gt;;
+  translationBlocker: ComputedRef&lt;{
+    kind: &quot;reconciliation&quot;;
+    drafts?: undefined;
+  } | {
+    kind: &quot;drafts&quot;;
+    drafts: string[];
+  }&gt;;
+  translationRevision: ComputedRef&lt;number&gt;;
+  appliedUi: ComputedRef&lt;import(&quot;@formivue-design/formivue-transformer&quot;).UiDocument&gt;;
+  previewSources: ComputedRef&lt;{
+    id: string;
+    kind: &quot;base&quot; | &quot;variant&quot; | &quot;draft&quot; | &quot;applied&quot;;
+    name?: string;
+    read: () =&gt; FormDocuments;
+  }[]&gt;;
+  extensions: ComputedRef&lt;Record&lt;string, unknown&gt;&gt;;
+  setExtensions: (changes: Record&lt;string, unknown&gt;) =&gt; void;
+  setExtension(key: string, document: unknown): void;
+  exportArchive(canvas: ITreeNode): string;
+  readArchive(source: string): DocumentProjectArchive;
+  importArchive(archive: DocumentProjectArchive, tree?: TreeNode): void;
+  restoreReconciliation: (tree: TreeNode) =&gt; void;
+  hasDraft: ComputedRef&lt;any&gt;;
+  generate: (tree: TreeNode) =&gt; void;
+  choose: (name: string) =&gt; void;
+  addVariant: (name: string, duplicate: boolean) =&gt; void;
+  edit: (next: FormDocumentJson) =&gt; void;
+  reviewRename: (change: DocumentPropertyRename) =&gt; ReviewedChange;
+  reviewMove: (change: DocumentPropertyMove) =&gt; ReviewedChange;
+  apply: (documents: FormDocuments) =&gt; void | readonly string[];
+  resetDraft: () =&gt; void;
+  restorePreview(): void;
+  clearPreview(): void;
+  install(project: FormDocumentProject): void;
+}</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/archive-trust.spec.ts#L37">Test excerpt</a></strong><pre><code>const restrictedProject = useDocumentProject({ applyPreview: () =&gt; {} })</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.cancelReconciliation</code> · Method</summary><p>Close the pending migration review without applying its proposed changes.</p><pre><code>useDocumentProject.cancelReconciliation()
+
+Parameters
+  None
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L370">Test excerpt</a></strong><pre><code>target.cancelReconciliation()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.translationReport</code> · Method</summary><p>Inspect translation coverage for the supplied canvas before exporting the project.</p><pre><code>useDocumentProject.translationReport(tree)
+
+Parameters
+  tree: TreeNode
+
+Returns
+{
+    coverage: {
+      hidden: number;
+      explicit: number;
+      inherited: number;
+      fallback: number;
+      missing: number;
+      locale: string;
+      total: number;
+      covered: number;
+    }[];
+    records: import(&quot;@formivue-design/formivue-transformer&quot;).TranslationRecord[];
+  }</code></pre><strong>Example call</strong><pre><code>useDocumentProject.translationReport(tree)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.translationModel</code> · Method</summary><p>Obtain editable translation information for one component by its node identifier.</p><pre><code>useDocumentProject.translationModel(componentId, tree?)
+
+Parameters
+  componentId: string
+  tree?: TreeNode
+
+Returns
+{
+    root: any;
+    binding: any;
+    rows: any;
+    resources: Readonly&lt;Record&lt;string, import(&quot;@formivue/json-schema&quot;).JsonDataSchema&gt;&gt;;
+  }</code></pre><strong>Example call</strong><pre><code>useDocumentProject.translationModel(&#39;billing&#39;, tree)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.commitTranslation</code> · Method</summary><p>Apply edited messages to the selected node through the project’s translation layer.</p><pre><code>useDocumentProject.commitTranslation(node, patch)
+
+Parameters
+  node: TreeNode
+  patch: TranslationPatch
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/translation-sync.spec.ts#L215">Test excerpt</a></strong><pre><code>model.commitTranslation(field(), { &#39;x-component-props&#39;: { options: items } })</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.beginTranslationBatch</code> · Method</summary><p>Group several translation changes before updating dependent views.</p><pre><code>useDocumentProject.beginTranslationBatch()
+
+Parameters
+  None
+
+Returns
+{
+    review(rows: readonly TranslationRow[]): {
+      issues: TranslationBatchIssue[];
+      changes: TranslationChange[];
+      count: number;
+      apply(): void | readonly string[];
+    };
+  }</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/translation-batch.spec.ts#L119">Test excerpt</a></strong><pre><code>const batch = model.beginTranslationBatch()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.connectTranslations</code> · Method</summary><p>Bind the current canvas tree to project translations after loading it.</p><pre><code>useDocumentProject.connectTranslations(tree)
+
+Parameters
+  tree: TreeNode
+
+Returns
+() =&gt; void</code></pre><strong>Example call</strong><pre><code>useDocumentProject.connectTranslations(tree)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.setExtensions</code> · Method</summary><p>Apply related extension documents together to keep project data synchronized.</p><pre><code>useDocumentProject.setExtensions(changes)
+
+Parameters
+  changes: Record&lt;string, unknown&gt;
+
+Returns
+void</code></pre><strong>Example call</strong><pre><code>useDocumentProject.setExtensions(extensionChanges)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.setExtension</code> · Method</summary><p>Update one extension by key while keeping the other project documents.</p><pre><code>useDocumentProject.setExtension(key, document)
+
+Parameters
+  key: string
+  document: unknown
+
+Returns
+void</code></pre><strong>Example call</strong><pre><code>useDocumentProject.setExtension(extensionKey, extensionDocument)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.exportArchive</code> · Method</summary><p>Package the current canvas and project documents together for reopening.</p><pre><code>useDocumentProject.exportArchive(canvas)
+
+Parameters
+  canvas: ITreeNode
+
+Returns
+string</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L322">Test excerpt</a></strong><pre><code>const source = model.exportArchive(proposed.serialize())</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.readArchive</code> · Method</summary><p>Read an archive before choosing whether to import it into the active project.</p><pre><code>useDocumentProject.readArchive(source)
+
+Parameters
+  source: string
+
+Returns
+DocumentProjectArchive</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L325">Test excerpt</a></strong><pre><code>const archive = target.readArchive(source)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.importArchive</code> · Method</summary><p>Load the archive into the project with the corresponding canvas tree.</p><pre><code>useDocumentProject.importArchive(archive, tree?)
+
+Parameters
+  archive: DocumentProjectArchive
+  tree?: TreeNode
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L327">Test excerpt</a></strong><pre><code>target.importArchive(archive, tree)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.restoreReconciliation</code> · Method</summary><p>Reopen pending reconciliation against the restored designer tree.</p><pre><code>useDocumentProject.restoreReconciliation(tree)
+
+Parameters
+  tree: TreeNode
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L336">Test excerpt</a></strong><pre><code>reloaded.restoreReconciliation(tree)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.generate</code> · Method</summary><p>Derive project documents from the current tree. Review binding changes before applying.</p><pre><code>useDocumentProject.generate(tree)
+
+Parameters
+  tree: TreeNode
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L135">Test excerpt</a></strong><pre><code>model.generate(canvas)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.choose</code> · Method</summary><p>Select the named data variant before editing its answers.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentProject.choose(name)
+
+Parameters
+  name: string
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L144">Test excerpt</a></strong><pre><code>model.choose(&#39;&#39;)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.addVariant</code> · Method</summary><p>Create a named data variant. Enable duplication to start from an existing example.</p><pre><code>useDocumentProject.addVariant(name, duplicate)
+
+Parameters
+  name: string
+  duplicate: boolean
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L136">Test excerpt</a></strong><pre><code>model.addVariant(&#39;API&#39;, false)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.edit</code> · Method</summary><p>Update the working draft before reviewing or applying changes.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentProject.edit(next)
+
+Parameters
+  next: FormDocumentJson
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L234">Test excerpt</a></strong><pre><code>model.edit(stringifyFormDocuments(edited))</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.reviewRename</code> · Method</summary><p>Inspect affected bindings and data paths before accepting a field rename.</p><pre><code>useDocumentProject.reviewRename(change)
+
+Parameters
+  change: DocumentPropertyRename
+
+Returns
+ReviewedChange</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L731">Test excerpt</a></strong><pre><code>model
+        .reviewRename({ path: [&#39;reference&#39;], key: &#39;draft_reference&#39; })</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.reviewMove</code> · Method</summary><p>Check path changes caused by moving a node into another container.</p><pre><code>useDocumentProject.reviewMove(change)
+
+Parameters
+  change: DocumentPropertyMove
+
+Returns
+ReviewedChange</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L480">Test excerpt</a></strong><pre><code>model.reviewMove({ path: [&#39;price&#39;], to: [&#39;billing&#39;, &#39;price&#39;] })</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.apply</code> · Method</summary><p>Apply the reviewed document set to the project after editing the draft.</p><pre><code>useDocumentProject.apply(documents)
+
+Parameters
+  documents: FormDocuments
+
+Returns
+void | readonly string[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L142">Test excerpt</a></strong><pre><code>model.apply(custom)</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.resetDraft</code> · Method</summary><p>Discard pending draft edits to return to the project’s reference state.</p><p><a href="#usage-1">Draft, preview and archive</a></p><pre><code>useDocumentProject.resetDraft()
+
+Parameters
+  None
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/translation-batch.spec.ts#L206">Test excerpt</a></strong><pre><code>model.resetDraft()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.restorePreview</code> · Method</summary><p>Rebuild the preview from project state after a temporary edit.</p><pre><code>useDocumentProject.restorePreview()
+
+Parameters
+  None
+
+Returns
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/data-model/src/__tests__/document-project.spec.ts#L568">Test excerpt</a></strong><pre><code>restored.restorePreview()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.clearPreview</code> · Method</summary><p>Release the current preview when leaving the project view.</p><pre><code>useDocumentProject.clearPreview()
+
+Parameters
+  None
+
+Returns
+void</code></pre><strong>Example call</strong><pre><code>useDocumentProject.clearPreview()</code></pre></details><details class="api-symbol"><summary><code>useDocumentProject.install</code> · Method</summary><p>Install an already loaded project as the new editing context.</p><pre><code>useDocumentProject.install(project)
+
+Parameters
+  project: FormDocumentProject
+
+Returns
+void</code></pre><strong>Example call</strong><pre><code>useDocumentProject.install(loadedProject)</code></pre></details><h3 id="class-translationcsverror" tabindex="-1"><code>TranslationCsvError</code> <a class="header-anchor" href="#class-translationcsverror" aria-label="Permalink to &quot;`TranslationCsvError` {#class-translationcsverror}&quot;">​</a></h3><details class="api-symbol"><summary><code>TranslationCsvError</code> · Class</summary><pre><code>TranslationCsvError extends Error
+readonly row: number;
+readonly code: &#39;header&#39; | &#39;columns&#39; | &#39;quotes&#39; | &#39;empty&#39;;</code></pre></details><details class="api-symbol"><summary><code>new TranslationCsvError</code> · Constructor</summary><pre><code>new TranslationCsvError(row, code)
+
+Parameters
+  row: number
+  code: &#39;header&#39; | &#39;columns&#39; | &#39;quotes&#39; | &#39;empty&#39;
+
+Returns
+TranslationCsvError</code></pre></details><h2 id="formivue-design-data-model-ui" tabindex="-1"><code>@formivue-design/data-model/ui</code> <a class="header-anchor" href="#formivue-design-data-model-ui" aria-label="Permalink to &quot;`@formivue-design/data-model/ui`&quot;">​</a></h2><details class="api-symbol"><summary><code>createDocumentMessages</code> · Function</summary><pre><code>createDocumentMessages(locale?)
+
+Parameters
+  locale?: () =&gt; string
+
+Returns
+{
+  message: (text: Message, params?: Record&lt;string, string | number&gt;) =&gt; string;
+  documentError: (error: unknown) =&gt; string;
+  validationMessage: (detail: string, code?: string) =&gt; string;
+  conflictMessage: (paths: readonly string[]) =&gt; string;
+}</code></pre></details><details class="api-symbol"><summary><code>documentMessages.message</code> · Method</summary><p>Format a localized label with named substitution values.</p><pre><code>documentMessages.message(text, params?)
+
+Parameters
+  text: Message
+  params?: Record&lt;string, string | number&gt;
+
+Returns
+string</code></pre><strong>Example call</strong><pre><code>documentMessages.message(label, { name: &#39;city&#39; })</code></pre></details><details class="api-symbol"><summary><code>documentMessages.documentError</code> · Method</summary><p>Convert a document failure into a message suitable for the editor.</p><pre><code>documentMessages.documentError(error)
+
+Parameters
+  error: unknown
+
+Returns
+string</code></pre><strong>Example call</strong><pre><code>documentMessages.documentError(error)</code></pre></details><details class="api-symbol"><summary><code>documentMessages.validationMessage</code> · Method</summary><p>Format a validation detail using the diagnostic code when available.</p><pre><code>documentMessages.validationMessage(detail, code?)
+
+Parameters
+  detail: string
+  code?: string
+
+Returns
+string</code></pre><strong>Example call</strong><pre><code>documentMessages.validationMessage(detail, code)</code></pre></details><details class="api-symbol"><summary><code>documentMessages.conflictMessage</code> · Method</summary><p>Present conflicting paths together so the editor can ask for a resolution.</p><pre><code>documentMessages.conflictMessage(paths)
+
+Parameters
+  paths: readonly string[]
+
+Returns
+string</code></pre><strong>Example call</strong><pre><code>documentMessages.conflictMessage([&#39;address.city&#39;])</code></pre></details><details class="api-symbol"><summary><code>DataModelWidget</code> · Vue component</summary><pre><code>props {
+  tree: TreeNode
+  model: DocumentProject
+  options: CompileFormDocumentOptions
+  locale?: string
+  loadMonaco?: LoadMonaco
+  demoHref?: string
+  searchable?: boolean
+  initialTranslation?: string
+  translationFocus?: {
+    property: string;
+    takeFocus: () =&gt; string | undefined;
+  }
+  onGenerate: () =&gt; void
+  onImport: (archive: DocumentProjectArchive) =&gt; void
+  onJson: () =&gt; void
+  onNavigate: (id?: string) =&gt; void
+  componentLabel?: (id: string) =&gt; string | undefined
+}</code></pre></details><details class="api-symbol"><summary><code>DocumentEditorWidget</code> · Vue component</summary><pre><code>props {
+  tree: TreeNode
+  contracts?: DocumentContractRegistry
+  hasComponent?: CompileFormDocumentOptions[&quot;hasComponent&quot;]
+  locale?: string
+  loadMonaco?: LoadMonaco
+  trusted?: boolean
+  hasDraft?: boolean
+  activePart?: keyof FormDocuments
+  showVisualSchema?: boolean
+  documents?: FormDocuments
+  draft?: FormDocumentJson
+  onDraft?: (draft: FormDocumentJson) =&gt; void
+  onReload?: () =&gt; void
+  onModel?: () =&gt; void
+  onApply: (documents: FormDocuments) =&gt; readonly string[] | void
+  onCanvas: () =&gt; void
+}</code></pre></details><details class="api-symbol"><summary><code>downloadJson</code> · Function</summary><pre><code>downloadJson(filename, contents)
+
+Parameters
+  filename: string
+  contents: string
+
+Returns
+void</code></pre></details><details class="api-symbol"><summary><code>TranslationManager</code> · Vue component</summary><pre><code>props {
+  model: DocumentProject
+  tree: TreeNode
+  locale?: string
+  onNavigate: (record: TranslationRecord) =&gt; void
+  onConfigure: () =&gt; void
+  onJson: () =&gt; void
+}</code></pre></details><h2 id="formivue-design-data-model-styles-css" tabindex="-1"><code>@formivue-design/data-model/styles.css</code> <a class="header-anchor" href="#formivue-design-data-model-styles-css" aria-label="Permalink to &quot;`@formivue-design/data-model/styles.css`&quot;">​</a></h2><p><code>import &quot;@formivue-design/data-model/styles.css&quot;</code></p></div></div></main><footer class="VPDocFooter" data-v-46da6928 data-v-f2d9007f><!--[--><!--]--><!----><nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-f2d9007f><span class="visually-hidden" id="doc-footer-aria-label" data-v-f2d9007f>Pager</span><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link prev" href="/formivue-design/guide/api/design-core.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Previous page</span><span class="title" data-v-f2d9007f>core</span><!--]--></a></div><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link next" href="/formivue-design/guide/api/data-schema-advanced.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Next page</span><span class="title" data-v-f2d9007f>data-schema-advanced</span><!--]--></a></div></nav></footer><!--[--><!--]--></div></div></div><!--[--><!--]--></div></div><!----><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"fr_guide_action-walkthrough.md\":\"DAfKOU05\",\"fr_guide_actions.md\":\"D4L4wfsb\",\"fr_guide_api_action-builder.md\":\"Bl4fzyJu\",\"fr_guide_api_actions.md\":\"nJvU4lKJ\",\"fr_guide_api_charts-designer.md\":\"DR0FuJ4u\",\"fr_guide_api_charts-runtime.md\":\"D1VS9lyd\",\"fr_guide_api_code-editor.md\":\"CuJj__GU\",\"fr_guide_api_connector-builder.md\":\"DHAnRtw9\",\"fr_guide_api_connectors.md\":\"Bd6QgNpW\",\"fr_guide_api_core.md\":\"D8cRQi-6\",\"fr_guide_api_data-model.md\":\"CiFAWBTI\",\"fr_guide_api_data-schema-advanced.md\":\"zMsvF0s0\",\"fr_guide_api_data-schema-charts.md\":\"jC2rH4AU\",\"fr_guide_api_data-schema-editor.md\":\"ClIU1_sB\",\"fr_guide_api_design-core.md\":\"5C2SP--C\",\"fr_guide_api_design-shared.md\":\"DwC--Wlq\",\"fr_guide_api_design-vue.md\":\"CRYCODa_\",\"fr_guide_api_flow.md\":\"iEoHMOM4\",\"fr_guide_api_formivue-runtime.md\":\"DcwgX6Bn\",\"fr_guide_api_formivue-setters.md\":\"HZ_BfA4J\",\"fr_guide_api_formivue-transformer.md\":\"Dt7eug3G\",\"fr_guide_api_formivue-vue.md\":\"uBK3ey1H\",\"fr_guide_api_grid.md\":\"D8OlQ_Cb\",\"fr_guide_api_i18n-editor.md\":\"DIx5iDsd\",\"fr_guide_api_json-schema.md\":\"C13Bupok\",\"fr_guide_api_path.md\":\"gCzvuySp\",\"fr_guide_api_reactive-vue.md\":\"Dt3EpT53\",\"fr_guide_api_reactive.md\":\"CXZQMv6y\",\"fr_guide_api_rich-text-designer.md\":\"BJYOqdY1\",\"fr_guide_api_rich-text-runtime.md\":\"D6s1SkRy\",\"fr_guide_api_rule-builder.md\":\"BXa-YWhQ\",\"fr_guide_api_rule-debugger.md\":\"CN0O5dPO\",\"fr_guide_api_rules-inspector.md\":\"doT-l7c4\",\"fr_guide_api_rules.md\":\"BbLW0kaZ\",\"fr_guide_api_shadcn-advanced-designer.md\":\"BiTuK9DA\",\"fr_guide_api_shadcn-advanced-runtime.md\":\"ChEMniw8\",\"fr_guide_api_shared.md\":\"CYlDDzkj\",\"fr_guide_api_structure-editor.md\":\"DB8qfrBb\",\"fr_guide_api_template-library.md\":\"BXN5IVPd\",\"fr_guide_api_templates.md\":\"CvchABjO\",\"fr_guide_api_validator.md\":\"DCSz_9w3\",\"fr_guide_api_vue-sandbox.md\":\"Bqk3EPHk\",\"fr_guide_api_vue-settings-form.md\":\"CSGhDw4p\",\"fr_guide_api_vue-ui.md\":\"BXanZcSv\",\"fr_guide_api_vue.md\":\"CuuoIN4v\",\"fr_guide_api_workflow-builder.md\":\"B_JxnwxD\",\"fr_guide_api_workflow.md\":\"BrgG19P2\",\"fr_guide_business.md\":\"Be2j-BP-\",\"fr_guide_core.md\":\"BGHaztTj\",\"fr_guide_demos.md\":\"BMwxru-0\",\"fr_guide_designer.md\":\"DrSXJni0\",\"fr_guide_document-languages.md\":\"C2h8ZbcO\",\"fr_guide_documents.md\":\"Cisj4mCz\",\"fr_guide_ecosystem-bridges.md\":\"oQpUQLjY\",\"fr_guide_effects.md\":\"ajEjdcEi\",\"fr_guide_extensions.md\":\"pdBGiEMn\",\"fr_guide_index.md\":\"UQBX_5tQ\",\"fr_guide_json-schema.md\":\"CN2LjzSw\",\"fr_guide_packages.md\":\"CvpP5b3P\",\"fr_guide_preview.md\":\"cmR9y5rp\",\"fr_guide_reactions.md\":\"VknHkUaA\",\"fr_guide_reactive-vs-vue.md\":\"B16Cohj3\",\"fr_guide_reactive.md\":\"BLacrTuo\",\"fr_guide_structure-editor.md\":\"Dypt29hR\",\"fr_guide_utilities.md\":\"DLB5x1rk\",\"fr_guide_validation.md\":\"B8TcGMVR\",\"fr_guide_vue-components.md\":\"DIfKB1fW\",\"fr_guide_whats-new.md\":\"DYYMRGr9\",\"fr_index.md\":\"CUa8QfLw\",\"guide_action-walkthrough.md\":\"Doi7s_hM\",\"guide_actions.md\":\"BjHek7pf\",\"guide_api_action-builder.md\":\"DJ5iOY83\",\"guide_api_actions.md\":\"BklPu9Xs\",\"guide_api_charts-designer.md\":\"zgfrySBM\",\"guide_api_charts-runtime.md\":\"BMsLE9Sw\",\"guide_api_code-editor.md\":\"BD_UMm-E\",\"guide_api_connector-builder.md\":\"C2XP9_Nf\",\"guide_api_connectors.md\":\"qwEKdqQQ\",\"guide_api_core.md\":\"DDMfJoyi\",\"guide_api_data-model.md\":\"_iYE7uG7\",\"guide_api_data-schema-advanced.md\":\"BHMkspf-\",\"guide_api_data-schema-charts.md\":\"Codh9chN\",\"guide_api_data-schema-editor.md\":\"CsaMfjnP\",\"guide_api_design-core.md\":\"DgwvCkFR\",\"guide_api_design-shared.md\":\"Bm_Vulbz\",\"guide_api_design-vue.md\":\"oJut3xZs\",\"guide_api_flow.md\":\"Er-YsqLJ\",\"guide_api_formivue-runtime.md\":\"BbmYD7ju\",\"guide_api_formivue-setters.md\":\"GQmvrk-O\",\"guide_api_formivue-transformer.md\":\"DOtOL_zq\",\"guide_api_formivue-vue.md\":\"nyaJ0_nP\",\"guide_api_grid.md\":\"CeDhRl5j\",\"guide_api_i18n-editor.md\":\"BYgunQ11\",\"guide_api_json-schema.md\":\"D2GjJC50\",\"guide_api_path.md\":\"CDcXaRqE\",\"guide_api_reactive-vue.md\":\"D3isCNkU\",\"guide_api_reactive.md\":\"B5fEcVJs\",\"guide_api_rich-text-designer.md\":\"uP6egvtH\",\"guide_api_rich-text-runtime.md\":\"AUPlp_oE\",\"guide_api_rule-builder.md\":\"px4nokGL\",\"guide_api_rule-debugger.md\":\"c5zwy4rO\",\"guide_api_rules-inspector.md\":\"8SE4DXGw\",\"guide_api_rules.md\":\"DOhPN8zm\",\"guide_api_shadcn-advanced-designer.md\":\"YK0apBUM\",\"guide_api_shadcn-advanced-runtime.md\":\"DQP12CKa\",\"guide_api_shared.md\":\"DDpQDBDF\",\"guide_api_structure-editor.md\":\"D6WsKcAH\",\"guide_api_template-library.md\":\"C407-YoM\",\"guide_api_templates.md\":\"Cx9e2zXz\",\"guide_api_validator.md\":\"BM2R6ZtE\",\"guide_api_vue-sandbox.md\":\"C_DQsT9F\",\"guide_api_vue-settings-form.md\":\"B6mNTPht\",\"guide_api_vue-ui.md\":\"t-QwmVD_\",\"guide_api_vue.md\":\"CUcV7Jj7\",\"guide_api_workflow-builder.md\":\"CjPSbHIW\",\"guide_api_workflow.md\":\"8cRubnCF\",\"guide_business.md\":\"VF8ntSKn\",\"guide_core.md\":\"zpM6RQhN\",\"guide_demos.md\":\"DMgNuiF8\",\"guide_designer.md\":\"i7b5BtK2\",\"guide_document-languages.md\":\"DoJeA0ar\",\"guide_documents.md\":\"B1HQBqeU\",\"guide_ecosystem-bridges.md\":\"CKptuZgM\",\"guide_effects.md\":\"DsmvYQhC\",\"guide_extensions.md\":\"ByKn375h\",\"guide_index.md\":\"dQvpzAge\",\"guide_json-schema.md\":\"BZgUOB8j\",\"guide_packages.md\":\"CYhYcslW\",\"guide_preview.md\":\"Cb1qOfHi\",\"guide_reactions.md\":\"CFrp7pTR\",\"guide_reactive-vs-vue.md\":\"BPDmDXXh\",\"guide_reactive.md\":\"aHhUlMGR\",\"guide_structure-editor.md\":\"Dd8t4MrH\",\"guide_utilities.md\":\"B0eO6imH\",\"guide_validation.md\":\"C74GE5-5\",\"guide_vue-components.md\":\"ChMmOGNF\",\"guide_whats-new.md\":\"Bodj8LsB\",\"index.md\":\"DjIq-zSy\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"en-US\",\"dir\":\"ltr\",\"title\":\"Formivue\",\"description\":\"A VitePress site\",\"base\":\"/formivue-design/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"logo\":\"/formivue-mark.svg\",\"search\":{\"provider\":\"local\",\"options\":{\"locales\":{\"fr\":{\"translations\":{\"button\":{\"buttonText\":\"Rechercher\",\"buttonAriaLabel\":\"Rechercher\"},\"modal\":{\"noResultsText\":\"Aucun résultat pour\",\"resetButtonTitle\":\"Effacer\",\"displayDetails\":\"Afficher les détails\",\"backButtonTitle\":\"Retour\",\"footer\":{\"selectText\":\"Sélectionner\",\"navigateText\":\"Naviguer\",\"closeText\":\"Fermer\"}}}}}}}},\"locales\":{\"root\":{\"label\":\"English\",\"lang\":\"en-US\",\"description\":\"Build Vue forms with Formivue and the visual designer\",\"themeConfig\":{\"nav\":[{\"text\":\"Guide\",\"link\":\"/guide/\"},{\"text\":\"What’s new\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos\",\"link\":\"/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Getting started\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/guide/\"},{\"text\":\"Package guide\",\"link\":\"/guide/packages\"},{\"text\":\"JSON files and fields\",\"link\":\"/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos and playgrounds\",\"link\":\"/guide/demos\"},{\"text\":\"Designer and templates\",\"link\":\"/guide/designer\"},{\"text\":\"Preview sources\",\"link\":\"/guide/preview\"},{\"text\":\"Tree and JSON\",\"link\":\"/guide/structure-editor\"},{\"text\":\"Multilingual forms\",\"link\":\"/guide/document-languages\"},{\"text\":\"Profiles and extensions\",\"link\":\"/guide/extensions\"}]},{\"text\":\"Form automation\",\"items\":[{\"text\":\"Connectors and approvals\",\"link\":\"/guide/business\"},{\"text\":\"Buttons and actions\",\"link\":\"/guide/actions\"},{\"text\":\"Rebuild the six travel buttons\",\"link\":\"/guide/action-walkthrough\"},{\"text\":\"Component reactions\",\"link\":\"/guide/reactions\"}]},{\"text\":\"Reference\",\"items\":[{\"text\":\"Core engine\",\"link\":\"/guide/core\"},{\"text\":\"Effects and lifecycle\",\"link\":\"/guide/effects\"},{\"text\":\"Vue components and hooks\",\"link\":\"/guide/vue-components\"},{\"text\":\"JSON Schema\",\"link\":\"/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/guide/validation\"},{\"text\":\"Reactivity\",\"link\":\"/guide/reactive\"},{\"text\":\"Utilities\",\"link\":\"/guide/utilities\"},{\"text\":\"Formivue and Vue reactivity\",\"link\":\"/guide/reactive-vs-vue\"},{\"text\":\"Ecosystem integrations\",\"link\":\"/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/guide/api/workflow-builder\"}]}]}},\"fr\":{\"label\":\"Français\",\"lang\":\"fr-FR\",\"description\":\"Créer des formulaires Vue avec Formivue et le designer visuel\",\"themeConfig\":{\"docFooter\":{\"prev\":\"Page précédente\",\"next\":\"Page suivante\"},\"outline\":{\"label\":\"Sur cette page\"},\"sidebarMenuLabel\":\"Menu\",\"returnToTopLabel\":\"Retour en haut\",\"langMenuLabel\":\"Changer de langue\",\"darkModeSwitchLabel\":\"Apparence\",\"skipToContentLabel\":\"Aller au contenu\",\"nav\":[{\"text\":\"Guide\",\"link\":\"/fr/guide/\"},{\"text\":\"Nouveautés\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos\",\"link\":\"/fr/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Prise en main\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/fr/guide/\"},{\"text\":\"Bibliothèques\",\"link\":\"/fr/guide/packages\"},{\"text\":\"Fichiers JSON et champs\",\"link\":\"/fr/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos et playgrounds\",\"link\":\"/fr/guide/demos\"},{\"text\":\"Designer et modèles\",\"link\":\"/fr/guide/designer\"},{\"text\":\"Sources de l’aperçu\",\"link\":\"/fr/guide/preview\"},{\"text\":\"Arbre et JSON\",\"link\":\"/fr/guide/structure-editor\"},{\"text\":\"Formulaires multilingues\",\"link\":\"/fr/guide/document-languages\"},{\"text\":\"Profils et extensions\",\"link\":\"/fr/guide/extensions\"}]},{\"text\":\"Automatiser un formulaire\",\"items\":[{\"text\":\"Connecteurs et circuits\",\"link\":\"/fr/guide/business\"},{\"text\":\"Boutons et actions\",\"link\":\"/fr/guide/actions\"},{\"text\":\"Reconstruire les six boutons de déplacement\",\"link\":\"/fr/guide/action-walkthrough\"},{\"text\":\"Réactions des composants\",\"link\":\"/fr/guide/reactions\"}]},{\"text\":\"Référence\",\"items\":[{\"text\":\"Moteur de formulaires\",\"link\":\"/fr/guide/core\"},{\"text\":\"Effets et cycle de vie\",\"link\":\"/fr/guide/effects\"},{\"text\":\"Composants et fonctions Vue\",\"link\":\"/fr/guide/vue-components\"},{\"text\":\"Schéma JSON\",\"link\":\"/fr/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/fr/guide/validation\"},{\"text\":\"Réactivité\",\"link\":\"/fr/guide/reactive\"},{\"text\":\"Utilitaires\",\"link\":\"/fr/guide/utilities\"},{\"text\":\"Réactivité de Formivue et de Vue\",\"link\":\"/fr/guide/reactive-vs-vue\"},{\"text\":\"Intégrations\",\"link\":\"/fr/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/fr/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/fr/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/fr/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/fr/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/fr/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/fr/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/fr/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/fr/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/fr/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/fr/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/fr/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/fr/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/fr/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/fr/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/fr/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/fr/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/fr/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/fr/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/fr/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/fr/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/fr/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/fr/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/fr/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/fr/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/fr/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/fr/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/fr/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/fr/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/fr/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/fr/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/fr/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/fr/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/fr/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/fr/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/fr/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/fr/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/fr/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/fr/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/fr/guide/api/workflow-builder\"}]}]}}},\"scrollOffset\":134,\"cleanUrls\":false}");</script>
+    
+  </body>
+</html>

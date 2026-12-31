@@ -1,0 +1,1 @@
+import{o as m,J as n,a}from"./getFieldProps.KA_VaEBB.js";import{d as s}from"./framework.Bkl9zdtf.js";const i=m(s({name:"FormConsumer",inheritAttrs:!1,setup(r,{slots:e}){const t=n();return()=>a("div",{style:{display:"contents"}},{default:()=>{var o;return(o=e.default)==null?void 0:o.call(e,{form:t.value})}})}}),{scheduler:(r=>Promise.resolve().then(r))});export{i as F};

@@ -1,0 +1,1 @@
+import{g as s,R as a,h as r}from"./getFieldProps.KA_VaEBB.js";import{ag as i}from"./framework.Bkl9zdtf.js";const l={name:"ObjectField",props:r(),setup(e,t){return()=>{const o={fieldType:"ObjectField",fieldProps:{...e,...s(e)}};return i(a,o,t.slots)}}};export{l as O};

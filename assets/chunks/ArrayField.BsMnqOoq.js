@@ -1,0 +1,1 @@
+import{g as a,R as o,h as s}from"./getFieldProps.KA_VaEBB.js";import{ag as i}from"./framework.Bkl9zdtf.js";const l={name:"ArrayField",props:s(),setup(e,r){return()=>{const t={fieldType:"ArrayField",fieldProps:{...e,...a(e)}};return i(o,t,r.slots)}}};export{l as A};

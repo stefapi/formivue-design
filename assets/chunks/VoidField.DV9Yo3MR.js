@@ -1,0 +1,1 @@
+import{g as i,R as s,E as a}from"./getFieldProps.KA_VaEBB.js";import{ag as d}from"./framework.Bkl9zdtf.js";const p={name:"VoidField",props:a(),setup(e,o){return()=>{const t={fieldType:"VoidField",fieldProps:{...e,...i(e)}};return d(s,t,o.slots)}}};export{p as V};

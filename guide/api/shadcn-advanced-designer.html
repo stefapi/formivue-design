@@ -1,0 +1,2967 @@
+<!DOCTYPE html>
+<html lang="en-US" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@formivue-design/shadcn-advanced-designer | Formivue</title>
+    <meta name="description" content="Build Vue forms with Formivue and the visual designer">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/formivue-design/assets/style.BCpxEaR9.css" as="style">
+    <link rel="preload stylesheet" href="/formivue-design/vp-icons.css" as="style">
+    
+    <script type="module" src="/formivue-design/assets/app.BAp8qf2J.js"></script>
+    <link rel="preload" href="/formivue-design/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/theme.BrWGElBo.js">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/framework.Bkl9zdtf.js">
+    <link rel="modulepreload" href="/formivue-design/assets/guide_api_shadcn-advanced-designer.md.YK0apBUM.lean.js">
+    <link rel="icon" type="image/svg+xml" href="/formivue-design/formivue-mark.svg">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-5689066b><!--[--><!--]--><!--[--><span tabindex="-1" data-v-cf6d69a4></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-cf6d69a4>Skip to content</a><!--]--><!----><header class="VPNav" data-v-5689066b data-v-be6eaf59><div class="VPNavBar" data-v-be6eaf59 data-v-a2d06e36><div class="wrapper" data-v-a2d06e36><div class="container" data-v-a2d06e36><div class="title" data-v-a2d06e36><div class="VPNavBarTitle has-sidebar" data-v-a2d06e36 data-v-c6fc3367><a class="title" href="/formivue-design/" data-v-c6fc3367><!--[--><!--]--><!--[--><img class="VPImage logo" src="/formivue-design/formivue-mark.svg" alt data-v-ef721954><!--]--><span data-v-c6fc3367>Formivue</span><!--[--><!--]--></a></div></div><div class="content" data-v-a2d06e36><div class="content-body" data-v-a2d06e36><!--[--><!--]--><div class="VPNavBarSearch search" data-v-a2d06e36><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Search"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Search</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-a2d06e36 data-v-f0546af4><span id="main-nav-aria-label" class="visually-hidden" data-v-f0546af4> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Guide</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/whats-new.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>What’s new</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/guide/demos.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Demos</span><!--]--></a><!--]--><!--[--><a class="VPLink link vp-external-link-icon VPNavBarMenuLink" href="https://github.com/stefapi/formivue-design" target="_blank" rel="noreferrer" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>GitHub</span><!--]--></a><!--]--><!--]--></nav><div class="VPFlyout VPNavBarTranslations translations" data-v-a2d06e36 data-v-7fb56198 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="Change language" data-v-1d2b415e><span class="text" data-v-1d2b415e><span class="vpi-languages option-icon" data-v-1d2b415e></span><!----><span class="vpi-chevron-down text-icon" data-v-1d2b415e></span></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="items" data-v-7fb56198><p class="title" data-v-7fb56198>English</p><!--[--><div class="VPMenuLink" data-v-7fb56198 data-v-a678eb35><a class="VPLink link" href="/formivue-design/fr/guide/api/shadcn-advanced-designer.html" data-v-a678eb35><!--[--><span data-v-a678eb35>Français</span><!--]--></a></div><!--]--></div><!--]--><!--]--></div></div></div><div class="VPNavBarAppearance appearance" data-v-a2d06e36 data-v-f68f061b><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-f68f061b data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div><!----><div class="VPFlyout VPNavBarExtra extra" data-v-a2d06e36 data-v-0aee1db4 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-1d2b415e><span class="vpi-more-horizontal icon" data-v-1d2b415e></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="group translations" data-v-0aee1db4><p class="trans-title" data-v-0aee1db4>English</p><!--[--><div class="VPMenuLink" data-v-0aee1db4 data-v-a678eb35><a class="VPLink link" href="/formivue-design/fr/guide/api/shadcn-advanced-designer.html" data-v-a678eb35><!--[--><span data-v-a678eb35>Français</span><!--]--></a></div><!--]--></div><div class="group" data-v-0aee1db4><div class="item appearance" data-v-0aee1db4><p class="label" data-v-0aee1db4>Appearance</p><div class="appearance-action" data-v-0aee1db4><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-0aee1db4 data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div></div></div><!----><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-a2d06e36 data-v-9b1af946><span class="container" data-v-9b1af946><span class="top" data-v-9b1af946></span><span class="middle" data-v-9b1af946></span><span class="bottom" data-v-9b1af946></span></span></button></div></div></div></div><div class="divider" data-v-a2d06e36><div class="divider-line" data-v-a2d06e36></div></div></div><!----></header><div class="VPLocalNav has-sidebar empty" data-v-5689066b data-v-902dae56><div class="container" data-v-902dae56><button class="menu" aria-expanded="false" aria-controls="VPSidebarNav" data-v-902dae56><span class="vpi-align-left menu-icon" data-v-902dae56></span><span class="menu-text" data-v-902dae56>Menu</span></button><div class="VPLocalNavOutlineDropdown" style="--vp-vh:0px;" data-v-902dae56 data-v-899a1e22><button data-v-899a1e22>Return to top</button><!----></div></div></div><aside class="VPSidebar" data-v-5689066b data-v-9ce9403d><div class="curtain" data-v-9ce9403d></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-9ce9403d><span class="visually-hidden" id="sidebar-aria-label" data-v-9ce9403d> Sidebar Navigation </span><!--[--><!--]--><!--[--><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Getting started</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Introduction</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/packages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Package guide</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/documents.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>JSON files and fields</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/whats-new.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formivue 3.2</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/demos.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Demos and playgrounds</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Designer and templates</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/preview.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Preview sources</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Tree and JSON</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/document-languages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Multilingual forms</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/extensions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Profiles and extensions</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Form automation</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/business.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Connectors and approvals</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Buttons and actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/action-walkthrough.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Rebuild the six travel buttons</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Component reactions</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Reference</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Core engine</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/effects.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Effects and lifecycle</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/vue-components.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Vue components and hooks</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>JSON Schema</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/validation.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Validation</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Reactivity</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/utilities.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Utilities</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/reactive-vs-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formivue and Vue reactivity</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/ecosystem-bridges.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Ecosystem integrations</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/connectors.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connectors</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/flow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>flow</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/grid.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>grid</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>json-schema</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/path.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>path</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/reactive-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rules.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rules-inspector.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules-inspector</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/validator.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>validator</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/workflow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed has-active" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue-design</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/action-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>action-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/charts-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/charts-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/code-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>code-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/connector-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connector-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-model.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-model</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-advanced.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-advanced</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-charts.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-charts</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/data-schema-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-setters.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-setters</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-transformer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-transformer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/formivue-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/i18n-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>i18n-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rich-text-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rich-text-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rule-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/rule-debugger.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-debugger</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shadcn-advanced-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/shadcn-advanced-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>structure-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/template-library.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>template-library</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/templates.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>templates</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/design-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-sandbox.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-sandbox</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-settings-form.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-settings-form</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/vue-ui.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-ui</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/guide/api/workflow-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow-builder</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><!--]--><!--[--><!--]--></nav></aside><div class="VPContent has-sidebar" id="VPContent" data-v-5689066b data-v-d3a16250><div class="VPDoc has-sidebar has-aside" data-v-d3a16250 data-v-46da6928><!--[--><!--]--><div class="container" data-v-46da6928><div class="aside" data-v-46da6928><div class="aside-curtain" data-v-46da6928></div><div class="aside-container" data-v-46da6928><div class="aside-content" data-v-46da6928><div class="VPDocAside" data-v-46da6928 data-v-30319954><!--[--><!--]--><!--[--><!--]--><nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline" data-v-30319954 data-v-ebda9744><div class="content" data-v-ebda9744><div class="outline-marker" data-v-ebda9744></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading" data-v-ebda9744>On this page</div><ul class="VPDocOutlineItem root" data-v-ebda9744 data-v-3e4be328><!--[--><!--]--></ul></div></nav><!--[--><!--]--><div class="spacer" data-v-30319954></div><!--[--><!--]--><!----><!--[--><!--]--><!--[--><!--]--></div></div></div></div><div class="content" data-v-46da6928><div class="content-container" data-v-46da6928><!--[--><!--]--><main class="main" data-v-46da6928><div style="position:relative;" class="vp-doc _formivue-design_guide_api_shadcn-advanced-designer" data-v-46da6928><div><h1 id="formivue-design-shadcn-advanced-designer" tabindex="-1">@formivue-design/shadcn-advanced-designer <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer" aria-label="Permalink to &quot;@formivue-design/shadcn-advanced-designer&quot;">​</a></h1><p>Add advanced controls to the palette.</p><h2 id="usage-1" tabindex="-1">Assemble a consistent palette <a class="header-anchor" href="#usage-1" aria-label="Permalink to &quot;Assemble a consistent palette {#usage-1}&quot;">​</a></h2><p><code>createAdvancedExtension</code> combines the requested families. Each component key needs a rendering counterpart and data contract. The factory checks these matches and duplicate names. For a tag input, start with the <code>inputs</code> family and add only other families required by the form.</p><p><code>AdvancedDesignerComponents</code> exposes canvas components. <code>AdvancedSources</code> organizes insertable items. If an imported file opens a control absent from the palette, check its source group. If dropping it produces a blank space, check the design registry.</p><h2 id="usage-2" tabindex="-1">Test a settings change <a class="header-anchor" href="#usage-2" aria-label="Permalink to &quot;Test a settings change {#usage-2}&quot;">​</a></h2><p>For a switch from single to multiple selection, compare the canvas setting, default value and data shape in each variant. An existing value may need migration to an array. Recompile with the family contracts before testing the published component.</p><h2 id="integration-example" tabindex="-1">Integration example <a class="header-anchor" href="#integration-example" aria-label="Permalink to &quot;Integration example&quot;">​</a></h2><p>Load only the advanced input family. Keep the paired renderer and designer components together. The inputs subpath supplies a ready-made <code>advancedExtension</code>. The returned registry exposes the controls for both canvas and preview.</p><div class="language-ts vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">ts</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { advancedExtension } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue-design/shadcn-advanced-designer/inputs&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { createExtensionRegistry } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue-design/formivue-transformer&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> registry</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> createExtensionRegistry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">([advancedExtension])</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">console.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">log</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(registry.components, registry.materials)</span></span></code></pre></div><p><a href="./formivue-transformer.html"><code>@formivue-design/formivue-transformer</code></a> · <a href="./../packages.html">All packages</a></p><p>Expand a function or method to see its parameters and return value. <code>?</code> marks an optional argument. Examples assume initialized objects. For methods returned by a factory or composable, the receiver stands for its result. Variables such as node, container and controller refer to an existing model, DOM element and AbortController.</p><h2 id="formivue-design-shadcn-advanced-designer-1" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-1" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer`&quot;">​</a></h2><details class="api-symbol"><summary><code>ActionBar</code> · Export</summary><pre><code>ActionBar: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Address</code> · Export</summary><pre><code>Address: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>AdvancedBaseDesignerComponents</code> · Export</summary><pre><code>AdvancedBaseDesignerComponents: {
+  TreeTransfer: DnFC&lt;P&gt;;
+  TableTransfer: DnFC&lt;P&gt;;
+  Descriptions: DnFC&lt;P&gt;;
+  Timeline: DnFC&lt;P&gt;;
+  Result: DnFC&lt;P&gt;;
+  RangeSlider: DnFC&lt;P&gt;;
+  MultiDatePicker: DnFC&lt;P&gt;;
+  ColorPicker: DnFC&lt;P&gt;;
+  AutoComplete: DnFC&lt;P&gt;;
+  Mentions: DnFC&lt;P&gt;;
+  Statistic: DnFC&lt;P&gt;;
+  Progress: DnFC&lt;P&gt;;
+  QRCode: DnFC&lt;P&gt;;
+  Calendar: DnFC&lt;P&gt;;
+  Tour: DnFC&lt;P&gt;;
+  Matrix: DnFC&lt;P&gt;;
+  MatrixTable: DnFC&lt;P&gt;;
+  Signature: DnFC&lt;P&gt;;
+  MediaUpload: DnFC&lt;P&gt;;
+  Address: DnFC&lt;P&gt;;
+  ButtonGroup: DnFC&lt;P&gt;;
+  DropdownButton: DnFC&lt;P&gt;;
+  ActionBar: DnFC&lt;P&gt;;
+  Combobox: DnFC&lt;P&gt;;
+  TagsInput: DnFC&lt;P&gt;;
+  InputOTP: DnFC&lt;P&gt;;
+  ToggleGroup: DnFC&lt;P&gt;;
+  Badge: DnFC&lt;P&gt;;
+  Avatar: DnFC&lt;P&gt;;
+  HoverCard: DnFC&lt;P&gt;;
+  DataTable: DnFC&lt;P&gt;;
+  Carousel: DnFC&lt;P&gt;;
+  CarouselSlide: DnFC&lt;P&gt;;
+  Resizable: DnFC&lt;P&gt;;
+  ResizablePanel: DnFC&lt;P&gt;;
+  ScrollArea: DnFC&lt;P&gt;;
+  Sheet: DnFC&lt;P&gt;;
+  Drawer: DnFC&lt;P&gt;;
+  Questionnaire: DnFC&lt;P&gt;;
+  QuestionnaireStep: DnFC&lt;P&gt;;
+  Stepper: DnFC&lt;P&gt;;
+  StepperStep: DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: typeof index_d_exports</code></pre></details><details class="api-symbol"><summary><code>AdvancedSources</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedSources: {
+  selection: DnFC&lt;P&gt;[];
+  inputs: DnFC&lt;P&gt;[];
+  displays: DnFC&lt;P&gt;[];
+  indicators: DnFC&lt;P&gt;[];
+  journeys: DnFC&lt;P&gt;[];
+  actions: DnFC&lt;P&gt;[];
+  layouts: DnFC&lt;P&gt;[];
+}</code></pre></details><details class="api-symbol"><summary><code>AutoComplete</code> · Export</summary><pre><code>AutoComplete: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Avatar</code> · Export</summary><pre><code>Avatar: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Badge</code> · Export</summary><pre><code>Badge: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>ButtonGroup</code> · Export</summary><pre><code>ButtonGroup: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Calendar</code> · Export</summary><pre><code>Calendar: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Carousel</code> · Export</summary><pre><code>Carousel: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>CarouselSlide</code> · Export</summary><pre><code>CarouselSlide: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>ColorPicker</code> · Export</summary><pre><code>ColorPicker: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Combobox</code> · Export</summary><pre><code>Combobox: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>createAdvancedExtension</code> · Function</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>createAdvancedExtension(...families)
+
+Parameters
+  ...families: AdvancedFamily[]
+
+Returns
+{
+  id: string;
+  components: Record&lt;string, DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>createAdvancedSources</code> · Function</summary><pre><code>createAdvancedSources(extraInputs?)
+
+Parameters
+  extraInputs?: readonly DnFC[]
+
+Returns
+{
+  selection: DnFC&lt;P&gt;[];
+  inputs: DnFC&lt;P&gt;[];
+  displays: DnFC&lt;P&gt;[];
+  indicators: DnFC&lt;P&gt;[];
+  journeys: DnFC&lt;P&gt;[];
+  actions: DnFC&lt;P&gt;[];
+  layouts: DnFC&lt;P&gt;[];
+}</code></pre></details><details class="api-symbol"><summary><code>DataTable</code> · Export</summary><pre><code>DataTable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Descriptions</code> · Export</summary><pre><code>Descriptions: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Drawer</code> · Export</summary><pre><code>Drawer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>DropdownButton</code> · Export</summary><pre><code>DropdownButton: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>HoverCard</code> · Export</summary><pre><code>HoverCard: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>InputOTP</code> · Export</summary><pre><code>InputOTP: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Matrix</code> · Export</summary><pre><code>Matrix: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>MatrixTable</code> · Export</summary><pre><code>MatrixTable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>MediaUpload</code> · Export</summary><pre><code>MediaUpload: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Mentions</code> · Export</summary><pre><code>Mentions: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>MultiDatePicker</code> · Export</summary><pre><code>MultiDatePicker: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Progress</code> · Export</summary><pre><code>Progress: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>QRCode</code> · Export</summary><pre><code>QRCode: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Questionnaire</code> · Export</summary><pre><code>Questionnaire: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>QuestionnaireStep</code> · Export</summary><pre><code>QuestionnaireStep: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>RangeSlider</code> · Export</summary><pre><code>RangeSlider: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Resizable</code> · Export</summary><pre><code>Resizable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>ResizablePanel</code> · Export</summary><pre><code>ResizablePanel: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Result</code> · Export</summary><pre><code>Result: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>RichText</code> · Export</summary><pre><code>RichText: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>ScrollArea</code> · Export</summary><pre><code>ScrollArea: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Sheet</code> · Export</summary><pre><code>Sheet: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Signature</code> · Export</summary><pre><code>Signature: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Statistic</code> · Export</summary><pre><code>Statistic: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Stepper</code> · Export</summary><pre><code>Stepper: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>StepperStep</code> · Export</summary><pre><code>StepperStep: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>TableTransfer</code> · Export</summary><pre><code>TableTransfer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>TagsInput</code> · Export</summary><pre><code>TagsInput: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Timeline</code> · Export</summary><pre><code>Timeline: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>ToggleGroup</code> · Export</summary><pre><code>ToggleGroup: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>Tour</code> · Export</summary><pre><code>Tour: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><details class="api-symbol"><summary><code>TreeTransfer</code> · Export</summary><pre><code>TreeTransfer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-selection" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/selection</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-selection" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/selection`&quot;">​</a></h2><p>Also exported above — <code>ColorPicker</code>, <code>Combobox</code>, <code>createAdvancedExtension</code>, <code>MultiDatePicker</code>, <code>TableTransfer</code>, <code>ToggleGroup</code>, <code>TreeTransfer</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Combobox: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  ToggleGroup: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  TreeTransfer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  TableTransfer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  MultiDatePicker: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  ColorPicker: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Combobox: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  ToggleGroup: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  TreeTransfer: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  TableTransfer: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  MultiDatePicker: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  ColorPicker: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Combobox: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      emptyText: PropertySchema;
+    };
+  };
+  ToggleGroup: {
+    type: &quot;object&quot;;
+    properties: {
+      variant: PropertySchema;
+      multiple: PropertySchema;
+    };
+  };
+  TreeTransfer: {
+    type: &quot;object&quot;;
+    properties: {
+      sourceTitle: PropertySchema;
+      targetTitle: PropertySchema;
+      searchable: PropertySchema;
+      searchLabel: PropertySchema;
+      emptyText: PropertySchema;
+      addText: PropertySchema;
+      removeText: PropertySchema;
+    };
+  };
+  TableTransfer: {
+    type: &quot;object&quot;;
+    properties: {
+      columns: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      pageSize: PropertySchema;
+      sourceTitle: PropertySchema;
+      targetTitle: PropertySchema;
+      searchable: PropertySchema;
+      searchLabel: PropertySchema;
+      emptyText: PropertySchema;
+      addText: PropertySchema;
+      removeText: PropertySchema;
+    };
+  };
+  MultiDatePicker: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      min: PropertySchema;
+      max: PropertySchema;
+      maxCount: PropertySchema;
+      disabledDates: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      locale: PropertySchema;
+    };
+  };
+  ColorPicker: {
+    type: &quot;object&quot;;
+    properties: {
+      alpha: PropertySchema;
+      presets: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      allowClear: PropertySchema;
+      opacityLabel: PropertySchema;
+      clearLabel: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-inputs" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/inputs</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-inputs" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/inputs`&quot;">​</a></h2><p>Also exported above — <code>AutoComplete</code>, <code>createAdvancedExtension</code>, <code>InputOTP</code>, <code>Mentions</code>, <code>RangeSlider</code>, <code>TagsInput</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  TagsInput: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  InputOTP: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  AutoComplete: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Mentions: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  RangeSlider: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  TagsInput: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  InputOTP: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  AutoComplete: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Mentions: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  RangeSlider: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  TagsInput: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      max: PropertySchema;
+      delimiter: PropertySchema;
+    };
+  };
+  InputOTP: {
+    type: &quot;object&quot;;
+    properties: {
+      length: PropertySchema;
+      mask: PropertySchema;
+    };
+  };
+  AutoComplete: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      minChars: PropertySchema;
+      maxResults: PropertySchema;
+      emptyText: PropertySchema;
+      remote: PropertySchema;
+      connector: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      debounce: PropertySchema;
+      loadingText: PropertySchema;
+      retryText: PropertySchema;
+    };
+  };
+  Mentions: {
+    type: &quot;object&quot;;
+    properties: {
+      prefixes: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      rows: PropertySchema;
+      placeholder: PropertySchema;
+      minChars: PropertySchema;
+      maxResults: PropertySchema;
+      emptyText: PropertySchema;
+      remote: PropertySchema;
+      connector: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      debounce: PropertySchema;
+      loadingText: PropertySchema;
+      retryText: PropertySchema;
+    };
+  };
+  RangeSlider: {
+    type: &quot;object&quot;;
+    properties: {
+      min: PropertySchema;
+      max: PropertySchema;
+      step: PropertySchema;
+      handles: PropertySchema;
+      minDistance: PropertySchema;
+      marks: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      vertical: PropertySchema;
+      showValue: PropertySchema;
+      showTooltip: PropertySchema;
+      unit: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-display" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/display</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-display" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/display`&quot;">​</a></h2><p>Also exported above — <code>Avatar</code>, <code>Badge</code>, <code>createAdvancedExtension</code>, <code>Descriptions</code>, <code>HoverCard</code>, <code>Progress</code>, <code>QRCode</code>, <code>Result</code>, <code>Statistic</code>, <code>Timeline</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Avatar: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Badge: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  HoverCard: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Descriptions: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Timeline: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Result: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Statistic: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Progress: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  QRCode: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Avatar: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Badge: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  HoverCard: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Descriptions: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Timeline: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Result: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Statistic: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Progress: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  QRCode: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Avatar: {
+    type: &quot;object&quot;;
+    properties: {
+      src: PropertySchema;
+      alt: PropertySchema;
+      fallback: PropertySchema;
+      size: PropertySchema;
+    };
+  };
+  Badge: {
+    type: &quot;object&quot;;
+    properties: {
+      text: PropertySchema;
+      variant: PropertySchema;
+    };
+  };
+  HoverCard: {
+    type: &quot;object&quot;;
+    properties: {
+      triggerText: PropertySchema;
+      title: PropertySchema;
+      message: PropertySchema;
+      href: PropertySchema;
+    };
+  };
+  Descriptions: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      fields: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      staticItems: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      columns: PropertySchema;
+      bordered: PropertySchema;
+      emptyText: PropertySchema;
+    };
+  };
+  Timeline: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      workflow: PropertySchema;
+      reverse: PropertySchema;
+      events: {
+        &#39;x-reactions&#39;: {
+          fulfill: {
+            state: {
+              display: string;
+            };
+          };
+        };
+        version?: string | (string &amp; {});
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey | (string &amp; {});
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean | (string &amp; {});
+        writeOnly?: boolean | (string &amp; {});
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number | (string &amp; {});
+        maximum?: number | (string &amp; {});
+        exclusiveMaximum?: number | (string &amp; {});
+        minimum?: number | (string &amp; {});
+        exclusiveMinimum?: number | (string &amp; {});
+        maxLength?: number | (string &amp; {});
+        minLength?: number | (string &amp; {});
+        pattern?: string | RegExp | (string &amp; {});
+        maxItems?: number | (string &amp; {});
+        minItems?: number | (string &amp; {});
+        uniqueItems?: boolean | (string &amp; {});
+        maxProperties?: number | (string &amp; {});
+        minProperties?: number | (string &amp; {});
+        required?: string | boolean | string[] | (string &amp; {});
+        format?: string | (string &amp; {});
+        $ref?: string | (string &amp; {});
+        $namespace?: string | (string &amp; {});
+        definitions?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+          [key: symbol]: any;
+          [key: `x-${string}`]: any;
+          [key: `x-${number}`]: any;
+          version?: string;
+          name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+          title?: any;
+          description?: any;
+          default?: any;
+          readOnly?: boolean;
+          writeOnly?: boolean;
+          type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+          enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+          const?: any;
+          multipleOf?: number;
+          maximum?: number;
+          exclusiveMaximum?: number;
+          minimum?: number;
+          exclusiveMinimum?: number;
+          maxLength?: number;
+          minLength?: number;
+          pattern?: string | RegExp;
+          maxItems?: number;
+          minItems?: number;
+          uniqueItems?: boolean;
+          maxProperties?: number;
+          minProperties?: number;
+          required?: string[] | boolean | string;
+          format?: string;
+          $ref?: string;
+          $namespace?: string;
+          definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+          additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+          patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+          &quot;x-value&quot;?: any;
+          &quot;x-index&quot;?: number;
+          &quot;x-pattern&quot;?: any;
+          &quot;x-display&quot;?: any;
+          &quot;x-validator&quot;?: any;
+          &quot;x-decorator&quot;?: any;
+          &quot;x-decorator-props&quot;?: any;
+          &quot;x-component&quot;?: any;
+          &quot;x-component-props&quot;?: any;
+          &quot;x-actions&quot;?: ActionDocument;
+          &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+          &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+          &quot;x-content&quot;?: any;
+          &quot;x-data&quot;?: any;
+          &quot;x-visible&quot;?: boolean;
+          &quot;x-hidden&quot;?: boolean;
+          &quot;x-disabled&quot;?: boolean;
+          &quot;x-editable&quot;?: boolean;
+          &quot;x-read-only&quot;?: boolean;
+          &quot;x-read-pretty&quot;?: boolean;
+          &quot;x-compile-omitted&quot;?: string[];
+        }&gt;;
+        patternProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+          [key: symbol]: any;
+          [key: `x-${string}`]: any;
+          [key: `x-${number}`]: any;
+          version?: string;
+          name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+          title?: any;
+          description?: any;
+          default?: any;
+          readOnly?: boolean;
+          writeOnly?: boolean;
+          type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+          enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+          const?: any;
+          multipleOf?: number;
+          maximum?: number;
+          exclusiveMaximum?: number;
+          minimum?: number;
+          exclusiveMinimum?: number;
+          maxLength?: number;
+          minLength?: number;
+          pattern?: string | RegExp;
+          maxItems?: number;
+          minItems?: number;
+          uniqueItems?: boolean;
+          maxProperties?: number;
+          minProperties?: number;
+          required?: string[] | boolean | string;
+          format?: string;
+          $ref?: string;
+          $namespace?: string;
+          definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+          additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+          patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+          additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+          &quot;x-value&quot;?: any;
+          &quot;x-index&quot;?: number;
+          &quot;x-pattern&quot;?: any;
+          &quot;x-display&quot;?: any;
+          &quot;x-validator&quot;?: any;
+          &quot;x-decorator&quot;?: any;
+          &quot;x-decorator-props&quot;?: any;
+          &quot;x-component&quot;?: any;
+          &quot;x-component-props&quot;?: any;
+          &quot;x-actions&quot;?: ActionDocument;
+          &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+          &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+          &quot;x-content&quot;?: any;
+          &quot;x-data&quot;?: any;
+          &quot;x-visible&quot;?: boolean;
+          &quot;x-hidden&quot;?: boolean;
+          &quot;x-disabled&quot;?: boolean;
+          &quot;x-editable&quot;?: boolean;
+          &quot;x-read-only&quot;?: boolean;
+          &quot;x-read-pretty&quot;?: boolean;
+          &quot;x-compile-omitted&quot;?: string[];
+        }&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number | (string &amp; {});
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: (string &amp; {}) | ActionDocument;
+        &quot;x-declarative-reactions&quot;?: (string &amp; {}) | import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean | (string &amp; {});
+        &quot;x-hidden&quot;?: boolean | (string &amp; {});
+        &quot;x-disabled&quot;?: boolean | (string &amp; {});
+        &quot;x-editable&quot;?: boolean | (string &amp; {});
+        &quot;x-read-only&quot;?: boolean | (string &amp; {});
+        &quot;x-read-pretty&quot;?: boolean | (string &amp; {});
+        &quot;x-compile-omitted&quot;?: string[] | (string &amp; {});
+      };
+      emptyText: PropertySchema;
+    };
+  };
+  Result: {
+    type: &quot;object&quot;;
+    properties: {
+      workflow: PropertySchema;
+      status: PropertySchema;
+      title: PropertySchema;
+      description: PropertySchema;
+    };
+  };
+  Statistic: {
+    type: &quot;object&quot;;
+    properties: {
+      amount: PropertySchema;
+      format: PropertySchema;
+      currency: PropertySchema;
+      locale: PropertySchema;
+      precision: PropertySchema;
+      useGrouping: PropertySchema;
+      prefix: PropertySchema;
+      suffix: PropertySchema;
+      title: PropertySchema;
+      sourcePath: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      emptyText: PropertySchema;
+    };
+  };
+  Progress: {
+    type: &quot;object&quot;;
+    properties: {
+      current: PropertySchema;
+      goalPath: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      goal: PropertySchema;
+      circular: PropertySchema;
+      showPercent: PropertySchema;
+      showValues: PropertySchema;
+      locale: PropertySchema;
+      title: PropertySchema;
+      sourcePath: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      emptyText: PropertySchema;
+    };
+  };
+  QRCode: {
+    type: &quot;object&quot;;
+    properties: {
+      content: PropertySchema;
+      size: PropertySchema;
+      level: PropertySchema;
+      showText: PropertySchema;
+      errorText: PropertySchema;
+      title: PropertySchema;
+      sourcePath: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      emptyText: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-data" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/data</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-data" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/data`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code>, <code>DataTable</code>, <code>Matrix</code>, <code>MatrixTable</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  DataTable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Matrix: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  MatrixTable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  DataTable: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Matrix: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  MatrixTable: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  DataTable: {
+    type: &quot;object&quot;;
+    properties: {
+      columns: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      rows: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      rowKey: PropertySchema;
+      pageSize: PropertySchema;
+      searchable: PropertySchema;
+      multiSort: PropertySchema;
+      detailsText: PropertySchema;
+      label: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      searchLabel: PropertySchema;
+      emptyText: PropertySchema;
+    };
+  };
+  Matrix: {
+    type: &quot;object&quot;;
+    properties: {
+      columns: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      multiple: PropertySchema;
+      rows: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      errorText: PropertySchema;
+      configText: PropertySchema;
+    };
+  };
+  MatrixTable: {
+    type: &quot;object&quot;;
+    properties: {
+      columns: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      allowPaste: PropertySchema;
+      allowImport: PropertySchema;
+      importText: PropertySchema;
+      rows: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      errorText: PropertySchema;
+      configText: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-actions" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/actions</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-actions" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/actions`&quot;">​</a></h2><p>Also exported above — <code>ActionBar</code>, <code>ButtonGroup</code>, <code>createAdvancedExtension</code>, <code>DropdownButton</code></p><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-navigation" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/navigation</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-navigation" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/navigation`&quot;">​</a></h2><p>Also exported above — <code>Calendar</code>, <code>Carousel</code>, <code>CarouselSlide</code>, <code>createAdvancedExtension</code>, <code>Drawer</code>, <code>Resizable</code>, <code>ResizablePanel</code>, <code>ScrollArea</code>, <code>Sheet</code>, <code>Tour</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Carousel: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Resizable: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  ScrollArea: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Sheet: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Drawer: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Calendar: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Tour: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  CarouselSlide: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  ResizablePanel: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Carousel: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Resizable: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  ScrollArea: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Sheet: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Drawer: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Calendar: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Tour: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  CarouselSlide: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  ResizablePanel: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Carousel: {
+    type: &quot;object&quot;;
+    properties: {
+      label: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      loop: PropertySchema;
+    };
+  };
+  Resizable: {
+    type: &quot;object&quot;;
+    properties: {
+      direction: PropertySchema;
+      height: PropertySchema;
+      handleLabel: PropertySchema;
+    };
+  };
+  ScrollArea: {
+    type: &quot;object&quot;;
+    properties: {
+      height: PropertySchema;
+      label: PropertySchema;
+    };
+  };
+  Sheet: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      description: PropertySchema;
+      triggerText: PropertySchema;
+      closeText: PropertySchema;
+      defaultOpen: PropertySchema;
+      side: PropertySchema;
+    };
+  };
+  Drawer: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      description: PropertySchema;
+      triggerText: PropertySchema;
+      closeText: PropertySchema;
+      defaultOpen: PropertySchema;
+    };
+  };
+  Calendar: {
+    type: &quot;object&quot;;
+    properties: {
+      todayText: PropertySchema;
+      availableText: PropertySchema;
+      busyText: PropertySchema;
+      emptyText: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      events: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      initialDate: PropertySchema;
+      locale: PropertySchema;
+      sundayFirst: PropertySchema;
+    };
+  };
+  Tour: {
+    type: &quot;object&quot;;
+    properties: {
+      finishText: PropertySchema;
+      closeText: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      steps: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      startText: PropertySchema;
+    };
+  };
+  CarouselSlide: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+    };
+  };
+  ResizablePanel: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      defaultSize: PropertySchema;
+      minSize: PropertySchema;
+      maxSize: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-flow" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/flow</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-flow" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/flow`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code>, <code>Questionnaire</code>, <code>QuestionnaireStep</code>, <code>Stepper</code>, <code>StepperStep</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Questionnaire: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  Stepper: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  QuestionnaireStep: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+  StepperStep: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Questionnaire: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  Stepper: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  QuestionnaireStep: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+  StepperStep: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Questionnaire: {
+    type: &quot;object&quot;;
+    properties: {
+      label: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      initialStep: PropertySchema;
+      finishText: PropertySchema;
+      completedText: PropertySchema;
+      validationText: PropertySchema;
+      onSubmit: PropertySchema;
+    };
+  };
+  Stepper: {
+    type: &quot;object&quot;;
+    properties: {
+      vertical: PropertySchema;
+      showProgress: PropertySchema;
+      label: PropertySchema;
+      previousText: PropertySchema;
+      nextText: PropertySchema;
+      initialStep: PropertySchema;
+      finishText: PropertySchema;
+      completedText: PropertySchema;
+      validationText: PropertySchema;
+      onSubmit: PropertySchema;
+    };
+  };
+  QuestionnaireStep: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      description: PropertySchema;
+      next: PropertySchema;
+      branches: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      fields: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+    };
+  };
+  StepperStep: {
+    type: &quot;object&quot;;
+    properties: {
+      title: PropertySchema;
+      description: PropertySchema;
+      next: PropertySchema;
+      branches: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+      fields: import(&quot;@formivue/json-schema&quot;).Stringify&lt;{
+        [key: symbol]: any;
+        [key: `x-${string}`]: any;
+        [key: `x-${number}`]: any;
+        version?: string;
+        name?: import(&quot;@formivue/json-schema&quot;).SchemaKey;
+        title?: any;
+        description?: any;
+        default?: any;
+        readOnly?: boolean;
+        writeOnly?: boolean;
+        type?: import(&quot;@formivue/json-schema&quot;).SchemaTypes;
+        enum?: import(&quot;@formivue/json-schema&quot;).SchemaEnum&lt;any&gt;;
+        const?: any;
+        multipleOf?: number;
+        maximum?: number;
+        exclusiveMaximum?: number;
+        minimum?: number;
+        exclusiveMinimum?: number;
+        maxLength?: number;
+        minLength?: number;
+        pattern?: string | RegExp;
+        maxItems?: number;
+        minItems?: number;
+        uniqueItems?: boolean;
+        maxProperties?: number;
+        minProperties?: number;
+        required?: string[] | boolean | string;
+        format?: string;
+        $ref?: string;
+        $namespace?: string;
+        definitions?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        properties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        items?: import(&quot;@formivue/json-schema&quot;).SchemaItems&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalItems?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        patternProperties?: import(&quot;@formivue/json-schema&quot;).SchemaProperties&lt;any, any, any, any, any, any, any, any&gt;;
+        additionalProperties?: import(&quot;@formivue/json-schema&quot;).Stringify&lt; /*elided*/ any&gt;;
+        &quot;x-value&quot;?: any;
+        &quot;x-index&quot;?: number;
+        &quot;x-pattern&quot;?: any;
+        &quot;x-display&quot;?: any;
+        &quot;x-validator&quot;?: any;
+        &quot;x-decorator&quot;?: any;
+        &quot;x-decorator-props&quot;?: any;
+        &quot;x-component&quot;?: any;
+        &quot;x-component-props&quot;?: any;
+        &quot;x-actions&quot;?: ActionDocument;
+        &quot;x-declarative-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).DeclarativeReactions;
+        &quot;x-reactions&quot;?: import(&quot;@formivue/json-schema&quot;).SchemaReactions&lt;any&gt;;
+        &quot;x-content&quot;?: any;
+        &quot;x-data&quot;?: any;
+        &quot;x-visible&quot;?: boolean;
+        &quot;x-hidden&quot;?: boolean;
+        &quot;x-disabled&quot;?: boolean;
+        &quot;x-editable&quot;?: boolean;
+        &quot;x-read-only&quot;?: boolean;
+        &quot;x-read-pretty&quot;?: boolean;
+        &quot;x-compile-omitted&quot;?: string[];
+      }&gt;;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-signature" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/signature</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-signature" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/signature`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code>, <code>Signature</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Signature: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Signature: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Signature: {
+    type: &quot;object&quot;;
+    properties: {
+      allowType: PropertySchema;
+      allowImport: PropertySchema;
+      allowExport: PropertySchema;
+      lockOnConfirm: PropertySchema;
+      inkColor: PropertySchema;
+      strokeWidth: PropertySchema;
+      locale: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-media" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/media</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-media" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/media`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code>, <code>MediaUpload</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  MediaUpload: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  MediaUpload: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  MediaUpload: {
+    type: &quot;object&quot;;
+    properties: {
+      accept: PropertySchema;
+      multiple: PropertySchema;
+      maxCount: PropertySchema;
+      maxSize: PropertySchema;
+      gallery: PropertySchema;
+      reorderable: PropertySchema;
+      crop: PropertySchema;
+      aspectRatio: PropertySchema;
+      action: PropertySchema;
+      method: PropertySchema;
+      name: PropertySchema;
+      withCredentials: PropertySchema;
+      locale: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-location" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/location</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-location" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/location`&quot;">​</a></h2><p>Also exported above — <code>Address</code>, <code>createAdvancedExtension</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  Address: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  Address: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  Address: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      autocomplete: PropertySchema;
+      provider: PropertySchema;
+      minChars: PropertySchema;
+      debounce: PropertySchema;
+      maxResults: PropertySchema;
+      showLine2: PropertySchema;
+      showRegion: PropertySchema;
+      showCoordinates: PropertySchema;
+      allowGeolocation: PropertySchema;
+      locale: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-rich-text" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/rich-text</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-rich-text" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/rich-text`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code>, <code>RichText</code></p><details class="api-symbol"><summary><code>AdvancedDesignerComponents</code> · Export</summary><p><a href="#usage-1">Assemble a consistent palette</a></p><pre><code>AdvancedDesignerComponents: {
+  RichText: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>advancedExtension</code> · Export</summary><pre><code>advancedExtension: {
+  id: string;
+  components: Record&lt;string, import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;&gt;;
+  materials: Record&lt;string, Component&gt;;
+  documentContracts: {
+    name: string;
+    components: {
+      [k: string]: DocumentComponentContract | ((props: import(&quot;@formivue/json-schema&quot;).JsonObject) =&gt; DocumentComponentContract);
+    };
+  }[];
+  palette: {
+    title: string;
+    sources: import(&quot;@formivue-design/vue&quot;).DnFC&lt;P&gt;[];
+    className: string;
+  }[];
+}</code></pre></details><details class="api-symbol"><summary><code>advancedFamily</code> · Export</summary><pre><code>advancedFamily: AdvancedFamily</code></pre></details><details class="api-symbol"><summary><code>AdvancedLocales</code> · Export</summary><pre><code>AdvancedLocales: {
+  RichText: {
+    [k: string]: {
+      title: string;
+      settings: {
+        &#39;x-component-props&#39;: {
+          [k: string]: string | {
+            title: string;
+            dataSource: string[];
+          };
+        };
+      };
+    };
+  };
+}</code></pre></details><details class="api-symbol"><summary><code>AdvancedSchemas</code> · Export</summary><pre><code>AdvancedSchemas: {
+  RichText: {
+    type: &quot;object&quot;;
+    properties: {
+      placeholder: PropertySchema;
+      toolbar: PropertySchema;
+      toolbarItems: {
+        type: &quot;array&quot;;
+        &#39;x-decorator&#39;: string;
+        &#39;x-component&#39;: string;
+        &#39;x-component-props&#39;: {
+          class: string;
+        };
+        enum: {
+          value: &quot;clear&quot; | &quot;bold&quot; | &quot;italic&quot; | &quot;underline&quot; | &quot;strike&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;bulletList&quot; | &quot;orderedList&quot; | &quot;blockquote&quot; | &quot;link&quot; | &quot;unlink&quot; | &quot;undo&quot; | &quot;redo&quot;;
+          label: &quot;clear&quot; | &quot;bold&quot; | &quot;italic&quot; | &quot;underline&quot; | &quot;strike&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;bulletList&quot; | &quot;orderedList&quot; | &quot;blockquote&quot; | &quot;link&quot; | &quot;unlink&quot; | &quot;undo&quot; | &quot;redo&quot;;
+        }[];
+        default: (&quot;clear&quot; | &quot;bold&quot; | &quot;italic&quot; | &quot;underline&quot; | &quot;strike&quot; | &quot;h2&quot; | &quot;h3&quot; | &quot;bulletList&quot; | &quot;orderedList&quot; | &quot;blockquote&quot; | &quot;link&quot; | &quot;unlink&quot; | &quot;undo&quot; | &quot;redo&quot;)[];
+        &#39;x-reactions&#39;: {
+          fulfill: {
+            state: {
+              display: &quot;{{ $values[\&quot;x-component-props\&quot;]?.toolbar === false ? \&quot;hidden\&quot; : \&quot;visible\&quot; }}&quot;;
+            };
+          };
+        };
+      };
+      minHeight: PropertySchema;
+      maxLength: PropertySchema;
+      showCount: PropertySchema;
+      locale: PropertySchema;
+    };
+  };
+}</code></pre></details><h2 id="formivue-design-shadcn-advanced-designer-shared" tabindex="-1"><code>@formivue-design/shadcn-advanced-designer/shared</code> <a class="header-anchor" href="#formivue-design-shadcn-advanced-designer-shared" aria-label="Permalink to &quot;`@formivue-design/shadcn-advanced-designer/shared`&quot;">​</a></h2><p>Also exported above — <code>createAdvancedExtension</code></p></div></div></main><footer class="VPDocFooter" data-v-46da6928 data-v-f2d9007f><!--[--><!--]--><!----><nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-f2d9007f><span class="visually-hidden" id="doc-footer-aria-label" data-v-f2d9007f>Pager</span><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link prev" href="/formivue-design/guide/api/rule-debugger.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Previous page</span><span class="title" data-v-f2d9007f>rule-debugger</span><!--]--></a></div><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link next" href="/formivue-design/guide/api/shadcn-advanced-runtime.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Next page</span><span class="title" data-v-f2d9007f>shadcn-advanced-runtime</span><!--]--></a></div></nav></footer><!--[--><!--]--></div></div></div><!--[--><!--]--></div></div><!----><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"fr_guide_action-walkthrough.md\":\"DAfKOU05\",\"fr_guide_actions.md\":\"D4L4wfsb\",\"fr_guide_api_action-builder.md\":\"Bl4fzyJu\",\"fr_guide_api_actions.md\":\"nJvU4lKJ\",\"fr_guide_api_charts-designer.md\":\"DR0FuJ4u\",\"fr_guide_api_charts-runtime.md\":\"D1VS9lyd\",\"fr_guide_api_code-editor.md\":\"CuJj__GU\",\"fr_guide_api_connector-builder.md\":\"DHAnRtw9\",\"fr_guide_api_connectors.md\":\"Bd6QgNpW\",\"fr_guide_api_core.md\":\"D8cRQi-6\",\"fr_guide_api_data-model.md\":\"CiFAWBTI\",\"fr_guide_api_data-schema-advanced.md\":\"zMsvF0s0\",\"fr_guide_api_data-schema-charts.md\":\"jC2rH4AU\",\"fr_guide_api_data-schema-editor.md\":\"ClIU1_sB\",\"fr_guide_api_design-core.md\":\"5C2SP--C\",\"fr_guide_api_design-shared.md\":\"DwC--Wlq\",\"fr_guide_api_design-vue.md\":\"CRYCODa_\",\"fr_guide_api_flow.md\":\"iEoHMOM4\",\"fr_guide_api_formivue-runtime.md\":\"DcwgX6Bn\",\"fr_guide_api_formivue-setters.md\":\"HZ_BfA4J\",\"fr_guide_api_formivue-transformer.md\":\"Dt7eug3G\",\"fr_guide_api_formivue-vue.md\":\"uBK3ey1H\",\"fr_guide_api_grid.md\":\"D8OlQ_Cb\",\"fr_guide_api_i18n-editor.md\":\"DIx5iDsd\",\"fr_guide_api_json-schema.md\":\"C13Bupok\",\"fr_guide_api_path.md\":\"gCzvuySp\",\"fr_guide_api_reactive-vue.md\":\"Dt3EpT53\",\"fr_guide_api_reactive.md\":\"CXZQMv6y\",\"fr_guide_api_rich-text-designer.md\":\"BJYOqdY1\",\"fr_guide_api_rich-text-runtime.md\":\"D6s1SkRy\",\"fr_guide_api_rule-builder.md\":\"BXa-YWhQ\",\"fr_guide_api_rule-debugger.md\":\"CN0O5dPO\",\"fr_guide_api_rules-inspector.md\":\"doT-l7c4\",\"fr_guide_api_rules.md\":\"BbLW0kaZ\",\"fr_guide_api_shadcn-advanced-designer.md\":\"BiTuK9DA\",\"fr_guide_api_shadcn-advanced-runtime.md\":\"ChEMniw8\",\"fr_guide_api_shared.md\":\"CYlDDzkj\",\"fr_guide_api_structure-editor.md\":\"DB8qfrBb\",\"fr_guide_api_template-library.md\":\"BXN5IVPd\",\"fr_guide_api_templates.md\":\"CvchABjO\",\"fr_guide_api_validator.md\":\"DCSz_9w3\",\"fr_guide_api_vue-sandbox.md\":\"Bqk3EPHk\",\"fr_guide_api_vue-settings-form.md\":\"CSGhDw4p\",\"fr_guide_api_vue-ui.md\":\"BXanZcSv\",\"fr_guide_api_vue.md\":\"CuuoIN4v\",\"fr_guide_api_workflow-builder.md\":\"B_JxnwxD\",\"fr_guide_api_workflow.md\":\"BrgG19P2\",\"fr_guide_business.md\":\"Be2j-BP-\",\"fr_guide_core.md\":\"BGHaztTj\",\"fr_guide_demos.md\":\"BMwxru-0\",\"fr_guide_designer.md\":\"DrSXJni0\",\"fr_guide_document-languages.md\":\"C2h8ZbcO\",\"fr_guide_documents.md\":\"Cisj4mCz\",\"fr_guide_ecosystem-bridges.md\":\"oQpUQLjY\",\"fr_guide_effects.md\":\"ajEjdcEi\",\"fr_guide_extensions.md\":\"pdBGiEMn\",\"fr_guide_index.md\":\"UQBX_5tQ\",\"fr_guide_json-schema.md\":\"CN2LjzSw\",\"fr_guide_packages.md\":\"CvpP5b3P\",\"fr_guide_preview.md\":\"cmR9y5rp\",\"fr_guide_reactions.md\":\"VknHkUaA\",\"fr_guide_reactive-vs-vue.md\":\"B16Cohj3\",\"fr_guide_reactive.md\":\"BLacrTuo\",\"fr_guide_structure-editor.md\":\"Dypt29hR\",\"fr_guide_utilities.md\":\"DLB5x1rk\",\"fr_guide_validation.md\":\"B8TcGMVR\",\"fr_guide_vue-components.md\":\"DIfKB1fW\",\"fr_guide_whats-new.md\":\"DYYMRGr9\",\"fr_index.md\":\"CUa8QfLw\",\"guide_action-walkthrough.md\":\"Doi7s_hM\",\"guide_actions.md\":\"BjHek7pf\",\"guide_api_action-builder.md\":\"DJ5iOY83\",\"guide_api_actions.md\":\"BklPu9Xs\",\"guide_api_charts-designer.md\":\"zgfrySBM\",\"guide_api_charts-runtime.md\":\"BMsLE9Sw\",\"guide_api_code-editor.md\":\"BD_UMm-E\",\"guide_api_connector-builder.md\":\"C2XP9_Nf\",\"guide_api_connectors.md\":\"qwEKdqQQ\",\"guide_api_core.md\":\"DDMfJoyi\",\"guide_api_data-model.md\":\"_iYE7uG7\",\"guide_api_data-schema-advanced.md\":\"BHMkspf-\",\"guide_api_data-schema-charts.md\":\"Codh9chN\",\"guide_api_data-schema-editor.md\":\"CsaMfjnP\",\"guide_api_design-core.md\":\"DgwvCkFR\",\"guide_api_design-shared.md\":\"Bm_Vulbz\",\"guide_api_design-vue.md\":\"oJut3xZs\",\"guide_api_flow.md\":\"Er-YsqLJ\",\"guide_api_formivue-runtime.md\":\"BbmYD7ju\",\"guide_api_formivue-setters.md\":\"GQmvrk-O\",\"guide_api_formivue-transformer.md\":\"DOtOL_zq\",\"guide_api_formivue-vue.md\":\"nyaJ0_nP\",\"guide_api_grid.md\":\"CeDhRl5j\",\"guide_api_i18n-editor.md\":\"BYgunQ11\",\"guide_api_json-schema.md\":\"D2GjJC50\",\"guide_api_path.md\":\"CDcXaRqE\",\"guide_api_reactive-vue.md\":\"D3isCNkU\",\"guide_api_reactive.md\":\"B5fEcVJs\",\"guide_api_rich-text-designer.md\":\"uP6egvtH\",\"guide_api_rich-text-runtime.md\":\"AUPlp_oE\",\"guide_api_rule-builder.md\":\"px4nokGL\",\"guide_api_rule-debugger.md\":\"c5zwy4rO\",\"guide_api_rules-inspector.md\":\"8SE4DXGw\",\"guide_api_rules.md\":\"DOhPN8zm\",\"guide_api_shadcn-advanced-designer.md\":\"YK0apBUM\",\"guide_api_shadcn-advanced-runtime.md\":\"DQP12CKa\",\"guide_api_shared.md\":\"DDpQDBDF\",\"guide_api_structure-editor.md\":\"D6WsKcAH\",\"guide_api_template-library.md\":\"C407-YoM\",\"guide_api_templates.md\":\"Cx9e2zXz\",\"guide_api_validator.md\":\"BM2R6ZtE\",\"guide_api_vue-sandbox.md\":\"C_DQsT9F\",\"guide_api_vue-settings-form.md\":\"B6mNTPht\",\"guide_api_vue-ui.md\":\"t-QwmVD_\",\"guide_api_vue.md\":\"CUcV7Jj7\",\"guide_api_workflow-builder.md\":\"CjPSbHIW\",\"guide_api_workflow.md\":\"8cRubnCF\",\"guide_business.md\":\"VF8ntSKn\",\"guide_core.md\":\"zpM6RQhN\",\"guide_demos.md\":\"DMgNuiF8\",\"guide_designer.md\":\"i7b5BtK2\",\"guide_document-languages.md\":\"DoJeA0ar\",\"guide_documents.md\":\"B1HQBqeU\",\"guide_ecosystem-bridges.md\":\"CKptuZgM\",\"guide_effects.md\":\"DsmvYQhC\",\"guide_extensions.md\":\"ByKn375h\",\"guide_index.md\":\"dQvpzAge\",\"guide_json-schema.md\":\"BZgUOB8j\",\"guide_packages.md\":\"CYhYcslW\",\"guide_preview.md\":\"Cb1qOfHi\",\"guide_reactions.md\":\"CFrp7pTR\",\"guide_reactive-vs-vue.md\":\"BPDmDXXh\",\"guide_reactive.md\":\"aHhUlMGR\",\"guide_structure-editor.md\":\"Dd8t4MrH\",\"guide_utilities.md\":\"B0eO6imH\",\"guide_validation.md\":\"C74GE5-5\",\"guide_vue-components.md\":\"ChMmOGNF\",\"guide_whats-new.md\":\"Bodj8LsB\",\"index.md\":\"DjIq-zSy\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"en-US\",\"dir\":\"ltr\",\"title\":\"Formivue\",\"description\":\"A VitePress site\",\"base\":\"/formivue-design/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"logo\":\"/formivue-mark.svg\",\"search\":{\"provider\":\"local\",\"options\":{\"locales\":{\"fr\":{\"translations\":{\"button\":{\"buttonText\":\"Rechercher\",\"buttonAriaLabel\":\"Rechercher\"},\"modal\":{\"noResultsText\":\"Aucun résultat pour\",\"resetButtonTitle\":\"Effacer\",\"displayDetails\":\"Afficher les détails\",\"backButtonTitle\":\"Retour\",\"footer\":{\"selectText\":\"Sélectionner\",\"navigateText\":\"Naviguer\",\"closeText\":\"Fermer\"}}}}}}}},\"locales\":{\"root\":{\"label\":\"English\",\"lang\":\"en-US\",\"description\":\"Build Vue forms with Formivue and the visual designer\",\"themeConfig\":{\"nav\":[{\"text\":\"Guide\",\"link\":\"/guide/\"},{\"text\":\"What’s new\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos\",\"link\":\"/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Getting started\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/guide/\"},{\"text\":\"Package guide\",\"link\":\"/guide/packages\"},{\"text\":\"JSON files and fields\",\"link\":\"/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos and playgrounds\",\"link\":\"/guide/demos\"},{\"text\":\"Designer and templates\",\"link\":\"/guide/designer\"},{\"text\":\"Preview sources\",\"link\":\"/guide/preview\"},{\"text\":\"Tree and JSON\",\"link\":\"/guide/structure-editor\"},{\"text\":\"Multilingual forms\",\"link\":\"/guide/document-languages\"},{\"text\":\"Profiles and extensions\",\"link\":\"/guide/extensions\"}]},{\"text\":\"Form automation\",\"items\":[{\"text\":\"Connectors and approvals\",\"link\":\"/guide/business\"},{\"text\":\"Buttons and actions\",\"link\":\"/guide/actions\"},{\"text\":\"Rebuild the six travel buttons\",\"link\":\"/guide/action-walkthrough\"},{\"text\":\"Component reactions\",\"link\":\"/guide/reactions\"}]},{\"text\":\"Reference\",\"items\":[{\"text\":\"Core engine\",\"link\":\"/guide/core\"},{\"text\":\"Effects and lifecycle\",\"link\":\"/guide/effects\"},{\"text\":\"Vue components and hooks\",\"link\":\"/guide/vue-components\"},{\"text\":\"JSON Schema\",\"link\":\"/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/guide/validation\"},{\"text\":\"Reactivity\",\"link\":\"/guide/reactive\"},{\"text\":\"Utilities\",\"link\":\"/guide/utilities\"},{\"text\":\"Formivue and Vue reactivity\",\"link\":\"/guide/reactive-vs-vue\"},{\"text\":\"Ecosystem integrations\",\"link\":\"/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/guide/api/workflow-builder\"}]}]}},\"fr\":{\"label\":\"Français\",\"lang\":\"fr-FR\",\"description\":\"Créer des formulaires Vue avec Formivue et le designer visuel\",\"themeConfig\":{\"docFooter\":{\"prev\":\"Page précédente\",\"next\":\"Page suivante\"},\"outline\":{\"label\":\"Sur cette page\"},\"sidebarMenuLabel\":\"Menu\",\"returnToTopLabel\":\"Retour en haut\",\"langMenuLabel\":\"Changer de langue\",\"darkModeSwitchLabel\":\"Apparence\",\"skipToContentLabel\":\"Aller au contenu\",\"nav\":[{\"text\":\"Guide\",\"link\":\"/fr/guide/\"},{\"text\":\"Nouveautés\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos\",\"link\":\"/fr/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Prise en main\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/fr/guide/\"},{\"text\":\"Bibliothèques\",\"link\":\"/fr/guide/packages\"},{\"text\":\"Fichiers JSON et champs\",\"link\":\"/fr/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos et playgrounds\",\"link\":\"/fr/guide/demos\"},{\"text\":\"Designer et modèles\",\"link\":\"/fr/guide/designer\"},{\"text\":\"Sources de l’aperçu\",\"link\":\"/fr/guide/preview\"},{\"text\":\"Arbre et JSON\",\"link\":\"/fr/guide/structure-editor\"},{\"text\":\"Formulaires multilingues\",\"link\":\"/fr/guide/document-languages\"},{\"text\":\"Profils et extensions\",\"link\":\"/fr/guide/extensions\"}]},{\"text\":\"Automatiser un formulaire\",\"items\":[{\"text\":\"Connecteurs et circuits\",\"link\":\"/fr/guide/business\"},{\"text\":\"Boutons et actions\",\"link\":\"/fr/guide/actions\"},{\"text\":\"Reconstruire les six boutons de déplacement\",\"link\":\"/fr/guide/action-walkthrough\"},{\"text\":\"Réactions des composants\",\"link\":\"/fr/guide/reactions\"}]},{\"text\":\"Référence\",\"items\":[{\"text\":\"Moteur de formulaires\",\"link\":\"/fr/guide/core\"},{\"text\":\"Effets et cycle de vie\",\"link\":\"/fr/guide/effects\"},{\"text\":\"Composants et fonctions Vue\",\"link\":\"/fr/guide/vue-components\"},{\"text\":\"Schéma JSON\",\"link\":\"/fr/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/fr/guide/validation\"},{\"text\":\"Réactivité\",\"link\":\"/fr/guide/reactive\"},{\"text\":\"Utilitaires\",\"link\":\"/fr/guide/utilities\"},{\"text\":\"Réactivité de Formivue et de Vue\",\"link\":\"/fr/guide/reactive-vs-vue\"},{\"text\":\"Intégrations\",\"link\":\"/fr/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/fr/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/fr/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/fr/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/fr/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/fr/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/fr/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/fr/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/fr/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/fr/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/fr/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/fr/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/fr/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/fr/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/fr/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/fr/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/fr/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/fr/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/fr/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/fr/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/fr/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/fr/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/fr/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/fr/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/fr/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/fr/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/fr/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/fr/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/fr/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/fr/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/fr/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/fr/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/fr/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/fr/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/fr/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/fr/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/fr/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/fr/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/fr/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/fr/guide/api/workflow-builder\"}]}]}}},\"scrollOffset\":134,\"cleanUrls\":false}");</script>
+    
+  </body>
+</html>

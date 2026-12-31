@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr-FR" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>@formivue/vue | Formivue</title>
+    <meta name="description" content="Créer des formulaires Vue avec Formivue et le designer visuel">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/formivue-design/assets/style.BCpxEaR9.css" as="style">
+    <link rel="preload stylesheet" href="/formivue-design/vp-icons.css" as="style">
+    
+    <script type="module" src="/formivue-design/assets/app.BAp8qf2J.js"></script>
+    <link rel="preload" href="/formivue-design/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/theme.BrWGElBo.js">
+    <link rel="modulepreload" href="/formivue-design/assets/chunks/framework.Bkl9zdtf.js">
+    <link rel="modulepreload" href="/formivue-design/assets/fr_guide_api_vue.md.CuuoIN4v.lean.js">
+    <link rel="icon" type="image/svg+xml" href="/formivue-design/formivue-mark.svg">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-5689066b><!--[--><!--]--><!--[--><span tabindex="-1" data-v-cf6d69a4></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-cf6d69a4>Aller au contenu</a><!--]--><!----><header class="VPNav" data-v-5689066b data-v-be6eaf59><div class="VPNavBar" data-v-be6eaf59 data-v-a2d06e36><div class="wrapper" data-v-a2d06e36><div class="container" data-v-a2d06e36><div class="title" data-v-a2d06e36><div class="VPNavBarTitle has-sidebar" data-v-a2d06e36 data-v-c6fc3367><a class="title" href="/formivue-design/fr/" data-v-c6fc3367><!--[--><!--]--><!--[--><img class="VPImage logo" src="/formivue-design/formivue-mark.svg" alt data-v-ef721954><!--]--><span data-v-c6fc3367>Formivue</span><!--[--><!--]--></a></div></div><div class="content" data-v-a2d06e36><div class="content-body" data-v-a2d06e36><!--[--><!--]--><div class="VPNavBarSearch search" data-v-a2d06e36><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Rechercher"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Rechercher</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-a2d06e36 data-v-f0546af4><span id="main-nav-aria-label" class="visually-hidden" data-v-f0546af4> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/fr/guide/" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Guide</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/fr/guide/whats-new.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Nouveautés</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/formivue-design/fr/guide/demos.html" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>Démos</span><!--]--></a><!--]--><!--[--><a class="VPLink link vp-external-link-icon VPNavBarMenuLink" href="https://github.com/stefapi/formivue-design" target="_blank" rel="noreferrer" tabindex="0" data-v-f0546af4 data-v-47a7cf39><!--[--><span data-v-47a7cf39>GitHub</span><!--]--></a><!--]--><!--]--></nav><div class="VPFlyout VPNavBarTranslations translations" data-v-a2d06e36 data-v-7fb56198 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="Changer de langue" data-v-1d2b415e><span class="text" data-v-1d2b415e><span class="vpi-languages option-icon" data-v-1d2b415e></span><!----><span class="vpi-chevron-down text-icon" data-v-1d2b415e></span></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="items" data-v-7fb56198><p class="title" data-v-7fb56198>Français</p><!--[--><div class="VPMenuLink" data-v-7fb56198 data-v-a678eb35><a class="VPLink link" href="/formivue-design/guide/api/vue.html" data-v-a678eb35><!--[--><span data-v-a678eb35>English</span><!--]--></a></div><!--]--></div><!--]--><!--]--></div></div></div><div class="VPNavBarAppearance appearance" data-v-a2d06e36 data-v-f68f061b><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-f68f061b data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div><!----><div class="VPFlyout VPNavBarExtra extra" data-v-a2d06e36 data-v-0aee1db4 data-v-1d2b415e><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-1d2b415e><span class="vpi-more-horizontal icon" data-v-1d2b415e></span></button><div class="menu" data-v-1d2b415e><div class="VPMenu" data-v-1d2b415e data-v-35fcc4ae><!----><!--[--><!--[--><div class="group translations" data-v-0aee1db4><p class="trans-title" data-v-0aee1db4>Français</p><!--[--><div class="VPMenuLink" data-v-0aee1db4 data-v-a678eb35><a class="VPLink link" href="/formivue-design/guide/api/vue.html" data-v-a678eb35><!--[--><span data-v-a678eb35>English</span><!--]--></a></div><!--]--></div><div class="group" data-v-0aee1db4><div class="item appearance" data-v-0aee1db4><p class="label" data-v-0aee1db4>Apparence</p><div class="appearance-action" data-v-0aee1db4><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-0aee1db4 data-v-6fcd8685 data-v-60794434><span class="check" data-v-60794434><span class="icon" data-v-60794434><!--[--><span class="vpi-sun sun" data-v-6fcd8685></span><span class="vpi-moon moon" data-v-6fcd8685></span><!--]--></span></span></button></div></div></div><!----><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-a2d06e36 data-v-9b1af946><span class="container" data-v-9b1af946><span class="top" data-v-9b1af946></span><span class="middle" data-v-9b1af946></span><span class="bottom" data-v-9b1af946></span></span></button></div></div></div></div><div class="divider" data-v-a2d06e36><div class="divider-line" data-v-a2d06e36></div></div></div><!----></header><div class="VPLocalNav has-sidebar empty" data-v-5689066b data-v-902dae56><div class="container" data-v-902dae56><button class="menu" aria-expanded="false" aria-controls="VPSidebarNav" data-v-902dae56><span class="vpi-align-left menu-icon" data-v-902dae56></span><span class="menu-text" data-v-902dae56>Menu</span></button><div class="VPLocalNavOutlineDropdown" style="--vp-vh:0px;" data-v-902dae56 data-v-899a1e22><button data-v-899a1e22>Retour en haut</button><!----></div></div></div><aside class="VPSidebar" data-v-5689066b data-v-9ce9403d><div class="curtain" data-v-9ce9403d></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-9ce9403d><span class="visually-hidden" id="sidebar-aria-label" data-v-9ce9403d> Sidebar Navigation </span><!--[--><!--]--><!--[--><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Prise en main</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Introduction</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/packages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Bibliothèques</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/documents.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Fichiers JSON et champs</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/whats-new.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formivue 3.2</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/demos.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Démos et playgrounds</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Designer et modèles</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/preview.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Sources de l’aperçu</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Arbre et JSON</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/document-languages.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Formulaires multilingues</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/extensions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Profils et extensions</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Automatiser un formulaire</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/business.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Connecteurs et circuits</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Boutons et actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/action-walkthrough.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Reconstruire les six boutons de déplacement</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/reactions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Réactions des composants</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>Référence</h2><!----></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Moteur de formulaires</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/effects.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Effets et cycle de vie</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/vue-components.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Composants et fonctions Vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Schéma JSON</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/validation.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Validation</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Réactivité</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/utilities.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Utilitaires</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/reactive-vs-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Réactivité de Formivue et de Vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/ecosystem-bridges.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>Intégrations</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed has-active" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/actions.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>actions</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/connectors.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connectors</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/flow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>flow</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/grid.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>grid</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/json-schema.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>json-schema</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/path.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>path</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/reactive.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/reactive-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>reactive-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rules.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rules-inspector.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rules-inspector</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/validator.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>validator</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/workflow.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-8081bdb7><section class="VPSidebarItem level-0 collapsible collapsed" data-v-8081bdb7 data-v-8f9f3991><div class="item" role="button" tabindex="0" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><h2 class="text" data-v-8f9f3991>API @formivue-design</h2><div class="caret" role="button" aria-label="toggle section" tabindex="0" data-v-8f9f3991><span class="vpi-chevron-right caret-icon" data-v-8f9f3991></span></div></div><div class="items" data-v-8f9f3991><!--[--><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/action-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>action-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/charts-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/charts-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>charts-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/code-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>code-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/connector-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>connector-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/design-core.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>core</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/data-model.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-model</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/data-schema-advanced.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-advanced</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/data-schema-charts.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-charts</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/data-schema-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>data-schema-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/formivue-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/formivue-setters.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-setters</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/formivue-transformer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-transformer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/formivue-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>formivue-vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/i18n-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>i18n-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rich-text-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rich-text-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rich-text-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rule-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-builder</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/rule-debugger.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>rule-debugger</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/shadcn-advanced-designer.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-designer</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/shadcn-advanced-runtime.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shadcn-advanced-runtime</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/design-shared.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>shared</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/structure-editor.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>structure-editor</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/template-library.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>template-library</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/templates.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>templates</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/design-vue.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/vue-sandbox.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-sandbox</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/vue-settings-form.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-settings-form</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/vue-ui.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>vue-ui</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-8f9f3991><div class="item" data-v-8f9f3991><div class="indicator" data-v-8f9f3991></div><a class="VPLink link link" href="/formivue-design/fr/guide/api/workflow-builder.html" data-v-8f9f3991><!--[--><p class="text" data-v-8f9f3991>workflow-builder</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><!--]--><!--[--><!--]--></nav></aside><div class="VPContent has-sidebar" id="VPContent" data-v-5689066b data-v-d3a16250><div class="VPDoc has-sidebar has-aside" data-v-d3a16250 data-v-46da6928><!--[--><!--]--><div class="container" data-v-46da6928><div class="aside" data-v-46da6928><div class="aside-curtain" data-v-46da6928></div><div class="aside-container" data-v-46da6928><div class="aside-content" data-v-46da6928><div class="VPDocAside" data-v-46da6928 data-v-30319954><!--[--><!--]--><!--[--><!--]--><nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline" data-v-30319954 data-v-ebda9744><div class="content" data-v-ebda9744><div class="outline-marker" data-v-ebda9744></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading" data-v-ebda9744>Sur cette page</div><ul class="VPDocOutlineItem root" data-v-ebda9744 data-v-3e4be328><!--[--><!--]--></ul></div></nav><!--[--><!--]--><div class="spacer" data-v-30319954></div><!--[--><!--]--><!----><!--[--><!--]--><!--[--><!--]--></div></div></div></div><div class="content" data-v-46da6928><div class="content-container" data-v-46da6928><!--[--><!--]--><main class="main" data-v-46da6928><div style="position:relative;" class="vp-doc _formivue-design_fr_guide_api_vue" data-v-46da6928><div><h1 id="formivue-vue" tabindex="-1">@formivue/vue <a class="header-anchor" href="#formivue-vue" aria-label="Permalink to &quot;@formivue/vue&quot;">​</a></h1><p>Fournir le formulaire via <code>FormProvider</code> et monter les champs avec les <a href="./../vue-components.html">composants Vue</a>.</p><h2 id="usage-1" tabindex="-1">Où créer le formulaire <a class="header-anchor" href="#usage-1" aria-label="Permalink to &quot;Où créer le formulaire {#usage-1}&quot;">​</a></h2><p><code>FormProvider</code> expose l’instance à tous les descendants du même sous-arbre. Créez-la une fois dans <code>setup</code> pour que le rendu conserve champs et messages. La fabrique <code>createForm</code> exportée par cette bibliothèque applique <code>markRaw</code>. Celle de <code>@formivue/core</code> convient également si vous conservez l’instance hors d’un objet réactif Vue.</p><p><code>useForm</code> renvoie une référence Vue. Dans le script, utilisez <code>formRef.value</code>. Le slot de <code>FormConsumer</code> reçoit directement le modèle sous la clé <code>form</code>. Pour conserver un modèle partagé en quittant une étape, <code>retain</code> empêche le fournisseur d’appeler son démontage automatique. L’hôte devient responsable de sa libération finale.</p><h2 id="usage-2" tabindex="-1">Relier le schéma aux contrôles <a class="header-anchor" href="#usage-2" aria-label="Permalink to &quot;Relier le schéma aux contrôles {#usage-2}&quot;">​</a></h2><p><code>createSchemaField</code> reçoit une table de composants. Ses clés doivent correspondre aux noms de <code>x-component</code> et <code>x-decorator</code>, y compris la casse. Réutilisez le composant <code>SchemaField</code> retourné pour plusieurs données en plaçant chaque rendu sous son propre fournisseur. Une valeur présente sans contrôle visible invite à vérifier le registre puis le mode d’affichage du champ.</p><p><code>connect</code> compose des adaptations autour d’un contrôle Vue. Utilisez <code>mapProps</code> pour traduire les propriétés du champ dans le vocabulaire du contrôle, par exemple sa source de choix. <code>mapReadPretty</code> fournit le composant de consultation. Testez ce rendu avec une valeur vide puis avec une valeur dont le libellé diffère du code stocké.</p><p><code>useField</code> donne accès au modèle actif et <code>useFieldSchema</code> à sa définition. Dans un contrôle répété, lisez ces références au moment de l’action. Une adresse capturée au montage peut désigner une autre ligne après un déplacement. Pour un composant qui lit directement l’état observable dans son rendu, utilisez <code>observer</code> de <code>@formivue/reactive-vue</code>.</p><h2 id="exemple-d-integration" tabindex="-1">Exemple d’intégration <a class="header-anchor" href="#exemple-d-integration" aria-label="Permalink to &quot;Exemple d’intégration&quot;">​</a></h2><p>Montez le formulaire et son enfant dans le même fournisseur. Le slot peut lire l’instance créée par le moteur. <code>FormProvider</code> reçoit l’instance du moteur via <code>form</code>. Ses descendants peuvent appeler <code>useForm()</code> dans setup. Montez le composant Summary pour une seule instance de formulaire.</p><div class="language-ts vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">ts</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { h } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;vue&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { createForm } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue/core&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { FormProvider, FormConsumer } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">from</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;"> &#39;@formivue/vue&#39;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> form</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> createForm</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({ initialValues: { city: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Lyon&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> } })</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">export</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> const</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> Summary</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">  h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    FormProvider,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    { form },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    {</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">      default</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">        h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(FormConsumer, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">null</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, { </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">default</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;p&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, form.values.city) }),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">  )</span></span></code></pre></div><p><a href="./core.html"><code>@formivue/core</code></a> · <a href="./../packages.html">Toutes les bibliothèques</a></p><p>Dépliez une fonction ou une méthode pour consulter ses paramètres et son retour. <code>?</code> indique un argument facultatif. Les exemples supposent les objets déjà initialisés. Pour une méthode renvoyée par une fabrique ou un composable, le nom avant le point désigne son résultat. Les variables node, container et controller représentent un modèle existant, un élément DOM et un AbortController.</p><h2 id="formivue-vue-1" tabindex="-1"><code>@formivue/vue</code> <a class="header-anchor" href="#formivue-vue-1" aria-label="Permalink to &quot;`@formivue/vue`&quot;">​</a></h2><details class="api-symbol"><summary><code>actionTypes</code> · Export</summary><pre><code>actionTypes: Readonly&lt;{
+  readonly visible: &quot;boolean&quot;;
+  readonly hidden: &quot;boolean&quot;;
+  readonly required: &quot;boolean&quot;;
+  readonly title: &quot;string&quot;;
+  readonly description: &quot;string&quot;;
+  readonly display: &quot;string&quot;;
+  readonly pattern: &quot;string&quot;;
+  readonly value: &quot;unknown&quot;;
+  readonly initialValue: &quot;unknown&quot;;
+}&gt;</code></pre></details><details class="api-symbol"><summary><code>applyJsonPatch</code> · Fonction</summary><pre><code>applyJsonPatch(data, operations)
+
+Paramètres
+  data: JsonValue
+  operations: readonly JsonPatchOperation[]
+
+Retour
+JsonValue</code></pre><strong>Exemple d’appel</strong><pre><code>const updated = applyJsonPatch(data, [{ op: &#39;replace&#39;, path, value: &#39;Tours&#39; }])</code></pre></details><details class="api-symbol"><summary><code>ArrayField</code> · Composant Vue</summary><p>Utilisez form.createArrayField({ name }) pour des lignes répétées. Ses méthodes maintiennent la correspondance entre valeurs et adresses des champs.</p><pre><code>props: IArrayFieldProps</code></pre></details><details class="api-symbol"><summary><code>compileDataValidator</code> · Fonction</summary><pre><code>compileDataValidator(schema, { resources, format, includeConstantValues, includeValidationDetails }?)
+
+Paramètres
+  schema: JsonDataSchema
+  { resources, format, includeConstantValues, includeValidationDetails }?: DataSchemaValidationOptions
+
+Retour
+(value: unknown) =&gt; DocumentIssue[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/document-data.spec.ts#L31">Extrait du test</a></strong><pre><code>compileDataValidator({ format: &#39;date&#39; }, { format: &#39;annotate&#39; })</code></pre></details><details class="api-symbol"><summary><code>compileDeclarativeReactions</code> · Fonction</summary><pre><code>compileDeclarativeReactions(input)
+
+Paramètres
+  input: unknown
+
+Retour
+{
+  id: string;
+  target: Reference;
+  triggers: (&quot;onFieldInit&quot; | &quot;onFieldMount&quot; | &quot;onFieldUnmount&quot; | &quot;onFieldValueChange&quot; | &quot;onFieldInputValueChange&quot; | &quot;onFieldInitialValueChange&quot; | &quot;onFieldValidateStart&quot; | &quot;onFieldValidateEnd&quot; | &quot;onFieldValidateFailed&quot; | &quot;onFieldValidateSuccess&quot; | &quot;observe&quot;)[];
+  request: {
+    connector: string;
+    mode: &quot;auto&quot; | &quot;manual&quot;;
+    debounceMs: number;
+  };
+  matches: (read: Reader) =&gt; boolean;
+  evaluate(read: Reader, trace?: (branch: &quot;fulfill&quot; | &quot;otherwise&quot;) =&gt; void): Partial&lt;Record&lt;&quot;title&quot; | &quot;description&quot; | &quot;pattern&quot; | &quot;required&quot; | &quot;hidden&quot; | &quot;visible&quot; | &quot;display&quot; | &quot;value&quot; | &quot;initialValue&quot;, Scalar&gt;&gt;;
+}[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/declarative.spec.ts#L102">Extrait du test</a></strong><pre><code>compileDeclarativeReactions({ version: 1, entries: [entry] })</code></pre></details><details class="api-symbol"><summary><code>connect</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>connect&lt;T extends VueComponent&gt;(target, ...args)
+
+Paramètres
+  target: T
+  ...args: IComponentMapper[]
+
+Retour
+T</code></pre></details><details class="api-symbol"><summary><code>copyJson</code> · Fonction</summary><pre><code>copyJson(value, omitUndefined?)
+
+Paramètres
+  value: unknown
+  omitUndefined?: boolean
+
+Retour
+JsonValue</code></pre><strong>Exemple d’appel</strong><pre><code>const data = copyJson({ city: &#39;Lyon&#39; })</code></pre></details><details class="api-symbol"><summary><code>createDataDocument</code> · Fonction</summary><pre><code>createDataDocument(options)
+
+Paramètres
+  options: DataDocumentOptions
+
+Retour
+{
+  form: Form&lt;{
+    [x: string]: /*elided*/ any;
+  }&gt;;
+  scope: {
+    $document: {
+      read(pointer: string, base?: string[], columns?: Record&lt;string, string[]&gt;): JsonValue;
+    };
+  };
+  readonly revision: number;
+  readonly conflicts: string[];
+  readonly issues: DocumentIssue[];
+  exportData(): JsonObject;
+  validateDraft: () =&gt; JsonObject;
+  replaceData: (data: unknown, nextRevision?: number) =&gt; {
+    revision: number;
+    conflicts: string[];
+  };
+  applyPatch(update: {
+    baseRevision: number;
+    revision: number;
+    operations: readonly JsonPatchOperation[];
+  }): {
+    revision: number;
+    conflicts: string[];
+  };
+  resolveConflicts(keepDraft: boolean): void;
+  dispose(): void;
+}</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/document-data.spec.ts#L44">Extrait du test</a></strong><pre><code>const session = createDataDocument({
+    schema: { type: &#39;object&#39; },
+    data,
+    rowKeys: [{ path: [&#39;lines&#39;], key: &#39;id&#39; }],
+  })</code></pre></details><details class="api-symbol"><summary><code>dataDocument.exportData</code> · Méthode</summary><p>Lit les données publiées. Vérifiez la validation et les conflits avant de considérer le dernier brouillon comme accepté.</p><pre><code>dataDocument.exportData()
+
+Paramètres
+  Aucun
+
+Retour
+JsonObject</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.exportData()</code></pre></details><details class="api-symbol"><summary><code>dataDocument.validateDraft</code> · Méthode</summary><p>Renvoie une copie validée du brouillon sans la publier. Des données invalides déclenchent DocumentValidationError.</p><pre><code>dataDocument.validateDraft()
+
+Paramètres
+  Aucun
+
+Retour
+JsonObject</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.validateDraft()</code></pre></details><details class="api-symbol"><summary><code>dataDocument.replaceData</code> · Méthode</summary><p>Fournit une révision complète plus récente du serveur et permet de vérifier les conflits.</p><pre><code>dataDocument.replaceData(data, nextRevision?)
+
+Paramètres
+  data: unknown
+  nextRevision?: number
+
+Retour
+{
+    revision: number;
+    conflicts: string[];
+  }</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.replaceData(serverData, 12)</code></pre></details><details class="api-symbol"><summary><code>dataDocument.applyPatch</code> · Méthode</summary><p>Applique une modification incrémentale à partir de la révision de référence indiquée.</p><pre><code>dataDocument.applyPatch(update)
+
+Paramètres
+  update: {
+    baseRevision: number;
+    revision: number;
+    operations: readonly JsonPatchOperation[];
+  }
+
+Retour
+{
+    revision: number;
+    conflicts: string[];
+  }</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.applyPatch({ baseRevision: 12, revision: 13, operations: [{ op: &#39;replace&#39;, path: &#39;/city&#39;, value: &#39;Lyon&#39; }] })</code></pre></details><details class="api-symbol"><summary><code>dataDocument.resolveConflicts</code> · Méthode</summary><p>Conserve le brouillon local avec true ou restaure la référence avec false.</p><pre><code>dataDocument.resolveConflicts(keepDraft)
+
+Paramètres
+  keepDraft: boolean
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.resolveConflicts(true)</code></pre></details><details class="api-symbol"><summary><code>dataDocument.dispose</code> · Méthode</summary><p>Arrête la synchronisation de la session après sauvegarde des modifications.</p><pre><code>dataDocument.dispose()
+
+Paramètres
+  Aucun
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>dataDocument.dispose()</code></pre></details><details class="api-symbol"><summary><code>createDocumentI18n</code> · Fonction</summary><p>Resolve per locale, then per layer (UI before data). No global language state.</p><pre><code>createDocumentI18n(config?, requested?)
+
+Paramètres
+  config?: DocumentI18nConfig
+  requested?: string
+
+Retour
+{
+  availableLocales: readonly string[];
+  locales: readonly string[];
+  resolveWithOrigin: (...layers: (LocalizedText | undefined)[]) =&gt; {
+    text: string;
+    locale: string;
+    layer: number;
+  };
+  resolve(source: string | undefined, ...layers: (LocalizedText | undefined)[]): string | undefined;
+}</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/formivue-transformer/src/__tests__/document-i18n.spec.ts#L61">Extrait du test</a></strong><pre><code>const resolver = createDocumentI18n(docs.ui.i18n, &#39;en-AU&#39;)</code></pre></details><details class="api-symbol"><summary><code>documentI18n.resolveWithOrigin</code> · Méthode</summary><p>Résout une valeur localisée avec son origine pour diagnostiquer les replis.</p><pre><code>documentI18n.resolveWithOrigin(...layers)
+
+Paramètres
+  ...layers: (LocalizedText | undefined)[]
+
+Retour
+{
+    text: string;
+    locale: string;
+    layer: number;
+  }</code></pre><strong>Exemple d’appel</strong><pre><code>documentI18n.resolveWithOrigin(localLayer, fallbackLayer)</code></pre></details><details class="api-symbol"><summary><code>documentI18n.resolve</code> · Méthode</summary><p>Résout le texte à afficher à partir des traductions avec le texte source en repli.</p><pre><code>documentI18n.resolve(source, ...layers)
+
+Paramètres
+  source: string | undefined
+  ...layers: (LocalizedText | undefined)[]
+
+Retour
+string | undefined</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/formivue-transformer/src/__tests__/document-i18n.spec.ts#L67">Extrait du test</a></strong><pre><code>resolver.resolve(&#39;Ville&#39;, ui[&#39;field.title&#39;], data.title)</code></pre></details><details class="api-symbol"><summary><code>createForm</code> · Fonction</summary><p><a href="#usage-1">Où créer le formulaire</a></p><pre><code>createForm(...args)
+
+Paramètres
+  ...args: Parameters&lt;typeof createForm&gt;
+
+Retour
+Raw&lt;import(&quot;@formivue/core&quot;).Form&lt;object&gt;&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/shared.spec.ts#L5">Extrait du test</a></strong><pre><code>const form = createForm()</code></pre></details><details class="api-symbol"><summary><code>createReactionSources</code> · Fonction</summary><pre><code>createReactionSources(form, sources, notify?)
+
+Paramètres
+  form: Form
+  sources: readonly ReactionSource[]
+  notify?: Listener
+
+Retour
+{
+  run: (id: string) =&gt; void;
+  cancel: (id: string) =&gt; void;
+  dispose: () =&gt; void;
+}</code></pre></details><details class="api-symbol"><summary><code>reactionSources.run</code> · Méthode</summary><p>Démarre la source nommée pour actualiser les choix dépendants.</p><pre><code>reactionSources.run(id)
+
+Paramètres
+  id: string
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>reactionSources.run(&#39;cities&#39;)</code></pre></details><details class="api-symbol"><summary><code>reactionSources.cancel</code> · Méthode</summary><p>Annule une source en attente si son entrée change avant la fin.</p><pre><code>reactionSources.cancel(id)
+
+Paramètres
+  id: string
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>reactionSources.cancel(&#39;cities&#39;)</code></pre></details><details class="api-symbol"><summary><code>reactionSources.dispose</code> · Méthode</summary><p>Libère toutes les sources actives à la fermeture de session.</p><pre><code>reactionSources.dispose()
+
+Paramètres
+  Aucun
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>reactionSources.dispose()</code></pre></details><details class="api-symbol"><summary><code>createSchemaField</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>createSchemaField&lt;Components extends SchemaVueComponents = SchemaVueComponents&gt;(options?)
+
+Paramètres
+  options?: ISchemaFieldVueFactoryOptions&lt;Components&gt;
+
+Retour
+SchemaFieldComponents</code></pre><strong>Exemple d’appel</strong><pre><code>const { SchemaField } = createSchemaField({
+  components: { ...Materials, ...ChartMaterials },
+})</code></pre></details><details class="api-symbol"><summary><code>dataSchemaChildren</code> · Export</summary><pre><code>dataSchemaChildren: readonly [&quot;items&quot;, &quot;contains&quot;, &quot;unevaluatedItems&quot;, &quot;additionalProperties&quot;, &quot;propertyNames&quot;, &quot;unevaluatedProperties&quot;, &quot;not&quot;, &quot;if&quot;, &quot;then&quot;, &quot;else&quot;, &quot;contentSchema&quot;]</code></pre></details><details class="api-symbol"><summary><code>dataSchemaLists</code> · Export</summary><pre><code>dataSchemaLists: readonly [&quot;prefixItems&quot;, &quot;allOf&quot;, &quot;anyOf&quot;, &quot;oneOf&quot;]</code></pre></details><details class="api-symbol"><summary><code>dataSchemaLocations</code> · Fonction</summary><pre><code>dataSchemaLocations(schema, path?)
+
+Paramètres
+  schema: unknown
+  path?: string[]
+
+Retour
+Generator&lt;string[]&gt;</code></pre></details><details class="api-symbol"><summary><code>dataSchemaMaps</code> · Export</summary><pre><code>dataSchemaMaps: readonly [&quot;properties&quot;, &quot;patternProperties&quot;, &quot;dependentSchemas&quot;, &quot;$defs&quot;]</code></pre></details><details class="api-symbol"><summary><code>dataSchemaResources</code> · Fonction</summary><p>Index explicit resources and anchors without fetching documents.</p><pre><code>dataSchemaResources(root, additional?)
+
+Paramètres
+  root: JsonDataSchema
+  additional?: DataSchemaRegistry
+
+Retour
+{
+  resolve: (origin: object, reference: unknown) =&gt; DataSchemaLocation | undefined;
+  absolute: (origin: object, reference: string) =&gt; string;
+  locations: WeakMap&lt;object, DataSchemaLocation&gt;;
+  dynamic: Map&lt;string, Map&lt;string, DataSchemaLocation&gt;&gt;;
+  translations: WeakMap&lt;object, Readonly&lt;Partial&lt;Record&lt;string, Readonly&lt;Record&lt;string, string&gt;&gt;&gt;&gt;&gt;&gt;;
+}</code></pre></details><details class="api-symbol"><summary><code>dataSchemaResources.resolve</code> · Méthode</summary><p>Recherche le schéma référencé relativement à sa ressource d’origine.</p><pre><code>dataSchemaResources.resolve(origin, reference)
+
+Paramètres
+  origin: object
+  reference: unknown
+
+Retour
+DataSchemaLocation | undefined</code></pre><strong>Exemple d’appel</strong><pre><code>dataSchemaResources.resolve(origin, &#39;#/definitions/address&#39;)</code></pre></details><details class="api-symbol"><summary><code>dataSchemaResources.absolute</code> · Méthode</summary><p>Calcule la référence absolue avant de comparer des liens d’origines différentes.</p><pre><code>dataSchemaResources.absolute(origin, reference)
+
+Paramètres
+  origin: object
+  reference: string
+
+Retour
+string</code></pre><strong>Exemple d’appel</strong><pre><code>dataSchemaResources.absolute(origin, &#39;#/definitions/address&#39;)</code></pre></details><details class="api-symbol"><summary><code>dataTextShape</code> · Export</summary><pre><code>dataTextShape: {
+  readonly title: true;
+  readonly description: true;
+}</code></pre></details><details class="api-symbol"><summary><code>ExpressionScope</code> · Composant Vue</summary><pre><code>props {
+  value: any
+}</code></pre></details><details class="api-symbol"><summary><code>Field</code> · Composant Vue</summary><p>Utilisez form.createField({ name }) pour une valeur simple. Son chemin désigne la valeur dans form.values.</p><pre><code>props: IFieldProps</code></pre></details><details class="api-symbol"><summary><code>FieldSymbol</code> · Export</summary><pre><code>FieldSymbol: InjectionKey&lt;Ref&lt;GeneralField&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>FormConsumer</code> · Composant Vue</summary><p><a href="#usage-1">Où créer le formulaire</a></p><pre><code>props {
+}</code></pre></details><details class="api-symbol"><summary><code>FormProvider</code> · Composant Vue</summary><p><a href="#usage-1">Où créer le formulaire</a></p><pre><code>props: IProviderProps</code></pre></details><details class="api-symbol"><summary><code>FormSymbol</code> · Export</summary><pre><code>FormSymbol: InjectionKey&lt;Ref&lt;Form&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>Fragment</code> · Export</summary><pre><code>Fragment = &quot;#fragment&quot;</code></pre></details><details class="api-symbol"><summary><code>FragmentComponent</code> · Composant Vue</summary><pre><code>props {
+}</code></pre></details><details class="api-symbol"><summary><code>h</code> · Fonction</summary><pre><code>h(tag, data, components)
+
+Paramètres
+  tag: Tag
+  data: VNodeData
+  components: RenderChildren
+
+Retour
+any</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/expression.scope.spec.ts#L28">Extrait du test</a></strong><pre><code>h(
+          &#39;div&#39;,
+          { attrs: { &#39;data-testid&#39;: &#39;test-input&#39; } },
+          { default: () =&gt; props.text },
+        )</code></pre></details><details class="api-symbol"><summary><code>isJsonObject</code> · Fonction</summary><pre><code>isJsonObject(value)
+
+Paramètres
+  value: unknown
+
+Retour
+value is JsonObject</code></pre><strong>Exemple d’appel</strong><pre><code>isJsonObject(updated)</code></pre></details><details class="api-symbol"><summary><code>isReactionId</code> · Fonction</summary><pre><code>isReactionId(value)
+
+Paramètres
+  value: unknown
+
+Retour
+value is string</code></pre></details><details class="api-symbol"><summary><code>jsonPointer</code> · Fonction</summary><pre><code>jsonPointer(segments)
+
+Paramètres
+  segments: readonly (string | number)[]
+
+Retour
+string</code></pre><strong>Exemple d’appel</strong><pre><code>const path = jsonPointer([&#39;city&#39;])</code></pre></details><details class="api-symbol"><summary><code>mapProps</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>mapProps&lt;T extends VueComponent = VueComponent&gt;(...args)
+
+Paramètres
+  ...args: IStateMapper&lt;VueComponentProps&lt;T&gt;&gt;[]
+
+Retour
+(target: T) =&gt; DefineComponent&lt;{}, () =&gt; any, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly&lt;{}&gt; &amp; Readonly&lt;{}&gt;, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/field.spec.ts#L450">Extrait du test</a></strong><pre><code>mapProps({ value: true, loading: true })</code></pre></details><details class="api-symbol"><summary><code>mapReadPretty</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>mapReadPretty&lt;T extends VueComponent, C extends VueComponent&gt;(component, readPrettyProps?)
+
+Paramètres
+  component: C
+  readPrettyProps?: Record&lt;string, any&gt;
+
+Retour
+(target: T) =&gt; DefineComponent&lt;{}, () =&gt; any, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly&lt;{}&gt; &amp; Readonly&lt;{}&gt;, {}, {}, {}, {}, string, ComponentProvideOptions, true, {}, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/field.spec.ts#L435">Extrait du test</a></strong><pre><code>mapReadPretty({
+      render() {
+        return h(&#39;div&#39;, &#39;read pretty&#39;)
+      },
+    })</code></pre></details><details class="api-symbol"><summary><code>ObjectField</code> · Composant Vue</summary><p>Créez un groupe avec form.createObjectField({ name }). Les valeurs des enfants sont des propriétés du même objet.</p><pre><code>props: IObjectFieldProps</code></pre></details><details class="api-symbol"><summary><code>parseActionDocument</code> · Fonction</summary><p>Structural validation only. Never resolves references or invokes a handler.</p><pre><code>parseActionDocument(input)
+
+Paramètres
+  input: unknown
+
+Retour
+ActionDocument</code></pre><strong>Exemple d’appel</strong><pre><code>const document = parseActionDocument({
+  version: 1,
+  events: { click: [{ id: &#39;check&#39;, type: &#39;form.validate&#39; }] },
+})</code></pre></details><details class="api-symbol"><summary><code>pointerSegments</code> · Fonction</summary><pre><code>pointerSegments(pointer)
+
+Paramètres
+  pointer: string
+
+Retour
+string[]</code></pre><strong>Exemple d’appel</strong><pre><code>pointerSegments(path)</code></pre></details><details class="api-symbol"><summary><code>projectDocumentRows</code> · Fonction</summary><p>Adapt a row source to consumers whose column keys are flat.</p><pre><code>projectDocumentRows(value, columns)
+
+Paramètres
+  value: unknown
+  columns: Readonly&lt;Record&lt;string, readonly string[]&gt;&gt;
+
+Retour
+unknown</code></pre></details><details class="api-symbol"><summary><code>reactionEffects</code> · Export</summary><pre><code>reactionEffects: readonly [&quot;onFieldInit&quot;, &quot;onFieldMount&quot;, &quot;onFieldUnmount&quot;, &quot;onFieldValueChange&quot;, &quot;onFieldInputValueChange&quot;, &quot;onFieldInitialValueChange&quot;, &quot;onFieldValidateStart&quot;, &quot;onFieldValidateEnd&quot;, &quot;onFieldValidateFailed&quot;, &quot;onFieldValidateSuccess&quot;]</code></pre></details><details class="api-symbol"><summary><code>reactionPath</code> · Fonction</summary><pre><code>reactionPath(parts, ref)
+
+Paramètres
+  parts: readonly (string | number)[]
+  ref: Reference
+
+Retour
+string</code></pre></details><details class="api-symbol"><summary><code>reactionTriggers</code> · Fonction</summary><pre><code>reactionTriggers({ target, effects, mode })
+
+Paramètres
+  { target, effects, mode }: Pick&lt;ReactionEntry, &#39;target&#39; | &#39;effects&#39; | &#39;mode&#39;&gt;
+
+Retour
+readonly (ReactionEffect | &#39;observe&#39;)[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/formivue-setters/src/__tests__/reaction-sequence.spec.ts#L26">Extrait du test</a></strong><pre><code>reactionTriggers({})</code></pre></details><details class="api-symbol"><summary><code>readDocumentI18n</code> · Fonction</summary><pre><code>readDocumentI18n(value)
+
+Paramètres
+  value: unknown
+
+Retour
+DocumentI18nConfig</code></pre></details><details class="api-symbol"><summary><code>readDocumentTranslations</code> · Fonction</summary><p>Validate all languages, then index by presentation property, e.g. &quot;field.title&quot;.</p><pre><code>readDocumentTranslations(value, shape?, path?)
+
+Paramètres
+  value: unknown
+  shape?: TranslationShape
+  path?: Path
+
+Retour
+Readonly&lt;Partial&lt;Record&lt;string, LocalizedText&gt;&gt;&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/design/formivue-transformer/src/__tests__/document-i18n.spec.ts#L62">Extrait du test</a></strong><pre><code>const ui = readDocumentTranslations(docs.ui.nodes[0][&#39;x-i18n&#39;], uiTextShape)</code></pre></details><details class="api-symbol"><summary><code>RecursionField</code> · Composant Vue</summary><pre><code>props: IRecursionFieldProps</code></pre></details><details class="api-symbol"><summary><code>registerReactionActions</code> · Fonction</summary><pre><code>registerReactionActions(registry, form, allow?)
+
+Paramètres
+  registry: ActionRegistry
+  form: Form
+  allow?: (field: string, id: string, target: ActionTarget) =&gt; boolean
+
+Retour
+() =&gt; void</code></pre></details><details class="api-symbol"><summary><code>relocateActions</code> · Fonction</summary><p>A null owner denotes a form library, which has no unique calling row.</p><pre><code>relocateActions(input, owner, locations, fallback?, page?)
+
+Paramètres
+  input: unknown
+  owner: ReactionRelocation | null
+  locations: readonly ReactionRelocation[]
+  fallback?: Parameters&lt;typeof relocatePath&gt;[4]
+  page?: {
+  from: string;
+  to: string;
+  ambiguous: boolean;
+}
+
+Retour
+import(&quot;@formivue/actions&quot;).ActionDocument | import(&quot;@formivue/actions&quot;).ActionLibrary</code></pre></details><details class="api-symbol"><summary><code>relocateReactions</code> · Fonction</summary><p>Resolve references against both snapshots, before committing any edits.</p><pre><code>relocateReactions(input, owner, locations, fallback?)
+
+Paramètres
+  input: unknown
+  owner: ReactionRelocation
+  locations: readonly ReactionRelocation[]
+  fallback?: {
+  from: Path;
+  to: Path;
+}
+
+Retour
+DeclarativeReactions | undefined</code></pre></details><details class="api-symbol"><summary><code>SchemaExpressionScopeSymbol</code> · Export</summary><pre><code>SchemaExpressionScopeSymbol: InjectionKey&lt;Ref&lt;Record&lt;string, any&gt;&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>SchemaMarkupSymbol</code> · Export</summary><pre><code>SchemaMarkupSymbol: InjectionKey&lt;Ref&lt;Schema&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>SchemaOptionsSymbol</code> · Export</summary><pre><code>SchemaOptionsSymbol: InjectionKey&lt;Ref&lt;ISchemaFieldVueFactoryOptions&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>SchemaSymbol</code> · Export</summary><pre><code>SchemaSymbol: InjectionKey&lt;Ref&lt;Schema&gt;&gt;</code></pre></details><details class="api-symbol"><summary><code>setReactionContext</code> · Fonction</summary><p>Replace the complete projection, clearing omitted paths in the same batch.</p><pre><code>setReactionContext(form, values?)
+
+Paramètres
+  form: Form
+  values?: Readonly&lt;Record&lt;string, Scalar&gt;&gt;
+
+Retour
+void</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/declarative.spec.ts#L349">Extrait du test</a></strong><pre><code>setReactionContext(form, {
+    &#39;$context.user.name&#39;: &#39;Ada&#39;,
+    &#39;$steps.price.value.total&#39;: 15,
+  })</code></pre></details><details class="api-symbol"><summary><code>simulateReactions</code> · Fonction</summary><pre><code>simulateReactions(fields, sample?, event?, rules?)
+
+Paramètres
+  fields: readonly ReactionField[]
+  sample?: ReactionSample
+  event?: ReactionEffect | &#39;observe&#39;
+  rules?: readonly ReactionWriter[]
+
+Retour
+{
+  trace: ReactionTrace[];
+  diagnostics: ReactionDiagnostic[];
+  values: Record&lt;string, unknown&gt;;
+  properties: {
+    [k: string]: unknown;
+  };
+}</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/reaction-simulation.spec.ts#L50">Extrait du test</a></strong><pre><code>const report = simulateReactions(fields, sample)</code></pre></details><details class="api-symbol"><summary><code>useField</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>useField&lt;T = GeneralField&gt;()
+
+Paramètres
+  Aucun
+
+Retour
+Ref&lt;T&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/field.spec.ts#L338">Extrait du test</a></strong><pre><code>const fieldRef = useField&lt;FieldType&gt;()</code></pre></details><details class="api-symbol"><summary><code>useFieldSchema</code> · Fonction</summary><p><a href="#usage-2">Relier le schéma aux contrôles</a></p><pre><code>useFieldSchema()
+
+Paramètres
+  Aucun
+
+Retour
+Ref&lt;import(&quot;@formivue/json-schema&quot;).Schema&lt;any, any, any, any, any, any, any, any, any&gt;, import(&quot;@formivue/json-schema&quot;).Schema&lt;any, any, any, any, any, any, any, any, any&gt;&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/vue/src/__tests__/schema.markup.spec.ts#L266">Extrait du test</a></strong><pre><code>const schemaRef = useFieldSchema()</code></pre></details><details class="api-symbol"><summary><code>useForm</code> · Fonction</summary><p><a href="#usage-1">Où créer le formulaire</a></p><pre><code>useForm()
+
+Paramètres
+  Aucun
+
+Retour
+Ref&lt;Form&gt;</code></pre></details><details class="api-symbol"><summary><code>useFormEffects</code> · Fonction</summary><pre><code>useFormEffects(effects?)
+
+Paramètres
+  effects?: (form: Form) =&gt; void
+
+Retour
+void</code></pre></details><details class="api-symbol"><summary><code>useParentForm</code> · Fonction</summary><pre><code>useParentForm()
+
+Paramètres
+  Aucun
+
+Retour
+Ref&lt;Form | ObjectField&gt;</code></pre></details><details class="api-symbol"><summary><code>valueAt</code> · Fonction</summary><pre><code>valueAt(value, path)
+
+Paramètres
+  value: unknown
+  path: readonly string[]
+
+Retour
+unknown</code></pre><strong>Exemple d’appel</strong><pre><code>valueAt(updated, pointerSegments(path))</code></pre></details><details class="api-symbol"><summary><code>VoidField</code> · Composant Vue</summary><p>Utilisez form.createVoidField({ name }) pour la mise en page. Ses enfants conservent le chemin de données du groupe englobant.</p><pre><code>props: IVoidFieldProps</code></pre></details><h3 id="class-actiondocumenterror" tabindex="-1"><code>ActionDocumentError</code> <a class="header-anchor" href="#class-actiondocumenterror" aria-label="Permalink to &quot;`ActionDocumentError` {#class-actiondocumenterror}&quot;">​</a></h3><details class="api-symbol"><summary><code>ActionDocumentError</code> · Classe</summary><pre><code>ActionDocumentError extends Error
+readonly code: &#39;shape&#39; | &#39;version&#39; | &#39;event&#39; | &#39;policy&#39; | &#39;type&#39; | &#39;duplicate&#39; | &#39;cycle&#39; | &#39;reference&#39; | &#39;expression&#39; | &#39;limit&#39; | &#39;json&#39;;
+readonly path: string;</code></pre></details><details class="api-symbol"><summary><code>new ActionDocumentError</code> · Constructeur</summary><pre><code>new ActionDocumentError(code, path)
+
+Paramètres
+  code: &#39;shape&#39; | &#39;version&#39; | &#39;event&#39; | &#39;policy&#39; | &#39;type&#39; | &#39;duplicate&#39; | &#39;cycle&#39; | &#39;reference&#39; | &#39;expression&#39; | &#39;limit&#39; | &#39;json&#39;
+  path: string
+
+Retour
+ActionDocumentError</code></pre></details><h3 id="class-documentvalidationerror" tabindex="-1"><code>DocumentValidationError</code> <a class="header-anchor" href="#class-documentvalidationerror" aria-label="Permalink to &quot;`DocumentValidationError` {#class-documentvalidationerror}&quot;">​</a></h3><details class="api-symbol"><summary><code>DocumentValidationError</code> · Classe</summary><pre><code>DocumentValidationError extends Error
+readonly issues: readonly DocumentIssue[];</code></pre></details><details class="api-symbol"><summary><code>new DocumentValidationError</code> · Constructeur</summary><pre><code>new DocumentValidationError(issues)
+
+Paramètres
+  issues: readonly DocumentIssue[]
+
+Retour
+DocumentValidationError</code></pre></details><h3 id="class-schema" tabindex="-1"><code>Schema</code> <a class="header-anchor" href="#class-schema" aria-label="Permalink to &quot;`Schema` {#class-schema}&quot;">​</a></h3><details class="api-symbol"><summary><code>Schema</code> · Classe</summary><pre><code>Schema implements ISchema
+parent?: Schema;
+root?: Schema;
+name?: SchemaKey;
+title?: Message;
+description?: Message;
+default?: any;
+readOnly?: boolean;
+writeOnly?: boolean;
+type?: SchemaTypes;
+enum?: SchemaEnum&lt;Message&gt;;
+const?: any;
+multipleOf?: number;
+maximum?: number;
+exclusiveMaximum?: number;
+minimum?: number;
+exclusiveMinimum?: number;
+maxLength?: number;
+minLength?: number;
+pattern?: string | RegExp;
+maxItems?: number;
+minItems?: number;
+uniqueItems?: boolean;
+maxProperties?: number;
+minProperties?: number;
+required?: string[] | boolean | string;
+format?: string;
+definitions?: Record&lt;string, Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;&gt;;
+properties?: Record&lt;string, Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;&gt;;
+items?: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt; | Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;[];
+additionalItems?: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;;
+patternProperties?: Record&lt;string, Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;&gt;;
+additionalProperties?: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;;
+[&#39;x-index&#39;]?: number;
+[&#39;x-pattern&#39;]?: Pattern;
+[&#39;x-display&#39;]?: Display;
+[&#39;x-validator&#39;]?: Validator;
+[&#39;x-decorator&#39;]?: Decorator;
+[&#39;x-decorator-props&#39;]?: DecoratorProps;
+[&#39;x-component&#39;]?: Component;
+[&#39;x-component-props&#39;]?: ComponentProps;
+[&#39;x-actions&#39;]?: import(&#39;@formivue/actions&#39;).ActionDocument;
+[&#39;x-declarative-reactions&#39;]?: DeclarativeReactions;
+[&#39;x-reactions&#39;]?: SchemaReaction&lt;ReactionField&gt;[];
+[&#39;x-content&#39;]?: any;
+[&#39;x-data&#39;]?: any;
+[&#39;x-visible&#39;]?: boolean;
+[&#39;x-hidden&#39;]?: boolean;
+[&#39;x-disabled&#39;]?: boolean;
+[&#39;x-editable&#39;]?: boolean;
+[&#39;x-read-only&#39;]?: boolean;
+[&#39;x-read-pretty&#39;]?: boolean;
+[&#39;x-compile-omitted&#39;]?: string[];
+[&#39;x-slot-node&#39;]?: Slot;
+_isJSONSchemaObject: boolean;
+version: string;</code></pre></details><details class="api-symbol"><summary><code>new Schema</code> · Constructeur</summary><pre><code>new Schema(json, parent?)
+
+Paramètres
+  json: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+  parent?: Schema
+
+Retour
+Schema</code></pre><strong>Exemple d’appel</strong><pre><code>const schema = new Schema({ type: &#39;object&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.addProperty</code> · Méthode</summary><p>Ajoute une propriété nommée et renvoie le schéma enfant à compléter.</p><pre><code>schema.addProperty(key, schema)
+
+Paramètres
+  key: SchemaKey
+  schema: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>schema.addProperty(&#39;city&#39;, { type: &#39;string&#39;, title: &#39;Destination&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.removeProperty</code> · Méthode</summary><p>Détache un enfant nommé et renvoie son schéma pour réutilisation.</p><pre><code>schema.removeProperty(key)
+
+Paramètres
+  key: SchemaKey
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>schema.removeProperty(&#39;city&#39;)</code></pre></details><details class="api-symbol"><summary><code>schema.setProperties</code> · Méthode</summary><p>Construit les enfants nommés en leur donnant ce schéma comme parent.</p><pre><code>schema.setProperties(properties)
+
+Paramètres
+  properties: SchemaProperties&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+this</code></pre><strong>Exemple d’appel</strong><pre><code>schema.setProperties({ city: { type: &#39;string&#39; } })</code></pre></details><details class="api-symbol"><summary><code>schema.addPatternProperty</code> · Méthode</summary><p>Décrit des clés dynamiques par motif. Cet exemple cible les clés commençant par code_.</p><pre><code>schema.addPatternProperty(key, schema)
+
+Paramètres
+  key: SchemaKey
+  schema: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>schema.addPatternProperty(&#39;^code_&#39;, { type: &#39;string&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.removePatternProperty</code> · Méthode</summary><p>Supprime le motif avec son expression d’origine et non avec un nom de champ correspondant.</p><pre><code>schema.removePatternProperty(key)
+
+Paramètres
+  key: SchemaKey
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L238">Extrait du test</a></strong><pre><code>schema.removePatternProperty(&#39;^[a-zA-Z0-9]*$&#39;)</code></pre></details><details class="api-symbol"><summary><code>schema.setPatternProperties</code> · Méthode</summary><p>Configure plusieurs motifs à la fois avec leurs expressions comme clés.</p><pre><code>schema.setPatternProperties(properties)
+
+Paramètres
+  properties: SchemaProperties&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+this</code></pre><strong>Exemple d’appel</strong><pre><code>schema.setPatternProperties({ &#39;^code_&#39;: { type: &#39;string&#39; } })</code></pre></details><details class="api-symbol"><summary><code>schema.setAdditionalProperties</code> · Méthode</summary><p>Décrit les propriétés de l’objet en dehors des clés explicitement nommées.</p><pre><code>schema.setAdditionalProperties(properties)
+
+Paramètres
+  properties: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L200">Extrait du test</a></strong><pre><code>schema.setAdditionalProperties({
+    type: &#39;string&#39;,
+  })</code></pre></details><details class="api-symbol"><summary><code>schema.setItems</code> · Méthode</summary><p>Définit le schéma des éléments du tableau. Les lignes se trouvent dans les valeurs du formulaire.</p><pre><code>schema.setItems(schema)
+
+Paramètres
+  schema: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt; | ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;[]
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt; | Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;[]</code></pre><strong>Exemple d’appel</strong><pre><code>schema.setItems({ type: &#39;string&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.setAdditionalItems</code> · Méthode</summary><p>Décrit les éléments supplémentaires au-delà des positions définies par un tuple.</p><pre><code>schema.setAdditionalItems(items)
+
+Paramètres
+  items: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message, any&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>schema.setAdditionalItems({ type: &#39;number&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.findDefinitions</code> · Méthode</summary><p>Recherche une définition réutilisable à partir d’une référence avant de construire le champ.</p><pre><code>schema.findDefinitions(ref)
+
+Paramètres
+  ref: string
+
+Retour
+any</code></pre><strong>Exemple d’appel</strong><pre><code>schema.findDefinitions(&#39;#/definitions/address&#39;)</code></pre></details><details class="api-symbol"><summary><code>schema.mapProperties</code> · Méthode</summary><p>Parcourt les propriétés dans l’ordre d’affichage. Le rappel reçoit le schéma enfant, sa clé et sa position.</p><pre><code>schema.mapProperties&lt;T&gt;(callback?)
+
+Paramètres
+  callback?: (schema: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;, key: SchemaKey, index: number) =&gt; T
+
+Retour
+T[]</code></pre><strong>Exemple d’appel</strong><pre><code>schema.mapProperties((field, key) =&gt; [key, field.title])</code></pre></details><details class="api-symbol"><summary><code>schema.mapPatternProperties</code> · Méthode</summary><p>Collecte un résultat par motif déclaré indépendamment des réponses courantes.</p><pre><code>schema.mapPatternProperties&lt;T&gt;(callback?)
+
+Paramètres
+  callback?: (schema: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;, key: SchemaKey, index: number) =&gt; T
+
+Retour
+T[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L224">Extrait du test</a></strong><pre><code>schema.mapPatternProperties((schema, key) =&gt; key)</code></pre></details><details class="api-symbol"><summary><code>schema.reduceProperties</code> · Méthode</summary><p>Cumule un résultat sur les schémas enfants. Partez de zéro pour compter les déclarations.</p><pre><code>schema.reduceProperties&lt;P, R&gt;(callback?, predicate?)
+
+Paramètres
+  callback?: (buffer: P, schema: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;, key: SchemaKey, index: number) =&gt; R
+  predicate?: P
+
+Retour
+R</code></pre><strong>Exemple d’appel</strong><pre><code>schema.reduceProperties((count, child) =&gt; count + 1, 0)</code></pre></details><details class="api-symbol"><summary><code>schema.reducePatternProperties</code> · Méthode</summary><p>Cumule un résultat sur les schémas enfants. Partez de zéro pour compter les déclarations.</p><pre><code>schema.reducePatternProperties&lt;P, R&gt;(callback?, predicate?)
+
+Paramètres
+  callback?: (buffer: P, schema: Schema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;, key: SchemaKey, index: number) =&gt; R
+  predicate?: P
+
+Retour
+R</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L228">Extrait du test</a></strong><pre><code>schema.reducePatternProperties(
+      (buf, schema, key) =&gt; buf.concat(&#39;_&#39; + key),
+      [],
+    )</code></pre></details><details class="api-symbol"><summary><code>schema.compile</code> · Méthode</summary><p>Résout les expressions avec le contexte fourni avant de produire les options du champ.</p><pre><code>schema.compile(scope?)
+
+Paramètres
+  scope?: any
+
+Retour
+Schema&lt;any, any, any, any, any, any, any, any, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/actions.spec.ts#L16">Extrait du test</a></strong><pre><code>schema.compile({ save })</code></pre></details><details class="api-symbol"><summary><code>schema.fromJSON</code> · Méthode</summary><p>Charge une définition simple dans le nœud et reconstruit les schémas imbriqués.</p><pre><code>schema.fromJSON(json)
+
+Paramètres
+  json: ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;
+
+Retour
+Schema&lt;any, any, any, any, any, any, any, any, any&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>schema.fromJSON({ type: &#39;string&#39;, title: &#39;Destination&#39; })</code></pre></details><details class="api-symbol"><summary><code>schema.toJSON</code> · Méthode</summary><p>Exporte un schéma simple à sérialiser. Passez false pour omettre les sous-schémas.</p><pre><code>schema.toJSON(recursion?)
+
+Paramètres
+  recursion?: boolean
+
+Retour
+ISchema&lt;Decorator, Component, DecoratorProps, ComponentProps, Pattern, Display, Validator, Message&gt;</code></pre><strong>Exemple d’appel</strong><pre><code>const saved = schema.toJSON()</code></pre></details><details class="api-symbol"><summary><code>schema.toFieldProps</code> · Méthode</summary><p>Convertit le nœud en options de création d’un champ du moteur.</p><pre><code>schema.toFieldProps(options?)
+
+Paramètres
+  options?: ISchemaTransformerOptions
+
+Retour
+IFieldFactoryProps&lt;any, any&gt;</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/actions.spec.ts#L18">Extrait du test</a></strong><pre><code>schema.toFieldProps()</code></pre></details><details class="api-symbol"><summary><code>Schema.getOrderProperties</code> · Méthode statique</summary><p>Lit les enfants dans l’ordre d’affichage avant de construire la vue.</p><pre><code>Schema.getOrderProperties(schema?, propertiesName?)
+
+Paramètres
+  schema?: ISchema
+  propertiesName?: keyof ISchema
+
+Retour
+any[]</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L250">Extrait du test</a></strong><pre><code>Schema.getOrderProperties()</code></pre></details><details class="api-symbol"><summary><code>Schema.compile</code> · Méthode statique</summary><p>Évalue les expressions de la structure avec le contexte fourni.</p><pre><code>Schema.compile(expression, scope?)
+
+Paramètres
+  expression: any
+  scope?: any
+
+Retour
+any</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L248">Extrait du test</a></strong><pre><code>Schema.compile({ aa: &#39;{{123}}&#39; })</code></pre></details><details class="api-symbol"><summary><code>Schema.shallowCompile</code> · Méthode statique</summary><p>Compile le niveau courant et réserve les structures imbriquées à un traitement ultérieur.</p><pre><code>Schema.shallowCompile(expression, scope?)
+
+Paramètres
+  expression: any
+  scope?: any
+
+Retour
+any</code></pre><strong><a href="https://github.com/stefapi/formivue-design/blob/main/manager/json-schema/src/__tests__/schema.spec.ts#L249">Extrait du test</a></strong><pre><code>Schema.shallowCompile(&#39;{{123}}&#39;)</code></pre></details><details class="api-symbol"><summary><code>Schema.isSchemaInstance</code> · Méthode statique</summary><p>Vérifie si la définition reçue est déjà un schéma avant de l’encapsuler.</p><pre><code>Schema.isSchemaInstance(value)
+
+Paramètres
+  value: any
+
+Retour
+value is Schema</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.isSchemaInstance(schema)</code></pre></details><details class="api-symbol"><summary><code>Schema.registerCompiler</code> · Méthode statique</summary><p>Installe le compilateur partagé avant de créer les schémas qui en dépendent.</p><pre><code>Schema.registerCompiler(compiler)
+
+Paramètres
+  compiler: (expression: string, scope: any) =&gt; any
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.registerCompiler(compileExpression)</code></pre></details><details class="api-symbol"><summary><code>Schema.registerPatches</code> · Méthode statique</summary><p>Enregistre une transformation des schémas entrants une seule fois au démarrage.</p><pre><code>Schema.registerPatches(...args)
+
+Paramètres
+  ...args: SchemaPatch[]
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.registerPatches(normalizeLegacyLabels)</code></pre></details><details class="api-symbol"><summary><code>Schema.registerVoidComponents</code> · Méthode statique</summary><p>Identifie les composants de mise en page dont les nœuds ne portent aucune réponse propre.</p><pre><code>Schema.registerVoidComponents(components)
+
+Paramètres
+  components: string[]
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.registerVoidComponents([&#39;Panel&#39;])</code></pre></details><details class="api-symbol"><summary><code>Schema.registerTypeDefaultComponents</code> · Méthode statique</summary><p>Associe un type de schéma à un composant par défaut disponible dans le registre.</p><pre><code>Schema.registerTypeDefaultComponents(maps)
+
+Paramètres
+  maps: Record&lt;string, string&gt;
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.registerTypeDefaultComponents({ string: &#39;Input&#39; })</code></pre></details><details class="api-symbol"><summary><code>Schema.registerPolyfills</code> · Méthode statique</summary><p>Enregistre un correctif de compatibilité sous une version pour activation ultérieure.</p><pre><code>Schema.registerPolyfills(version, patch)
+
+Paramètres
+  version: string
+  patch: SchemaPatch
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.registerPolyfills(&#39;1.0&#39;, migrateLabels)</code></pre></details><details class="api-symbol"><summary><code>Schema.enablePolyfills</code> · Méthode statique</summary><p>Active les migrations préalablement enregistrées pour les versions demandées.</p><pre><code>Schema.enablePolyfills(versions?)
+
+Paramètres
+  versions?: string[]
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.enablePolyfills([&#39;1.0&#39;])</code></pre></details><details class="api-symbol"><summary><code>Schema.silent</code> · Méthode statique</summary><p>Règle globalement le signalement des erreurs de compilation. Rétablissez le réglage après un changement temporaire.</p><pre><code>Schema.silent(value?)
+
+Paramètres
+  value?: boolean
+
+Retour
+void</code></pre><strong>Exemple d’appel</strong><pre><code>Schema.silent(true)</code></pre></details></div></div></main><footer class="VPDocFooter" data-v-46da6928 data-v-f2d9007f><!--[--><!--]--><!----><nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-f2d9007f><span class="visually-hidden" id="doc-footer-aria-label" data-v-f2d9007f>Pager</span><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link prev" href="/formivue-design/fr/guide/api/validator.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Page précédente</span><span class="title" data-v-f2d9007f>validator</span><!--]--></a></div><div class="pager" data-v-f2d9007f><a class="VPLink link pager-link next" href="/formivue-design/fr/guide/api/workflow.html" data-v-f2d9007f><!--[--><span class="desc" data-v-f2d9007f>Page suivante</span><span class="title" data-v-f2d9007f>workflow</span><!--]--></a></div></nav></footer><!--[--><!--]--></div></div></div><!--[--><!--]--></div></div><!----><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"fr_guide_action-walkthrough.md\":\"DAfKOU05\",\"fr_guide_actions.md\":\"D4L4wfsb\",\"fr_guide_api_action-builder.md\":\"Bl4fzyJu\",\"fr_guide_api_actions.md\":\"nJvU4lKJ\",\"fr_guide_api_charts-designer.md\":\"DR0FuJ4u\",\"fr_guide_api_charts-runtime.md\":\"D1VS9lyd\",\"fr_guide_api_code-editor.md\":\"CuJj__GU\",\"fr_guide_api_connector-builder.md\":\"DHAnRtw9\",\"fr_guide_api_connectors.md\":\"Bd6QgNpW\",\"fr_guide_api_core.md\":\"D8cRQi-6\",\"fr_guide_api_data-model.md\":\"CiFAWBTI\",\"fr_guide_api_data-schema-advanced.md\":\"zMsvF0s0\",\"fr_guide_api_data-schema-charts.md\":\"jC2rH4AU\",\"fr_guide_api_data-schema-editor.md\":\"ClIU1_sB\",\"fr_guide_api_design-core.md\":\"5C2SP--C\",\"fr_guide_api_design-shared.md\":\"DwC--Wlq\",\"fr_guide_api_design-vue.md\":\"CRYCODa_\",\"fr_guide_api_flow.md\":\"iEoHMOM4\",\"fr_guide_api_formivue-runtime.md\":\"DcwgX6Bn\",\"fr_guide_api_formivue-setters.md\":\"HZ_BfA4J\",\"fr_guide_api_formivue-transformer.md\":\"Dt7eug3G\",\"fr_guide_api_formivue-vue.md\":\"uBK3ey1H\",\"fr_guide_api_grid.md\":\"D8OlQ_Cb\",\"fr_guide_api_i18n-editor.md\":\"DIx5iDsd\",\"fr_guide_api_json-schema.md\":\"C13Bupok\",\"fr_guide_api_path.md\":\"gCzvuySp\",\"fr_guide_api_reactive-vue.md\":\"Dt3EpT53\",\"fr_guide_api_reactive.md\":\"CXZQMv6y\",\"fr_guide_api_rich-text-designer.md\":\"BJYOqdY1\",\"fr_guide_api_rich-text-runtime.md\":\"D6s1SkRy\",\"fr_guide_api_rule-builder.md\":\"BXa-YWhQ\",\"fr_guide_api_rule-debugger.md\":\"CN0O5dPO\",\"fr_guide_api_rules-inspector.md\":\"doT-l7c4\",\"fr_guide_api_rules.md\":\"BbLW0kaZ\",\"fr_guide_api_shadcn-advanced-designer.md\":\"BiTuK9DA\",\"fr_guide_api_shadcn-advanced-runtime.md\":\"ChEMniw8\",\"fr_guide_api_shared.md\":\"CYlDDzkj\",\"fr_guide_api_structure-editor.md\":\"DB8qfrBb\",\"fr_guide_api_template-library.md\":\"BXN5IVPd\",\"fr_guide_api_templates.md\":\"CvchABjO\",\"fr_guide_api_validator.md\":\"DCSz_9w3\",\"fr_guide_api_vue-sandbox.md\":\"Bqk3EPHk\",\"fr_guide_api_vue-settings-form.md\":\"CSGhDw4p\",\"fr_guide_api_vue-ui.md\":\"BXanZcSv\",\"fr_guide_api_vue.md\":\"CuuoIN4v\",\"fr_guide_api_workflow-builder.md\":\"B_JxnwxD\",\"fr_guide_api_workflow.md\":\"BrgG19P2\",\"fr_guide_business.md\":\"Be2j-BP-\",\"fr_guide_core.md\":\"BGHaztTj\",\"fr_guide_demos.md\":\"BMwxru-0\",\"fr_guide_designer.md\":\"DrSXJni0\",\"fr_guide_document-languages.md\":\"C2h8ZbcO\",\"fr_guide_documents.md\":\"Cisj4mCz\",\"fr_guide_ecosystem-bridges.md\":\"oQpUQLjY\",\"fr_guide_effects.md\":\"ajEjdcEi\",\"fr_guide_extensions.md\":\"pdBGiEMn\",\"fr_guide_index.md\":\"UQBX_5tQ\",\"fr_guide_json-schema.md\":\"CN2LjzSw\",\"fr_guide_packages.md\":\"CvpP5b3P\",\"fr_guide_preview.md\":\"cmR9y5rp\",\"fr_guide_reactions.md\":\"VknHkUaA\",\"fr_guide_reactive-vs-vue.md\":\"B16Cohj3\",\"fr_guide_reactive.md\":\"BLacrTuo\",\"fr_guide_structure-editor.md\":\"Dypt29hR\",\"fr_guide_utilities.md\":\"DLB5x1rk\",\"fr_guide_validation.md\":\"B8TcGMVR\",\"fr_guide_vue-components.md\":\"DIfKB1fW\",\"fr_guide_whats-new.md\":\"DYYMRGr9\",\"fr_index.md\":\"CUa8QfLw\",\"guide_action-walkthrough.md\":\"Doi7s_hM\",\"guide_actions.md\":\"BjHek7pf\",\"guide_api_action-builder.md\":\"DJ5iOY83\",\"guide_api_actions.md\":\"BklPu9Xs\",\"guide_api_charts-designer.md\":\"zgfrySBM\",\"guide_api_charts-runtime.md\":\"BMsLE9Sw\",\"guide_api_code-editor.md\":\"BD_UMm-E\",\"guide_api_connector-builder.md\":\"C2XP9_Nf\",\"guide_api_connectors.md\":\"qwEKdqQQ\",\"guide_api_core.md\":\"DDMfJoyi\",\"guide_api_data-model.md\":\"_iYE7uG7\",\"guide_api_data-schema-advanced.md\":\"BHMkspf-\",\"guide_api_data-schema-charts.md\":\"Codh9chN\",\"guide_api_data-schema-editor.md\":\"CsaMfjnP\",\"guide_api_design-core.md\":\"DgwvCkFR\",\"guide_api_design-shared.md\":\"Bm_Vulbz\",\"guide_api_design-vue.md\":\"oJut3xZs\",\"guide_api_flow.md\":\"Er-YsqLJ\",\"guide_api_formivue-runtime.md\":\"BbmYD7ju\",\"guide_api_formivue-setters.md\":\"GQmvrk-O\",\"guide_api_formivue-transformer.md\":\"DOtOL_zq\",\"guide_api_formivue-vue.md\":\"nyaJ0_nP\",\"guide_api_grid.md\":\"CeDhRl5j\",\"guide_api_i18n-editor.md\":\"BYgunQ11\",\"guide_api_json-schema.md\":\"D2GjJC50\",\"guide_api_path.md\":\"CDcXaRqE\",\"guide_api_reactive-vue.md\":\"D3isCNkU\",\"guide_api_reactive.md\":\"B5fEcVJs\",\"guide_api_rich-text-designer.md\":\"uP6egvtH\",\"guide_api_rich-text-runtime.md\":\"AUPlp_oE\",\"guide_api_rule-builder.md\":\"px4nokGL\",\"guide_api_rule-debugger.md\":\"c5zwy4rO\",\"guide_api_rules-inspector.md\":\"8SE4DXGw\",\"guide_api_rules.md\":\"DOhPN8zm\",\"guide_api_shadcn-advanced-designer.md\":\"YK0apBUM\",\"guide_api_shadcn-advanced-runtime.md\":\"DQP12CKa\",\"guide_api_shared.md\":\"DDpQDBDF\",\"guide_api_structure-editor.md\":\"D6WsKcAH\",\"guide_api_template-library.md\":\"C407-YoM\",\"guide_api_templates.md\":\"Cx9e2zXz\",\"guide_api_validator.md\":\"BM2R6ZtE\",\"guide_api_vue-sandbox.md\":\"C_DQsT9F\",\"guide_api_vue-settings-form.md\":\"B6mNTPht\",\"guide_api_vue-ui.md\":\"t-QwmVD_\",\"guide_api_vue.md\":\"CUcV7Jj7\",\"guide_api_workflow-builder.md\":\"CjPSbHIW\",\"guide_api_workflow.md\":\"8cRubnCF\",\"guide_business.md\":\"VF8ntSKn\",\"guide_core.md\":\"zpM6RQhN\",\"guide_demos.md\":\"DMgNuiF8\",\"guide_designer.md\":\"i7b5BtK2\",\"guide_document-languages.md\":\"DoJeA0ar\",\"guide_documents.md\":\"B1HQBqeU\",\"guide_ecosystem-bridges.md\":\"CKptuZgM\",\"guide_effects.md\":\"DsmvYQhC\",\"guide_extensions.md\":\"ByKn375h\",\"guide_index.md\":\"dQvpzAge\",\"guide_json-schema.md\":\"BZgUOB8j\",\"guide_packages.md\":\"CYhYcslW\",\"guide_preview.md\":\"Cb1qOfHi\",\"guide_reactions.md\":\"CFrp7pTR\",\"guide_reactive-vs-vue.md\":\"BPDmDXXh\",\"guide_reactive.md\":\"aHhUlMGR\",\"guide_structure-editor.md\":\"Dd8t4MrH\",\"guide_utilities.md\":\"B0eO6imH\",\"guide_validation.md\":\"C74GE5-5\",\"guide_vue-components.md\":\"ChMmOGNF\",\"guide_whats-new.md\":\"Bodj8LsB\",\"index.md\":\"DjIq-zSy\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"en-US\",\"dir\":\"ltr\",\"title\":\"Formivue\",\"description\":\"A VitePress site\",\"base\":\"/formivue-design/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"logo\":\"/formivue-mark.svg\",\"search\":{\"provider\":\"local\",\"options\":{\"locales\":{\"fr\":{\"translations\":{\"button\":{\"buttonText\":\"Rechercher\",\"buttonAriaLabel\":\"Rechercher\"},\"modal\":{\"noResultsText\":\"Aucun résultat pour\",\"resetButtonTitle\":\"Effacer\",\"displayDetails\":\"Afficher les détails\",\"backButtonTitle\":\"Retour\",\"footer\":{\"selectText\":\"Sélectionner\",\"navigateText\":\"Naviguer\",\"closeText\":\"Fermer\"}}}}}}}},\"locales\":{\"root\":{\"label\":\"English\",\"lang\":\"en-US\",\"description\":\"Build Vue forms with Formivue and the visual designer\",\"themeConfig\":{\"nav\":[{\"text\":\"Guide\",\"link\":\"/guide/\"},{\"text\":\"What’s new\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos\",\"link\":\"/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Getting started\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/guide/\"},{\"text\":\"Package guide\",\"link\":\"/guide/packages\"},{\"text\":\"JSON files and fields\",\"link\":\"/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/guide/whats-new\"},{\"text\":\"Demos and playgrounds\",\"link\":\"/guide/demos\"},{\"text\":\"Designer and templates\",\"link\":\"/guide/designer\"},{\"text\":\"Preview sources\",\"link\":\"/guide/preview\"},{\"text\":\"Tree and JSON\",\"link\":\"/guide/structure-editor\"},{\"text\":\"Multilingual forms\",\"link\":\"/guide/document-languages\"},{\"text\":\"Profiles and extensions\",\"link\":\"/guide/extensions\"}]},{\"text\":\"Form automation\",\"items\":[{\"text\":\"Connectors and approvals\",\"link\":\"/guide/business\"},{\"text\":\"Buttons and actions\",\"link\":\"/guide/actions\"},{\"text\":\"Rebuild the six travel buttons\",\"link\":\"/guide/action-walkthrough\"},{\"text\":\"Component reactions\",\"link\":\"/guide/reactions\"}]},{\"text\":\"Reference\",\"items\":[{\"text\":\"Core engine\",\"link\":\"/guide/core\"},{\"text\":\"Effects and lifecycle\",\"link\":\"/guide/effects\"},{\"text\":\"Vue components and hooks\",\"link\":\"/guide/vue-components\"},{\"text\":\"JSON Schema\",\"link\":\"/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/guide/validation\"},{\"text\":\"Reactivity\",\"link\":\"/guide/reactive\"},{\"text\":\"Utilities\",\"link\":\"/guide/utilities\"},{\"text\":\"Formivue and Vue reactivity\",\"link\":\"/guide/reactive-vs-vue\"},{\"text\":\"Ecosystem integrations\",\"link\":\"/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/guide/api/workflow-builder\"}]}]}},\"fr\":{\"label\":\"Français\",\"lang\":\"fr-FR\",\"description\":\"Créer des formulaires Vue avec Formivue et le designer visuel\",\"themeConfig\":{\"docFooter\":{\"prev\":\"Page précédente\",\"next\":\"Page suivante\"},\"outline\":{\"label\":\"Sur cette page\"},\"sidebarMenuLabel\":\"Menu\",\"returnToTopLabel\":\"Retour en haut\",\"langMenuLabel\":\"Changer de langue\",\"darkModeSwitchLabel\":\"Apparence\",\"skipToContentLabel\":\"Aller au contenu\",\"nav\":[{\"text\":\"Guide\",\"link\":\"/fr/guide/\"},{\"text\":\"Nouveautés\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos\",\"link\":\"/fr/guide/demos\"},{\"text\":\"GitHub\",\"link\":\"https://github.com/stefapi/formivue-design\"}],\"sidebar\":[{\"text\":\"Prise en main\",\"items\":[{\"text\":\"Introduction\",\"link\":\"/fr/guide/\"},{\"text\":\"Bibliothèques\",\"link\":\"/fr/guide/packages\"},{\"text\":\"Fichiers JSON et champs\",\"link\":\"/fr/guide/documents\"},{\"text\":\"Formivue 3.2\",\"link\":\"/fr/guide/whats-new\"},{\"text\":\"Démos et playgrounds\",\"link\":\"/fr/guide/demos\"},{\"text\":\"Designer et modèles\",\"link\":\"/fr/guide/designer\"},{\"text\":\"Sources de l’aperçu\",\"link\":\"/fr/guide/preview\"},{\"text\":\"Arbre et JSON\",\"link\":\"/fr/guide/structure-editor\"},{\"text\":\"Formulaires multilingues\",\"link\":\"/fr/guide/document-languages\"},{\"text\":\"Profils et extensions\",\"link\":\"/fr/guide/extensions\"}]},{\"text\":\"Automatiser un formulaire\",\"items\":[{\"text\":\"Connecteurs et circuits\",\"link\":\"/fr/guide/business\"},{\"text\":\"Boutons et actions\",\"link\":\"/fr/guide/actions\"},{\"text\":\"Reconstruire les six boutons de déplacement\",\"link\":\"/fr/guide/action-walkthrough\"},{\"text\":\"Réactions des composants\",\"link\":\"/fr/guide/reactions\"}]},{\"text\":\"Référence\",\"items\":[{\"text\":\"Moteur de formulaires\",\"link\":\"/fr/guide/core\"},{\"text\":\"Effets et cycle de vie\",\"link\":\"/fr/guide/effects\"},{\"text\":\"Composants et fonctions Vue\",\"link\":\"/fr/guide/vue-components\"},{\"text\":\"Schéma JSON\",\"link\":\"/fr/guide/json-schema\"},{\"text\":\"Validation\",\"link\":\"/fr/guide/validation\"},{\"text\":\"Réactivité\",\"link\":\"/fr/guide/reactive\"},{\"text\":\"Utilitaires\",\"link\":\"/fr/guide/utilities\"},{\"text\":\"Réactivité de Formivue et de Vue\",\"link\":\"/fr/guide/reactive-vs-vue\"},{\"text\":\"Intégrations\",\"link\":\"/fr/guide/ecosystem-bridges\"}]},{\"text\":\"API @formivue\",\"collapsed\":true,\"items\":[{\"text\":\"actions\",\"link\":\"/fr/guide/api/actions\"},{\"text\":\"connectors\",\"link\":\"/fr/guide/api/connectors\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/core\"},{\"text\":\"flow\",\"link\":\"/fr/guide/api/flow\"},{\"text\":\"grid\",\"link\":\"/fr/guide/api/grid\"},{\"text\":\"json-schema\",\"link\":\"/fr/guide/api/json-schema\"},{\"text\":\"path\",\"link\":\"/fr/guide/api/path\"},{\"text\":\"reactive\",\"link\":\"/fr/guide/api/reactive\"},{\"text\":\"reactive-vue\",\"link\":\"/fr/guide/api/reactive-vue\"},{\"text\":\"rules\",\"link\":\"/fr/guide/api/rules\"},{\"text\":\"rules-inspector\",\"link\":\"/fr/guide/api/rules-inspector\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/shared\"},{\"text\":\"validator\",\"link\":\"/fr/guide/api/validator\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/vue\"},{\"text\":\"workflow\",\"link\":\"/fr/guide/api/workflow\"}]},{\"text\":\"API @formivue-design\",\"collapsed\":true,\"items\":[{\"text\":\"action-builder\",\"link\":\"/fr/guide/api/action-builder\"},{\"text\":\"charts-designer\",\"link\":\"/fr/guide/api/charts-designer\"},{\"text\":\"charts-runtime\",\"link\":\"/fr/guide/api/charts-runtime\"},{\"text\":\"code-editor\",\"link\":\"/fr/guide/api/code-editor\"},{\"text\":\"connector-builder\",\"link\":\"/fr/guide/api/connector-builder\"},{\"text\":\"core\",\"link\":\"/fr/guide/api/design-core\"},{\"text\":\"data-model\",\"link\":\"/fr/guide/api/data-model\"},{\"text\":\"data-schema-advanced\",\"link\":\"/fr/guide/api/data-schema-advanced\"},{\"text\":\"data-schema-charts\",\"link\":\"/fr/guide/api/data-schema-charts\"},{\"text\":\"data-schema-editor\",\"link\":\"/fr/guide/api/data-schema-editor\"},{\"text\":\"formivue-runtime\",\"link\":\"/fr/guide/api/formivue-runtime\"},{\"text\":\"formivue-setters\",\"link\":\"/fr/guide/api/formivue-setters\"},{\"text\":\"formivue-transformer\",\"link\":\"/fr/guide/api/formivue-transformer\"},{\"text\":\"formivue-vue\",\"link\":\"/fr/guide/api/formivue-vue\"},{\"text\":\"i18n-editor\",\"link\":\"/fr/guide/api/i18n-editor\"},{\"text\":\"rich-text-designer\",\"link\":\"/fr/guide/api/rich-text-designer\"},{\"text\":\"rich-text-runtime\",\"link\":\"/fr/guide/api/rich-text-runtime\"},{\"text\":\"rule-builder\",\"link\":\"/fr/guide/api/rule-builder\"},{\"text\":\"rule-debugger\",\"link\":\"/fr/guide/api/rule-debugger\"},{\"text\":\"shadcn-advanced-designer\",\"link\":\"/fr/guide/api/shadcn-advanced-designer\"},{\"text\":\"shadcn-advanced-runtime\",\"link\":\"/fr/guide/api/shadcn-advanced-runtime\"},{\"text\":\"shared\",\"link\":\"/fr/guide/api/design-shared\"},{\"text\":\"structure-editor\",\"link\":\"/fr/guide/api/structure-editor\"},{\"text\":\"template-library\",\"link\":\"/fr/guide/api/template-library\"},{\"text\":\"templates\",\"link\":\"/fr/guide/api/templates\"},{\"text\":\"vue\",\"link\":\"/fr/guide/api/design-vue\"},{\"text\":\"vue-sandbox\",\"link\":\"/fr/guide/api/vue-sandbox\"},{\"text\":\"vue-settings-form\",\"link\":\"/fr/guide/api/vue-settings-form\"},{\"text\":\"vue-ui\",\"link\":\"/fr/guide/api/vue-ui\"},{\"text\":\"workflow-builder\",\"link\":\"/fr/guide/api/workflow-builder\"}]}]}}},\"scrollOffset\":134,\"cleanUrls\":false}");</script>
+    
+  </body>
+</html>
