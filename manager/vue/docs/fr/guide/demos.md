@@ -1,6 +1,6 @@
 # Démos et playgrounds
 
-À la racine du dépôt, utilisez Node 24 et pnpm 10.15.1. Installez les dépendances une fois, puis choisissez une commande.
+À la racine du dépôt, utilisez Node 24 et pnpm 10.34.11. Installez les dépendances une fois, puis choisissez une commande.
 
 ```bash
 pnpm install --frozen-lockfile

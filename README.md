@@ -27,7 +27,7 @@ Vue application. You can also build forms directly with the headless engine.
 
 ## Quick start
 
-To build from source and open the designer, use Node.js 24 and pnpm 10.15.1.
+To build from source and open the designer, use Node.js 24 and pnpm 10.34.11.
 
 ```bash
 git clone https://github.com/stefapi/formivue-design.git

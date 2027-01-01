@@ -28,17 +28,17 @@ corepack enable && pnpm install --frozen-lockfile && pnpm harness
 
 ## Requirements
 
-| Tool | Version                            | Why                                          |
-| ---- | ---------------------------------- | -------------------------------------------- |
-| Node | `>=24 <25` (`engines` field)       | runtime for the Vite builds, tests and smoke |
-| pnpm | `10.15.1` (`packageManager` field) | workspaces + `overrides` — a single lockfile |
+| Tool | Version                             | Why                                          |
+| ---- | ----------------------------------- | -------------------------------------------- |
+| Node | `>=24 <25` (`engines` field)        | runtime for the Vite builds, tests and smoke |
+| pnpm | `10.34.11` (`packageManager` field) | workspaces + `overrides` — a single lockfile |
 
 Enable pnpm through corepack (it honors the `packageManager` field of
 `package.json`):
 
 ```bash
 corepack enable
-pnpm --version   # 10.15.1
+pnpm --version   # 10.34.11
 ```
 
 ## Repository layout

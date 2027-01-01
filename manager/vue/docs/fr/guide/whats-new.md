@@ -15,7 +15,7 @@ Dans une liste de dépenses, vous pouvez filtrer les lignes à totaliser, calcul
 
 ## Plateforme et distribution
 
-Les composants ciblent Vue 3.5. Le moteur fonctionne aussi seul. Les paquets partagent une version et publient des modules ESM avec leurs déclarations TypeScript. Le dépôt utilise Node 24, pnpm 10.15.1 et TypeScript 6.
+Les composants ciblent Vue 3.5. Le moteur fonctionne aussi seul. Les paquets partagent une version et publient des modules ESM avec leurs déclarations TypeScript. Le dépôt utilise Node 24, pnpm 10.34.11 et TypeScript 6.
 
 ## Rendu et édition
 

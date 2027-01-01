@@ -1,6 +1,6 @@
 # Demos and playgrounds
 
-From the repository root, use Node 24 and pnpm 10.15.1. Install once, then choose a command below.
+From the repository root, use Node 24 and pnpm 10.34.11. Install once, then choose a command below.
 
 ```bash
 pnpm install --frozen-lockfile

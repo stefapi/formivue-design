@@ -17,7 +17,7 @@ In an expense list, you can filter rows for totals, calculate subtotals by categ
 
 - Vue bindings target Vue 3.5. The engine also supports headless use.
 - Packages expose ESM and TypeScript declarations through their public exports.
-- The workspace uses Node 24, pnpm 10.15.1 and TypeScript 6.
+- The workspace uses Node 24, pnpm 10.34.11 and TypeScript 6.
 - Public packages in the Changesets fixed group share one version.
 
 ## Rendering and editing
